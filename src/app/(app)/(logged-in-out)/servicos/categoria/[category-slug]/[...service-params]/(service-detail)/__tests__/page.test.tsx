@@ -9,8 +9,8 @@ import { PageClientWrapper } from '../page-client-wrapper'
 
 /**
  * Atualização da página de serviço: título de 24px com a data logo abaixo, em
- * `primary`, e "Este conteúdo foi útil?" no fim — só com a flag, com o
- * articleId da Carta e fora do preview.
+ * `primary`, sempre (já está em produção); e "Este conteúdo foi útil?" no fim — só
+ * com a flag, com o articleId da Carta e fora do preview.
  */
 
 vi.mock('next/navigation', () => ({
@@ -152,12 +152,18 @@ describe('página de serviço — "Este conteúdo foi útil?"', () => {
     ).toBeVisible()
   })
 
-  it('sem FEATURE_AVALIACAO_SERVICO não aparece', async () => {
+  it('sem FEATURE_AVALIACAO_SERVICO não aparece, e o cabeçalho continua o novo', async () => {
     vi.stubEnv('FEATURE_AVALIACAO_SERVICO', 'false')
 
     await renderServicePage()
 
     expect(ratingHeading()).not.toBeInTheDocument()
+    const title = screen.getByRole('heading', { level: 1 })
+    expect(title).toHaveClass('text-2xl')
+    expect(title.nextElementSibling).toHaveTextContent(
+      /^Última atualização: 05\/10\/2026$/
+    )
+    expect(screen.getAllByText(/Última atualização/)).toHaveLength(1)
   })
 
   it('sem FEATURE_SALESFORCE não aparece', async () => {
