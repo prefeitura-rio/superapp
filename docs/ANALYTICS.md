@@ -40,7 +40,7 @@ O Google Analytics é o **único** terceiro de medição do Pref.Rio e **só car
 | Peça | Arquivo | O que faz |
 |------|---------|-----------|
 | Estado do consentimento | `src/lib/cookie-consent/` | Cookie `prefrio_cookie_consent` (versão, data, `analytics`), leitura no cliente, revogação e limpeza |
-| Banner e preferências | `src/components/cookie-consent.tsx` | Banner com "Rejeitar não necessários" / "Aceitar todos"; painel (aberto por "Preferências de cookies" no rodapé e na política) com a chave de Análise |
+| Banner e preferências | `src/components/cookie-consent.tsx` | Banner com "Apenas essenciais" e "Aceitar todos"; painel (aberto por "Preferências de cookies" no rodapé e na política) com a chave de Análise |
 | Carregamento do GA | `src/components/consent-gated-analytics.tsx` | GA (`gtag.js`) e evento de login só com `analytics`; Consent Mode v2 negado por padrão; na carga, `cleanUpTrackingData()` |
 | Eventos | `src/lib/analytics/send-ga-event.ts` e `sendEvent()` | Descartam o evento em silêncio sem consentimento de análise |
 
@@ -54,10 +54,10 @@ O que cada botão faz:
 
 | Onde | Botão | Efeito |
 |------|-------|--------|
-| Banner | Rejeitar não necessários | Grava `analytics:false`, apaga `_ga*` e o banner some. O GA nunca carrega e os eventos são descartados. Sem recarregar a página |
+| Banner | Apenas essenciais | Grava `analytics:false`, apaga `_ga*` e o banner some. O GA nunca carrega e os eventos são descartados. Sem recarregar a página |
 | Banner | Aceitar todos | Grava `analytics:true` e carrega o GA na hora, sem recarregar. O GA grava `_ga` e `_ga_<ID>` |
 | Painel | Salvar preferências | Grava o estado da chave "Análise". Se desligou uma análise antes aceita, apaga `_ga*` e recarrega |
-| Painel | Rejeitar não necessários | Igual a desligar a chave e salvar |
+| Painel | Apenas essenciais | Igual a desligar a chave e salvar |
 | Painel | Aceitar todos | Igual a ligar a chave e salvar |
 | Painel | X / fora do painel | Fecha sem salvar nada |
 

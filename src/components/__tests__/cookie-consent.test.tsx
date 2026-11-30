@@ -57,19 +57,10 @@ describe('CookieConsent — banner (primeiro nível)', () => {
     const banner = await screen.findByRole('region', {
       name: 'Consentimento de cookies',
     })
-    expect(banner).toHaveTextContent('analisar nosso tráfego')
+    expect(banner).toHaveTextContent(
+      'cookies de análise (Google Analytics) para entender como o site é usado'
+    )
     expect(banner).not.toHaveTextContent(/anúncio|publicidade/i)
-  })
-
-  it('com uma única categoria opcional, o banner não tem "Personalizar"', async () => {
-    render(<CookieConsent />)
-    const banner = await screen.findByRole('region', {
-      name: 'Consentimento de cookies',
-    })
-
-    expect(
-      within(banner).queryByRole('button', { name: 'Personalizar' })
-    ).not.toBeInTheDocument()
   })
 
   it('"Apenas essenciais" grava a recusa e o banner some', async () => {

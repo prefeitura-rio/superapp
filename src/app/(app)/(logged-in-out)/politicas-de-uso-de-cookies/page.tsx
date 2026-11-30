@@ -102,7 +102,7 @@ export default function CookiesPolicy() {
               title="Cookies necessários"
               status="Sempre Ativos"
               purpose="Fazem o site funcionar: mantêm você conectado depois do login, guardam a sua escolha de cookies e lembram etapas de serviços que você está usando. Sem eles, áreas como a Carteira e Minhas solicitações não funcionam."
-              legalBasis="Legítimo interesse (art. 7º, IX, da LGPD), limitado ao estritamente necessário para o funcionamento do site."
+              legalBasis="Execução de políticas públicas e cumprimento das atribuições legais do Município (art. 7º, III, e art. 23 da LGPD), limitado ao estritamente necessário para o funcionamento do site."
               sharing={
                 <>
                   <p>
@@ -195,6 +195,22 @@ export default function CookiesPolicy() {
               ))}
             </ul>
           </section>
+
+          <ProseSection title="Quem cuida dos seus dados">
+            <p>
+              O controlador dos dados é o Município do Rio de Janeiro. Para
+              tirar dúvidas ou exercer seus direitos, fale com a Encarregada de
+              Dados: Amanda da Costa Coelho Lobato (suplente: Samir de Menezes
+              Costa) —{' '}
+              <a
+                href="mailto:lgpd.cvl@prefeitura.rio"
+                className="text-primary underline underline-offset-4 hover:no-underline"
+              >
+                lgpd.cvl@prefeitura.rio
+              </a>
+              .
+            </p>
+          </ProseSection>
 
           <ProseSection title="Seus direitos">
             <p>

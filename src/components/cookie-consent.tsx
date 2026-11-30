@@ -44,7 +44,7 @@ interface CookieConsentProps {
  * seguindo o Guia de Cookies da ANPD:
  * - nada além dos cookies necessários roda antes da escolha;
  * - "Apenas essenciais" fica sempre visível no primeiro nível, ao lado
- *   de "Aceitar todos", no mesmo estilo dos botões secundários do painel;
+ *   de "Aceitar todos";
  * - no painel, "Apenas essenciais" e "Aceitar todos" ficam lado a lado;
  *   "Salvar preferências" confirma a escolha do interruptor;
  * - com uma única categoria opcional (Análise), o banner não tem
@@ -114,9 +114,9 @@ function CookieBanner({
         <CardContent className="flex flex-col gap-4 p-0 px-3.5">
           {/* Só finalidades reais: o Pref.Rio não usa cookies de publicidade. */}
           <p className="text-xs text-muted-foreground sm:text-sm">
-            Utilizamos cookies para aprimorar sua experiência de navegação e
-            analisar nosso tráfego. Ao clicar em “Aceitar todos”, você está
-            ciente da utilização de cookies em conformidade com nossa{' '}
+            Usamos cookies necessários para o site funcionar e, só com a sua
+            permissão, cookies de análise (Google Analytics) para entender como
+            o site é usado. Saiba mais na nossa{' '}
             <Link
               href={COOKIE_POLICY_ROUTE}
               className="text-primary underline underline-offset-4 hover:no-underline"
@@ -125,26 +125,23 @@ function CookieBanner({
             </Link>
             .
           </p>
-          {/* Os botões ocupam a largura do banner (ver BANNER_ACTIONS_GRID_CLASS). */}
-          <div className="@container">
-            <div className={BANNER_ACTIONS_GRID_CLASS}>
-              <CustomButton
-                variant="secondary"
-                size="md"
-                onClick={onRejectAll}
-                className={cn(PILL_BUTTON_CLASS)}
-              >
-                Apenas essenciais
-              </CustomButton>
-              <CustomButton
-                variant="primary"
-                size="md"
-                onClick={onAcceptAll}
-                className={PILL_BUTTON_CLASS}
-              >
-                Aceitar todos
-              </CustomButton>
-            </div>
+          <div className={BANNER_ACTIONS_GRID_CLASS}>
+            <CustomButton
+              variant="secondary"
+              size="md"
+              onClick={onRejectAll}
+              className={cn(PILL_BUTTON_CLASS, 'min-w-0')}
+            >
+              Apenas essenciais
+            </CustomButton>
+            <CustomButton
+              variant="primary"
+              size="md"
+              onClick={onAcceptAll}
+              className={cn(PILL_BUTTON_CLASS, 'min-w-0')}
+            >
+              Aceitar todos
+            </CustomButton>
           </div>
         </CardContent>
       </Card>
@@ -304,9 +301,8 @@ export const PILL_BUTTON_CLASS = 'rounded-full'
 /** Botões do painel: 44px de altura, como no Figma. */
 const PREFERENCES_BUTTON_CLASS = cn(PILL_BUTTON_CLASS, 'h-11 px-5 py-3')
 
-/** Banner (2 botões): empilhados ou lado a lado. */
-const BANNER_ACTIONS_GRID_CLASS =
-  'grid grid-cols-1 gap-2 @min-[25rem]:grid-cols-2'
+/** Banner: os dois botões lado a lado, no celular e no desktop. */
+const BANNER_ACTIONS_GRID_CLASS = 'grid grid-cols-2 gap-2'
 
 type CategoryInfo =
   | {
