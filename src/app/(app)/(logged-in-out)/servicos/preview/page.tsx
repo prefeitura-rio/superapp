@@ -1,4 +1,5 @@
 import { parseSalesforcePreviewOrigins } from '@/lib/carta-servicos/preview-protocol'
+import { isServiceRatingEnabled } from '@/lib/feature-flags'
 import type { Metadata } from 'next'
 import { PreviewClient } from './preview-client'
 
@@ -14,5 +15,10 @@ export default function ServicePreviewPage() {
     process.env.SALESFORCE_PREVIEW_ORIGINS
   )
 
-  return <PreviewClient allowedOrigins={allowedOrigins} />
+  return (
+    <PreviewClient
+      allowedOrigins={allowedOrigins}
+      isServiceUpdateEnabled={isServiceRatingEnabled()}
+    />
+  )
 }
