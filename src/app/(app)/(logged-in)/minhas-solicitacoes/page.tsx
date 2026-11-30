@@ -76,9 +76,10 @@ export default async function MyRequestsPage({
             <OrigemChamados
               filtroInicial={filtroInicial}
               origemInicial={origemInicial}
+              origemPadrao={padrao}
               // Sem esperar o Salesforce, o padrão ainda não é conhecido aqui:
               // o client o tira dos chamados que chegam por streaming.
-              origemPadrao={esperaSalesforce ? padrao : undefined}
+              origemPadraoPelosChamados={!esperaSalesforce}
             />
           ) : (
             <SalesforceLista filtroInicial={filtroInicial} />

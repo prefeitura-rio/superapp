@@ -37,12 +37,14 @@ interface OrigemChamadosProps {
   filtroInicial?: string
   /** Origem aberta ao entrar (ver `resolveOrigemInicial`). Padrão: SGRC. */
   origemInicial?: Origem
-  /**
-   * Origem do botão "Limpar" (padrão do acesso direto), quando o servidor já a
-   * sabe. Sem ela (origem SGRC pedida, lista do Salesforce por streaming), sai
-   * dos chamados do Salesforce no client: Salesforce se há algum, senão SGRC.
-   */
+  /** Origem do botão "Limpar" (padrão do acesso direto). Padrão: SGRC. */
   origemPadrao?: Origem
+  /**
+   * O servidor não esperou os chamados do Salesforce (origem SGRC pedida, lista
+   * por streaming): o "Limpar" tira a origem padrão deles no client, Salesforce
+   * se há algum, senão SGRC, no lugar de `origemPadrao`.
+   */
+  origemPadraoPelosChamados?: boolean
 }
 
 /**
@@ -60,7 +62,8 @@ function sincronizarOrigemNaUrl(origem: Origem) {
 export function OrigemChamados({
   filtroInicial,
   origemInicial = DEFAULT_ORIGEM,
-  origemPadrao,
+  origemPadrao = DEFAULT_ORIGEM,
+  origemPadraoPelosChamados = false,
 }: OrigemChamadosProps) {
   const [selectedOrigem, setSelectedOrigem] = useState<Origem>(origemInicial)
   // Escolha no seletor; `null` depois de "Limpar": a origem padrão, resolvida
@@ -72,11 +75,11 @@ export function OrigemChamados({
   // instantâneo. Na troca, a anterior fica na tela (`isPlaceholderData`).
   const sgrc = useChamadosSgrc(pagina, { enabled: selectedOrigem === 'sgrc' })
   const temChamadosSalesforce = useTemChamadosSalesforce({
-    enabled: origemPadrao === undefined,
+    enabled: origemPadraoPelosChamados,
   })
-  const origemDoLimpar =
-    origemPadrao ??
-    origemPadraoDoAcessoDireto(temChamadosSalesforce.data === true)
+  const origemDoLimpar = origemPadraoPelosChamados
+    ? origemPadraoDoAcessoDireto(temChamadosSalesforce.data === true)
+    : origemPadrao
   const draft = escolha ?? origemDoLimpar
 
   function openSheet() {
