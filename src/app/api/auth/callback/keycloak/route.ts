@@ -14,6 +14,12 @@ import {
   hasConsentFor,
   parseCookieConsent,
 } from '@/lib/cookie-consent/consent'
+import {
+  LOGIN_LOOP_COOKIE,
+  LOGIN_LOOP_MAX_CALLBACKS,
+  LOGIN_LOOP_WINDOW_SECONDS,
+  nextLoginLoopCount,
+} from '@/lib/login-loop-guard'
 import { type NextRequest, NextResponse } from 'next/server'
 
 export async function GET(req: NextRequest) {
@@ -50,9 +56,20 @@ export async function GET(req: NextRequest) {
       ''
     )
 
+    const loginLoopCount = nextLoginLoopCount(
+      req.cookies.get(LOGIN_LOOP_COOKIE)?.value
+    )
+    const isLoginLoop = loginLoopCount >= LOGIN_LOOP_MAX_CALLBACKS
+    if (isLoginLoop) {
+      console.warn('[AUTH_CALLBACK] Login loop detected, sending to home', {
+        callbacksInWindow: loginLoopCount,
+        state,
+      })
+    }
+
     // Use return URL from state if available, otherwise go to home
     let finalRedirectUrl = baseRedirect
-    if (state) {
+    if (state && !isLoginLoop) {
       try {
         const decodedState = decodeURIComponent(state)
         // Validate it's a relative URL to prevent open redirect
@@ -75,6 +92,14 @@ export async function GET(req: NextRequest) {
       data.refresh_token,
       getRefreshTokenCookieConfig()
     )
+    // Depois de quebrar o loop, zera a contagem: o próximo login segue normal.
+    res.cookies.set(LOGIN_LOOP_COOKIE, isLoginLoop ? '' : `${loginLoopCount}`, {
+      path: '/api/auth/callback',
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: isLoginLoop ? 0 : LOGIN_LOOP_WINDOW_SECONDS,
+    })
 
     // Marcador curto, legível pelo cliente, para o LoginEventTracker contar o
     // login no GA uma vez. Só existe com consentimento de análise e não leva

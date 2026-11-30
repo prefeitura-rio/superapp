@@ -9,6 +9,7 @@ import {
   isSalesforceServicesEnabled,
   isServiceRatingEnabled,
 } from '@/lib/feature-flags'
+import { LOGIN_LOOP_COOKIE } from '@/lib/login-loop-guard'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
@@ -336,6 +337,13 @@ function getNecessaryCookies(flags: {
       name: 'refresh_token',
       purpose: 'Renova o login sem pedir a senha de novo.',
       duration: '30 min',
+      recordedBy: 'Pref.Rio',
+    },
+    {
+      name: LOGIN_LOOP_COOKIE,
+      purpose:
+        'Conta os retornos do login em sequência, para interromper um login que se repete sem parar. Não contém dados pessoais.',
+      duration: '1min',
       recordedBy: 'Pref.Rio',
     },
     {

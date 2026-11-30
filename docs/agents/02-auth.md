@@ -36,6 +36,14 @@ Definidas em `src/middleware.ts`: `/`, `/faq`, `/busca/*`, `/servicos/*`, `/ouvi
 
 Tudo o mais (ex.: `/carteira`, `/meu-perfil`) exige token válido; expirado → refresh ou redirect para login / sessão expirada.
 
+### Cache das rotas públicas e páginas que exigem login (PREF-768)
+
+Sem cookie `access_token`, o middleware responde as rotas públicas com `Cache-Control: public, max-age=120, stale-while-revalidate=300`. O Cloud CDN **não separa a entrada por cookie**: a resposta sem login é servida também a quem já está logado. Por isso:
+
+- Página sob `/servicos/*` ou `/solicitacoes/*` que exige login no servidor (`redirect(buildAuthUrl(...))`) **tem de estar em `loginRequiredRoutes`** no middleware. Lá ela é tratada como protegida: sem login, o próprio middleware responde 307 para o Keycloak com `private, no-store`. Fora da lista, o redirecionamento vai para o cache e quem volta do login fica num loop.
+- Página pública cuja resposta sem login muda conforme o usuário (ex.: redireciona para outro lugar) entra em `noPublicCacheRoutes` e responde `private, no-store`.
+- O callback (`/api/auth/callback/keycloak`) tem uma trava de loop (`src/lib/login-loop-guard.ts`): no 3º retorno em 60 s, grava o login e manda para a home em vez da página de volta.
+
 ## O que fazer / não fazer
 
 **Fazer**

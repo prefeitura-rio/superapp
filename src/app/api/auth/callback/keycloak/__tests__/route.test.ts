@@ -4,6 +4,7 @@ import {
   COOKIE_CONSENT_VERSION,
   serializeCookieConsent,
 } from '@/lib/cookie-consent/consent'
+import { LOGIN_LOOP_COOKIE } from '@/lib/login-loop-guard'
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET } from '../route'
@@ -87,5 +88,54 @@ describe('callback do Keycloak — marcador de login para o GA', () => {
     for (const pii of ['Maria', '12345678901', '123.456.789-01', 'maria@']) {
       expect(setCookie).not.toContain(pii)
     }
+  })
+})
+
+describe('callback do Keycloak — trava de loop de login (PREF-768)', () => {
+  function callbackWithLoopCount(count?: string) {
+    const headers = new Headers()
+    if (count !== undefined) {
+      headers.set('cookie', `${LOGIN_LOOP_COOKIE}=${count}`)
+    }
+    return new NextRequest(
+      'http://localhost:3000/api/auth/callback/keycloak?code=abc&state=%2Fservicos%2Fcursos%2Fmeus-cursos',
+      { headers }
+    )
+  }
+
+  it('o primeiro retorno segue para a página de volta e começa a contagem', async () => {
+    const res = await GET(callbackWithLoopCount())
+
+    expect(res.headers.get('location')).toBe(
+      'http://localhost:3000/servicos/cursos/meus-cursos'
+    )
+    expect(res.cookies.get(LOGIN_LOOP_COOKIE)?.value).toBe('1')
+    expect(res.cookies.get(LOGIN_LOOP_COOKIE)?.maxAge).toBe(60)
+  })
+
+  it('o segundo retorno na janela ainda segue para a página de volta', async () => {
+    const res = await GET(callbackWithLoopCount('1'))
+
+    expect(res.headers.get('location')).toBe(
+      'http://localhost:3000/servicos/cursos/meus-cursos'
+    )
+    expect(res.cookies.get(LOGIN_LOOP_COOKIE)?.value).toBe('2')
+  })
+
+  it('o terceiro retorno na janela vai para a home, logado, e zera a contagem', async () => {
+    const res = await GET(callbackWithLoopCount('2'))
+
+    expect(res.headers.get('location')).toBe('http://localhost:3000/')
+    expect(res.cookies.get('access_token')?.value).toBe(ACCESS_TOKEN)
+    expect(res.cookies.get(LOGIN_LOOP_COOKIE)?.maxAge).toBe(0)
+  })
+
+  it('valor inválido no cookie conta como primeiro retorno', async () => {
+    const res = await GET(callbackWithLoopCount('abc'))
+
+    expect(res.headers.get('location')).toBe(
+      'http://localhost:3000/servicos/cursos/meus-cursos'
+    )
+    expect(res.cookies.get(LOGIN_LOOP_COOKIE)?.value).toBe('1')
   })
 })
