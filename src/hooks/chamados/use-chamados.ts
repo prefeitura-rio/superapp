@@ -21,6 +21,19 @@ export function useChamadosSalesforce() {
 }
 
 /**
+ * Se o cidadão tem pelo menos um chamado no novo 1746 (`undefined` enquanto
+ * carrega). Mesma query da lista: com o prefetch do servidor, não há
+ * requisição extra.
+ */
+export function useTemChamadosSalesforce({ enabled }: { enabled: boolean }) {
+  return useQuery({
+    ...chamadosSalesforceQueryOptions(),
+    select: data => selecionarItensSalesforce(data).length > 0,
+    enabled,
+  })
+}
+
+/**
  * Quantas solicitações o banner da home mostra. Mesma query (e mesma
  * requisição) da lista de Minhas Solicitações: só o `select` muda.
  */

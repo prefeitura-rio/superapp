@@ -287,6 +287,30 @@ describe('/minhas-solicitacoes: origem aberta por padrão', () => {
     expect(await origemMarcadaNoDrawer()).toBe(rotuloSalesforce)
   })
 
+  it('"Limpar" com ?o=0 explícito volta ao Salesforce quando há chamados nele', async () => {
+    await renderPage(undefined, '0')
+    expect(await origemSelecionada()).toBe(rotuloSgrc)
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar' }))
+    await waitFor(async () =>
+      expect(await origemMarcadaNoDrawer()).toBe(rotuloSalesforce)
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }))
+    await waitFor(() =>
+      expect(screen.getByText('Remoção de entulho')).toBeInTheDocument()
+    )
+    expect(new URL(window.location.href).searchParams.get('o')).toBe('1')
+  })
+
+  it('"Limpar" com ?o=0 explícito fica no SGRC sem chamados no Salesforce', async () => {
+    listChamados.mockResolvedValue({ status: 200, data: { protocolos: [] } })
+    await renderPage(undefined, '0')
+    await waitFor(() => expect(listChamados).toHaveBeenCalled())
+    fireEvent.click(screen.getByRole('button', { name: 'Data de abertura' }))
+    fireEvent.click(screen.getByRole('radio', { name: rotuloSalesforce }))
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar' }))
+    expect(await origemMarcadaNoDrawer()).toBe(rotuloSgrc)
+  })
+
   it('?o=1 (banner da home) abre o novo 1746, sem buscar o SGRC', async () => {
     await renderPage(undefined, '1')
     expect(screen.getByText('Remoção de entulho')).toBeInTheDocument()

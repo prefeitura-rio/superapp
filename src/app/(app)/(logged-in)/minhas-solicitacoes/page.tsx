@@ -46,7 +46,8 @@ export default async function MyRequestsPage({
   // aparece primeiro: única da tela, origem pedida, ou acesso direto (precisa
   // saber se há chamados nela para escolher a origem). Só com a origem SGRC
   // pedida ela segue por streaming sem atrasar a primeira resposta.
-  if (!sgrcHistorico || explicita !== 'sgrc') await prefetch
+  const esperaSalesforce = !sgrcHistorico || explicita !== 'sgrc'
+  if (esperaSalesforce) await prefetch
 
   // Acesso direto: Salesforce se o cidadão tem pelo menos um chamado nele. Se o
   // prefetch falhou (sem dado), cai no histórico legado.
@@ -76,6 +77,9 @@ export default async function MyRequestsPage({
               filtroInicial={filtroInicial}
               origemInicial={origemInicial}
               origemPadrao={padrao}
+              // Sem esperar o Salesforce, o padrão ainda não é conhecido aqui:
+              // o client o tira dos chamados que chegam por streaming.
+              origemPadraoPelosChamados={!esperaSalesforce}
             />
           ) : (
             <SalesforceLista filtroInicial={filtroInicial} />
