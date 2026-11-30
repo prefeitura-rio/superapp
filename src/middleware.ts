@@ -32,6 +32,41 @@ const publicRoutes = [
 ] as const
 
 /**
+ * Páginas sob `/servicos/*` e `/solicitacoes/*` que só existem com login.
+ * Elas saem do curinga público e são tratadas como protegidas: o visitante
+ * sem login recebe daqui um 307 para o Keycloak, que não fica em cache.
+ *
+ * Sem isso, a página respondia 200 com meta refresh para o login e levava o
+ * `Cache-Control: public` das rotas públicas. O Cloud CDN, cuja chave de cache
+ * não inclui cookies, servia esse redirecionamento a quem já tinha feito
+ * login, e o usuário ficava preso num loop de login (PREF-768).
+ *
+ * Ao criar uma página sob esses curingas que exija login no servidor
+ * (`redirect(buildAuthUrl(...))`), incluí-la aqui. `[param]` casa com um
+ * segmento qualquer.
+ */
+const loginRequiredRoutes = [
+  '/servicos/trabalho/minhas-candidaturas',
+  '/servicos/trabalho/curriculo',
+  '/servicos/trabalho/[id]/inscricao',
+  '/servicos/cursos/meus-cursos',
+  '/servicos/cursos/certificados',
+  '/servicos/cursos/confirmar-informacoes/[slug]',
+  '/servicos/cursos/[slug]/trocar-turma',
+  '/solicitacoes/[id]/ouvidoria',
+] as const
+
+/**
+ * Páginas públicas cuja resposta sem login muda conforme o usuário (redireciona
+ * para outro lugar quando não há login). Não podem ir para o cache público:
+ * respondem `private, no-store` mesmo sem cookie (PREF-768).
+ */
+const noPublicCacheRoutes = [
+  '/solicitacoes',
+  '/servicos/mei/[slug]/proposta',
+] as const
+
+/**
  * Rotas antigas que deixaram de existir. 308 porque podem estar salvas ou
  * divulgadas: os menus por módulo foram absorvidos pelo menu global.
  */
@@ -59,6 +94,21 @@ function matchRoute(pathname: string, routePath: string): boolean {
   }
 
   return false
+}
+
+/** Casa o caminho com um padrão em que `[param]` vale por um segmento. */
+function matchPattern(pathname: string, pattern: string): boolean {
+  const pathSegments = pathname.replace(/\/+$/, '').split('/')
+  const patternSegments = pattern.split('/')
+
+  return (
+    pathSegments.length === patternSegments.length &&
+    patternSegments.every((segment, index) =>
+      segment.startsWith('[') && segment.endsWith(']')
+        ? pathSegments[index] !== ''
+        : segment === pathSegments[index]
+    )
+  )
 }
 
 export async function middleware(request: NextRequest) {
@@ -268,9 +318,12 @@ export async function middleware(request: NextRequest) {
         return response
       }
 
-      const publicRoute = publicRoutes.find(route =>
-        matchRoute(path, route.path)
+      const isLoginRequired = loginRequiredRoutes.some(pattern =>
+        matchPattern(path, pattern)
       )
+      const publicRoute = isLoginRequired
+        ? undefined
+        : publicRoutes.find(route => matchRoute(path, route.path))
       const authToken = request.cookies.get('access_token')
       const refreshToken = request.cookies.get('refresh_token')
 
@@ -352,10 +405,16 @@ export async function middleware(request: NextRequest) {
           },
         })
         applySecurityHeaders(response, contentSecurityPolicyHeaderValue)
-        // Set cache headers for public pages (2 minutes, allow stale for 5 min)
+        // Cache público (2 min, stale por mais 5) só para páginas cujo HTML
+        // sem login é o mesmo para todos: o CDN não separa a entrada por cookie.
+        const isPerUserPage = noPublicCacheRoutes.some(pattern =>
+          matchPattern(path, pattern)
+        )
         response.headers.set(
           'Cache-Control',
-          'public, max-age=120, stale-while-revalidate=300'
+          isPerUserPage
+            ? 'private, no-store'
+            : 'public, max-age=120, stale-while-revalidate=300'
         )
         span.setStatus({ code: SpanStatusCode.OK })
         span.end()
@@ -446,6 +505,9 @@ export async function middleware(request: NextRequest) {
         span.setAttribute('redirect.return_url', returnUrl)
         const response = NextResponse.redirect(redirectUrl)
         applySecurityHeaders(response, contentSecurityPolicyHeaderValue)
+        // O redirecionamento para o login nunca pode ser reaproveitado por
+        // quem volta do callback já com o cookie (PREF-768).
+        response.headers.set('Cache-Control', 'private, no-store')
         span.setStatus({ code: SpanStatusCode.OK })
         span.end()
         return response

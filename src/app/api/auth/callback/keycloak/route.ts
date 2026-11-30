@@ -4,6 +4,12 @@ import {
   getAccessTokenCookieConfig,
   getRefreshTokenCookieConfig,
 } from '@/lib/auth-cookie-config'
+import {
+  LOGIN_LOOP_COOKIE,
+  LOGIN_LOOP_MAX_CALLBACKS,
+  LOGIN_LOOP_WINDOW_SECONDS,
+  nextLoginLoopCount,
+} from '@/lib/login-loop-guard'
 import { jwtDecode } from 'jwt-decode'
 import { type NextRequest, NextResponse } from 'next/server'
 
@@ -53,9 +59,20 @@ export async function GET(req: NextRequest) {
       ''
     )
 
+    const loginLoopCount = nextLoginLoopCount(
+      req.cookies.get(LOGIN_LOOP_COOKIE)?.value
+    )
+    const isLoginLoop = loginLoopCount >= LOGIN_LOOP_MAX_CALLBACKS
+    if (isLoginLoop) {
+      console.warn('[AUTH_CALLBACK] Login loop detected, sending to home', {
+        callbacksInWindow: loginLoopCount,
+        state,
+      })
+    }
+
     // Use return URL from state if available, otherwise go to home
     let finalRedirectUrl = baseRedirect
-    if (state) {
+    if (state && !isLoginLoop) {
       try {
         const decodedState = decodeURIComponent(state)
         // Validate it's a relative URL to prevent open redirect
@@ -78,6 +95,14 @@ export async function GET(req: NextRequest) {
       data.refresh_token,
       getRefreshTokenCookieConfig()
     )
+    // Depois de quebrar o loop, zera a contagem: o próximo login segue normal.
+    res.cookies.set(LOGIN_LOOP_COOKIE, isLoginLoop ? '' : `${loginLoopCount}`, {
+      path: '/api/auth/callback',
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: isLoginLoop ? 0 : LOGIN_LOOP_WINDOW_SECONDS,
+    })
 
     // Short-lived, non-httpOnly cookie so client JS can detect a fresh login
     // and fire a one-time GA event. Decoded server-side to avoid exposing the
