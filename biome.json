@@ -67,7 +67,8 @@
       "public/pdf.worker.min.mjs",
       "coverage/**",
       "playwright-report/**",
-      "test-results/**"
+      "test-results/**",
+      ".claude/**"
     ]
   },
   "overrides": [

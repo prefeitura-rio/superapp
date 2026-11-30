@@ -26,9 +26,11 @@ export function isSalesforceServicesEnabled(): boolean {
 }
 
 /**
- * Controls the "Este conteúdo foi útil?" rating at the end of the service page and
- * its route (`POST /api/servicos/{slug}/avaliacao`). Off: the component is not
- * rendered and the route answers 404 without calling Salesforce.
+ * Controls the whole "Atualização da página de serviço" card: the new header (24px
+ * title with the last update right below it), the "Este conteúdo foi útil?" rating at
+ * the end of the page and its route (`POST /api/servicos/{slug}/avaliacao`). Off: the
+ * service page (and the backoffice preview) keeps the previous layout, the rating is
+ * not rendered and the route answers 404 without calling Salesforce.
  *
  * Only takes effect together with `FEATURE_SALESFORCE=true`: the vote needs the
  * `articleId` that only the Carta de Serviços returns. Keep it off until the edge

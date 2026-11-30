@@ -2,7 +2,9 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }))
+const toastMock = vi.hoisted(() =>
+  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() })
+)
 vi.mock('react-hot-toast', () => ({ default: toastMock, toast: toastMock }))
 
 import { ServiceRating } from '../service-rating'
@@ -44,6 +46,7 @@ describe('ServiceRating', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     toastMock.mockClear()
+    toastMock.success.mockClear()
     toastMock.error.mockClear()
   })
 
@@ -58,10 +61,12 @@ describe('ServiceRating', () => {
       ])
     )
     expect(like()).toHaveAttribute('aria-pressed', 'true')
-    expect(toastMock).toHaveBeenCalledWith(
-      'Obrigado pela avaliação!',
-      expect.objectContaining({ duration: 3000 })
-    )
+    // Toast padrão do app (variante success), sem estilo próprio.
+    expect(toastMock.success).toHaveBeenCalledWith('Obrigado pela avaliação!', {
+      id: 'service-rating',
+      duration: 3000,
+    })
+    expect(toastMock).not.toHaveBeenCalled()
   })
 
   test('clicar de novo no like já enviado não envia nada, só agradece', async () => {
@@ -72,7 +77,7 @@ describe('ServiceRating', () => {
     await user.click(like())
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(toastMock).toHaveBeenCalledTimes(2)
+    expect(toastMock.success).toHaveBeenCalledTimes(2)
   })
 
   test('dislike só abre o formulário; o envio é em "Enviar avaliação"', async () => {
@@ -101,7 +106,7 @@ describe('ServiceRating', () => {
     await waitFor(() =>
       expect(screen.queryByText('O que podemos melhorar?')).toBeNull()
     )
-    expect(toastMock).toHaveBeenCalledWith(
+    expect(toastMock.success).toHaveBeenCalledWith(
       'Obrigado pela avaliação!',
       expect.anything()
     )
@@ -198,7 +203,7 @@ describe('ServiceRating', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(screen.queryByText('O que podemos melhorar?')).toBeNull()
-    expect(toastMock).toHaveBeenCalledTimes(2)
+    expect(toastMock.success).toHaveBeenCalledTimes(2)
   })
 
   test('like, dislike e "Enviar avaliação" ficam desabilitados durante o envio', async () => {
@@ -231,8 +236,29 @@ describe('ServiceRating', () => {
 
     await user.click(like())
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalled())
+    await waitFor(() =>
+      expect(toastMock.error).toHaveBeenCalledWith(
+        'Não foi possível registrar sua avaliação agora. Tente mais tarde.',
+        { id: 'service-rating', duration: 3000 }
+      )
+    )
     expect(like()).toHaveAttribute('aria-pressed', 'false')
-    expect(toastMock).not.toHaveBeenCalled()
+    expect(toastMock.success).not.toHaveBeenCalled()
+  })
+
+  test('botões e pills mostram o cursor de clique', async () => {
+    const { user, like, dislike, chip, submit } = setup()
+
+    await user.click(dislike())
+
+    for (const element of [
+      like(),
+      dislike(),
+      chip('Informação incompleta'),
+      chip('Outro motivo'),
+      submit(),
+    ]) {
+      expect(element).toHaveClass('cursor-pointer')
+    }
   })
 })

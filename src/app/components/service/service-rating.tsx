@@ -195,7 +195,7 @@ export function ServiceRating({ target }: ServiceRatingProps) {
                     disabled={isSubmitting}
                     onClick={() => toggleReason(option.value, isChecked)}
                     className={cn(
-                      'h-8 rounded-full px-3 py-1.5 text-sm font-normal leading-5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed',
+                      'h-8 cursor-pointer rounded-full px-3 py-1.5 text-sm font-normal leading-5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed',
                       isChecked
                         ? 'bg-slate-500 text-background'
                         : 'bg-white text-foreground'
@@ -228,7 +228,7 @@ export function ServiceRating({ target }: ServiceRatingProps) {
               <button
                 type="submit"
                 disabled={isSubmitting || reasons.length === 0}
-                className="flex h-13 w-full items-center justify-center rounded-full bg-primary text-sm font-normal leading-5 text-white transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-13 w-full cursor-pointer items-center justify-center rounded-full bg-primary text-sm font-normal leading-5 text-white transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Enviar avaliação
               </button>
@@ -263,7 +263,7 @@ function VoteButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'grid size-9 place-items-center rounded-full border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed',
+        'grid size-9 cursor-pointer place-items-center rounded-full border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed',
         isSelected
           ? 'border-slate-500 bg-slate-500 text-white'
           : 'border-border bg-background text-foreground'
@@ -274,13 +274,9 @@ function VoteButton({
   )
 }
 
+/** Toast padrão do app (o mesmo do perfil): estilo e ícones vêm do `Toaster` do layout. */
 function showThanks() {
-  toast(THANKS_MESSAGE, {
-    id: TOAST_ID,
-    duration: TOAST_DURATION,
-    className:
-      'rounded-full! bg-primary! text-white! px-4! py-2! text-sm! leading-5! font-normal! shadow-lg! mb-2! max-w-none! [&>[role=status]]:m-0!',
-  })
+  toast.success(THANKS_MESSAGE, { id: TOAST_ID, duration: TOAST_DURATION })
 }
 
 const TOAST_ID = 'service-rating'

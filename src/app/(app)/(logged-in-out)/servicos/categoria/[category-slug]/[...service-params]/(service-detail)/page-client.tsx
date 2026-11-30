@@ -31,6 +31,7 @@ import type {
 } from '@/lib/carta-servicos/types'
 import { formatTimestamp } from '@/lib/date'
 import { formatTitleCase } from '@/lib/utils'
+import { Clock } from 'lucide-react'
 import { MarkdownRenderer } from './components/markdown-renderer'
 
 interface PageClientProps {
@@ -39,6 +40,11 @@ interface PageClientProps {
   contentFormat?: ServiceContentFormat
   ticketFlags?: ServiceTicketFlags
   ratingTarget?: ServiceRatingTarget
+  /**
+   * Layout de "Atualização da página de serviço" (título de 24px com a data logo abaixo).
+   * Segue `FEATURE_AVALIACAO_SERVICO`: desligada, a página fica como antes.
+   */
+  isServiceUpdateEnabled?: boolean
   isPreview?: boolean
 }
 
@@ -48,6 +54,7 @@ export function PageClient({
   contentFormat = 'markdown',
   ticketFlags,
   ratingTarget,
+  isServiceUpdateEnabled = false,
   isPreview = false,
 }: PageClientProps) {
   const buttons: ModelsButton[] = serviceData?.buttons || []
@@ -131,20 +138,32 @@ export function PageClient({
     <>
       <div className="space-y-4 mb-8">
         {/* Title, last update and summary */}
-        <div className="flex flex-col gap-3">
-          <h1 className="text-2xl text-foreground leading-8 font-medium tracking-normal">
-            {serviceData.nome_servico}
-          </h1>
-          {updatedAtFormatted && (
-            <p className="text-sm text-primary leading-5 font-normal">
-              Última atualização: {updatedAtFormatted}
-            </p>
-          )}
-          {renderContent(
-            serviceData.resumo,
-            'text-sm font-normal text-foreground-light leading-5'
-          )}
-        </div>
+        {isServiceUpdateEnabled ? (
+          <div className="flex flex-col gap-3">
+            <h1 className="text-2xl text-foreground leading-8 font-medium tracking-normal">
+              {serviceData.nome_servico}
+            </h1>
+            {updatedAtFormatted && (
+              <p className="text-sm text-primary leading-5 font-normal">
+                Última atualização: {updatedAtFormatted}
+              </p>
+            )}
+            {renderContent(
+              serviceData.resumo,
+              'text-sm font-normal text-foreground-light leading-5'
+            )}
+          </div>
+        ) : (
+          <div>
+            <h1 className="text-4xl text-foreground leading-10 mb-2 font-medium">
+              {serviceData.nome_servico}
+            </h1>
+            {renderContent(
+              serviceData.resumo,
+              'text-sm font-normal text-foreground-light leading-5'
+            )}
+          </div>
+        )}
 
         {/* Ticket submission buttons (SF-linked services) take priority over generic buttons */}
         {canSubmitTicket ? (
@@ -267,7 +286,9 @@ export function PageClient({
 
       {/* Legislation */}
       {legislation.length > 0 && (
-        <div className="space-y-4">
+        <div
+          className={isServiceUpdateEnabled ? 'space-y-4' : 'space-y-4 mb-3'}
+        >
           <h2 className="text-base font-medium text-foreground">Legislação</h2>
           <div className="flex flex-col gap-3">
             {legislation.map((law, index) => (
@@ -277,7 +298,19 @@ export function PageClient({
         </div>
       )}
 
-      {ratingTarget && <ServiceRating target={ratingTarget} />}
+      {/* Last Update (layout anterior, com a flag desligada) */}
+      {!isServiceUpdateEnabled && updatedAtFormatted && (
+        <div className="flex items-center gap-2">
+          <Clock className="w-4 h-4 text-foreground-light" />
+          <span className="text-sm text-foreground-light leading-5 tracking-normal">
+            Última atualização: {updatedAtFormatted}
+          </span>
+        </div>
+      )}
+
+      {isServiceUpdateEnabled && ratingTarget && (
+        <ServiceRating target={ratingTarget} />
+      )}
     </>
   )
 }

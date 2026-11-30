@@ -9,7 +9,8 @@ import { applyE2ECookieConsent } from './fixtures/auth'
  * do Salesforce e não pode gravar votos de verdade. A rota do portal é chamada
  * direto só em casos que ela recusa antes de falar com o Salesforce.
  *
- * Lido em runtime pelo servidor; com qualquer flag desligada o spec é pulado.
+ * Lido em runtime pelo servidor; com qualquer flag desligada o spec é pulado (o
+ * cabeçalho também volta ao layout anterior, coberto pelo teste da página).
  */
 const ratingEnabled =
   process.env.FEATURE_SALESFORCE === 'true' &&
@@ -62,10 +63,32 @@ function ratingCard(page: Page) {
   return page.getByRole('region', { name: 'Este conteúdo foi útil?' })
 }
 
+/**
+ * Toast padrão do app (o mesmo do perfil): pill `bg-secondary` do `Toaster` do layout,
+ * com o ícone da variante (success ou error). Devolve a cor de fundo e o ícone.
+ */
+async function toastLook(page: Page, text: string) {
+  const message = page.getByRole('status').filter({ hasText: text })
+  await expect(message).toBeVisible()
+  return message.evaluate(element => {
+    const bar = element.parentElement as HTMLElement
+    const probe = document.createElement('div')
+    probe.className = 'bg-secondary'
+    document.body.append(probe)
+    const secondary = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return {
+      background: getComputedStyle(bar).backgroundColor,
+      secondary,
+      hasIcon: bar.children.length > 1,
+    }
+  })
+}
+
 test.describe('Página de serviço — cabeçalho', () => {
   test.skip(
-    process.env.FEATURE_SALESFORCE !== 'true',
-    'FEATURE_SALESFORCE desligada'
+    !ratingEnabled,
+    'FEATURE_SALESFORCE e FEATURE_AVALIACAO_SERVICO precisam estar ligadas'
   )
 
   test.beforeEach(async ({ context }) => {
@@ -121,6 +144,9 @@ test.describe('Página de serviço — "Este conteúdo foi útil?"', () => {
 
     await expect(like).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByText(THANKS)).toBeVisible()
+    const look = await toastLook(page, THANKS)
+    expect(look.background).toBe(look.secondary)
+    expect(look.hasIcon).toBe(true)
     expect(bodies).toHaveLength(1)
     expect(bodies[0]).toEqual({ vote: 'up', articleId: expect.any(String) })
     expect(bodies[0].articleId).toMatch(ARTICLE_ID)
@@ -188,9 +214,37 @@ test.describe('Página de serviço — "Este conteúdo foi útil?"', () => {
     await like.click()
 
     await expect(page.getByText(ERROR)).toBeVisible()
+    const look = await toastLook(page, ERROR)
+    expect(look.background).toBe(look.secondary)
+    expect(look.hasIcon).toBe(true)
     await expect(page.getByText(THANKS)).toHaveCount(0)
     await expect(like).toHaveAttribute('aria-pressed', 'false')
     expect(bodies).toHaveLength(1)
+  })
+
+  test('botões e pills mostram o cursor de clique', async ({ page }) => {
+    await mockVote(page)
+    await openFirstService(page)
+
+    const card = ratingCard(page)
+    await card.scrollIntoViewIfNeeded()
+    const dislike = card.getByRole('button', { name: 'Não foi útil' })
+    await dislike.click()
+    await card.getByRole('button', { name: 'Informação incorreta' }).click()
+
+    for (const name of [
+      'Sim, foi útil',
+      'Não foi útil',
+      'Informação desatualizada',
+      'Informação incorreta',
+      'Outro motivo',
+      'Enviar avaliação',
+    ]) {
+      await expect(card.getByRole('button', { name })).toHaveCSS(
+        'cursor',
+        'pointer'
+      )
+    }
   })
 
   test('cabe em 360px sem rolagem horizontal', async ({ page }) => {
