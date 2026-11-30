@@ -8,7 +8,10 @@ import {
   DrawerFooter,
   DrawerTitle,
 } from '@/components/ui/drawer'
-import { useChamadosSgrc } from '@/hooks/chamados/use-chamados'
+import {
+  useChamadosSgrc,
+  useTemChamadosSalesforce,
+} from '@/hooks/chamados/use-chamados'
 import { cn } from '@/lib/utils'
 import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
@@ -18,6 +21,7 @@ import {
   ORIGEM_PARAM,
   type Origem,
   mensagemSemChamados,
+  origemPadrao as origemPadraoDoAcessoDireto,
   origemToParam,
 } from '../origem'
 import { RequestsList } from './requests-list'
@@ -33,7 +37,11 @@ interface OrigemChamadosProps {
   filtroInicial?: string
   /** Origem aberta ao entrar (ver `resolveOrigemInicial`). Padrão: SGRC. */
   origemInicial?: Origem
-  /** Origem do botão "Limpar" (padrão do acesso direto). Padrão: SGRC. */
+  /**
+   * Origem do botão "Limpar" (padrão do acesso direto), quando o servidor já a
+   * sabe. Sem ela (origem SGRC pedida, lista do Salesforce por streaming), sai
+   * dos chamados do Salesforce no client: Salesforce se há algum, senão SGRC.
+   */
   origemPadrao?: Origem
 }
 
@@ -52,18 +60,27 @@ function sincronizarOrigemNaUrl(origem: Origem) {
 export function OrigemChamados({
   filtroInicial,
   origemInicial = DEFAULT_ORIGEM,
-  origemPadrao = DEFAULT_ORIGEM,
+  origemPadrao,
 }: OrigemChamadosProps) {
   const [selectedOrigem, setSelectedOrigem] = useState<Origem>(origemInicial)
-  const [draft, setDraft] = useState<Origem>(selectedOrigem)
+  // Escolha no seletor; `null` depois de "Limpar": a origem padrão, resolvida
+  // a cada render (os chamados do Salesforce podem ainda estar chegando).
+  const [escolha, setEscolha] = useState<Origem | null>(selectedOrigem)
   const [open, setOpen] = useState(false)
   const [pagina, setPagina] = useState(1)
   // Cache por página no TanStack Query: voltar a uma página já vista é
   // instantâneo. Na troca, a anterior fica na tela (`isPlaceholderData`).
   const sgrc = useChamadosSgrc(pagina, { enabled: selectedOrigem === 'sgrc' })
+  const temChamadosSalesforce = useTemChamadosSalesforce({
+    enabled: origemPadrao === undefined,
+  })
+  const origemDoLimpar =
+    origemPadrao ??
+    origemPadraoDoAcessoDireto(temChamadosSalesforce.data === true)
+  const draft = escolha ?? origemDoLimpar
 
   function openSheet() {
-    setDraft(selectedOrigem)
+    setEscolha(selectedOrigem)
     setOpen(true)
   }
 
@@ -74,7 +91,7 @@ export function OrigemChamados({
   }
 
   function handleClear() {
-    setDraft(origemPadrao)
+    setEscolha(null)
   }
 
   function renderSgrc() {
@@ -174,7 +191,7 @@ export function OrigemChamados({
               name="periodo-chamados"
               options={OPCOES}
               value={draft}
-              onValueChange={value => setDraft(value as Origem)}
+              onValueChange={value => setEscolha(value as Origem)}
             />
           </div>
           <DrawerFooter className="flex-row gap-2 px-8 pt-6 pb-10 shrink-0">
