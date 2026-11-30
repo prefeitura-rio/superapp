@@ -395,3 +395,116 @@ describe('middleware — menus por módulo absorvidos pelo menu global', () => {
     expect(redirectTarget(response)).toBeNull()
   })
 })
+
+// PREF-768: o Cloud CDN não separa a entrada de cache por cookie. Uma página que manda o
+// visitante sem login para o Keycloak não pode sair com `Cache-Control: public`, senão quem
+// volta do callback já logado recebe o mesmo redirecionamento e fica num loop de login.
+describe('middleware — páginas que exigem login sob rotas públicas (PREF-768)', () => {
+  const validToken = [
+    'eyJhbGciOiJIUzI1NiJ9',
+    btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 })),
+    'assinatura',
+  ].join('.')
+
+  beforeEach(() => {
+    vi.stubEnv('FEATURE_SALESFORCE', 'true')
+    vi.stubEnv(
+      'NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL',
+      'https://auth.example.gov.br/realms/idrio/protocol/openid-connect'
+    )
+    vi.stubEnv('NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID', 'test-client')
+    vi.stubEnv(
+      'NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI',
+      'http://localhost:3000/auth/callback'
+    )
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  const loginRequiredPaths = [
+    '/servicos/trabalho/minhas-candidaturas',
+    '/servicos/trabalho/curriculo',
+    '/servicos/trabalho/abc-123/inscricao',
+    '/servicos/cursos/meus-cursos',
+    '/servicos/cursos/certificados',
+    '/servicos/cursos/confirmar-informacoes/curso-de-python',
+    '/servicos/cursos/curso-de-python/trocar-turma',
+    '/solicitacoes/RIO-123/ouvidoria',
+  ]
+
+  test.each(loginRequiredPaths)(
+    '%s sem login responde 307 para o Keycloak, fora do cache',
+    async path => {
+      const response = await middleware(requestFor(path))
+
+      expect(response?.status).toBe(307)
+      expect(redirectTarget(response)).toContain('auth.example.gov.br')
+      expect(response?.headers.get('Cache-Control')).toBe('private, no-store')
+    }
+  )
+
+  test('preserva caminho e query no state para voltar depois do login', async () => {
+    const response = await middleware(
+      requestFor(
+        '/servicos/cursos/confirmar-informacoes/curso-de-python?classId=42'
+      )
+    )
+
+    const state = new URL(redirectTarget(response) ?? '').searchParams.get(
+      'state'
+    )
+    expect(decodeURIComponent(state ?? '')).toBe(
+      '/servicos/cursos/confirmar-informacoes/curso-de-python?classId=42'
+    )
+  })
+
+  test.each(loginRequiredPaths)(
+    '%s com login segue para a página sem cache público',
+    async path => {
+      const request = requestFor(path)
+      request.cookies.set('access_token', validToken)
+
+      const response = await middleware(request)
+
+      expect(redirectTarget(response)).toBeNull()
+      expect(response?.headers.get('Cache-Control')).toBeNull()
+    }
+  )
+
+  test('token expirado numa página que exige login passa pela renovação', async () => {
+    const request = requestFor('/servicos/cursos/meus-cursos')
+    request.cookies.set('access_token', 'nao-e-jwt')
+
+    const response = await middleware(request)
+
+    expect(redirectTarget(response)).toContain('/sessao-expirada')
+  })
+
+  test.each([
+    '/servicos/trabalho',
+    '/servicos/trabalho/abc-123',
+    '/servicos/cursos',
+    '/servicos/cursos/curso-de-python',
+    '/servicos/cursos/confirmar-informacoes',
+    '/solicitacoes/RIO-123',
+  ])('%s continua pública e com cache público', async path => {
+    const response = await middleware(requestFor(path))
+
+    expect(redirectTarget(response)).toBeNull()
+    expect(response?.headers.get('Cache-Control')).toBe(
+      'public, max-age=120, stale-while-revalidate=300'
+    )
+  })
+
+  test.each(['/solicitacoes', '/servicos/mei/abrir-empresa/proposta'])(
+    '%s é pública, mas a resposta sem login não vai para o cache público',
+    async path => {
+      const response = await middleware(requestFor(path))
+
+      expect(redirectTarget(response)).toBeNull()
+      expect(response?.headers.get('Cache-Control')).toBe('private, no-store')
+    }
+  )
+})
