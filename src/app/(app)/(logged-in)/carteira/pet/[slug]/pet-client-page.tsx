@@ -80,9 +80,6 @@ export function PetClientPage({
                 <span className="mt-2 text-foreground text-sm font-normal">
                   Atendimento
                 </span>
-                <span className="text-gray-300 text-xs font-normal">
-                  clínico
-                </span>
               </div>
             </a>
 

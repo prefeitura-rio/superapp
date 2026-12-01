@@ -29,7 +29,6 @@ export default function WalletEducationLoading() {
                   <Skeleton className="rounded-full w-16 h-16" />
                   <div className="flex flex-col items-center">
                     <Skeleton className="mt-2 h-4 w-16" />
-                    <Skeleton className="mt-1 h-3 w-12" />
                   </div>
                 </div>
               ))}
