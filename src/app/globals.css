@@ -306,6 +306,20 @@ select:-webkit-autofill:focus {
     #e17100 0%,
     #ec003f 170.29%
   );
+
+  /* Sapucaí Acessível (bg-sapucai-*, text-sapucai-*) — cores do handoff do
+     Figma, fixas nos dois temas porque o fundo pastel não inverte */
+  --background-image-sapucai-hero: linear-gradient(
+    135deg,
+    #fbe1ea 0%,
+    #e7e3f7 45%,
+    #c9eee4 100%
+  );
+  --color-sapucai-rosa: #fbe1ea;
+  --color-sapucai-lilas: #e7e3f7;
+  --color-sapucai-verde-agua: #c9eee4;
+  --color-sapucai-titulo: #13335a;
+  --color-sapucai-texto: #09090b;
 }
 
 :root {

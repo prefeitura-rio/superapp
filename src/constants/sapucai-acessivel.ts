@@ -22,6 +22,10 @@ export interface SapucaiAcessivelConteudo {
   frase: string
   /** Rótulo das etapas com `disponivel: false`. */
   rotuloEmBreve: string
+  /** Título da seção das etapas, abaixo do hero da página inicial. */
+  tituloEtapas: string
+  /** Texto de apoio do título das etapas. */
+  apoioEtapas: string
   etapas: readonly SapucaiEtapa[]
 }
 
@@ -29,32 +33,35 @@ export const SAPUCAI_ACESSIVEL: SapucaiAcessivelConteudo = {
   titulo: 'Sapucaí Acessível',
   frase: 'Acessibilidade do início ao fim do Carnaval',
   rotuloEmBreve: 'Em breve',
+  tituloEtapas: 'Sua noite na Sapucaí, passo a passo',
+  apoioEtapas:
+    'Veja o que fazer antes, durante e depois do desfile. Toque em um passo para ver os detalhes.',
   etapas: [
     {
       id: 'antes-de-ir',
       titulo: 'Antes de ir',
-      descricao: 'Planeje sua ida e saiba o que levar',
+      descricao: 'Horários, o que levar e como se planejar',
       href: `${SAPUCAI_ACESSIVEL_BASE_PATH}/antes-de-ir`,
       disponivel: true,
     },
     {
       id: 'como-chegar',
       titulo: 'Como chegar',
-      descricao: 'Transporte acessível até o Sambódromo',
+      descricao: 'Caminhos acessíveis de metrô, ônibus e a pé',
       href: `${SAPUCAI_ACESSIVEL_BASE_PATH}/como-chegar`,
       disponivel: true,
     },
     {
       id: 'na-sapucai',
       titulo: 'Na Sapucaí',
-      descricao: 'Estrutura e atendimento durante os desfiles',
+      descricao: 'Acessibilidade em cada setor',
       href: `${SAPUCAI_ACESSIVEL_BASE_PATH}/na-sapucai`,
       disponivel: false,
     },
     {
       id: 'como-voltar',
       titulo: 'Como voltar',
-      descricao: 'Opções acessíveis para a volta para casa',
+      descricao: 'Metrô, ônibus e carro de aplicativo',
       href: `${SAPUCAI_ACESSIVEL_BASE_PATH}/como-voltar`,
       disponivel: false,
     },
