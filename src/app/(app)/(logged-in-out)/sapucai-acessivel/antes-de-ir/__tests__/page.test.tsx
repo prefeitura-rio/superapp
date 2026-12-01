@@ -95,6 +95,26 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     expect(nav.querySelectorAll('[aria-current]')).toHaveLength(1)
   })
 
+  it('mostra o carrossel dos 6 cards abaixo do título (DEV-894)', () => {
+    renderRoute()
+
+    const titulo = screen.getByRole('heading', { level: 2 })
+    const carrossel = screen.getByRole('region', {
+      name: 'Informações antes de ir',
+    })
+    expect(carrossel).toHaveAttribute('aria-roledescription', 'carrossel')
+    expect(
+      titulo.compareDocumentPosition(carrossel) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(
+      carrossel.querySelectorAll('[aria-roledescription="card"]')
+    ).toHaveLength(6)
+    expect(
+      within(carrossel).getByRole('button', { name: 'Mostrar card 2 de 6' })
+    ).toBeInTheDocument()
+  })
+
   it('a partir de 1200px, chips e título ocupam os 896px, sem o recuo de 16px', () => {
     renderRoute()
 
