@@ -1,9 +1,9 @@
-import { chamadosKeys } from '@/lib/chamados/query-keys'
-import { ServerFeatureFlagsProvider } from '@/providers/server-feature-flags-provider'
-import { makeTestQueryClient } from '@/test/render-with-query'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { chamadosKeys } from '@/lib/chamados/query-keys'
+import { ServerFeatureFlagsProvider } from '@/providers/server-feature-flags-provider'
+import { makeTestQueryClient } from '@/test/render-with-query'
 
 vi.mock('@/constants/url', () => ({
   TICKET_FORM_BASE_URL: 'https://1746.example.org/protocolo',

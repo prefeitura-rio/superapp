@@ -1,5 +1,5 @@
-import { listCadmicroVehicleColors } from '@/lib/cadmicro/catalog-service'
 import { NextResponse } from 'next/server'
+import { listCadmicroVehicleColors } from '@/lib/cadmicro/catalog-service'
 
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'private, no-cache, no-store, must-revalidate',

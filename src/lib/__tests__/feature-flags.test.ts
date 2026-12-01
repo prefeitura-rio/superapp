@@ -1,3 +1,4 @@
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
   isAccessibilityPluginEnabled,
   isHomeBannersV3Enabled,
@@ -7,7 +8,6 @@ import {
   isSgrcHistoricoEnabled,
   isVLibrasEnabled,
 } from '@/lib/feature-flags'
-import { afterEach, describe, expect, test, vi } from 'vitest'
 
 describe('isAccessibilityPluginEnabled', () => {
   afterEach(() => {

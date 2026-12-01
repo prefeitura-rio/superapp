@@ -1,8 +1,8 @@
+import { HttpResponse, http } from 'msw'
+import { describe, expect, test, vi } from 'vitest'
 import { getUserInfoFromToken } from '@/lib/user-info'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { describe, expect, test, vi } from 'vitest'
 import { validateUserPhoneToken } from '../validate-user-phone-token'
 
 const RMI_BASE_URL = TEST_ENV.BASE_API_URL_RMI

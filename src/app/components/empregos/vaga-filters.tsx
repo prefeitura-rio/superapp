@@ -1,5 +1,8 @@
 'use client'
 
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { ChevronDown } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CheckboxList } from '@/components/ui/custom/checkbox-list'
 import { CustomButton } from '@/components/ui/custom/custom-button'
@@ -11,9 +14,6 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer'
 import { cn } from '@/lib/utils'
-import { useInfiniteQuery } from '@tanstack/react-query'
-import { ChevronDown } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { VAGA_FILTERS } from './vaga-filter-config'
 
 export type VagaFilterState = Record<string, string | string[]>

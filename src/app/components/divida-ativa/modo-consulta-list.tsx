@@ -1,9 +1,9 @@
+import Link from 'next/link'
 import {
   MODOS_CONSULTA,
   ORDEM_MODOS_CONSULTA,
 } from '@/app/components/divida-ativa/modos-consulta'
 import { ChevronRightIcon } from '@/assets/icons/chevron-right-icon'
-import Link from 'next/link'
 
 /**
  * Primeiro passo da consulta de parcelamento: o cidadão escolhe **por qual número** vai

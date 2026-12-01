@@ -1,5 +1,9 @@
 'use client'
 
+import { Loader2 } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { ChevronRightIcon } from '@/assets/icons/chevron-right-icon'
@@ -11,10 +15,6 @@ import {
   type FaqSource,
 } from '@/constants/faqs'
 import { FormattedContent, Highlighted } from '@/lib/faq-utils'
-import { Loader2 } from 'lucide-react'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
 
 function useDebounce(value: string, delay = 350) {
   const [debounced, setDebounced] = useState(value)

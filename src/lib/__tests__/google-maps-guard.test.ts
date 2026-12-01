@@ -1,16 +1,16 @@
+import { NextRequest } from 'next/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   allowGoogleMapsRequest,
   guardGoogleMapsRequest,
 } from '@/lib/google-maps-guard'
 import {
-  KEYCLOAK_TEST_BASE,
   createRealmKey,
   jwksResponse,
+  KEYCLOAK_TEST_BASE,
   signAccessToken,
   unsignedAccessToken,
 } from '@/test/keycloak-token-fixture'
-import { NextRequest } from 'next/server'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const realmKey = createRealmKey('kid-realm')
 

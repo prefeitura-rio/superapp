@@ -1,7 +1,7 @@
 'use client'
 
-import { useViewportWidth } from '@/hooks/useViewport'
 import type { ReactNode } from 'react'
+import { useViewportWidth } from '@/hooks/useViewport'
 
 interface ResponsiveWrapperProps {
   mobileComponent: ReactNode

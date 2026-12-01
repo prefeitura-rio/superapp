@@ -5,14 +5,14 @@
  * API para busca textual e vetorial usando Typesense e embeddings gerados via Google Gemini
  * OpenAPI spec version: 1.0
  */
+
+import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 import type {
   GetApiV1Categories400,
   GetApiV1Categories500,
   GetApiV1CategoriesParams,
   ModelsCategoryResponse,
 } from '.././models'
-
-import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 
 /**
  * Endpoint híbrido que retorna lista de categorias ordenadas por popularidade, quantidade de serviços ou ordem alfabética. Permite também filtrar serviços de uma categoria específica em uma única chamada. Scores de popularidade são baseados em dados hardcoded (futura integração com Google Analytics).

@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { ConfirmarImovel } from '@/app/components/divida-ativa/confirmar-imovel'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { CustomButton } from '@/components/ui/custom/custom-button'
@@ -7,8 +9,6 @@ import {
   somenteDigitos,
 } from '@/lib/divida-ativa-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import Link from 'next/link'
-import { redirect } from 'next/navigation'
 
 /**
  * Segundo passo do cadastro: consulta a inscrição no sistema fiscal e mostra o que veio para

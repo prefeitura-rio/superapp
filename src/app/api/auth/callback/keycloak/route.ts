@@ -1,4 +1,6 @@
 // src/app/api/auth/callback/keycloak/route.ts
+
+import { type NextRequest, NextResponse } from 'next/server'
 import { REDIRECT_WHEN_NOT_AUTHENTICATED_ROUTE } from '@/constants/url'
 import {
   LOGIN_MARKER_COOKIE,
@@ -20,7 +22,6 @@ import {
   LOGIN_LOOP_WINDOW_SECONDS,
   nextLoginLoopCount,
 } from '@/lib/login-loop-guard'
-import { type NextRequest, NextResponse } from 'next/server'
 
 export async function GET(req: NextRequest) {
   try {

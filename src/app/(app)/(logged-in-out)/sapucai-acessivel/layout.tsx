@@ -1,7 +1,7 @@
-import HeaderWrapperClient from '@/app/components/header-wrapper-client'
-import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import HeaderWrapperClient from '@/app/components/header-wrapper-client'
+import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
 
 export const metadata: Metadata = {
   title: SAPUCAI_ACESSIVEL.titulo,

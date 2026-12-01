@@ -1,8 +1,8 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import petsEmptyImage from '@/assets/dog-pet.svg'
 import { CustomButton } from '@/components/ui/custom/custom-button'
-import Image from 'next/image'
-import Link from 'next/link'
 
 export function PetNotFound() {
   return (

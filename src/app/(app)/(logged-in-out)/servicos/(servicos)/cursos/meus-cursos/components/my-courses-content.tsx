@@ -1,8 +1,8 @@
 'use client'
 
+import { useMemo } from 'react'
 import { MyCoursesCard } from '@/app/components/courses/my-course-card'
 import { useUserEnrollments } from '@/hooks/courses/use-user-enrollments'
-import { useMemo } from 'react'
 
 export function MyCoursesContent() {
   const { data: enrollmentsData, isLoading } = useUserEnrollments()

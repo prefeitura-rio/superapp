@@ -1,10 +1,10 @@
 'use client'
 
+import Link from 'next/link'
+import { useState } from 'react'
 import { ExternalLinkDrawer } from '@/app/components/drawer-contents/external-link-drawer'
 import { ChevronRightIcon } from '@/assets/icons/chevron-right-icon'
 import { DIVIDA_ATIVA_EXTERNAL_LINKS } from '@/constants/divida-ativa-links'
-import Link from 'next/link'
-import { useState } from 'react'
 
 /**
  * Um serviço da landing. Ou é reconstruído aqui (`href`) ou continua no portal legado

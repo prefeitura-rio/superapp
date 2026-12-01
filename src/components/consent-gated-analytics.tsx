@@ -1,5 +1,7 @@
 'use client'
 
+import { GoogleAnalytics } from '@next/third-parties/google'
+import { useEffect, useState } from 'react'
 import { LoginEventTracker } from '@/app/components/login-event-tracker'
 import { useCookieConsent } from '@/hooks/use-cookie-consent'
 import {
@@ -7,8 +9,6 @@ import {
   getCookieConsent,
 } from '@/lib/cookie-consent/browser'
 import { pushConsentModeDefault } from '@/lib/cookie-consent/consent-mode'
-import { GoogleAnalytics } from '@next/third-parties/google'
-import { useEffect, useState } from 'react'
 
 interface ConsentGatedAnalyticsProps {
   gaId?: string

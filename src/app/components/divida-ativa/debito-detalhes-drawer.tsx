@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import {
   formatarInscricaoImobiliaria,
@@ -7,7 +8,6 @@ import {
   rotuloNatureza,
 } from '@/lib/divida-ativa-utils'
 import type { DebitoDividaAtiva } from '@/types/divida-ativa'
-import Link from 'next/link'
 
 /**
  * Uma linha do drawer: rótulo em cima, valor embaixo, como no Figma.

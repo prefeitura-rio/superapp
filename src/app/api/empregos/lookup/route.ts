@@ -1,10 +1,10 @@
+import { NextResponse } from 'next/server'
 import { getApiV1EmpregabilidadeModelosTrabalho } from '@/http-courses/empregabilidade-modelos-trabalho/empregabilidade-modelos-trabalho'
 import { getApiV1EmpregabilidadeRegimesContratacao } from '@/http-courses/empregabilidade-regimes-contratacao/empregabilidade-regimes-contratacao'
 import type {
   EmpregabilidadeModeloTrabalho,
   EmpregabilidadeRegimeContratacao,
 } from '@/http-courses/models'
-import { NextResponse } from 'next/server'
 
 interface ListResponse<T> {
   data: T[]

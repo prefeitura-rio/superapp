@@ -1,13 +1,13 @@
+import { NextRequest } from 'next/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  KEYCLOAK_TEST_BASE,
-  KEYCLOAK_TEST_JWKS_URL,
   createRealmKey,
   jwksResponse,
+  KEYCLOAK_TEST_BASE,
+  KEYCLOAK_TEST_JWKS_URL,
   signAccessToken,
   unsignedAccessToken,
 } from '@/test/keycloak-token-fixture'
-import { NextRequest } from 'next/server'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET } from '../route'
 
 const realmKey = createRealmKey('kid-realm')

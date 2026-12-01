@@ -1,5 +1,7 @@
 'use client'
 
+import type { FieldErrors, Path, UseFormReturn } from 'react-hook-form'
+import { useWatch } from 'react-hook-form'
 import { ActionDiv } from '@/app/components/action-div'
 import { ChevronDownIcon } from '@/assets/icons/chevron-down-icon'
 import { SquarePenIcon } from '@/assets/icons/square-pen-icon'
@@ -11,18 +13,16 @@ import {
 } from '@/hooks/cadmicro/use-cadmicro-catalog'
 import { useCadmicroQueryErrorToast } from '@/hooks/cadmicro/use-cadmicro-query-error-toast'
 import {
+  isOtherBrand,
+  isOtherModel,
   OTHER_BRAND_ID,
   OTHER_MODEL_ID,
   VEHICLE_TYPE_LABELS,
   VEHICLE_TYPE_OPTIONS,
   type VehicleType,
-  isOtherBrand,
-  isOtherModel,
 } from '@/lib/cadmicro/catalog-constants'
 import { formatCpf } from '@/lib/format-cpf'
 import { cn, formatTitleCase } from '@/lib/utils'
-import type { FieldErrors, Path, UseFormReturn } from 'react-hook-form'
-import { useWatch } from 'react-hook-form'
 import { SelectOptionDrawerContent } from '../drawers/select-option-drawer-content'
 
 export interface VehicleInfoFormValues {

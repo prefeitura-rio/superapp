@@ -1,11 +1,11 @@
 'use client'
 
-import { Badge } from '@/components/ui/badge'
-import { JobDrawer } from '@/components/ui/custom/job-drawer'
 import { BookmarkIcon } from 'lucide-react'
 import type { StaticImageData } from 'next/image'
 import Image from 'next/image'
 import { useState } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { JobDrawer } from '@/components/ui/custom/job-drawer'
 
 interface JobCardProps {
   id: number

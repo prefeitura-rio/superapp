@@ -22,12 +22,11 @@ export default function WalletCaretakerLoading() {
           </div>
           <div className="overflow-x-auto no-scrollbar">
             <div className="flex flex-row pl-5 gap-5 justify-start mt-8 min-w-max">
-              {[1, 2].map(i => (
+              {[1, 2, 3].map(i => (
                 <div key={i} className="flex flex-col items-center">
                   <Skeleton className="rounded-full w-16 h-16" />
                   <div className="flex flex-col items-center">
                     <Skeleton className="mt-2 h-4 w-16" />
-                    <Skeleton className="mt-1 h-3 w-14" />
                   </div>
                 </div>
               ))}

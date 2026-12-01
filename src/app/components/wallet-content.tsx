@@ -1,12 +1,16 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { useCallback, useState } from 'react'
 import { PendingInviteAccordion } from '@/app/components/cadmicro/pending-invite-accordion'
-import { WalletCardsWrapper } from '@/app/components/wallet-cards-wrapper'
 import { PetCard } from '@/app/components/wallet-cards/pet-wallet'
 import {
   VehicleCard,
   VehicleCardsLoadingSkeleton,
 } from '@/app/components/wallet-cards/vehicle-card'
+import { WalletCardsWrapper } from '@/app/components/wallet-cards-wrapper'
 import { WalletTabs } from '@/app/components/wallet-tabs'
 import cadmicroEmptyImage from '@/assets/cadmicro-empty-vehicle.svg'
 import petsEmptyImage from '@/assets/dog-pet.svg'
@@ -22,10 +26,6 @@ import type {
 import { isFeatureEnabled } from '@/lib/feature-flags'
 import type { HealthUnitInfo, HealthUnitRisk } from '@/lib/health-unit'
 import { cn } from '@/lib/utils'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
-import { useCallback, useState } from 'react'
 
 interface WalletContentProps {
   pets: ModelsPet[]

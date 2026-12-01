@@ -1,8 +1,8 @@
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { applyCategoriaRules } from '@/lib/content-rules'
 import { convertUrlsToLinks, ensureUrlProtocol } from '@/lib/url-utils'
 import type { Service1746 } from '@/types/1746'
-import Link from 'next/link'
 
 interface Service1746Props {
   serviceData: Service1746

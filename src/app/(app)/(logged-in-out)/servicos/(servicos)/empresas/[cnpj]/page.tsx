@@ -1,10 +1,10 @@
+import { notFound } from 'next/navigation'
 import { processVagas } from '@/app/components/empregos/vagas-utils'
 import { EmpresaDetailContent } from '@/app/components/empresas/empresa-detail-content'
 import { getApiV1EmpregabilidadeEmpresasCnpj } from '@/http-courses/empregabilidade-empresas/empregabilidade-empresas'
 import { getApiPublicEmpregabilidadeVagas } from '@/http-courses/empregabilidade-vagas-public/empregabilidade-vagas-public'
 import type { EmpregabilidadeVaga } from '@/http-courses/models'
 import { mapEmpregabilidadeEmpresaToDetail } from '@/lib/empresa-utils'
-import { notFound } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
 

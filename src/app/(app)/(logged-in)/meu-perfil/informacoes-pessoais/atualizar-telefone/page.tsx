@@ -1,4 +1,9 @@
 'use client'
+import type { CountryCode } from 'libphonenumber-js/max'
+import Image from 'next/image'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useState, useTransition } from 'react'
+import toast from 'react-hot-toast'
 import { updateUserPhone } from '@/actions/update-user-phone'
 import PhoneInputForm from '@/app/components/phone-input-form'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
@@ -12,11 +17,6 @@ import {
 } from '@/components/ui/drawer'
 import type { ModelsSelfDeclaredPhoneInput } from '@/http/models/modelsSelfDeclaredPhoneInput'
 import { isValidPhone, parsePhoneNumberForApi } from '@/lib/phone-utils'
-import type { CountryCode } from 'libphonenumber-js/max'
-import Image from 'next/image'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useState, useTransition } from 'react'
-import toast from 'react-hot-toast'
 
 export default function PhoneNumberForm() {
   const [phone, setPhone] = useState('')

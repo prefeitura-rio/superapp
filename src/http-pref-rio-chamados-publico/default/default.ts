@@ -5,14 +5,14 @@
  * API de integração para consulta pública e básica de chamados via protocolo, sem autenticação de cidadão logado. Utiliza Integration User (Client Credentials) para comunicação com o Salesforce.
  * OpenAPI spec version: 1.0.0
  */
+
+import { customFetchPrefRioChamadosPublico } from '../../../custom-fetch-pref-rio-chamados-publico'
 import type {
   ChamadoPublicoDTO,
   ErrorResponse,
   InternalErrorResponse,
   UnauthorizedErrorResponse,
 } from '../models'
-
-import { customFetchPrefRioChamadosPublico } from '../../../custom-fetch-pref-rio-chamados-publico'
 
 export type getChamadoPublicoResponse200 = {
   data: ChamadoPublicoDTO

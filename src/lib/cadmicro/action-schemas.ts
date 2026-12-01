@@ -1,5 +1,5 @@
-import { isGcsObjectUrl } from '@/lib/cadmicro/file-types'
 import { z } from 'zod'
+import { isGcsObjectUrl } from '@/lib/cadmicro/file-types'
 
 const vehicleTypeSchema = z.enum([
   'bicicleta_eletrica',

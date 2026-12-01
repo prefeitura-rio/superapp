@@ -1,7 +1,10 @@
 'use client'
 
+import confetti from 'canvas-confetti'
+import { Bookmark } from 'lucide-react'
+import Image from 'next/image'
 import type React from 'react'
-
+import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,10 +15,6 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@/components/ui/drawer'
-import confetti from 'canvas-confetti'
-import { Bookmark } from 'lucide-react'
-import Image from 'next/image'
-import { useState } from 'react'
 
 interface Course {
   id: string

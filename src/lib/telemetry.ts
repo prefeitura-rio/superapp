@@ -1,4 +1,4 @@
-import { type Span, SpanStatusCode, context, trace } from '@opentelemetry/api'
+import { context, type Span, SpanStatusCode, trace } from '@opentelemetry/api'
 
 /**
  * Get the tracer instance for the application

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { renderWithQuery } from '@/test/render-with-query'
 import { screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithQuery } from '@/test/render-with-query'
 import RequestDetailPage from '../page'
 
 /**

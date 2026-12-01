@@ -1,10 +1,10 @@
 'use server'
 
+import { revalidatePath, updateTag } from 'next/cache'
 import { putCitizenCpfBirthDate } from '@/http/citizen/citizen'
 import type { HandlersErrorResponse } from '@/http/models'
 import type { ModelsSelfDeclaredBirthDateInput } from '@/http/models/modelsSelfDeclaredBirthDateInput'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidatePath, updateTag } from 'next/cache'
 
 export async function updateUserBirthDate(birthDate: string) {
   const userInfo = await getUserInfoFromToken()

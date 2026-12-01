@@ -11,12 +11,12 @@ import type {
   MeiOpportunity,
   MeiOpportunityDetailData,
 } from '@/app/components/mei'
+import type { ModelsLegalEntity } from '@/http/models'
 import type {
   ModelsOportunidadeMEI,
   ModelsPropostaMEI,
   ModelsPropostaMEIStatusCidadao,
 } from '@/http-courses/models'
-import type { ModelsLegalEntity } from '@/http/models'
 
 /**
  * Mapeia forma de pagamento da API para texto legível

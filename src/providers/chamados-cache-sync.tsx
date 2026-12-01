@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import { TICKET_FORM_BASE_URL } from '@/constants/url'
 import { useInvalidateChamados } from '@/hooks/chamados/use-invalidate-chamados'
 import {
@@ -7,7 +8,6 @@ import {
   markFormularioAberto,
 } from '@/lib/chamados/formulario-marker'
 import { useServerFeatureFlags } from '@/providers/server-feature-flags-provider'
-import { useEffect } from 'react'
 
 function originDe(url: string | undefined): string | null {
   if (!url) return null

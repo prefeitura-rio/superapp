@@ -1,14 +1,13 @@
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
+import { EducationCard } from '@/app/components/wallet-cards/education-card'
+import { MapPinIcon, PhoneIcon, WhatsappIcon } from '@/assets/icons'
+import { getDalCitizenCpfWallet } from '@/lib/dal'
 import {
   formatEducationOperatingHours,
   getOperatingStatus,
 } from '@/lib/operating-status'
 import { getUserInfoFromToken } from '@/lib/user-info'
-
-import { EducationCard } from '@/app/components/wallet-cards/education-card'
-import { MapPinIcon, PhoneIcon, WhatsappIcon } from '@/assets/icons'
-import { getDalCitizenCpfWallet } from '@/lib/dal'
 
 export default async function EducationCardDetail() {
   const userAuthInfo = await getUserInfoFromToken()
@@ -90,9 +89,6 @@ export default async function EducationCardDetail() {
                 <span className="mt-2 text-foreground text-sm font-normal">
                   Telefone
                 </span>
-                <span className=" text-gray-300 text-xs font-normal">
-                  unidade
-                </span>
               </div>
             </a>
             <a
@@ -109,9 +105,6 @@ export default async function EducationCardDetail() {
               <div className="flex flex-col items-center">
                 <span className="mt-2 text-foreground text-sm font-normal">
                   Whatsapp
-                </span>
-                <span className="text-gray-300 text-xs font-normal">
-                  escola
                 </span>
               </div>
             </a>

@@ -1,11 +1,11 @@
 'use client'
 
+import Link from 'next/link'
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { ThemeAwareVideo } from '@/components/ui/custom/theme-aware-video'
 import { VIDEO_SOURCES } from '@/constants/videos-sources'
 import { useViewportHeight } from '@/hooks/useViewport'
-import Link from 'next/link'
 
 export function CourseUnavailablePage() {
   const { isBelowBreakpoint } = useViewportHeight(648)

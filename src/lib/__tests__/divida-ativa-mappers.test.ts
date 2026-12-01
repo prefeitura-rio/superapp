@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest'
 import {
   mapApiToDebito,
   mapApiToGuiaParcelada,
@@ -9,7 +10,6 @@ import {
   parseDataApi,
   parseValorMonetario,
 } from '@/lib/divida-ativa-mappers'
-import { describe, expect, test } from 'vitest'
 
 describe('parseValorMonetario', () => {
   test('mantém um número devolvido pela API', () => {

@@ -1,16 +1,16 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import {
+  allCoursesQueryKey,
   COURSES_LIST_STALE_MS,
   COURSES_PAGE_SIZE,
   type CoursesPageResult,
-  allCoursesQueryKey,
   fetchCoursesPage,
 } from '@/lib/courses-list-query'
-import { useQuery } from '@tanstack/react-query'
 
 export type { CoursesPageResult }
-export { COURSES_LIST_STALE_MS, COURSES_PAGE_SIZE, allCoursesQueryKey }
+export { allCoursesQueryKey, COURSES_LIST_STALE_MS, COURSES_PAGE_SIZE }
 
 interface UseAllCoursesPageOptions {
   /** SSR snapshot for page 1 — shared by "Mais recentes" and "Todos os cursos" */

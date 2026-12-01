@@ -1,5 +1,5 @@
-import type { EmpregabilidadeVaga } from '@/http-courses/models'
 import { useQuery } from '@tanstack/react-query'
+import type { EmpregabilidadeVaga } from '@/http-courses/models'
 import type { VagaFilterState } from './vaga-filters'
 import { transformVagaToCardData } from './vagas-utils'
 

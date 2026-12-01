@@ -5,6 +5,8 @@
  * Discovery layer unificada da Prefeitura do Rio de Janeiro. Indexa serviços públicos, cursos, vagas e oportunidades MEI com busca full-text e recomendação personalizada por perfil de cidadão.
  * OpenAPI spec version: 1.0
  */
+
+import { customFetchAppCatalogo } from '../../../custom-fetch-app-catalogo'
 import type {
   GetApiPublicOrgUnits500,
   GetApiPublicOrgUnits503,
@@ -39,8 +41,6 @@ import type {
   V1CartaSubthemesPagedJSON,
   V1CartaThemesPagedJSON,
 } from '../models'
-
-import { customFetchAppCatalogo } from '../../../custom-fetch-app-catalogo'
 
 export type getApiPublicOrgUnitsResponse200 = {
   data: V1CartaOrgUnitsPagedJSON

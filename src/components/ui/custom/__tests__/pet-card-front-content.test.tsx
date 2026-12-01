@@ -1,16 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 
-import { PetCardFrontContent, isValidImageSrc } from '../pet-card-front-content'
+import { isValidImageSrc, PetCardFrontContent } from '../pet-card-front-content'
 
 vi.mock('next/image', () => ({
-  default: ({
-    src,
-    alt,
-  }: {
-    src: string
-    alt: string
-  }) => <img src={src} alt={alt} />,
+  default: ({ src, alt }: { src: string; alt: string }) => (
+    <img src={src} alt={alt} />
+  ),
 }))
 
 const FALLBACK_CANINE =

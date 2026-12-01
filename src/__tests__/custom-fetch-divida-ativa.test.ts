@@ -1,7 +1,7 @@
+import { HttpResponse, http } from 'msw'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, test, vi } from 'vitest'
 import { customFetchDividaAtiva } from '../../custom-fetch-divida-ativa'
 
 const DIVIDA_ATIVA = TEST_ENV.BASE_API_URL_DIVIDA_ATIVA

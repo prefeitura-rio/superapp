@@ -1,15 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {
-  CARTA_PDF_FOOTER_TEXT,
-  LEI_13460_PARAGRAPHS,
-} from '@/constants/carta-de-servicos'
-import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
-import {
-  type CartaOrgUnit,
-  formatOrgUnitLabel,
-} from '@/lib/carta-servicos/org-units'
-import {
   Document,
   Image,
   Link,
@@ -20,6 +11,15 @@ import {
   View,
 } from '@react-pdf/renderer'
 import type { ReactNode } from 'react'
+import {
+  CARTA_PDF_FOOTER_TEXT,
+  LEI_13460_PARAGRAPHS,
+} from '@/constants/carta-de-servicos'
+import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
+import {
+  type CartaOrgUnit,
+  formatOrgUnitLabel,
+} from '@/lib/carta-servicos/org-units'
 import {
   displayUrl,
   formatServiceDates,
@@ -132,7 +132,10 @@ function Block({ label, children }: { label: string; children: ReactNode }) {
 function PlainOrHtml({
   html,
   fallback = '—',
-}: { html?: string | null; fallback?: string }) {
+}: {
+  html?: string | null
+  fallback?: string
+}) {
   const nodes = htmlToPdf(html)
   if (nodes.length === 0) return <Text style={s.muted}>{fallback}</Text>
   return <>{nodes}</>

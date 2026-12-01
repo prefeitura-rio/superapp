@@ -1,10 +1,10 @@
-import { isPreviewCartaServicosEnabled } from '@/constants/venvs'
 import { SpanStatusCode, trace } from '@opentelemetry/api'
 import {
   type MiddlewareConfig,
   type NextRequest,
   NextResponse,
 } from 'next/server'
+import { isPreviewCartaServicosEnabled } from '@/constants/venvs'
 import { buildAuthUrl } from './constants/url'
 import { applySecurityHeaders, handleExpiredToken, isJwtExpired } from './lib'
 import { get1746LogoutOrigin } from './lib/1746-logout'

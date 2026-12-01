@@ -1,18 +1,22 @@
 'use client'
 
-import googleIcon from '@/assets/google.svg'
-import { JobDrawer } from '@/components/ui/custom/job-drawer'
-import type { Job } from '@/types/job'
 import { BookmarkIcon } from 'lucide-react'
 import Image from 'next/image'
 import { useState } from 'react'
+import googleIcon from '@/assets/google.svg'
+import { JobDrawer } from '@/components/ui/custom/job-drawer'
+import type { Job } from '@/types/job'
 import { getJobCardColor, providerIcons } from './utils'
 
 export default function JobCardSearchPage({
   job,
   subscribed = false,
   favorite = false,
-}: { job: Job; subscribed?: boolean; favorite?: boolean }) {
+}: {
+  job: Job
+  subscribed?: boolean
+  favorite?: boolean
+}) {
   const color = getJobCardColor(job.type)
   const icon = providerIcons[job.provider] || googleIcon
   const [isSaved, setIsSaved] = useState(favorite)

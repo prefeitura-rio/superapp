@@ -1,7 +1,7 @@
-import { saveSearchToHistory as saveSearchToHistoryHelper } from '@/helpers/search-helpers'
-import type { ModelsSearchItem } from '@/http-app-catalogo/models'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { saveSearchToHistory as saveSearchToHistoryHelper } from '@/helpers/search-helpers'
+import type { ModelsSearchItem } from '@/http-app-catalogo/models'
 
 export type CatalogSearchContext = 'servicos' | 'empregos' | 'cursos' | 'mei'
 

@@ -1,9 +1,9 @@
 import {
+  isOtherBrand,
+  isOtherModel,
   OTHER_BRAND_ID,
   OTHER_MODEL_ID,
   type VehicleType,
-  isOtherBrand,
-  isOtherModel,
 } from '@/lib/cadmicro/catalog-constants'
 import type { VehicleDetail } from '@/lib/cadmicro/types'
 import {
@@ -11,8 +11,8 @@ import {
   vehicleFormSchema,
 } from '../../adicionar-veiculo/schema'
 
-export { vehicleFormSchema as vehicleEditFormSchema }
 export type { VehicleFormData as VehicleEditFormData }
+export { vehicleFormSchema as vehicleEditFormSchema }
 
 export function toEditFormDefaults(vehicle: VehicleDetail): VehicleFormData {
   const hasInvoice = Boolean(vehicle.invoiceDocument.url?.trim())

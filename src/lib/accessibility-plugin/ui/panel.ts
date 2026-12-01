@@ -1,8 +1,8 @@
 import type { A11yState } from '../state'
 import {
-  TTS_PAUSE_ATTR,
   renderTTSPauseButton,
   syncTTSPauseButtons,
+  TTS_PAUSE_ATTR,
 } from './tts-controls'
 
 export const PANEL_ID = 'a11y-panel'

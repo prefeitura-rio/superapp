@@ -1,10 +1,10 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
+import { Suspense } from 'react'
 import { WalletContent } from '@/app/components/wallet-content'
 import { WalletContentLoadingSkeleton } from '@/app/components/wallet-page-loading-skeleton'
 import type { WalletApiResponse } from '@/lib/wallet-api-types'
-import { useQuery } from '@tanstack/react-query'
-import { Suspense } from 'react'
 
 async function fetchWalletData(): Promise<WalletApiResponse> {
   const res = await fetch('/api/user/wallet', { cache: 'no-store' })

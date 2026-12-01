@@ -1,8 +1,8 @@
 'use client'
 
+import { useId, useState } from 'react'
 import { LEI_13460_PARAGRAPHS } from '@/constants/carta-de-servicos'
 import { cn } from '@/lib/utils'
-import { useId, useState } from 'react'
 
 /**
  * Texto da Lei 13.460. Recolhido mostra o 1º parágrafo inteiro e o começo do 2º

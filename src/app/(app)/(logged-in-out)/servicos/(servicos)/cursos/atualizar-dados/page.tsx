@@ -8,10 +8,10 @@ import {
   normalizeEmailData,
 } from '@/helpers/email-data-helpers'
 import {
-  type PhoneData,
   getPhoneValue,
   hasValidPhone,
   normalizePhoneData,
+  type PhoneData,
 } from '@/helpers/phone-data-helpers'
 import type {
   ModelsEmailPrincipal,

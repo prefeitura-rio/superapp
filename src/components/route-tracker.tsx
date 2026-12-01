@@ -1,8 +1,8 @@
 'use client'
 
-import { trackRoute } from '@/lib/utils'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect } from 'react'
+import { trackRoute } from '@/lib/utils'
 
 /**
  * Global route tracker component that tracks navigation history

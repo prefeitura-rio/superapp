@@ -1,11 +1,11 @@
 'use client'
 
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   contarParaAcompanhar,
   selecionarItensSalesforce,
   selecionarPaginaSgrc,
 } from '@/lib/chamados/mappers'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   chamadoDetalheQueryOptions,
   chamadosSalesforceQueryOptions,

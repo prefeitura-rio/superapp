@@ -1,7 +1,8 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { POST } from '@/app/api/preview/servicos/route'
 import {
-  PREVIEW_MAX_BODY_BYTES,
   isPreviewDataMessage,
+  PREVIEW_MAX_BODY_BYTES,
   parseSalesforcePreviewOrigins,
   readPreviewDataMessage,
   readPreviewNonce,
@@ -11,7 +12,6 @@ import {
   cartaServiceDetailSchema,
   prepareServicePreview,
 } from '@/lib/carta-servicos/preview-service'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import previewFixture from './fixtures/preview-service.json'
 
 const NONCE = '123e4567-e89b-12d3-a456-426614174000'

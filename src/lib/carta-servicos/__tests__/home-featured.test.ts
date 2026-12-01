@@ -1,7 +1,8 @@
 // @vitest-environment node
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { iptuIcon, multasIcon } from '@/constants/bucket'
 import type { ModelsCartaHomeFeatured } from '@/http-app-catalogo/models/modelsCartaHomeFeatured'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mapHomeFeatured } from '../home-featured'
 
 const getApiPublicThemes = vi.fn()

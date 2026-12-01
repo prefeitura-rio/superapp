@@ -1,7 +1,7 @@
-import { sendGAEvent } from '@/lib/analytics/send-ga-event'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { sendGAEvent } from '@/lib/analytics/send-ga-event'
 import { HomeBannerCarousel } from '../home-banner-carousel'
 import { HOME_BANNER_AUTOPLAY_MS } from '../home-banners'
 

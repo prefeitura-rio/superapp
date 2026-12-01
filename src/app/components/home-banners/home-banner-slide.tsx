@@ -1,6 +1,6 @@
-import { cn } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
+import { cn } from '@/lib/utils'
 import type { HomeBanner, HomeBannerShape } from './home-banners'
 
 /** Rotação das três formas decorativas, por tipo de banner. */

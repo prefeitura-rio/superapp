@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import {
   getApiPublicServicesSlug,
   getApiPublicSubthemesSlugServices,
@@ -24,7 +25,6 @@ import type {
   PrefRioServiceWithFlags,
 } from '@/lib/carta-servicos/types'
 import type { Category } from '@/lib/categories'
-import type { ReactNode } from 'react'
 
 const CACHE_10MIN = {
   next: { revalidate: 600 },

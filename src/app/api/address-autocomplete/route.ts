@@ -1,7 +1,7 @@
+import { type NextRequest, NextResponse } from 'next/server'
 import { guardGoogleMapsRequest } from '@/lib/google-maps-guard'
 import { addSpanEvent, withSpan } from '@/lib/telemetry'
 import type { GoogleAddressSuggestion } from '@/types/address'
-import { type NextRequest, NextResponse } from 'next/server'
 
 interface GoogleMapsPrediction {
   description: string

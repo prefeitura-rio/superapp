@@ -1,6 +1,6 @@
+import { forwardRef } from 'react'
 import { ThemeAwareVideo } from '@/components/ui/custom/theme-aware-video'
 import type { VideoSourceProps } from '@/constants/videos-sources'
-import { forwardRef } from 'react'
 import 'swiper/css'
 import 'swiper/css/pagination'
 import { Pagination } from 'swiper/modules'

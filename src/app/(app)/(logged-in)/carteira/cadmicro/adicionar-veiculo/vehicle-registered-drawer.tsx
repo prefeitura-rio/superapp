@@ -1,5 +1,9 @@
 'use client'
 
+import confetti from 'canvas-confetti'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import vehicleSuccessImage from '@/assets/cadmicro-vehicle-success.svg'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import {
@@ -8,10 +12,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer'
-import confetti from 'canvas-confetti'
-import Image from 'next/image'
-import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
 
 interface VehicleRegisteredDrawerProps {
   open: boolean

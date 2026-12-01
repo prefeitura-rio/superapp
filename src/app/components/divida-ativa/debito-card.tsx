@@ -1,11 +1,11 @@
 'use client'
 
+import { FileTextIcon } from 'lucide-react'
+import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatarValorBRL, rotuloNatureza } from '@/lib/divida-ativa-utils'
 import type { DebitoDividaAtiva } from '@/types/divida-ativa'
-import { FileTextIcon } from 'lucide-react'
-import { useState } from 'react'
 import { DebitoDetalhesDrawer } from './debito-detalhes-drawer'
 
 /**

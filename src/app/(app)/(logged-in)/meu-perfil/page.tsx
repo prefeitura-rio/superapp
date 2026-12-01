@@ -1,17 +1,15 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-
+import Link from 'next/link'
+import { Breadcrumb } from '@/app/components/breadcrumb'
 import InstallPWAButtonClient from '@/app/components/install-pwa-button-client'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { EditIcon, UserIcon } from '@/assets/icons'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { MenuItem } from '@/components/ui/custom/menu-item'
 import { USER_PROFILE_MENU_ITEMS } from '@/constants/user-profile-menu-items'
 import { getDalCitizenCpf, getDalCitizenCpfAvatar } from '@/lib/dal'
 import { formatCpf } from '@/lib/format-cpf'
 import { getUserInfoFromToken } from '@/lib/user-info'
 import { getDisplayName } from '@/lib/utils'
-import Link from 'next/link'
-
-import { Breadcrumb } from '@/app/components/breadcrumb'
 
 // Revalidate this page when needed
 export const revalidate = 0

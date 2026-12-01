@@ -1,9 +1,9 @@
 'use client'
 
+import Link from 'next/link'
 import { PetCardBackContent } from '@/components/ui/custom/pet-card-back-content'
 import { PetCardFrontContent } from '@/components/ui/custom/pet-card-front-content'
 import type { ModelsPet } from '@/http/models'
-import Link from 'next/link'
 import { CardWrapper } from '../card-wrapper'
 import { PetCardBase } from '../pet-card-base'
 

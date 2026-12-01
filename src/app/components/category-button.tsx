@@ -1,8 +1,8 @@
 'use client'
 
+import type React from 'react'
 import { sendGAEvent } from '@/lib/analytics/send-ga-event'
 import { getCategoryDisplayName } from '@/lib/category-display-name'
-import type React from 'react'
 
 interface Category {
   categorySlug: string

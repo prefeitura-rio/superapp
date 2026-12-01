@@ -1,9 +1,9 @@
 'use client'
 
+import { forwardRef, useEffect, useState } from 'react'
 import { CalendarIcon } from '@/assets/icons'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
-import { forwardRef, useEffect, useState } from 'react'
 
 interface DateInputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {

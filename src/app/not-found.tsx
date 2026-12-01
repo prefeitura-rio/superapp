@@ -1,12 +1,12 @@
 'use client'
 
+import Link from 'next/link'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { ThemeAwareVideo } from '@/components/ui/custom/theme-aware-video'
 import { VIDEO_SOURCES } from '@/constants/videos-sources'
 import { useViewportHeight } from '@/hooks/useViewport'
 import { ReactQueryProvider } from '@/providers/query-client-provider'
-import Link from 'next/link'
 
 export default function NotFound() {
   const { isBelowBreakpoint } = useViewportHeight(648)

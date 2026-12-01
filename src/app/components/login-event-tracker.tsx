@@ -1,9 +1,9 @@
 'use client'
 
-import { trackUserLogin } from '@/lib/analytics'
-import { LOGIN_MARKER_COOKIE } from '@/lib/analytics/login-marker'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
+import { trackUserLogin } from '@/lib/analytics'
+import { LOGIN_MARKER_COOKIE } from '@/lib/analytics/login-marker'
 
 /**
  * Conta o login no Google Analytics uma única vez por autenticação.

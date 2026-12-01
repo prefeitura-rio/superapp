@@ -1,9 +1,9 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   type BrowserWithBrands,
   restoreBrowser,
   stubBrowser,
 } from '@/test/browser-brands'
-import { afterEach, describe, expect, it, vi } from 'vitest'
 import { isGoogleChrome } from '../is-google-chrome'
 
 describe('isGoogleChrome', () => {

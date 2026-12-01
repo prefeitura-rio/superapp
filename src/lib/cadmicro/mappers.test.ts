@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { createVehiclePayloadSchema } from '@/lib/cadmicro/action-schemas'
 import { isOtherBrand, isOtherModel } from '@/lib/cadmicro/catalog-constants'
 import { isImageAsset, isPdfName } from '@/lib/cadmicro/file-utils'
@@ -9,7 +10,6 @@ import {
   toApiCreateBody,
   toApiUpdateBody,
 } from '@/lib/cadmicro/mappers'
-import { describe, expect, it } from 'vitest'
 
 describe('formatFileSizeLabel', () => {
   it('formats bytes, KB and MB', () => {

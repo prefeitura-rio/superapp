@@ -1,8 +1,8 @@
 'use client'
 
-import type { DebitoDividaAtiva } from '@/types/divida-ativa'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import type { DebitoDividaAtiva } from '@/types/divida-ativa'
 import {
   type DadosCorrespondencia,
   type DadosRequerente,

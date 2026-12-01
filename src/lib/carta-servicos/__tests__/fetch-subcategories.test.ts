@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   getApiPublicServicesSlug,
   getApiPublicSubthemesSlugServices,
@@ -11,7 +12,6 @@ import {
   keepNonEmptySubcategories,
   parseCartaServicosPayload,
 } from '@/lib/carta-servicos/fetch'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/http-app-catalogo/carta/carta', () => ({
   getApiPublicThemes: vi.fn(),

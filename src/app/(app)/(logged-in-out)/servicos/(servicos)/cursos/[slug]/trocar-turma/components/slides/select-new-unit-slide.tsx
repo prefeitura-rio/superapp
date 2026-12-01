@@ -1,10 +1,10 @@
 'use client'
 
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { getSchedulesUnavailableLabel } from '@/lib/course-utils'
-import type { UserEnrollmentExtended } from '@/lib/course-utils'
 import { useEffect, useRef, useState } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import type { UserEnrollmentExtended } from '@/lib/course-utils'
+import { getSchedulesUnavailableLabel } from '@/lib/course-utils'
 import type { ChangeScheduleFormData, NearbyUnit } from '../../types'
 
 interface SelectNewUnitSlideProps {

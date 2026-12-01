@@ -1,12 +1,12 @@
 'use client'
 
-import { CustomButton } from '@/components/ui/custom/custom-button'
-import { CustomInput } from '@/components/ui/custom/custom-input'
-import { formatarCpf, formatarTelefone } from '@/lib/divida-ativa-utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
+import { CustomButton } from '@/components/ui/custom/custom-button'
+import { CustomInput } from '@/components/ui/custom/custom-input'
+import { formatarCpf, formatarTelefone } from '@/lib/divida-ativa-utils'
 import {
   type DadosRequerente,
   dadosRequerenteSchema,

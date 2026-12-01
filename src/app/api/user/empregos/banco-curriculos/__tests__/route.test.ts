@@ -1,11 +1,11 @@
+import { NextRequest } from 'next/server'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   getApiV1EmpregabilidadeCurriculoCpfBancoCurriculos,
   putApiV1EmpregabilidadeCurriculoCpfBancoCurriculos,
 } from '@/http-courses/empregabilidade-curriculo-banco/empregabilidade-curriculo-banco'
 import { getDalCitizenCpf } from '@/lib/dal'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { NextRequest } from 'next/server'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET, PUT } from '../route'
 
 vi.mock('@/lib/user-info', () => ({ getUserInfoFromToken: vi.fn() }))

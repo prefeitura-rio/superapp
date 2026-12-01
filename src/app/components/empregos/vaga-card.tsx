@@ -1,5 +1,7 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
 import {
   BriefcaseIcon,
   CltIcon,
@@ -10,8 +12,6 @@ import {
 } from '@/assets/icons'
 import { cn } from '@/lib/utils'
 import { getVagaPath } from '@/lib/vaga-slug'
-import Image from 'next/image'
-import Link from 'next/link'
 
 export interface VagaBadge {
   text: string

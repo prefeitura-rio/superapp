@@ -1,8 +1,8 @@
 'use client'
 
+import Image from 'next/image'
 import { BannerBase } from '@/components/ui/custom/banner-base'
 import { iptuBannerIcon } from '@/constants/bucket'
-import Image from 'next/image'
 
 interface IptuBannerProps {
   onBannerClick?: () => void

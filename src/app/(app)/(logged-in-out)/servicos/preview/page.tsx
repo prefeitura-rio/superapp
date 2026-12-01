@@ -1,5 +1,5 @@
-import { parseSalesforcePreviewOrigins } from '@/lib/carta-servicos/preview-protocol'
 import type { Metadata } from 'next'
+import { parseSalesforcePreviewOrigins } from '@/lib/carta-servicos/preview-protocol'
 import { PreviewClient } from './preview-client'
 
 export const dynamic = 'force-dynamic'

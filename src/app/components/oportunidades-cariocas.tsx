@@ -1,9 +1,9 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import {
   bannerCursosIcon,
   bannerTrabalhoIcon,
 } from '@/constants/bucket/banners'
-import Image from 'next/image'
-import Link from 'next/link'
 
 function BannerCursos() {
   return (

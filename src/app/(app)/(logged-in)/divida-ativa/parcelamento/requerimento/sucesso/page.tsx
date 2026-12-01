@@ -1,8 +1,8 @@
+import Link from 'next/link'
+import { Suspense } from 'react'
 import { ComprovanteRequerimento } from '@/app/components/divida-ativa/comprovante-requerimento'
 import { SecondaryHeader } from '@/app/components/secondary-header'
 import { CustomButton } from '@/components/ui/custom/custom-button'
-import Link from 'next/link'
-import { Suspense } from 'react'
 
 /** `dd/MM/yyyy`, como o DAM devolve; qualquer outra coisa é descartada. */
 function prazoValido(valor: string | undefined): string | null {

@@ -1,17 +1,9 @@
 'use client'
 
 import {
-  type AiImproveContext,
-  improveTextWithAiAction,
-} from '@/actions/improve-text-with-ai'
-import { AiImproveButton } from '@/components/ui/custom/ai-improve-button'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Textarea } from '@/components/ui/textarea'
-import { cn } from '@/lib/utils'
-import {
   type ChangeEvent,
-  type ReactNode,
   forwardRef,
+  type ReactNode,
   useCallback,
   useEffect,
   useImperativeHandle,
@@ -19,6 +11,14 @@ import {
   useState,
 } from 'react'
 import toast from 'react-hot-toast'
+import {
+  type AiImproveContext,
+  improveTextWithAiAction,
+} from '@/actions/improve-text-with-ai'
+import { AiImproveButton } from '@/components/ui/custom/ai-improve-button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 
 interface AiImproveTextareaProps extends React.ComponentProps<'textarea'> {
   error?: string

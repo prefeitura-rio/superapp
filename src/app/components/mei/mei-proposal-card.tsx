@@ -1,12 +1,12 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
 import type {
   MeiProposal,
   ProposalStatus,
 } from '@/app/(app)/(logged-in-out)/servicos/(servicos)/mei/minhas-propostas/types'
 import { cn } from '@/lib/utils'
-import Image from 'next/image'
-import Link from 'next/link'
 
 // Re-exportar tipos para manter compatibilidade com imports existentes
 export type { MeiProposal, ProposalStatus }

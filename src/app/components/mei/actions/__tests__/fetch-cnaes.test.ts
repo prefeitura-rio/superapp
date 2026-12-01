@@ -1,5 +1,5 @@
-import { getCnaes } from '@/http/cnaes/cnaes'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getCnaes } from '@/http/cnaes/cnaes'
 import { fetchCnaesByIds } from '../fetch-cnaes'
 
 vi.mock('@/http/cnaes/cnaes', () => ({

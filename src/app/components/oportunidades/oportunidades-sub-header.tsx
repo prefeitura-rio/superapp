@@ -1,11 +1,11 @@
 'use client'
 
-import { Breadcrumb } from '@/app/components/breadcrumb'
-import MainHeader from '@/app/components/main-header'
-import { useAuthHeader } from '@/providers/auth-header-provider'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { Breadcrumb } from '@/app/components/breadcrumb'
+import MainHeader from '@/app/components/main-header'
+import { useAuthHeader } from '@/providers/auth-header-provider'
 
 const LOGO_LIGHT =
   'https://storage.googleapis.com/rj-escritorio-dev-public/superapp/png/banner/oportunidades-cariocas.png'

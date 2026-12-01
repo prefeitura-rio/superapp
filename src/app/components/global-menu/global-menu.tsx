@@ -1,5 +1,9 @@
 'use client'
 
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useTheme } from 'next-themes'
+import { useEffect, useMemo, useState } from 'react'
 import { EditIcon, LogoutIcon, SunIcon, UserIcon, XIcon } from '@/assets/icons'
 import {
   Accordion,
@@ -10,7 +14,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
-import { type GlobalMenuLink, buildGlobalMenu } from '@/constants/global-menu'
+import { buildGlobalMenu, type GlobalMenuLink } from '@/constants/global-menu'
 import { buildAuthUrl } from '@/constants/url'
 import { useHeaderData } from '@/hooks/use-header-data'
 import { useLogout } from '@/hooks/use-logout'
@@ -18,10 +22,6 @@ import { isAccessibilityWidgetTarget } from '@/lib/accessibility-widget-target'
 import { formatCpf } from '@/lib/format-cpf'
 import { cn } from '@/lib/utils'
 import { useServerFeatureFlags } from '@/providers/server-feature-flags-provider'
-import { useTheme } from 'next-themes'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
 
 /**
  * Medidas do handoff (componente list-item): linha de 60px, texto

@@ -11,11 +11,11 @@
  * throughout the application.
  */
 
+import { usePathname } from 'next/navigation'
+import { useCallback } from 'react'
 import type { ServiceButtonClickParams } from '@/lib/analytics'
 import { trackServiceButtonClick } from '@/lib/analytics'
 import { useAuthStatus } from '@/providers/auth-status-provider'
-import { usePathname } from 'next/navigation'
-import { useCallback } from 'react'
 
 /**
  * Result object returned by useAnalytics hook

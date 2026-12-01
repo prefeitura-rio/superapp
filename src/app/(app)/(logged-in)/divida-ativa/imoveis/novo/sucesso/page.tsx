@@ -1,8 +1,8 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import imovelAdicionado from '@/assets/imovel-adicionado.png'
 import { CustomButton } from '@/components/ui/custom/custom-button'
-import Image from 'next/image'
-import Link from 'next/link'
 
 /**
  * Confirmação de que o imóvel entrou na lista do cidadão.

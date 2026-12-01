@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { CourseCard } from '@/app/components/courses/courses-card'
-import type { AccessibilityTypes } from '@/types/course'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { CourseCard } from '@/app/components/courses/courses-card'
+import type { AccessibilityTypes } from '@/types/course'
 
 /**
  * DEV-162 — nos cards de curso de /servicos/cursos, os selos (modalidade,

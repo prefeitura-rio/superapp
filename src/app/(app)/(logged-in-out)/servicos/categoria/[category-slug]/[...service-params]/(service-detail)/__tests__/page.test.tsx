@@ -1,9 +1,9 @@
-import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPrefRioService'
-import type { PrefRioServiceWithFlags } from '@/lib/carta-servicos/types'
-import { fetchServiceBySlug } from '@/lib/services-utils'
 import { render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPrefRioService'
+import type { PrefRioServiceWithFlags } from '@/lib/carta-servicos/types'
+import { fetchServiceBySlug } from '@/lib/services-utils'
 import ServicePage from '../page'
 import { PageClientWrapper } from '../page-client-wrapper'
 

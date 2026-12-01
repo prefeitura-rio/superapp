@@ -1,10 +1,10 @@
+import { describe, expect, test } from 'vitest'
 import {
   mapApiToRequerimento,
   mensagemDaListaDeRequerimentos,
   normalizarListaRequerimentos,
 } from '@/lib/divida-ativa-mappers'
 import { formatarDataCurta, formatarProtocolo } from '@/lib/divida-ativa-utils'
-import { describe, expect, test } from 'vitest'
 
 describe('formatarDataCurta', () => {
   test('escreve a data como no Figma: dia, mês abreviado em caixa alta e ano', () => {

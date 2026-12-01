@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
-  VOTER_TOKEN_COOKIE,
-  VOTER_TOKEN_MAX_AGE_SECONDS,
   createVoterToken,
   isValidVoterToken,
+  VOTER_TOKEN_COOKIE,
+  VOTER_TOKEN_MAX_AGE_SECONDS,
   voterTokenCookieOptions,
 } from '../voter-token'
 

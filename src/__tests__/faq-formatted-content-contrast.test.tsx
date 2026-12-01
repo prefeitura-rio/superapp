@@ -1,8 +1,8 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
-import { FormattedContent } from '@/lib/faq-utils'
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { FormattedContent } from '@/lib/faq-utils'
 
 /**
  * DEV-581 — o texto das respostas de FAQ (`FormattedContent`) precisa de

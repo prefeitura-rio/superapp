@@ -1,6 +1,6 @@
-import { getApiV1EmpregabilidadeEmpresas } from '@/http-courses/empregabilidade-empresas/empregabilidade-empresas'
-import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
+import { getApiV1EmpregabilidadeEmpresas } from '@/http-courses/empregabilidade-empresas/empregabilidade-empresas'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl

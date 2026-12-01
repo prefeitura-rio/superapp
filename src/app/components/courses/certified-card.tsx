@@ -1,10 +1,10 @@
 'use client'
 
+import Image from 'next/image'
+import { useEffect, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { normalizeModalityDisplay } from '@/lib/course-utils'
 import { cn } from '@/lib/utils'
-import Image from 'next/image'
-import { useEffect, useState } from 'react'
 import {
   CoursesCertifiedDrawer,
   CoursesUnavailableDrawer,

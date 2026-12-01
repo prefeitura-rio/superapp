@@ -1,8 +1,8 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
 import { InfoIcon } from 'lucide-react'
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { EducationFrequencyInfoDrawerContent } from './drawer-contents/education-frequency-info-drawer-content'
 
 export function FrequencyInfoButton() {

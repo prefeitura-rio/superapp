@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { RequerimentosErro } from '@/app/components/divida-ativa/requerimentos-erro'
 import { RequerimentosLista } from '@/app/components/divida-ativa/requerimentos-lista'
 import { RequerimentosVazio } from '@/app/components/divida-ativa/requerimentos-vazio'
@@ -5,7 +6,6 @@ import { SecondaryHeader } from '@/app/components/secondary-header'
 import { getDalDividaAtivaRequerimentos } from '@/lib/dal'
 import { PROTOCOLO_REQUERIMENTO } from '@/lib/divida-ativa-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 
 /**
  * O requerimento de um protocolo.

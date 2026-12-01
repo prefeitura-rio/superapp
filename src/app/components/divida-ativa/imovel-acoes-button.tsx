@@ -1,12 +1,12 @@
 'use client'
 
+import Link from 'next/link'
+import { useState, useTransition } from 'react'
+import toast from 'react-hot-toast'
 import { excluirImovel } from '@/actions/divida-ativa/excluir-imovel'
 import { MoreVerticalIcon } from '@/assets/icons'
 import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import { CustomButton } from '@/components/ui/custom/custom-button'
-import Link from 'next/link'
-import { useState, useTransition } from 'react'
-import toast from 'react-hot-toast'
 
 interface ImovelAcoesButtonProps {
   /** Id local do cadastro. A API renomeia e remove por ele, não pela inscrição. */

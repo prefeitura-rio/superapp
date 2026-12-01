@@ -1,3 +1,5 @@
+import { HttpResponse, http } from 'msw'
+import { beforeEach, describe, expect, test } from 'vitest'
 import {
   getDalDividaAtivaCadastroFazenda,
   getDalDividaAtivaConsultaAvulsa,
@@ -10,8 +12,6 @@ import {
 } from '@/lib/dal'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, test } from 'vitest'
 
 const DIVIDA_ATIVA = TEST_ENV.BASE_API_URL_DIVIDA_ATIVA
 const CPF = '12345678901'

@@ -1,9 +1,9 @@
-import { server } from '@/test/mocks/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { HttpResponse, http } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { server } from '@/test/mocks/server'
 import { AreaCandidato } from '../area-candidato'
 import type { BancoCurriculosStatus } from '../area-candidato-utils'
 

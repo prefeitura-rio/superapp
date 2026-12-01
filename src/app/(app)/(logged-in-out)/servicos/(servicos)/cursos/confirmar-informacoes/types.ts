@@ -1,6 +1,6 @@
+import { z } from 'zod'
 import type { EmailData } from '@/helpers/email-data-helpers'
 import type { PhoneData } from '@/helpers/phone-data-helpers'
-import { z } from 'zod'
 
 export interface CourseUserInfo {
   cpf: string
@@ -137,9 +137,7 @@ export const createInscriptionSchema = (
     scheduleId: hasMultipleSchedules
       ? z.string().min(1, 'Selecione uma turma')
       : hasNearbyUnits
-        ? z
-            .string()
-            .optional() // Optional but will be auto-filled if only one schedule
+        ? z.string().optional() // Optional but will be auto-filled if only one schedule
         : z.string().optional(),
     description: z.string().optional(),
   }

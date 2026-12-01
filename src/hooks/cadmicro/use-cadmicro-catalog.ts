@@ -1,11 +1,11 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import {
   cadmicroCatalogBrandsQueryOptions,
   cadmicroCatalogColorsQueryOptions,
   cadmicroCatalogModelsQueryOptions,
 } from '@/hooks/cadmicro/cadmicro-fetch'
-import { useQuery } from '@tanstack/react-query'
 
 export function useCadmicroVehicleBrands() {
   return useQuery(cadmicroCatalogBrandsQueryOptions())

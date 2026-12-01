@@ -1,12 +1,11 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
 import type { ModelsCurso } from '@/http-courses/models'
 import { shouldGrayscaleCourseCover } from '@/lib/course-utils'
 import { cn } from '@/lib/utils'
 import type { AccessibilityProps, CourseManagementType } from '@/types/course'
-
-import Image from 'next/image'
-import Link from 'next/link'
 import {
   AccessibilityPillBadge,
   ModalityBadge,

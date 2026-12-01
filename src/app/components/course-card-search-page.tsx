@@ -1,11 +1,11 @@
 'use client'
 
-import googleIcon from '@/assets/google.svg'
-import { CourseDrawer } from '@/components/ui/custom/course-drawer'
-import type { CourseSearchPageProps } from '@/types'
 import { BookmarkIcon } from 'lucide-react'
 import Image from 'next/image'
 import { useState } from 'react'
+import googleIcon from '@/assets/google.svg'
+import { CourseDrawer } from '@/components/ui/custom/course-drawer'
+import type { CourseSearchPageProps } from '@/types'
 import { getCourseCardColor, providerIcons } from './utils'
 
 export default function CourseCardSearchPage({

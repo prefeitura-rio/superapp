@@ -1,10 +1,10 @@
 'use client'
 
-import { updateUserFamilyIncome } from '@/actions/update-user-family-income'
-import { RadioList } from '@/components/ui/custom/radio-list'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import { updateUserFamilyIncome } from '@/actions/update-user-family-income'
+import { RadioList } from '@/components/ui/custom/radio-list'
 
 const FAMILY_INCOMES = [
   'Menos de 1 salário mínimo',

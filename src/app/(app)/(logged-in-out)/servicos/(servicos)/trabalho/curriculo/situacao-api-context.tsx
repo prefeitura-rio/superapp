@@ -1,6 +1,6 @@
 'use client'
 
-import { type ReactNode, createContext, useContext, useMemo } from 'react'
+import { createContext, type ReactNode, useContext, useMemo } from 'react'
 import type {
   SituacaoOptionItem,
   SituacaoOptions,

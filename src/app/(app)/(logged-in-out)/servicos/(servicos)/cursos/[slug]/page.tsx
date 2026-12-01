@@ -1,10 +1,11 @@
 //@ts-nocheck
 //não use isso a menos que saiba oque estiver fazendo!
-import { CourseDetails } from '@/app/components/courses/course-details'
-import { getApiPublicCoursesCourseId } from '@/http-courses/courses/courses'
-import { getDepartmentsCdUa } from '@/http/departments/departments'
-import { parseCourseDetailResponse, shouldShowCourse } from '@/lib/course-utils'
+
 import { notFound } from 'next/navigation'
+import { CourseDetails } from '@/app/components/courses/course-details'
+import { getDepartmentsCdUa } from '@/http/departments/departments'
+import { getApiPublicCoursesCourseId } from '@/http-courses/courses/courses'
+import { parseCourseDetailResponse, shouldShowCourse } from '@/lib/course-utils'
 import { CourseUnavailablePage } from './course-unavailable-page'
 
 export default async function CoursePage({

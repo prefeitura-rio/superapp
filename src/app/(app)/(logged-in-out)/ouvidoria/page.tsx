@@ -1,11 +1,11 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import autofalante from '@/assets/autofalante.png'
 import { ChevronRightIcon } from '@/assets/icons/chevron-right-icon'
 import joia from '@/assets/joinha.png'
 import lampada from '@/assets/lampada.png'
-import Image from 'next/image'
-import Link from 'next/link'
 
 export default function OuvidoriaPage() {
   return (

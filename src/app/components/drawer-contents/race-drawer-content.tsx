@@ -1,11 +1,11 @@
 'use client'
 
-import { updateUserEthnicity } from '@/actions/update-user-ethnicity'
-import { RadioList } from '@/components/ui/custom/radio-list'
-import { RACE_API_TO_DISPLAY } from '@/lib/format-race'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import { updateUserEthnicity } from '@/actions/update-user-ethnicity'
+import { RadioList } from '@/components/ui/custom/radio-list'
+import { RACE_API_TO_DISPLAY } from '@/lib/format-race'
 
 const RACES = ['Branca', 'Preta', 'Parda', 'Amarela', 'Indígena', 'Outra']
 

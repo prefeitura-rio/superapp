@@ -5,6 +5,8 @@
  * API pública para consumo da Carta de Serviços Municipais do Rio de Janeiro, integrada com Salesforce.
  * OpenAPI spec version: 1.0.1
  */
+
+import { customFetchPrefRioCartaServicos } from '../../../custom-fetch-pref-rio-carta-servicos'
 import type {
   GetServiceDetail200,
   GetServicesBySubtheme200,
@@ -17,8 +19,6 @@ import type {
   ThemesFilteredResponse,
   ThemesResponse,
 } from '../models'
-
-import { customFetchPrefRioCartaServicos } from '../../../custom-fetch-pref-rio-carta-servicos'
 
 export type getThemesResponse200 = {
   data: ThemesResponse | ThemesFilteredResponse

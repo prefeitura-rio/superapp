@@ -1,5 +1,9 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from 'next/navigation'
+import { useEffect, useId, useRef, useState, useTransition } from 'react'
+import { useForm } from 'react-hook-form'
 import { consultarCep } from '@/actions/divida-ativa/consultar-cep'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CustomButton } from '@/components/ui/custom/custom-button'
@@ -11,14 +15,10 @@ import {
   formatarTelefone,
   somenteDigitos,
 } from '@/lib/divida-ativa-utils'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from 'next/navigation'
-import { useEffect, useId, useRef, useState, useTransition } from 'react'
-import { useForm } from 'react-hook-form'
 import {
   type DadosCorrespondencia,
-  type TipoPessoa,
   dadosCorrespondenciaSchema,
+  type TipoPessoa,
 } from './dados-requerimento-schema'
 import {
   lerDadosCorrespondencia,

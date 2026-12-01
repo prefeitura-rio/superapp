@@ -1,5 +1,8 @@
 'use client'
 
+import { DollarSign, FileText } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
 import { MarkdownRenderer } from '@/app/(app)/(logged-in-out)/servicos/categoria/[category-slug]/[...service-params]/(service-detail)/components/markdown-renderer'
 import { CandidaturaFeedbackCard } from '@/app/components/empregos/candidatura-feedback-card'
 import { EtapasProcessoSeletivoCard } from '@/app/components/empregos/etapas-processo-seletivo-card'
@@ -18,9 +21,6 @@ import {
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { buildAuthUrl } from '@/constants/url'
 import type { VagaDetail } from '@/lib/emprego-utils'
-import { DollarSign, FileText } from 'lucide-react'
-import Image from 'next/image'
-import Link from 'next/link'
 
 interface VagaDetailContentProps {
   vaga: VagaDetail

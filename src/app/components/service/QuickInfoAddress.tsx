@@ -1,8 +1,5 @@
 'use client'
 
-import { AddressLink } from '@/components/ui/custom/address-link'
-import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
-import { buildGoogleMapsUrl } from '@/lib/google-maps-utils'
 import {
   Check,
   ChevronDown,
@@ -13,6 +10,9 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { AddressLink } from '@/components/ui/custom/address-link'
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import { buildGoogleMapsUrl } from '@/lib/google-maps-utils'
 
 interface QuickInfoAddressProps {
   addresses: string[]

@@ -1,22 +1,22 @@
 'use client'
 
-import { ActionDiv } from '@/app/components/action-div'
-import {
-  CustomButton,
-  accordionCancelButtonClassName,
-  accordionSaveButtonClassName,
-} from '@/components/ui/custom/custom-button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronDownIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import { ActionDiv } from '@/app/components/action-div'
+import {
+  accordionCancelButtonClassName,
+  accordionSaveButtonClassName,
+  CustomButton,
+} from '@/components/ui/custom/custom-button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { AreaAtuacaoSheet } from './area-atuacao-sheet'
 import {
+  alternarItem,
   type CatalogoItem,
   HABILIDADES_VAZIO,
   type HabilidadesCompetenciasForm,
-  alternarItem,
   mesmosIds,
   unirSelecionados,
 } from './catalogo'

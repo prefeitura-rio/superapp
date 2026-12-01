@@ -1,9 +1,9 @@
-import { TextBlock } from '@/app/components/service/TextBlocks'
-import { ServiceHtmlContent } from '@/app/components/service/service-html-content'
-import { avaliacaoDeRiscoHtml } from '@/lib/carta-servicos/__tests__/fixtures/avaliacao-de-risco'
-import { sanitizeServiceHtml } from '@/lib/carta-servicos/sanitize-service-html'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { ServiceHtmlContent } from '@/app/components/service/service-html-content'
+import { TextBlock } from '@/app/components/service/TextBlocks'
+import { avaliacaoDeRiscoHtml } from '@/lib/carta-servicos/__tests__/fixtures/avaliacao-de-risco'
+import { sanitizeServiceHtml } from '@/lib/carta-servicos/sanitize-service-html'
 
 describe('ServiceHtmlContent', () => {
   it('renders sanitized markup and drops script tags', () => {

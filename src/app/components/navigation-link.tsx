@@ -1,8 +1,8 @@
 'use client'
 
-import { sendGAEvent } from '@/lib/analytics/send-ga-event'
 import Link from 'next/link'
 import type React from 'react'
+import { sendGAEvent } from '@/lib/analytics/send-ga-event'
 
 interface NavigationItem {
   href: string

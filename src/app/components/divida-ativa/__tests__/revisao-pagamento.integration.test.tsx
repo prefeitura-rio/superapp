@@ -1,8 +1,8 @@
-import type { ResultadoRevisaoPagamento } from '@/types/divida-ativa'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import toast from 'react-hot-toast'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import type { ResultadoRevisaoPagamento } from '@/types/divida-ativa'
 
 import { RevisaoPagamento } from '../revisao-pagamento'
 

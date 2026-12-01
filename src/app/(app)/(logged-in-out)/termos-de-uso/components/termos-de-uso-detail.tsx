@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { formatTermosDeUsoLastUpdate } from '@/constants/termos-de-uso/content'
 import type { TermosDeUsoPlatform } from '@/constants/termos-de-uso/platforms'
 import type {
@@ -6,8 +8,6 @@ import type {
   TermosDeUsoParagraphLink,
   TermosDeUsoSection,
 } from '@/constants/termos-de-uso/types'
-import Link from 'next/link'
-import type { ReactNode } from 'react'
 import { BackToOrigin } from './back-to-origin'
 
 /** Igual ao link da Política de Cookies. */

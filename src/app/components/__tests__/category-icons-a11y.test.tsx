@@ -1,7 +1,7 @@
-import { type Category, getIconForCategory } from '@/lib/categories'
-import { getCategoryDisplayName } from '@/lib/category-display-name'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { type Category, getIconForCategory } from '@/lib/categories'
+import { getCategoryDisplayName } from '@/lib/category-display-name'
 import { CategoryGrid } from '../category-grid'
 import HomeCategoriesGrid from '../home-categories-grid'
 

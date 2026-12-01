@@ -1,3 +1,6 @@
+import { act, render, waitFor } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CategoryServicesLoading from '@/app/(app)/(logged-in-out)/servicos/categoria/[category-slug]/(main)/loading'
 import CategoryPage from '@/app/(app)/(logged-in-out)/servicos/categoria/[category-slug]/(main)/page'
 import { PageClientWrapper } from '@/app/(app)/(logged-in-out)/servicos/categoria/[category-slug]/[...service-params]/(service-detail)/page-client-wrapper'
@@ -12,9 +15,6 @@ import {
   fetchServicesByCategory,
   fetchSubcategoriesByCategory,
 } from '@/lib/services-utils'
-import { act, render, waitFor } from '@testing-library/react'
-import type { ReactNode } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
  * DEV-235 — o layout comum de `(app)` não abre <main> e os layouts de

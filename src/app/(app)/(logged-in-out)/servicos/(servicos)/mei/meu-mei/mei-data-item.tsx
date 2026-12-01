@@ -1,9 +1,9 @@
 'use client'
 
+import { useState } from 'react'
 import { EditIcon } from '@/assets/icons/edit-icon'
 import { InfoIcon } from '@/assets/icons/info-icon'
 import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
-import { useState } from 'react'
 
 interface MeiDataItemProps {
   label: string

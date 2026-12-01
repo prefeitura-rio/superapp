@@ -1,12 +1,12 @@
 'use client'
 
+import { ExternalLink } from 'lucide-react'
+import type React from 'react'
 import {
   buildGoogleMapsUrl,
   isValidMappableAddress,
 } from '@/lib/google-maps-utils'
 import { cn } from '@/lib/utils'
-import { ExternalLink } from 'lucide-react'
-import type React from 'react'
 
 export interface AddressLinkProps {
   /**

@@ -1,7 +1,7 @@
+import { type NextRequest, NextResponse } from 'next/server'
 import { findBestCepMatch } from '@/lib/cep-utils'
 import { addSpanEvent, withSpan } from '@/lib/telemetry'
 import type { ViaCepResponse } from '@/types/address'
-import { type NextRequest, NextResponse } from 'next/server'
 
 export async function GET(req: NextRequest) {
   return withSpan('api.viacep_lookup', async span => {

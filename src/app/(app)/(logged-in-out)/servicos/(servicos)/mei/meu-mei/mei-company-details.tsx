@@ -1,7 +1,7 @@
 'use client'
 
-import { Badge } from '@/components/ui/badge'
 import { useRouter } from 'next/navigation'
+import { Badge } from '@/components/ui/badge'
 import { MeiDataItem } from './mei-data-item'
 import type { MeiCompanyFullData, MeiCompanyStatus } from './types'
 

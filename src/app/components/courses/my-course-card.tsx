@@ -71,7 +71,9 @@ function getStatusTextColor(status: string) {
 
 export function MyCoursesCard({
   courses,
-}: { courses: CourseWithEnrollment[] }) {
+}: {
+  courses: CourseWithEnrollment[]
+}) {
   if (courses.length === 0) {
     return (
       <div className="overflow-hidden mt-4 px-4 flex justify-center items-center">

@@ -1,9 +1,9 @@
 'use client'
 
+import { useCallback, useEffect, useState } from 'react'
 import { CheckIcon } from '@/assets/icons'
 import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import { normalizeCnaeForComparison } from '@/lib/mei-utils'
-import { useCallback, useEffect, useState } from 'react'
 import { fetchCnaesByIds } from '../actions/fetch-cnaes'
 import type { CnaeDisplay } from './types'
 

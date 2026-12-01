@@ -1,8 +1,8 @@
 'use client'
 
-import { buildGovbrLogoutUrl } from '@/lib/govbr-logout'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
+import { buildGovbrLogoutUrl } from '@/lib/govbr-logout'
 
 export function SessionExpiredHandler() {
   const pathname = usePathname()

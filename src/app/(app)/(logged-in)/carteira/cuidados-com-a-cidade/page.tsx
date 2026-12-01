@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import Calls from '@/app/components/calls'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { CaretakerCard } from '@/app/components/wallet-cards/caretaker-card'
@@ -9,7 +10,6 @@ import {
   getMaintenanceRequestStats,
 } from '@/lib/maintenance-requests-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import Link from 'next/link'
 
 export default async function CaretakerCardDetail() {
   const userAuthInfo = await getUserInfoFromToken()
@@ -73,9 +73,6 @@ export default async function CaretakerCardDetail() {
                 <span className="mt-2 text-foreground text-sm font-normal">
                   Whatsapp
                 </span>
-                {/* <span className=" text-gray-300 text-xs font-normal">
-                  whatsapp
-                </span> */}
               </div>
             </Link>
             <Link
@@ -91,9 +88,6 @@ export default async function CaretakerCardDetail() {
                 <span className="mt-2 text-foreground text-sm font-normal">
                   Website
                 </span>
-                {/* <span className="text-gray-300 text-xs font-normal">
-                  website
-                </span> */}
               </div>
             </Link>
             <Link href="/ouvidoria" className="flex flex-col items-center">
@@ -104,9 +98,6 @@ export default async function CaretakerCardDetail() {
                 <span className="mt-2 text-foreground text-sm font-normal">
                   Ouvidoria
                 </span>
-                {/* <span className="text-gray-300 text-xs font-normal">
-                  website
-                </span> */}
               </div>
             </Link>
           </div>

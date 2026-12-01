@@ -1,10 +1,10 @@
+import { describe, expect, test } from 'vitest'
 import {
   type AddressData,
   formatAddress,
   hasValidAddress,
   isValidAddressValue,
 } from '@/helpers/address-data-helpers'
-import { describe, expect, test } from 'vitest'
 
 const enderecoCompleto: AddressData = {
   tipo_logradouro: 'Rua',

@@ -1,10 +1,10 @@
+import { redirect } from 'next/navigation'
 import { NomeImovelForm } from '@/app/components/divida-ativa/nome-imovel-form'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import {
   isInscricaoImobiliariaValida,
   somenteDigitos,
 } from '@/lib/divida-ativa-utils'
-import { redirect } from 'next/navigation'
 
 /**
  * Último passo do cadastro: um nome para o imóvel, depois da confirmação. O "Continuar"

@@ -1,7 +1,7 @@
-import { OrigemChamados } from '@/app/(app)/(logged-in)/minhas-solicitacoes/components/origem-chamados'
-import { renderWithQuery } from '@/test/render-with-query'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { OrigemChamados } from '@/app/(app)/(logged-in)/minhas-solicitacoes/components/origem-chamados'
+import { renderWithQuery } from '@/test/render-with-query'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),

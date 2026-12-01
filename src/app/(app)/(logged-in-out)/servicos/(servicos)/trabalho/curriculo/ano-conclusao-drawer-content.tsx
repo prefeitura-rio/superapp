@@ -1,7 +1,7 @@
 'use client'
 
-import { RadioList } from '@/components/ui/custom/radio-list'
 import { useFormContext } from 'react-hook-form'
+import { RadioList } from '@/components/ui/custom/radio-list'
 import { ANO_CONCLUSAO_FORMACAO_OPCOES } from './constants'
 import type { CurriculoFormacaoFormValues } from './curriculo-formacao-schema'
 

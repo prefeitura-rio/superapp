@@ -1,7 +1,7 @@
+import { redirect } from 'next/navigation'
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
 import { buildAuthUrl } from '@/constants/url'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 import { CertificatesContent } from './components/certificates-content'
 
 export default async function CoursesCertifiedPage({

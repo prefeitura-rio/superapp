@@ -1,6 +1,6 @@
-import type { CartaOrgUnit } from '@/lib/carta-servicos/org-units'
 import { render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CartaOrgUnit } from '@/lib/carta-servicos/org-units'
 
 const flags = vi.hoisted(() => ({ salesforce: true }))
 const fetchCartaOrgUnits = vi.fn()

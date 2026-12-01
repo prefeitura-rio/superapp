@@ -1,9 +1,9 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import type { RespostaInfoComplementarPayload } from '@/app/(app)/(logged-in-out)/servicos/(servicos)/trabalho/[id]/inscricao/confirmar-informacoes/perguntas-adicionais/perguntas-adicionais-content'
 import { CurriculoContent } from '@/app/(app)/(logged-in-out)/servicos/(servicos)/trabalho/curriculo/curriculo-content'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useQuery } from '@tanstack/react-query'
 
 async function fetchCurriculoData() {
   const res = await fetch('/api/user/empregos/curriculo', { cache: 'no-store' })

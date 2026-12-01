@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
 
 // Lista completa de bairros do Rio de Janeiro
 const BAIRROS_RIO = [

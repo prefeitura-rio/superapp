@@ -1,3 +1,5 @@
+import { NextRequest } from 'next/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOGIN_MARKER_COOKIE } from '@/lib/analytics/login-marker'
 import {
   COOKIE_CONSENT_COOKIE,
@@ -5,8 +7,6 @@ import {
   serializeCookieConsent,
 } from '@/lib/cookie-consent/consent'
 import { LOGIN_LOOP_COOKIE } from '@/lib/login-loop-guard'
-import { NextRequest } from 'next/server'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET } from '../route'
 
 // JWT com nome, CPF e e-mail no payload: nada disso pode sair no marcador.

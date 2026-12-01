@@ -1,7 +1,7 @@
 'use client'
 
-import { BannerBase } from '@/components/ui/custom/banner-base'
 import Image from 'next/image'
+import { BannerBase } from '@/components/ui/custom/banner-base'
 import { cariocaIcon } from '../../../constants/bucket'
 
 interface LicensesBannerProps {

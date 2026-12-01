@@ -1,11 +1,11 @@
+import { notFound, permanentRedirect } from 'next/navigation'
 import { VagaDetailClient } from '@/app/components/empregos/vaga-detail-client'
 import { getDepartmentsCdUa } from '@/http/departments/departments'
 import { mapEmpregabilidadeVagaToDetail } from '@/lib/emprego-utils'
 import {
-  type VagaParamResolution,
   resolveVagaParam,
+  type VagaParamResolution,
 } from '@/lib/resolve-vaga-param'
-import { notFound, permanentRedirect } from 'next/navigation'
 
 interface PageProps {
   // Segmento da URL: slug da vaga (`<titulo>-<hex>`) ou, em links antigos, o UUID

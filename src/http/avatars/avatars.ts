@@ -5,6 +5,8 @@
  * API para gerenciamento de dados de cidadãos do Rio de Janeiro, incluindo autodeclaração de informações e verificação de contato.
  * OpenAPI spec version: 1.0
  */
+
+import { customFetch } from '../../../custom-fetch'
 import type {
   GetAvatarsParams,
   HandlersErrorResponse,
@@ -14,8 +16,6 @@ import type {
   ModelsUserAvatarRequest,
   ModelsUserAvatarResponse,
 } from '../models'
-
-import { customFetch } from '../../../custom-fetch'
 
 export type getAvatarsResponse200 = {
   data: ModelsAvatarsListResponse

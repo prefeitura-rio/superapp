@@ -1,3 +1,4 @@
+import { queryOptions } from '@tanstack/react-query'
 import {
   chamadosRetry,
   fetchChamadoDetalhe,
@@ -12,7 +13,6 @@ import {
   CHAMADOS_SGRC_STALE_MS,
   chamadosKeys,
 } from '@/lib/chamados/query-keys'
-import { queryOptions } from '@tanstack/react-query'
 
 /**
  * `queryOptions` compartilhados entre hooks, `prefetchQuery` e `fetchQuery`:

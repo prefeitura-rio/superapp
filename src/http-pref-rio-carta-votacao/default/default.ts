@@ -14,14 +14,14 @@
  *
  * OpenAPI spec version: 1.0.0
  */
+
+import { customFetchPrefRioCartaVotacao } from '../../../custom-fetch-pref-rio-carta-votacao'
 import type {
   ErrorResponse,
   SalesforcePlatformError,
   VoteRequest,
   VoteResponse,
 } from '../models'
-
-import { customFetchPrefRioCartaVotacao } from '../../../custom-fetch-pref-rio-carta-votacao'
 export type postArticleVoteResponse200 = {
   data: VoteResponse
   status: 200

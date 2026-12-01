@@ -1,6 +1,6 @@
-import { renderWithQuery } from '@/test/render-with-query'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithQuery } from '@/test/render-with-query'
 
 /**
  * Integração da página: `?filtro=` da URL → página (server) → OrigemChamados →
