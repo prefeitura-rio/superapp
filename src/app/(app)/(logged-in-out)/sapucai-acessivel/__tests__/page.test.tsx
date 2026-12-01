@@ -1,0 +1,275 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
+import SapucaiAcessivelLayout from '../layout'
+import SapucaiAcessivelPage from '../page'
+
+vi.mock('@/app/components/header-wrapper-client', () => ({
+  default: () => <header data-testid="header" />,
+}))
+
+const GLOBALS_CSS = path.resolve(__dirname, '../../../../globals.css')
+
+function renderRoute() {
+  return render(
+    <SapucaiAcessivelLayout>
+      <SapucaiAcessivelPage />
+    </SapucaiAcessivelLayout>
+  )
+}
+
+function getEtapasRegion() {
+  return screen.getByRole('region', { name: SAPUCAI_ACESSIVEL.tituloEtapas })
+}
+
+function getEtapasList() {
+  return within(getEtapasRegion()).getByRole('list')
+}
+
+function getHero() {
+  const titulo = screen.getByRole('heading', {
+    level: 1,
+    name: 'Sapucaí Acessível',
+  })
+  const hero = titulo.closest('section')
+  if (!hero) throw new Error('hero sem <section>')
+  return { titulo, hero }
+}
+
+describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
+  it('mostra o hero com o título e a frase das constantes, 120px no mobile e 160px a partir de 768px', () => {
+    renderRoute()
+
+    const { hero } = getHero()
+    expect(
+      within(hero).getByText('Acessibilidade do início ao fim do Carnaval')
+    ).toBeInTheDocument()
+    expect(hero).toHaveClass('h-30', 'md:h-40')
+  })
+
+  it('monta o hero como o banner do Figma: gradiente, raio 16px, padrão decorativo e ilustração à direita', () => {
+    renderRoute()
+
+    const { titulo, hero } = getHero()
+    expect(hero).toHaveClass(
+      'bg-sapucai-hero',
+      'rounded-2xl',
+      'overflow-clip',
+      'relative'
+    )
+
+    const decoracao = within(hero).getByTestId('sapucai-hero-decoracao')
+    expect(decoracao).toHaveAttribute('aria-hidden', 'true')
+    expect(decoracao.querySelectorAll('svg').length).toBeGreaterThan(0)
+
+    // Ilustração oficial (DEV-878), decorativa: alt vazio, centrada em 83% no
+    // mobile e em 75% a partir de 768px, como no banner da home.
+    const ilustracao = hero.querySelector('img')
+    expect(ilustracao).not.toBeNull()
+    expect(ilustracao).toHaveAttribute('alt', '')
+    expect(decodeURIComponent(ilustracao?.getAttribute('src') ?? '')).toContain(
+      '/banners/home/sapucai-acessivel.png'
+    )
+    expect(ilustracao).toHaveClass(
+      'left-[83%]',
+      'md:left-[75%]',
+      'h-28',
+      'md:h-37.25',
+      'object-contain'
+    )
+
+    // Texto: 16/20 e 12/16 no mobile; 20/28 e 14/20 light a partir de 768px.
+    expect(titulo).toHaveClass(
+      'text-base',
+      'leading-5',
+      'font-medium',
+      'text-sapucai-titulo',
+      'md:text-xl',
+      'md:leading-7'
+    )
+    expect(
+      within(hero).getByText(SAPUCAI_ACESSIVEL.frase, { selector: 'p' })
+    ).toHaveClass(
+      'text-xs',
+      'leading-4',
+      'md:text-sm',
+      'md:leading-5',
+      'md:font-light'
+    )
+  })
+
+  it('mostra o título das etapas e o texto de apoio, das constantes', () => {
+    renderRoute()
+
+    const regiao = getEtapasRegion()
+    const titulo = within(regiao).getByRole('heading', {
+      level: 2,
+      name: 'Sua noite na Sapucaí, passo a passo',
+    })
+    expect(titulo).toHaveClass('text-xl', 'leading-6', 'font-medium')
+    expect(
+      within(regiao).getByText(
+        'Veja o que fazer antes, durante e depois do desfile. Toque em um passo para ver os detalhes.'
+      )
+    ).toHaveClass('text-sm', 'leading-5', 'text-foreground-light')
+  })
+
+  it('mostra os 4 cards na ordem das etapas, cada um um link para a etapa', () => {
+    renderRoute()
+
+    const links = within(getEtapasList()).getAllByRole('link')
+    expect(links).toHaveLength(4)
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
+      '/sapucai-acessivel/antes-de-ir',
+      '/sapucai-acessivel/como-chegar',
+      '/sapucai-acessivel/na-sapucai',
+      '/sapucai-acessivel/como-voltar',
+    ])
+    expect(links.map(link => link.textContent)).toEqual([
+      expect.stringContaining('Antes de ir'),
+      expect.stringContaining('Como chegar'),
+      expect.stringContaining('Na Sapucaí'),
+      expect.stringContaining('Como voltar'),
+    ])
+  })
+
+  it('dá a cada card o nome acessível "título + descrição"', () => {
+    renderRoute()
+
+    for (const etapa of SAPUCAI_ACESSIVEL.etapas.filter(e => e.disponivel)) {
+      expect(
+        screen.getByRole('link', {
+          name: `${etapa.titulo}, ${etapa.descricao}`,
+        })
+      ).toHaveAttribute('href', etapa.href)
+    }
+  })
+
+  it('marca as etapas indisponíveis com "em breve", no texto e no nome acessível', () => {
+    renderRoute()
+
+    const indisponiveis = SAPUCAI_ACESSIVEL.etapas.filter(e => !e.disponivel)
+    expect(indisponiveis.length).toBeGreaterThan(0)
+
+    for (const etapa of indisponiveis) {
+      const link = screen.getByRole('link', {
+        name: `${etapa.titulo}, ${etapa.descricao}, em breve`,
+      })
+      expect(within(link).getByText('Em breve')).toBeInTheDocument()
+    }
+
+    for (const etapa of SAPUCAI_ACESSIVEL.etapas.filter(e => e.disponivel)) {
+      const link = screen.getByRole('link', {
+        name: `${etapa.titulo}, ${etapa.descricao}`,
+      })
+      expect(within(link).queryByText('Em breve')).not.toBeInTheDocument()
+    }
+  })
+
+  it('usa grade 2×2 até 1199px, com linhas de mesma altura, e 4 colunas a partir de 1200px', () => {
+    renderRoute()
+
+    const lista = getEtapasList()
+    expect(lista).toHaveClass(
+      'grid',
+      'grid-cols-2',
+      'auto-rows-fr',
+      'min-[1200px]:grid-cols-4',
+      'gap-x-2',
+      'gap-y-4'
+    )
+    expect(lista.className).not.toMatch(/(?:^|\s)(?:sm|md|lg|xl):grid-cols-/)
+  })
+
+  it('cards preenchem a célula, com altura mínima de 124px, alvo de toque ≥44px e foco visível', () => {
+    renderRoute()
+
+    for (const link of within(getEtapasList()).getAllByRole('link')) {
+      expect(link).toHaveClass(
+        'h-full',
+        'min-h-31',
+        'min-w-11',
+        'focus-visible:ring-2',
+        'focus-visible:ring-ring'
+      )
+      expect(link.closest('li')).toHaveClass('h-full')
+    }
+  })
+
+  it('cada card tem o fundo pastel a 50% do Figma, raio 16px e padding 16px', () => {
+    renderRoute()
+
+    const links = within(getEtapasList()).getAllByRole('link')
+    const fundos = [
+      'bg-sapucai-rosa/50',
+      'bg-sapucai-lilas/50',
+      'bg-sapucai-lilas/50',
+      'bg-sapucai-verde-agua/50',
+    ]
+    links.forEach((link, i) => {
+      expect(link).toHaveClass(fundos[i], 'rounded-2xl', 'p-4')
+      expect(link).not.toHaveClass('bg-card')
+    })
+  })
+
+  it('cada card tem ícone de 24px à esquerda e chevron de 16px à direita, decorativos', () => {
+    renderRoute()
+
+    for (const link of within(getEtapasList()).getAllByRole('link')) {
+      const icone = link.querySelector('[data-icone="etapa"]')
+      const chevron = link.querySelector('[data-icone="chevron"]')
+      if (!icone || !chevron) throw new Error('card sem ícone ou chevron')
+      expect(icone).toHaveClass('size-6')
+      expect(icone).toHaveAttribute('aria-hidden', 'true')
+      expect(chevron).toHaveClass('size-4')
+      expect(chevron).toHaveAttribute('aria-hidden', 'true')
+      // O ícone vem antes do chevron na linha do topo do card.
+      expect(
+        icone.compareDocumentPosition(chevron) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    }
+  })
+
+  it('usa a tipografia do Figma: título 16/24 Medium e descrição 13/18', () => {
+    renderRoute()
+
+    for (const etapa of SAPUCAI_ACESSIVEL.etapas) {
+      expect(screen.getByText(etapa.titulo)).toHaveClass(
+        'text-base',
+        'leading-6',
+        'font-medium',
+        'text-sapucai-titulo'
+      )
+      expect(screen.getByText(etapa.descricao)).toHaveClass(
+        'text-[13px]',
+        'leading-4.5',
+        'text-sapucai-texto'
+      )
+    }
+  })
+
+  it('não traz texto próprio: título, descrição e rótulo saem das constantes', () => {
+    renderRoute()
+
+    for (const etapa of SAPUCAI_ACESSIVEL.etapas) {
+      expect(screen.getByText(etapa.titulo)).toBeInTheDocument()
+      expect(screen.getByText(etapa.descricao)).toBeInTheDocument()
+    }
+  })
+
+  it('define no tema as cores do handoff do Figma', () => {
+    const css = readFileSync(GLOBALS_CSS, 'utf8')
+
+    expect(css).toMatch(
+      /--background-image-sapucai-hero:\s*linear-gradient\(\s*135deg,\s*#fbe1ea 0%,\s*#e7e3f7 45%,\s*#c9eee4 100%\s*\)/
+    )
+    expect(css).toContain('--color-sapucai-rosa: #fbe1ea;')
+    expect(css).toContain('--color-sapucai-lilas: #e7e3f7;')
+    expect(css).toContain('--color-sapucai-verde-agua: #c9eee4;')
+    expect(css).toContain('--color-sapucai-titulo: #13335a;')
+    expect(css).toContain('--color-sapucai-texto: #09090b;')
+  })
+})

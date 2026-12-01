@@ -22,6 +22,24 @@ describe('SAPUCAI_ACESSIVEL', () => {
     expect(SAPUCAI_ACESSIVEL.rotuloEmBreve.trim()).not.toBe('')
   })
 
+  test('traz o título e o texto de apoio das etapas do handoff do Figma', () => {
+    expect(SAPUCAI_ACESSIVEL.tituloEtapas).toBe(
+      'Sua noite na Sapucaí, passo a passo'
+    )
+    expect(SAPUCAI_ACESSIVEL.apoioEtapas).toBe(
+      'Veja o que fazer antes, durante e depois do desfile. Toque em um passo para ver os detalhes.'
+    )
+  })
+
+  test('as descrições das etapas são as do handoff do Figma', () => {
+    expect(etapas.map(etapa => etapa.descricao)).toEqual([
+      'Horários, o que levar e como se planejar',
+      'Caminhos acessíveis de metrô, ônibus e a pé',
+      'Acessibilidade em cada setor',
+      'Metrô, ônibus e carro de aplicativo',
+    ])
+  })
+
   test('lista as quatro etapas na ordem da jornada', () => {
     expect(etapas.map(etapa => etapa.titulo)).toEqual([
       'Antes de ir',
