@@ -89,6 +89,20 @@ export function isHomeBannersV3Enabled(): boolean {
 }
 
 /**
+ * Controls the whole Sapucaí Acessível feature: the `/sapucai-acessivel` routes
+ * (blocked in the middleware), their cards and the home banner. Off: the routes
+ * are rewritten to not-found, for logged-in and anonymous citizens alike.
+ *
+ * Strict boolean: an unset flag is safely disabled (production).
+ *
+ * Server-side only (`FEATURE_SAPUCAI_ACESSIVEL`). Read at runtime from
+ * `process.env`: a pod restart applies a change, without a new build.
+ */
+export function isSapucaiAcessivelEnabled(): boolean {
+  return process.env.FEATURE_SAPUCAI_ACESSIVEL === 'true'
+}
+
+/**
  * Controls the legacy 1746 (SGRC) history served by app-rmi: the "abertas até
  * 26/11/2026" option in Minhas Solicitações and the lookup of `RIO-12345678-9`
  * protocols. Off: those surfaces show only Salesforce data, the SGRC routes

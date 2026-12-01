@@ -8,6 +8,7 @@
 | `FEATURE_HOME_SOLICITACOES` | Server-side (sem `NEXT_PUBLIC_`) | `false` — seguro |
 | `FEATURE_SGRC_HISTORICO` | Server-side (sem `NEXT_PUBLIC_`) | `false` — seguro |
 | `FEATURE_HOME_BANNERS_V3` | Server-side (sem `NEXT_PUBLIC_`) | `false` — seguro |
+| `FEATURE_SAPUCAI_ACESSIVEL` | Server-side (sem `NEXT_PUBLIC_`) | `false` — seguro |
 | `FEATURE_AVALIACAO_SERVICO` | Server-side (sem `NEXT_PUBLIC_`) | `false` — seguro |
 | `REWRITE_SERVICE_URLS_TO_HML` | Server-side (sem `NEXT_PUBLIC_`) | `false` — seguro |
 
@@ -30,6 +31,7 @@ Infisical → K8s secret update → rolling restart → reflete em segundos
 | `FEATURE_HOME_SOLICITACOES` | `false` | Cards de Solicitações ocultos na home |
 | `FEATURE_SGRC_HISTORICO` | ausente ou `false` | Sem efeito (as telas de chamados não existem) |
 | `FEATURE_HOME_BANNERS_V3` | ausente ou `false` | Home mantém os banners de sugestão anteriores |
+| `FEATURE_SAPUCAI_ACESSIVEL` | ausente ou `false` | Rotas `/sapucai-acessivel/*` respondem not-found |
 
 ### Produção — Salesforce pronto, histórico SGRC ainda não
 
@@ -57,6 +59,7 @@ Infisical → K8s secret update → rolling restart → reflete em segundos
 | `FEATURE_HOME_SOLICITACOES` | `true` | Cards de Solicitações visíveis na home |
 | `FEATURE_SGRC_HISTORICO` | `true` | Histórico do 1746 (RMI) em Minhas Solicitações para validação. **Criar no Infisical antes do deploy**: sem ela, o histórico some de staging |
 | `FEATURE_HOME_BANNERS_V3` | `true` | Carrossel de banners v3 na home para validação. **Criar no Infisical antes do deploy**: sem ela, staging mostra os banners anteriores |
+| `FEATURE_SAPUCAI_ACESSIVEL` | `true` | Sapucaí Acessível para validação. Definida como `env` do Rollout em `k8s/staging/resources.yaml` (não no Infisical) |
 | `SALESFORCE_SEARCH_ENABLED` | `false` | Itens Salesforce filtrados da busca até `tema_geral` estar populado |
 
 ---
@@ -130,6 +133,17 @@ Independente das flags de Salesforce. Função: `isHomeBannersV3Enabled()` em
 > o ramo antigo da home e os arquivos `src/app/components/banners/`,
 > `suggestion-cards*.tsx`, `src/components/ui/custom/banner-base.tsx` e
 > `src/constants/banners.ts`.
+
+### FEATURE_SAPUCAI_ACESSIVEL
+
+Uma única flag para toda a feature Sapucaí Acessível (rotas, cards e banner da
+home). Função: `isSapucaiAcessivelEnabled()` em `src/lib/feature-flags.ts`.
+Ligada em dev (`.env.example`) e staging (`env` do Rollout em
+`k8s/staging/resources.yaml`); ausente em produção.
+
+| Superfície | `false` (ou ausente) | `true` |
+|---|---|---|
+| Middleware — `/sapucai-acessivel` e `/sapucai-acessivel/*` | Rewrite para `/not-found`, logado ou não | Libera |
 
 ### FEATURE_AVALIACAO_SERVICO
 
