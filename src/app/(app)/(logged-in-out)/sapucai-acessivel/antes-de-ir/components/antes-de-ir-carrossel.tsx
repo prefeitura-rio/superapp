@@ -291,7 +291,7 @@ export function AntesDeIrCarrossel({
           'scrollbar-hide mx-[calc(50%_-_50vw)] flex items-start gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain',
           'px-[calc(max(0px,50vw_-_448px)_+_16px)] scroll-px-[calc(max(0px,50vw_-_448px)_+_16px)]',
           'min-[1200px]:px-[calc(50vw_-_448px)] min-[1200px]:scroll-px-[calc(50vw_-_448px)]',
-          'rounded-2xl transition-[height] duration-300 ease-out motion-reduce:transition-none',
+          'transition-[height] duration-300 ease-out motion-reduce:transition-none',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
           arrastando
             ? 'cursor-grabbing snap-none select-none'
