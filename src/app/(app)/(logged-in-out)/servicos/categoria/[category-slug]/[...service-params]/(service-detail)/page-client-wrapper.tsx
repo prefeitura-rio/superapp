@@ -18,7 +18,6 @@ interface PageClientWrapperProps {
   contentFormat?: ServiceContentFormat
   ticketFlags?: ServiceTicketFlags
   ratingTarget?: ServiceRatingTarget
-  isServiceUpdateEnabled?: boolean
   isPreview?: boolean
 }
 
@@ -30,7 +29,6 @@ export function PageClientWrapper({
   contentFormat = 'markdown',
   ticketFlags,
   ratingTarget,
-  isServiceUpdateEnabled = false,
   isPreview = false,
 }: PageClientWrapperProps) {
   const serviceTitle = serviceData.nome_servico ?? ''
@@ -57,7 +55,6 @@ export function PageClientWrapper({
             contentFormat={contentFormat}
             ticketFlags={ticketFlags}
             ratingTarget={isPreview ? undefined : ratingTarget}
-            isServiceUpdateEnabled={isServiceUpdateEnabled}
             isPreview={isPreview}
           />
         </main>

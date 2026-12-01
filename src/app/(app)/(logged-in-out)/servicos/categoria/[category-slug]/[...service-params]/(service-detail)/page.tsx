@@ -113,11 +113,8 @@ export default async function ServicePage({
       ? sanitizePrefRioServiceHtml(serviceData)
       : serviceData
 
-  // Uma flag só para o card "Atualização da página de serviço": desligada, a página
-  // fica como antes (título de 36px, data no fim e sem a avaliação).
-  const isServiceUpdateEnabled = isServiceRatingEnabled()
   const ratingTarget: ServiceRatingTarget | undefined =
-    isServiceUpdateEnabled && serviceData.slug && serviceData.articleId
+    isServiceRatingEnabled() && serviceData.slug && serviceData.articleId
       ? { slug: serviceData.slug, articleId: serviceData.articleId }
       : undefined
 
@@ -130,7 +127,6 @@ export default async function ServicePage({
       contentFormat={contentFormat}
       ticketFlags={ticketFlags}
       ratingTarget={ratingTarget}
-      isServiceUpdateEnabled={isServiceUpdateEnabled}
     />
   )
 }
