@@ -20,6 +20,8 @@ const publicRoutes = [
   { path: '/carta-de-servicos/*', whenAuthenticated: 'next' },
   { path: '/ouvidoria/*', whenAuthenticated: 'next' },
   { path: '/consulta-protocolo', whenAuthenticated: 'next' },
+  { path: '/sapucai-acessivel', whenAuthenticated: 'next' },
+  { path: '/sapucai-acessivel/*', whenAuthenticated: 'next' },
   { path: '/solicitacoes', whenAuthenticated: 'next' },
   { path: '/solicitacoes/*', whenAuthenticated: 'next' },
   { path: '/autenticacao-necessaria/carteira', whenAuthenticated: 'redirect' },
