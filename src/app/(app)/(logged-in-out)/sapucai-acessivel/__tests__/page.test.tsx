@@ -3,6 +3,7 @@ import path from 'node:path'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
+import { EtapaCard } from '../components/etapa-card'
 import SapucaiAcessivelLayout from '../layout'
 import SapucaiAcessivelPage from '../page'
 
@@ -116,23 +117,60 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     ).toHaveClass('text-sm', 'leading-5', 'text-foreground-light')
   })
 
-  it('mostra os 4 cards na ordem das etapas, cada um um link para a etapa', () => {
+  it('mostra os 4 cards na ordem das etapas', () => {
     renderRoute()
 
-    const links = within(getEtapasList()).getAllByRole('link')
-    expect(links).toHaveLength(4)
-    expect(links.map(link => link.getAttribute('href'))).toEqual([
-      '/sapucai-acessivel/antes-de-ir',
-      '/sapucai-acessivel/como-chegar',
-      '/sapucai-acessivel/na-sapucai',
-      '/sapucai-acessivel/como-voltar',
+    const cards = within(getEtapasList()).getAllByRole('link')
+    expect(cards).toHaveLength(4)
+    expect(cards.map(card => card.getAttribute('data-etapa'))).toEqual([
+      'antes-de-ir',
+      'como-chegar',
+      'na-sapucai',
+      'como-voltar',
     ])
-    expect(links.map(link => link.textContent)).toEqual([
+    expect(cards.map(card => card.textContent)).toEqual([
       expect.stringContaining('Antes de ir'),
       expect.stringContaining('Como chegar'),
       expect.stringContaining('Na Sapucaí'),
       expect.stringContaining('Como voltar'),
     ])
+  })
+
+  it('nenhum card navega para uma etapa sem página: os 4 estão em breve, sem href (DEV-886)', () => {
+    renderRoute()
+
+    const lista = getEtapasList()
+    expect(lista.querySelectorAll('a, [href]')).toHaveLength(0)
+
+    for (const etapa of SAPUCAI_ACESSIVEL.etapas) {
+      const card = within(lista).getByRole('link', {
+        name: `${etapa.titulo}, ${etapa.descricao}, em breve`,
+      })
+      expect(card.tagName).not.toBe('A')
+      expect(card).not.toHaveAttribute('href')
+      expect(card).toHaveAttribute('aria-disabled', 'true')
+      // Fora da ordem de tabulação: o teclado não "abre" o card.
+      expect(card).not.toHaveAttribute('tabindex')
+      expect(within(card).getByText('Em breve')).toBeInTheDocument()
+    }
+  })
+
+  it('etapa disponível continua sendo link para a rota dela, sem "em breve"', () => {
+    const etapa = { ...SAPUCAI_ACESSIVEL.etapas[0], disponivel: true }
+    render(
+      <EtapaCard
+        etapa={etapa}
+        rotuloEmBreve={SAPUCAI_ACESSIVEL.rotuloEmBreve}
+      />
+    )
+
+    const link = screen.getByRole('link', {
+      name: `${etapa.titulo}, ${etapa.descricao}`,
+    })
+    expect(link.tagName).toBe('A')
+    expect(link).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
+    expect(link).not.toHaveAttribute('aria-disabled')
+    expect(within(link).queryByText('Em breve')).not.toBeInTheDocument()
   })
 
   it('dá a cada card o nome acessível "título + descrição"', () => {
@@ -181,6 +219,17 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
       'gap-y-4'
     )
     expect(lista.className).not.toMatch(/(?:^|\s)(?:sm|md|lg|xl):grid-cols-/)
+  })
+
+  it('a partir de 1200px, hero e cards ocupam os 896px do max-w-4xl, sem o recuo lateral de 16px (DEV-885)', () => {
+    renderRoute()
+
+    // Até 1199px o recuo de 16px continua (360 e 768px não mudam); a partir
+    // de 1200px hero e grade ocupam os 896px do layout: início em 152px na
+    // viewport de 1200px e cards de (896 − 3×8) / 4 = 218px.
+    const { hero } = getHero()
+    expect(hero).toHaveClass('mx-4', 'min-[1200px]:mx-0')
+    expect(getEtapasRegion()).toHaveClass('px-4', 'min-[1200px]:px-0')
   })
 
   it('cards preenchem a célula, com altura mínima de 124px, alvo de toque ≥44px e foco visível', () => {
