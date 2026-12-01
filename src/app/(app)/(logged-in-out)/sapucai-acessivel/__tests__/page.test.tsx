@@ -254,13 +254,31 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     const fundos = [
       'bg-sapucai-rosa/50',
       'bg-sapucai-lilas/50',
-      'bg-sapucai-lilas/50',
+      'bg-sapucai-amarelo/50',
       'bg-sapucai-verde-agua/50',
     ]
     links.forEach((link, i) => {
       expect(link).toHaveClass(fundos[i], 'rounded-2xl', 'p-4')
       expect(link).not.toHaveClass('bg-card')
     })
+  })
+
+  it('o card "Na Sapucaí" é amarelo pastel, não lilás como o "Como chegar"', () => {
+    renderRoute()
+
+    const lista = getEtapasList()
+    const naSapucai = lista.querySelector('[data-etapa="na-sapucai"]')
+    const comoChegar = lista.querySelector('[data-etapa="como-chegar"]')
+    if (!naSapucai || !comoChegar) throw new Error('card de etapa ausente')
+
+    expect(naSapucai).toHaveClass(
+      'bg-sapucai-amarelo/50',
+      'hover:bg-sapucai-amarelo/80',
+      'dark:bg-sapucai-amarelo',
+      'dark:hover:bg-sapucai-amarelo/90'
+    )
+    expect(naSapucai.className).not.toMatch(/sapucai-lilas/)
+    expect(comoChegar).toHaveClass('bg-sapucai-lilas/50')
   })
 
   it('cada card tem ícone de 24px à esquerda e chevron de 16px à direita, decorativos', () => {
@@ -317,6 +335,7 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     )
     expect(css).toContain('--color-sapucai-rosa: #fbe1ea;')
     expect(css).toContain('--color-sapucai-lilas: #e7e3f7;')
+    expect(css).toContain('--color-sapucai-amarelo: #fbe7a1;')
     expect(css).toContain('--color-sapucai-verde-agua: #c9eee4;')
     expect(css).toContain('--color-sapucai-titulo: #13335a;')
     expect(css).toContain('--color-sapucai-texto: #09090b;')
