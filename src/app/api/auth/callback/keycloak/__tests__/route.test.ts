@@ -91,6 +91,35 @@ describe('callback do Keycloak — marcador de login para o GA', () => {
   })
 })
 
+describe('callback do Keycloak — id_token do logout (PREF-755)', () => {
+  it('guarda o id_token em cookie httpOnly com a vida do access_token', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          access_token: ACCESS_TOKEN,
+          refresh_token: 'refresh',
+          id_token: 'id.token.sintetico',
+        })
+      )
+    )
+
+    const res = await GET(callbackRequest())
+
+    const cookie = res.cookies.get('id_token')
+    expect(cookie?.value).toBe('id.token.sintetico')
+    expect(cookie?.httpOnly).toBe(true)
+    expect(cookie?.maxAge).toBe(10 * 60 * 60)
+    expect(cookie?.path).toBe('/')
+  })
+
+  it('sem id_token na resposta do Keycloak, não cria o cookie', async () => {
+    const res = await GET(callbackRequest())
+
+    expect(res.cookies.get('id_token')).toBeUndefined()
+  })
+})
+
 describe('callback do Keycloak — trava de loop de login (PREF-768)', () => {
   function callbackWithLoopCount(count?: string) {
     const headers = new Headers()

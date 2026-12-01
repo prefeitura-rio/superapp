@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { REDIRECT_WHEN_SESSION_EXPIRED_ROUTE } from '../constants/url'
 import {
   getAccessTokenCookieConfig,
+  getIdTokenCookieConfig,
   getRefreshTokenCookieConfig,
 } from './auth-cookie-config'
 import { refreshAccessToken } from './token-refresh'
@@ -59,6 +60,14 @@ export async function handleExpiredToken(
           'refresh_token',
           refreshResult.newRefreshToken,
           getRefreshTokenCookieConfig()
+        )
+      }
+
+      if (refreshResult.newIdToken) {
+        response.cookies.set(
+          'id_token',
+          refreshResult.newIdToken,
+          getIdTokenCookieConfig()
         )
       }
 

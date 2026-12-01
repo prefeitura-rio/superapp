@@ -1,5 +1,6 @@
 import {
   getAccessTokenCookieConfig,
+  getIdTokenCookieConfig,
   getRefreshTokenCookieConfig,
 } from '@/lib/auth-cookie-config'
 import { refreshAccessToken } from '@/lib/token-refresh'
@@ -72,6 +73,14 @@ export async function POST(request: NextRequest) {
         'refresh_token',
         refreshResult.newRefreshToken,
         getRefreshTokenCookieConfig()
+      )
+    }
+
+    if (refreshResult.newIdToken) {
+      response.cookies.set(
+        'id_token',
+        refreshResult.newIdToken,
+        getIdTokenCookieConfig()
       )
     }
 
