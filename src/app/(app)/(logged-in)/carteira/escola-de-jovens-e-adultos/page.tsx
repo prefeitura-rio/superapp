@@ -90,9 +90,6 @@ export default async function EducationCardDetail() {
                 <span className="mt-2 text-foreground text-sm font-normal">
                   Telefone
                 </span>
-                <span className=" text-gray-300 text-xs font-normal">
-                  unidade
-                </span>
               </div>
             </a>
             <a
@@ -109,9 +106,6 @@ export default async function EducationCardDetail() {
               <div className="flex flex-col items-center">
                 <span className="mt-2 text-foreground text-sm font-normal">
                   Whatsapp
-                </span>
-                <span className="text-gray-300 text-xs font-normal">
-                  escola
                 </span>
               </div>
             </a>
