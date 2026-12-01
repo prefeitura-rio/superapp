@@ -8,7 +8,10 @@ import {
 import { buildAuthUrl } from './constants/url'
 import { applySecurityHeaders, handleExpiredToken, isJwtExpired } from './lib'
 import { get1746LogoutOrigin } from './lib/1746-logout'
-import { isSalesforceServicesEnabled } from './lib/feature-flags'
+import {
+  isSalesforceServicesEnabled,
+  isSapucaiAcessivelEnabled,
+} from './lib/feature-flags'
 
 const publicRoutes = [
   { path: '/', whenAuthenticated: 'next' },
@@ -297,6 +300,21 @@ export async function middleware(request: NextRequest) {
         path === dividaAtivaRoute || path.startsWith(`${dividaAtivaRoute}/`)
 
       if (!isDividaAtivaEnabled && isDividaAtivaRoute) {
+        const url = request.nextUrl.clone()
+        url.pathname = '/not-found'
+
+        const response = NextResponse.rewrite(url)
+        applySecurityHeaders(response, contentSecurityPolicyHeaderValue)
+        return response
+      }
+
+      // Before any auth handling, so logged-in and anonymous citizens get the same not-found.
+      const sapucaiAcessivelRoute = '/sapucai-acessivel'
+      const isSapucaiAcessivelRoute =
+        path === sapucaiAcessivelRoute ||
+        path.startsWith(`${sapucaiAcessivelRoute}/`)
+
+      if (isSapucaiAcessivelRoute && !isSapucaiAcessivelEnabled()) {
         const url = request.nextUrl.clone()
         url.pathname = '/not-found'
 

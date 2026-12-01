@@ -2,6 +2,7 @@ import {
   isAccessibilityPluginEnabled,
   isHomeBannersV3Enabled,
   isSalesforceServicesEnabled,
+  isSapucaiAcessivelEnabled,
   isServiceRatingEnabled,
   isSgrcHistoricoEnabled,
   isVLibrasEnabled,
@@ -135,6 +136,38 @@ describe('isHomeBannersV3Enabled', () => {
       vi.stubEnv('FEATURE_HOME_BANNERS_V3', value)
 
       expect(isHomeBannersV3Enabled()).toBe(false)
+    }
+  })
+})
+
+describe('isSapucaiAcessivelEnabled', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  test('is enabled when the flag is "true" (dev / staging)', () => {
+    vi.stubEnv('FEATURE_SAPUCAI_ACESSIVEL', 'true')
+
+    expect(isSapucaiAcessivelEnabled()).toBe(true)
+  })
+
+  test('is disabled when the flag is "false"', () => {
+    vi.stubEnv('FEATURE_SAPUCAI_ACESSIVEL', 'false')
+
+    expect(isSapucaiAcessivelEnabled()).toBe(false)
+  })
+
+  test('is disabled when the flag is absent (production default)', () => {
+    vi.stubEnv('FEATURE_SAPUCAI_ACESSIVEL', undefined)
+
+    expect(isSapucaiAcessivelEnabled()).toBe(false)
+  })
+
+  test('is disabled for any value other than exactly "true"', () => {
+    for (const value of ['', 'TRUE', '1', 'yes', ' true']) {
+      vi.stubEnv('FEATURE_SAPUCAI_ACESSIVEL', value)
+
+      expect(isSapucaiAcessivelEnabled()).toBe(false)
     }
   })
 })

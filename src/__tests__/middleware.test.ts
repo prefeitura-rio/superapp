@@ -165,6 +165,114 @@ describe('middleware — gating de Dívida Ativa', () => {
   })
 })
 
+describe('middleware — gating do Sapucaí Acessível', () => {
+  const validToken = [
+    'eyJhbGciOiJIUzI1NiJ9',
+    btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 })),
+    'assinatura',
+  ].join('.')
+
+  function loggedInRequestFor(path: string): NextRequest {
+    const request = requestFor(path)
+    request.cookies.set('access_token', validToken)
+    return request
+  }
+
+  const sapucaiPaths = [
+    '/sapucai-acessivel',
+    '/sapucai-acessivel/',
+    '/sapucai-acessivel/etapa',
+    '/sapucai-acessivel/etapa/detalhe',
+  ]
+
+  beforeEach(() => {
+    vi.stubEnv('FEATURE_SAPUCAI_ACESSIVEL', undefined)
+    // Fora da allowlist pública, a rota sem cookie cai no login: o `buildAuthUrl` precisa delas.
+    vi.stubEnv(
+      'NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL',
+      'https://auth.example.gov.br/realms/idrio/protocol/openid-connect'
+    )
+    vi.stubEnv('NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID', 'test-client')
+    vi.stubEnv(
+      'NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI',
+      'http://localhost:3000/auth/callback'
+    )
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  describe.each([
+    ['ausente', undefined],
+    ['"false"', 'false'],
+    ['diferente de "true"', 'TRUE'],
+  ])('flag %s (desligada)', (_label, value) => {
+    beforeEach(() => {
+      vi.stubEnv('FEATURE_SAPUCAI_ACESSIVEL', value)
+    })
+
+    test.each(sapucaiPaths)(
+      '%s sem login reescreve para /not-found com CSP',
+      async path => {
+        const response = await middleware(requestFor(path))
+
+        expect(rewriteTarget(response)).toContain('/not-found')
+        expect(redirectTarget(response)).toBeNull()
+        expect(response?.headers.get('Content-Security-Policy')).toContain(
+          "default-src 'self'"
+        )
+      }
+    )
+
+    test.each(sapucaiPaths)(
+      '%s com login reescreve para /not-found com CSP',
+      async path => {
+        const response = await middleware(loggedInRequestFor(path))
+
+        expect(rewriteTarget(response)).toContain('/not-found')
+        expect(redirectTarget(response)).toBeNull()
+        expect(response?.headers.get('Content-Security-Policy')).toContain(
+          "default-src 'self'"
+        )
+      }
+    )
+
+    test('não bloqueia rota que apenas começa com o mesmo texto', async () => {
+      const response = await middleware(
+        loggedInRequestFor('/sapucai-acessivel-2026')
+      )
+
+      expect(rewriteTarget(response)).toBeNull()
+    })
+
+    test('não interfere em outras rotas', async () => {
+      const response = await middleware(requestFor('/servicos/cursos'))
+
+      expect(rewriteTarget(response)).toBeNull()
+    })
+  })
+
+  describe('flag "true" (ligada)', () => {
+    beforeEach(() => {
+      vi.stubEnv('FEATURE_SAPUCAI_ACESSIVEL', 'true')
+    })
+
+    test.each(sapucaiPaths)('%s sem login não vira not-found', async path => {
+      const response = await middleware(requestFor(path))
+
+      expect(rewriteTarget(response)).toBeNull()
+    })
+
+    test.each(sapucaiPaths)('%s com login segue para a página', async path => {
+      const response = await middleware(loggedInRequestFor(path))
+
+      expect(rewriteTarget(response)).toBeNull()
+      expect(redirectTarget(response)).toBeNull()
+    })
+  })
+})
+
 describe('middleware — Termos de uso', () => {
   beforeEach(() => {
     // Se a rota caísse no login, o `buildAuthUrl` precisaria destas variáveis.

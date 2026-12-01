@@ -28,6 +28,9 @@ spec:
           envFrom:
             - secretRef:
                 name: app-secrets
+          env:
+            - name: FEATURE_SAPUCAI_ACESSIVEL
+              value: "true"
           ports:
             - name: http
               containerPort: 3000
