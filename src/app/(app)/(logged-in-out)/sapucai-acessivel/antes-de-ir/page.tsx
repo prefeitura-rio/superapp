@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { SAPUCAI_ANTES_DE_IR_CABECALHO } from '@/constants/sapucai-acessivel'
 import { EtapaChips } from '../components/etapa-chips'
+import { AntesDeIrCarrossel } from './components/antes-de-ir-carrossel'
 
 export const metadata: Metadata = {
   title: SAPUCAI_ANTES_DE_IR_CABECALHO.tituloPagina,
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
  * das etapas, com "Antes de ir" ativo, e o título e o texto de apoio da etapa
  * (20/24 Medium e 14/20, 8px entre eles, 24px abaixo do bloco anterior). Como
  * o hero, perde o recuo lateral de 16px a partir de 1200px e ocupa os 896px
- * do layout.
+ * do layout. Abaixo, o carrossel com os 6 cards da etapa (PREF-781).
  */
 export default function SapucaiAntesDeIrPage() {
   return (
@@ -32,6 +33,7 @@ export default function SapucaiAntesDeIrPage() {
           {SAPUCAI_ANTES_DE_IR_CABECALHO.apoio}
         </p>
       </section>
+      <AntesDeIrCarrossel />
     </>
   )
 }
