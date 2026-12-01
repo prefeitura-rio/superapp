@@ -133,16 +133,12 @@ Independente das flags de Salesforce. Função: `isHomeBannersV3Enabled()` em
 
 ### FEATURE_AVALIACAO_SERVICO
 
-Liga o card "Atualização da página de serviço" inteiro: cabeçalho novo e avaliação.
 Só tem efeito com `FEATURE_SALESFORCE=true`: o voto precisa do `articleId`, que só a
 Carta de Serviços devolve. Função: `isServiceRatingEnabled()` em
-`src/lib/feature-flags.ts`, lida pela página de serviço, pelo preview do backoffice e
-pela rota do voto. Em produção, o código sobe com ela desligada e a página fica igual
-à de antes.
+`src/lib/feature-flags.ts`, lida pela página de serviço e pela rota do voto.
 
 | Superfície | `false` (ou ausente) | `true` |
 |---|---|---|
-| Cabeçalho da página de serviço e do preview | Como antes: título de 36px e "Última atualização" no fim, com relógio | Título de 24px com "Última atualização" logo abaixo, em `primary` |
 | Página de serviço | Sem o bloco "Este conteúdo foi útil?" | Bloco no fim da página, antes do footer |
 | `POST /api/servicos/{slug}/avaliacao` | 404, sem chamar o Salesforce | Grava o voto no Apex (`Knowledge_Vote__c`) |
 

@@ -1,17 +1,14 @@
 import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPrefRioService'
 import { PREVIEW_DATA_TYPE } from '@/lib/carta-servicos/preview-protocol'
 import type { ServicePreviewResponse } from '@/lib/carta-servicos/preview-service'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import ServicePreviewPage from '../page'
 import { PreviewClient } from '../preview-client'
 
 /**
- * O preview do backoffice mostra o serviço com o mesmo layout da página publicada:
- * com `FEATURE_AVALIACAO_SERVICO` (e `FEATURE_SALESFORCE`), o cabeçalho novo (título
- * de 24px e a data logo abaixo); desligada, o layout anterior. A avaliação nunca
- * aparece no preview.
+ * O preview do backoffice mostra o serviço com o mesmo cabeçalho da página publicada
+ * (título de 24px e a data logo abaixo), e nunca a avaliação "Este conteúdo foi útil?".
  */
 
 vi.mock('next/navigation', () => ({
@@ -46,55 +43,16 @@ const service: ModelsPrefRioService = {
   legislacao_relacionada: ['Lei sintética nº 1'],
 }
 
-describe('preview — a página lê a flag no servidor', () => {
-  afterEach(() => {
-    vi.unstubAllEnvs()
-  })
-
-  function renderedProps() {
-    return ServicePreviewPage().props as {
-      allowedOrigins: string[]
-      isServiceUpdateEnabled: boolean
-    }
-  }
-
-  it('com FEATURE_SALESFORCE e FEATURE_AVALIACAO_SERVICO, repassa o layout novo', () => {
-    vi.stubEnv('FEATURE_SALESFORCE', 'true')
-    vi.stubEnv('FEATURE_AVALIACAO_SERVICO', 'true')
-
-    expect(renderedProps().isServiceUpdateEnabled).toBe(true)
-  })
-
-  it('sem FEATURE_AVALIACAO_SERVICO, repassa o layout anterior', () => {
-    vi.stubEnv('FEATURE_SALESFORCE', 'true')
-    vi.stubEnv('FEATURE_AVALIACAO_SERVICO', 'false')
-
-    expect(renderedProps().isServiceUpdateEnabled).toBe(false)
-  })
-
-  it('sem FEATURE_SALESFORCE (produção hoje), repassa o layout anterior', () => {
-    vi.stubEnv('FEATURE_SALESFORCE', 'false')
-    vi.stubEnv('FEATURE_AVALIACAO_SERVICO', 'true')
-
-    expect(renderedProps().isServiceUpdateEnabled).toBe(false)
-  })
-
-  it('continua repassando as origens da Salesforce', () => {
-    vi.stubEnv('SALESFORCE_PREVIEW_ORIGINS', ORIGIN)
-
-    expect(renderedProps().allowedOrigins).toEqual([ORIGIN])
-  })
-})
-
-describe('preview — o client monta o serviço com o layout recebido', () => {
+describe('preview — o client monta o serviço', () => {
   afterEach(() => {
     window.location.hash = ''
+    vi.unstubAllEnvs()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
   /** Simula a Salesforce: abre com o nonce, manda o payload e o servidor devolve o serviço. */
-  async function renderPreview(isServiceUpdateEnabled?: boolean) {
+  async function renderPreview() {
     vi.stubGlobal('opener', { postMessage: vi.fn() })
     const preview: ServicePreviewResponse = {
       service,
@@ -113,14 +71,7 @@ describe('preview — o client monta o serviço com o layout recebido', () => {
     )
     window.location.hash = `#${NONCE}`
 
-    const view = render(
-      <PreviewClient
-        allowedOrigins={[ORIGIN]}
-        {...(isServiceUpdateEnabled === undefined
-          ? {}
-          : { isServiceUpdateEnabled })}
-      />
-    )
+    const view = render(<PreviewClient allowedOrigins={[ORIGIN]} />)
 
     act(() => {
       window.dispatchEvent(
@@ -142,8 +93,8 @@ describe('preview — o client monta o serviço com o layout recebido', () => {
     return { ...view, title }
   }
 
-  it('com a flag ligada: título de 24px e a data logo abaixo, em primary', async () => {
-    const { title } = await renderPreview(true)
+  it('título de 24px e a data logo abaixo, em primary', async () => {
+    const { title } = await renderPreview()
 
     expect(title).toHaveClass('text-2xl')
     expect(title.nextElementSibling).toHaveTextContent(
@@ -153,31 +104,14 @@ describe('preview — o client monta o serviço com o layout recebido', () => {
     expect(screen.getAllByText(/Última atualização/)).toHaveLength(1)
   })
 
-  it('com a flag ligada, a avaliação continua fora do preview', async () => {
-    await renderPreview(true)
+  it('a avaliação fica fora do preview, mesmo com as flags ligadas', async () => {
+    vi.stubEnv('FEATURE_SALESFORCE', 'true')
+    vi.stubEnv('FEATURE_AVALIACAO_SERVICO', 'true')
+
+    await renderPreview()
 
     expect(
       screen.queryByRole('heading', { name: 'Este conteúdo foi útil?' })
     ).not.toBeInTheDocument()
-  })
-
-  it('com a flag desligada: título de 36px e a data no fim, com o relógio', async () => {
-    const { title, container } = await renderPreview(false)
-
-    expect(title).toHaveClass('text-4xl')
-    expect(title.nextElementSibling).not.toHaveTextContent(/Última atualização/)
-    const main = container.querySelector('main') as HTMLElement
-    await waitFor(() =>
-      expect(main.lastElementChild).toHaveTextContent(
-        /^Última atualização: 05\/10\/2026$/
-      )
-    )
-    expect(main.lastElementChild?.querySelector('svg')).not.toBeNull()
-  })
-
-  it('sem a prop, assume o layout anterior', async () => {
-    const { title } = await renderPreview()
-
-    expect(title).toHaveClass('text-4xl')
   })
 })

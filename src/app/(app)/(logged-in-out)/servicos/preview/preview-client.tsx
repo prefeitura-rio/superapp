@@ -24,14 +24,9 @@ type PreviewPhase =
 
 interface PreviewClientProps {
   allowedOrigins: string[]
-  /** Mesmo layout da página publicada (`FEATURE_AVALIACAO_SERVICO`). */
-  isServiceUpdateEnabled?: boolean
 }
 
-export function PreviewClient({
-  allowedOrigins,
-  isServiceUpdateEnabled = false,
-}: PreviewClientProps) {
+export function PreviewClient({ allowedOrigins }: PreviewClientProps) {
   const [phase, setPhase] = useState<PreviewPhase>('waiting')
   const [preview, setPreview] = useState<ServicePreviewResponse | null>(null)
   const requestId = useRef(0)
@@ -210,7 +205,6 @@ export function PreviewClient({
           categorySlug={preview.categorySlug}
           contentFormat="html"
           ticketFlags={preview.ticketFlags}
-          isServiceUpdateEnabled={isServiceUpdateEnabled}
           isPreview
         />
       ) : (

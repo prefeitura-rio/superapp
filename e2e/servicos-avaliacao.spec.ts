@@ -9,8 +9,8 @@ import { applyE2ECookieConsent } from './fixtures/auth'
  * do Salesforce e não pode gravar votos de verdade. A rota do portal é chamada
  * direto só em casos que ela recusa antes de falar com o Salesforce.
  *
- * Lido em runtime pelo servidor; com qualquer flag desligada o spec é pulado (o
- * cabeçalho também volta ao layout anterior, coberto pelo teste da página).
+ * Lido em runtime pelo servidor; com qualquer flag desligada o spec é pulado. O
+ * cabeçalho não depende de FEATURE_AVALIACAO_SERVICO.
  */
 const ratingEnabled =
   process.env.FEATURE_SALESFORCE === 'true' &&
@@ -87,8 +87,8 @@ async function toastLook(page: Page, text: string) {
 
 test.describe('Página de serviço — cabeçalho', () => {
   test.skip(
-    !ratingEnabled,
-    'FEATURE_SALESFORCE e FEATURE_AVALIACAO_SERVICO precisam estar ligadas'
+    process.env.FEATURE_SALESFORCE !== 'true',
+    'FEATURE_SALESFORCE desligada'
   )
 
   test.beforeEach(async ({ context }) => {

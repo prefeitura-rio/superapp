@@ -9,9 +9,8 @@ import { PageClientWrapper } from '../page-client-wrapper'
 
 /**
  * Atualização da página de serviço: título de 24px com a data logo abaixo, em
- * `primary`, e "Este conteúdo foi útil?" no fim — só com a flag, com o
- * articleId da Carta e fora do preview. Com a flag desligada (produção), a página
- * fica como antes: título de 36px e a data no fim, com o ícone de relógio.
+ * `primary`, sempre (já está em produção); e "Este conteúdo foi útil?" no fim — só
+ * com a flag, com o articleId da Carta e fora do preview.
  */
 
 vi.mock('next/navigation', () => ({
@@ -70,14 +69,13 @@ async function renderServicePage() {
 const ratingHeading = () =>
   screen.queryByRole('heading', { name: 'Este conteúdo foi útil?' })
 
-describe('página de serviço — cabeçalho com a flag ligada', () => {
+describe('página de serviço — cabeçalho', () => {
   it('título de 24px seguido da data de atualização em primary', () => {
     render(
       <PageClientWrapper
         serviceData={service as ModelsPrefRioService}
         orgaoGestorName="Órgão Exemplo"
         categorySlug="animais"
-        isServiceUpdateEnabled
       />
     )
 
@@ -100,7 +98,6 @@ describe('página de serviço — cabeçalho com a flag ligada', () => {
         serviceData={service as ModelsPrefRioService}
         orgaoGestorName="Órgão Exemplo"
         categorySlug="animais"
-        isServiceUpdateEnabled
       />
     )
 
@@ -115,7 +112,6 @@ describe('página de serviço — cabeçalho com a flag ligada', () => {
         }
         orgaoGestorName="Órgão Exemplo"
         categorySlug="animais"
-        isServiceUpdateEnabled
       />
     )
 
@@ -123,43 +119,6 @@ describe('página de serviço — cabeçalho com a flag ligada', () => {
     expect(
       screen.getByRole('heading', { level: 1 }).nextElementSibling
     ).not.toHaveTextContent(/Última atualização/)
-  })
-})
-
-describe('página de serviço — cabeçalho com a flag desligada (como antes)', () => {
-  it('título de 36px e a data no fim da página, com o relógio', () => {
-    const { container } = render(
-      <PageClientWrapper
-        serviceData={service as ModelsPrefRioService}
-        orgaoGestorName="Órgão Exemplo"
-        categorySlug="animais"
-      />
-    )
-
-    const title = screen.getByRole('heading', { level: 1 })
-    expect(title).toHaveClass('text-4xl', 'leading-10')
-    expect(title).not.toHaveClass('text-2xl')
-    expect(title.nextElementSibling).not.toHaveTextContent(/Última atualização/)
-
-    const date = screen.getByText(/^Última atualização: 05\/10\/2026$/)
-    expect(date).toHaveClass('text-foreground-light')
-    expect(date).not.toHaveClass('text-primary')
-    const main = container.querySelector('main') as HTMLElement
-    expect(main.lastElementChild).toContainElement(date)
-    expect(main.lastElementChild?.querySelector('svg')).not.toBeNull()
-  })
-
-  it('ignora o ratingTarget', () => {
-    render(
-      <PageClientWrapper
-        serviceData={service as ModelsPrefRioService}
-        orgaoGestorName="Órgão Exemplo"
-        categorySlug="animais"
-        ratingTarget={{ slug: service.slug ?? '', articleId: ARTICLE_ID }}
-      />
-    )
-
-    expect(ratingHeading()).not.toBeInTheDocument()
   })
 })
 
@@ -193,31 +152,26 @@ describe('página de serviço — "Este conteúdo foi útil?"', () => {
     ).toBeVisible()
   })
 
-  it('com as flags, o cabeçalho é o novo (24px e data logo abaixo)', async () => {
-    await renderServicePage()
-
-    const title = screen.getByRole('heading', { level: 1 })
-    expect(title).toHaveClass('text-2xl')
-    expect(title.nextElementSibling).toHaveTextContent(/Última atualização/)
-  })
-
-  it('sem FEATURE_AVALIACAO_SERVICO a página fica como antes (produção)', async () => {
+  it('sem FEATURE_AVALIACAO_SERVICO não aparece, e o cabeçalho continua o novo', async () => {
     vi.stubEnv('FEATURE_AVALIACAO_SERVICO', 'false')
 
     await renderServicePage()
 
     expect(ratingHeading()).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-4xl')
+    const title = screen.getByRole('heading', { level: 1 })
+    expect(title).toHaveClass('text-2xl')
+    expect(title.nextElementSibling).toHaveTextContent(
+      /^Última atualização: 05\/10\/2026$/
+    )
     expect(screen.getAllByText(/Última atualização/)).toHaveLength(1)
   })
 
-  it('sem FEATURE_SALESFORCE a página fica como antes', async () => {
+  it('sem FEATURE_SALESFORCE não aparece', async () => {
     vi.stubEnv('FEATURE_SALESFORCE', 'false')
 
     await renderServicePage()
 
     expect(ratingHeading()).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-4xl')
   })
 
   it('sem articleId (serviço fora da Carta) não aparece', async () => {
@@ -238,7 +192,6 @@ describe('página de serviço — "Este conteúdo foi útil?"', () => {
         orgaoGestorName="Órgão Exemplo"
         categorySlug="animais"
         ratingTarget={{ slug: service.slug ?? '', articleId: ARTICLE_ID }}
-        isServiceUpdateEnabled
         isPreview
       />
     )
