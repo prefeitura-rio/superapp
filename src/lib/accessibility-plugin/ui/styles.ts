@@ -25,13 +25,14 @@ html {
 
 /* ── Letter spacing + line height ──
    Usa * para atingir elementos com line-height explícito no CSS do app
-   (Tailwind leading-*, componentes com valor fixo, etc.)
-   inherit garante que elementos filhos sigam a var sem cascata extra. */
+   (Tailwind leading-*, componentes com valor fixo, etc.).
+   Só age com a classe a11y-line-height no <html>, que o plugin põe quando o
+   cidadão escolhe uma altura de linha: sem preferência, valem os leading-* do app. */
 html body {
   letter-spacing: var(--a11y-letter-spacing, normal);
 }
-html body *:not(#a11y-btn):not(#a11y-panel):not(#a11y-panel *) {
-  line-height: var(--a11y-line-height, inherit) !important;
+html.a11y-line-height body *:not(#a11y-btn):not(#a11y-panel):not(#a11y-panel *) {
+  line-height: var(--a11y-line-height) !important;
 }
 
 /* ── Dyslexia font ── */
