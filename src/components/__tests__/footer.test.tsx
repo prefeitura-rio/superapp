@@ -1,7 +1,7 @@
-import { CARTA_DE_SERVICOS_ROUTE } from '@/constants/carta-de-servicos'
-import { TERMOS_DE_USO_ROUTE } from '@/constants/termos-de-uso/platforms'
 import { render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { CARTA_DE_SERVICOS_ROUTE } from '@/constants/carta-de-servicos'
+import { TERMOS_DE_USO_ROUTE } from '@/constants/termos-de-uso/platforms'
 import { Footer } from '../footer'
 
 /**

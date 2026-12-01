@@ -1,9 +1,9 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { MenuIcon } from '@/assets/icons/menu-icon'
 import { setGlobalMenuOpen } from '@/hooks/use-global-menu-open'
 import { cn } from '@/lib/utils'
-import { useEffect, useState } from 'react'
 import { GlobalMenu } from './global-menu'
 
 interface GlobalMenuTriggerProps {

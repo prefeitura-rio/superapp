@@ -1,7 +1,7 @@
-import { getApiV1EmpregabilidadeCandidaturasUsuarioCpf } from '@/http-courses/empregabilidade-candidaturas/empregabilidade-candidaturas'
-import { getUserInfoFromToken } from '@/lib/user-info'
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getApiV1EmpregabilidadeCandidaturasUsuarioCpf } from '@/http-courses/empregabilidade-candidaturas/empregabilidade-candidaturas'
+import { getUserInfoFromToken } from '@/lib/user-info'
 import { GET } from '../route'
 
 vi.mock('@/lib/user-info', () => ({ getUserInfoFromToken: vi.fn() }))

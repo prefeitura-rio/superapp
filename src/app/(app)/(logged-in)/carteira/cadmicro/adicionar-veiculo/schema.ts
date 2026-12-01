@@ -1,10 +1,10 @@
+import { z } from 'zod'
 import {
-  type VehicleType,
   isOtherBrand,
   isOtherModel,
+  type VehicleType,
 } from '@/lib/cadmicro/catalog-constants'
 import { isGcsObjectUrl } from '@/lib/cadmicro/file-types'
-import { z } from 'zod'
 
 const vehicleTypeSchema = z.enum([
   'bicicleta_eletrica',

@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { ChevronRightIcon } from '@/assets/icons/chevron-right-icon'
@@ -7,8 +9,6 @@ import {
   fetchCartaOrgUnits,
   formatOrgUnitLabel,
 } from '@/lib/carta-servicos/org-units'
-import type { Metadata } from 'next'
-import Link from 'next/link'
 import { Lei13460Text } from '../components/lei-13460-text'
 
 export const revalidate = 600

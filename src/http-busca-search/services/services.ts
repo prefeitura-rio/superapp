@@ -5,14 +5,14 @@
  * API para busca textual e vetorial usando Typesense e embeddings gerados via Google Gemini
  * OpenAPI spec version: 1.0
  */
+
+import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 import type {
   GetApiV1ServicesSlug301,
   GetApiV1ServicesSlug404,
   GetApiV1ServicesSlug500,
   ModelsPrefRioService,
 } from '.././models'
-
-import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 
 /**
  * Retorna os detalhes completos de um serviço através do slug. Se o slug for histórico (antigo), retorna 301 redirect para o slug atual.

@@ -1,7 +1,7 @@
-import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import minhasCandidaturasIcone from '../../../../../public/empregos/minhas-candidaturas-3d.png'
 import { subtituloMinhasCandidaturas } from './area-candidato-utils'
 

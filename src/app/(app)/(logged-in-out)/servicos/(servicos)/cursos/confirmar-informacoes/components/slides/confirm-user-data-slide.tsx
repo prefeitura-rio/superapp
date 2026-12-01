@@ -1,5 +1,7 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { BirthDateDrawerContent } from '@/app/components/drawer-contents/birth-date-drawer-content'
 import { DisabilityDrawerContent } from '@/app/components/drawer-contents/disability-drawer-content'
 import { EducationDrawerContent } from '@/app/components/drawer-contents/education-drawer-content'
@@ -16,8 +18,6 @@ import { formatEducation } from '@/lib/format-education'
 import { formatFamilyIncome } from '@/lib/format-family-income'
 import { formatGender } from '@/lib/format-gender'
 import { formatTitleCase } from '@/lib/utils'
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
 import type { CourseUserInfo } from '../../types'
 import type { ContactUpdateStatus } from '../confirm-inscription-client'
 

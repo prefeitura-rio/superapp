@@ -1,8 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
 import { COOKIE_POLICY_ROUTE } from '@/lib/cookie-consent/consent'
-import Link from 'next/link'
 
 /** Mesmo texto do 12.6 em `pref-rio-v1.ts`. O link não depende da flag do Salesforce. */
 const COOKIES_ITEM_12_6 =

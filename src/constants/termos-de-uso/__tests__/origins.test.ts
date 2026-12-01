@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  TERMOS_DE_USO_ORIGINS,
   buildTermosDeUsoHrefFrom,
   parseTermosDeUsoOrigin,
+  TERMOS_DE_USO_ORIGINS,
 } from '../origins'
 
 describe('origens dos Termos de uso', () => {

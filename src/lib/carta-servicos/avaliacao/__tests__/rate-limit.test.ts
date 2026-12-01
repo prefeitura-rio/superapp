@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, test } from 'vitest'
 import {
-  RATING_LIMITS,
   allowRatingRequest,
+  RATING_LIMITS,
   resetRatingRateLimit,
 } from '../rate-limit'
 

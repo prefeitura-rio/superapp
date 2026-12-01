@@ -1,10 +1,10 @@
 'use server'
 
+import { revalidateTag } from 'next/cache'
 import { putCitizenCpfExhibitionName } from '@/http/citizen/citizen'
 import type { HandlersErrorResponse } from '@/http/models'
 import type { ModelsSelfDeclaredNomeExibicaoInput } from '@/http/models/modelsSelfDeclaredNomeExibicaoInput'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidateTag } from 'next/cache'
 
 export async function updateUserDisplayName(
   displayNameData: ModelsSelfDeclaredNomeExibicaoInput

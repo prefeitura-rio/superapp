@@ -1,8 +1,8 @@
+import { Clock, DollarSign, MapPin } from 'lucide-react'
 import { BriefcaseIcon, PcdIcon } from '@/assets/icons'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { type AccessibilityTypes, accessibilityLabel } from '@/types/course'
-import { Clock, DollarSign, MapPin } from 'lucide-react'
 
 interface AccessibilityBadgeProps {
   accessibility?: AccessibilityTypes | string | undefined | ''
@@ -43,7 +43,9 @@ export function AccessibilityBadge({
 
 export const IsExternalPartnerBadge = ({
   className,
-}: { className?: string }) => {
+}: {
+  className?: string
+}) => {
   return (
     <Badge className={cn('text-white bg-card-5', className)}>
       Curso Externo
@@ -88,7 +90,10 @@ function getModalityLabel(modality: string | undefined): string | null {
 export function ModalityBadge({
   modality,
   className,
-}: { modality?: string; className?: string }) {
+}: {
+  modality?: string
+  className?: string
+}) {
   const label = getModalityLabel(modality)
   if (!label) return null
   return (
@@ -99,7 +104,10 @@ export function ModalityBadge({
 export function WorkloadBadge({
   workload,
   className,
-}: { workload?: string; className?: string }) {
+}: {
+  workload?: string
+  className?: string
+}) {
   if (!workload) return null
   return <CoursePillBadge icon={Clock} label={workload} className={className} />
 }
@@ -113,7 +121,10 @@ export function ScholarshipBadge({ className }: { className?: string }) {
 export function NeighborhoodBadge({
   neighborhood,
   className,
-}: { neighborhood?: string; className?: string }) {
+}: {
+  neighborhood?: string
+  className?: string
+}) {
   if (!neighborhood) return null
   return (
     <CoursePillBadge icon={MapPin} label={neighborhood} className={className} />
@@ -128,7 +139,10 @@ function AccessibilityIcon({ className }: { className?: string }) {
 export function AccessibilityPillBadge({
   accessibility,
   className,
-}: { accessibility?: AccessibilityTypes | string | ''; className?: string }) {
+}: {
+  accessibility?: AccessibilityTypes | string | ''
+  className?: string
+}) {
   const normalized = accessibility
     ? (accessibility.toUpperCase().trim() as AccessibilityTypes)
     : undefined

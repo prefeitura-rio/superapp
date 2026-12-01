@@ -1,7 +1,7 @@
+import type { ReactNode } from 'react'
 import { DoctorIcon, NurseIcon } from '@/assets/icons'
 import { Card, CardContent } from '@/components/ui/card'
 import { formatTitleCase } from '@/lib/utils'
-import type { ReactNode } from 'react'
 
 interface TeamPageProps {
   healthData?: {

@@ -1,6 +1,6 @@
+import { redirect } from 'next/navigation'
 import { buildAuthUrl } from '@/constants/url'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 import { ConductorInviteFlow } from './conductor-invite-flow'
 
 export const dynamic = 'force-dynamic'

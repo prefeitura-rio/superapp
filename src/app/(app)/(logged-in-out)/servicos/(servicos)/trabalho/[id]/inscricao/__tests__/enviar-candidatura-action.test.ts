@@ -1,9 +1,9 @@
+import { HttpResponse, http } from 'msw'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { getUserInfoFromToken } from '@/lib/user-info'
 import { TEST_ENV } from '@/test/mocks/env'
 import { MOCK_TIPOS_PCD } from '@/test/mocks/handlers'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { enviarCandidatura } from '../enviar-candidatura-action'
 
 const COURSES_BASE_URL = TEST_ENV.COURSES_BASE_API_URL

@@ -1,8 +1,8 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { ChevronLeftIcon } from '@/assets/icons'
 import { IconButton } from '@/components/ui/custom/icon-button'
-import { useRouter } from 'next/navigation'
 import { MeiEmptyState } from '../meu-mei/mei-empty-state'
 import { ProposalsEmptyState } from './proposals-empty-state'
 import { ProposalsList } from './proposals-list'

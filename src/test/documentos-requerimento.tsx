@@ -1,3 +1,5 @@
+import { render } from '@testing-library/react'
+import { useState } from 'react'
 import {
   type ArquivoAnexado,
   type DocumentosRequerimento,
@@ -5,8 +7,6 @@ import {
   useDocumentosRequerimento,
 } from '@/app/components/divida-ativa/documentos-requerimento-context'
 import type { TipoSolicitante } from '@/app/components/divida-ativa/tipos-solicitante'
-import { render } from '@testing-library/react'
-import { useState } from 'react'
 
 /**
  * Renderiza uma etapa do requerimento dentro do layout do wizard, com anexos já guardados

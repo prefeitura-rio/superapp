@@ -1,11 +1,11 @@
 'use client'
 
-import { Badge } from '@/components/ui/badge'
-import { CourseDrawer } from '@/components/ui/custom/course-drawer'
 import { BookmarkIcon } from 'lucide-react'
 import type { StaticImageData } from 'next/image'
 import Image from 'next/image'
 import { useState } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { CourseDrawer } from '@/components/ui/custom/course-drawer'
 
 interface CourseCardProps {
   id: string

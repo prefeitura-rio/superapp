@@ -1,8 +1,8 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
 import { Button } from '@/components/ui/button'
-import { useRouter } from 'next/navigation'
 
 import type { FailedCriterio } from '@/lib/eligibility-utils'
 

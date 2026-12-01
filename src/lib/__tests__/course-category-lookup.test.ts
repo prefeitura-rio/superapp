@@ -1,5 +1,5 @@
-import { findCourseCategoryBySlug } from '@/lib/course-category-helpers'
 import { describe, expect, it } from 'vitest'
+import { findCourseCategoryBySlug } from '@/lib/course-category-helpers'
 
 const categories = [
   { id: 1, nome: 'Dados' },

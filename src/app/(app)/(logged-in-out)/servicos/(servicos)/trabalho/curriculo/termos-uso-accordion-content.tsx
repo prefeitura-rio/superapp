@@ -1,16 +1,16 @@
 'use client'
 
-import { Checkbox } from '@/components/ui/checkbox'
-import {
-  CustomButton,
-  accordionCancelButtonClassName,
-  accordionSaveButtonClassName,
-} from '@/components/ui/custom/custom-button'
-import { buildTermosDeUsoHrefFrom } from '@/constants/termos-de-uso/origins'
 import Link from 'next/link'
 import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import toast from 'react-hot-toast'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  accordionCancelButtonClassName,
+  accordionSaveButtonClassName,
+  CustomButton,
+} from '@/components/ui/custom/custom-button'
+import { buildTermosDeUsoHrefFrom } from '@/constants/termos-de-uso/origins'
 import { saveTermosAcceptAction } from './save-termos-accept-action'
 
 /** Detalhe "Termos de uso: Empregos", marcando o currículo como origem. */

@@ -1,8 +1,8 @@
-import { server } from '@/test/mocks/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { HttpResponse, http } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
+import { server } from '@/test/mocks/server'
 import { MinhasCandidaturasPageClient } from '../minhas-candidaturas-page-client'
 
 vi.mock('@/app/components/oportunidades/oportunidades-sub-header', () => ({

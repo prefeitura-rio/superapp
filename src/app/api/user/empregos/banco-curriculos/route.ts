@@ -1,4 +1,6 @@
+import { type NextRequest, NextResponse } from 'next/server'
 import type { BancoCurriculosStatus } from '@/app/components/empregos/area-candidato/area-candidato-utils'
+import type { ModelsCitizen } from '@/http/models'
 import {
   getApiV1EmpregabilidadeCurriculoCpfBancoCurriculos,
   putApiV1EmpregabilidadeCurriculoCpfBancoCurriculos,
@@ -7,10 +9,8 @@ import type {
   EmpregabilidadeParticipacaoBancoStatus,
   PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos422,
 } from '@/http-courses/models'
-import type { ModelsCitizen } from '@/http/models'
 import { getDalCitizenCpf } from '@/lib/dal'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { type NextRequest, NextResponse } from 'next/server'
 
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'private, no-cache, no-store, must-revalidate',

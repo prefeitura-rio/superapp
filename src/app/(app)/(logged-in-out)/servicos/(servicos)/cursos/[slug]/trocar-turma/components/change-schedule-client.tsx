@@ -1,25 +1,24 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import type { SwiperRef } from 'swiper/react'
-
 import { changeSchedule } from '@/actions/courses/change-schedule'
 import { ChevronLeftIcon } from '@/assets/icons'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import {
-  type UserEnrollmentExtended,
   isScheduleSelectable,
+  type UserEnrollmentExtended,
 } from '@/lib/course-utils'
-import { useRouter } from 'next/navigation'
 import { ConfirmInscriptionSlider } from '../../../confirmar-informacoes/components/confirm-inscription-slider'
 import {
   type ChangeScheduleFormData,
+  createChangeScheduleSchema,
   type NearbyUnit,
   type Schedule,
-  createChangeScheduleSchema,
 } from '../types'
 import { ChangeSuccessSlide } from './slides/change-success-slide'
 import { SelectNewScheduleSlide } from './slides/select-new-schedule-slide'

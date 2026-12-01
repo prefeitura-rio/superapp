@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { VehicleRegistrationFlow } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/vehicle-registration-flow'
-import { PdfPreviewDialog } from '@/app/components/cadmicro/pdf-preview-dialog'
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { VehicleRegistrationFlow } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/vehicle-registration-flow'
+import { PdfPreviewDialog } from '@/app/components/cadmicro/pdf-preview-dialog'
 
 /**
  * O pdfjs-dist (via react-pdf) acessa `DOMMatrix` ao ser importado. Importado

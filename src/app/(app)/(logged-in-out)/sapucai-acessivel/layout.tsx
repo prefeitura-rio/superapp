@@ -1,6 +1,6 @@
-import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 
 const SAPUCAI_ACESSIVEL_TITLE = 'Sapucaí Acessível'
 const SAPUCAI_ACESSIVEL_TAGLINE = 'Acessibilidade do início ao fim do Carnaval'

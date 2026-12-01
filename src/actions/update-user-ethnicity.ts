@@ -1,10 +1,10 @@
 'use server'
 
+import { revalidateTag } from 'next/cache'
 import { putCitizenCpfEthnicity } from '@/http/citizen/citizen'
 import type { HandlersErrorResponse } from '@/http/models'
 import type { ModelsSelfDeclaredRacaInput } from '@/http/models/modelsSelfDeclaredRacaInput'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidateTag } from 'next/cache'
 
 export async function updateUserEthnicity(race: string) {
   const userInfo = await getUserInfoFromToken()

@@ -1,8 +1,8 @@
+import { notFound } from 'next/navigation'
 import { EditarNomeImovelForm } from '@/app/components/divida-ativa/editar-nome-imovel-form'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { getDalDividaAtivaImoveis } from '@/lib/dal'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { notFound } from 'next/navigation'
 
 /**
  * Edição do nome de um imóvel já cadastrado, aberta pelo menu de ações do card.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OTP_CODE_LENGTH, extractOtpCode } from '../otp-code'
+import { extractOtpCode, OTP_CODE_LENGTH } from '../otp-code'
 
 describe('extractOtpCode', () => {
   it('mantém um código limpo', () => {

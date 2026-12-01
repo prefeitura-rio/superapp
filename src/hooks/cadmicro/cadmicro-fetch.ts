@@ -1,3 +1,4 @@
+import { queryOptions } from '@tanstack/react-query'
 import {
   CADMICRO_CATALOG_STALE_MS,
   CADMICRO_INVITATIONS_STALE_MS,
@@ -10,14 +11,13 @@ import {
   cadmicroVehicleQueryKey,
   cadmicroVehiclesQueryKey,
 } from '@/lib/cadmicro/query-keys'
-import type { PendingConductorInvite } from '@/lib/cadmicro/types'
-import type { VehicleDetail } from '@/lib/cadmicro/types'
 import type {
+  PendingConductorInvite,
   VehicleBrandOption,
+  VehicleDetail,
   VehicleModelOption,
   WalletVehicle,
 } from '@/lib/cadmicro/types'
-import { queryOptions } from '@tanstack/react-query'
 
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url, {

@@ -1,10 +1,10 @@
 'use client'
 
-import { updateUserDisability } from '@/actions/update-user-disability'
-import { RadioList } from '@/components/ui/custom/radio-list'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import { updateUserDisability } from '@/actions/update-user-disability'
+import { RadioList } from '@/components/ui/custom/radio-list'
 
 const DISABILITIES = [
   'Não sou pessoa com deficiência',

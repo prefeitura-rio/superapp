@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import { PageClientWrapper } from '@/app/(app)/(logged-in-out)/servicos/categoria/[category-slug]/[...service-params]/(service-detail)/page-client-wrapper'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import {
@@ -12,7 +13,6 @@ import {
   readPreviewNonce,
 } from '@/lib/carta-servicos/preview-protocol'
 import type { ServicePreviewResponse } from '@/lib/carta-servicos/preview-service'
-import { useEffect, useRef, useState } from 'react'
 
 type PreviewPhase =
   | 'waiting'

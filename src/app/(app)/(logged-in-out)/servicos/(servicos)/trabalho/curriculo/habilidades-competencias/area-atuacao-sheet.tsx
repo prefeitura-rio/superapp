@@ -1,12 +1,12 @@
 'use client'
 
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { Loader2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { SearchIcon } from '@/assets/icons'
 import { CustomInput } from '@/components/ui/custom/custom-input'
 import { RadioList } from '@/components/ui/custom/radio-list'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Loader2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
 import type { CatalogoItem } from './catalogo'
 import {
   areaFixaQueryOptions,

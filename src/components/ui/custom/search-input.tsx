@@ -1,8 +1,8 @@
 'use client'
 
+import * as React from 'react'
 import { ChevronLeftIcon, SearchIcon, XIcon } from '@/assets/icons'
 import { cn } from '@/lib/utils'
-import * as React from 'react'
 
 interface SearchInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   onClear?: () => void

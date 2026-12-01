@@ -1,9 +1,9 @@
-import { chamadosKeys } from '@/lib/chamados/query-keys'
-import { AuthStatusContextForTest } from '@/test/auth-status-context'
-import { makeTestQueryClient } from '@/test/render-with-query'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { chamadosKeys } from '@/lib/chamados/query-keys'
+import { AuthStatusContextForTest } from '@/test/auth-status-context'
+import { makeTestQueryClient } from '@/test/render-with-query'
 
 vi.mock('@/providers/auth-status-provider', async () => {
   const { AuthStatusContextForTest } = await import(

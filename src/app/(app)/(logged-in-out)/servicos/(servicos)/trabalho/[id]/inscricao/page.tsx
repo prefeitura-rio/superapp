@@ -1,20 +1,20 @@
+import { notFound, redirect } from 'next/navigation'
 import { buildAuthUrl } from '@/constants/url'
 import { hasValidAddress } from '@/helpers/address-data-helpers'
 import { normalizeEmailData } from '@/helpers/email-data-helpers'
 import { normalizePhoneData } from '@/helpers/phone-data-helpers'
+import type {
+  ModelsEmailPrincipal,
+  ModelsTelefonePrincipal,
+} from '@/http/models'
 import { getApiV1EmpregabilidadeCandidaturasUsuarioCpf } from '@/http-courses/empregabilidade-candidaturas/empregabilidade-candidaturas'
 import { getApiV1EmpregabilidadeOnboardingCpf } from '@/http-courses/empregabilidade-onboarding/empregabilidade-onboarding'
 import { getApiPublicEmpregabilidadeVagasId } from '@/http-courses/empregabilidade-vagas-public/empregabilidade-vagas-public'
 import type { EmpregabilidadeInformacaoComplementar } from '@/http-courses/models/empregabilidadeInformacaoComplementar'
 import { EmpregabilidadeStatusVaga } from '@/http-courses/models/empregabilidadeStatusVaga'
-import type {
-  ModelsEmailPrincipal,
-  ModelsTelefonePrincipal,
-} from '@/http/models'
 import { getDalCitizenCpf } from '@/lib/dal'
 import { isUpdatedWithin } from '@/lib/date'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { notFound, redirect } from 'next/navigation'
 import type { EmpregosUserInfo } from './confirmar-informacoes/types'
 import { enviarCandidatura } from './enviar-candidatura-action'
 import { InscricaoFlowCarousel } from './inscricao-flow-carousel'

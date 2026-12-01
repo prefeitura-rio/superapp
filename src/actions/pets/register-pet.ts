@@ -1,9 +1,9 @@
 'use server'
 
+import { revalidateTag } from 'next/cache'
 import { postCitizenCpfPets } from '@/http/citizen/citizen'
 import type { ModelsPetRegistrationRequestSexoSigla } from '@/http/models/modelsPetRegistrationRequestSexoSigla'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidateTag } from 'next/cache'
 
 interface RegisterPetData {
   nome: string

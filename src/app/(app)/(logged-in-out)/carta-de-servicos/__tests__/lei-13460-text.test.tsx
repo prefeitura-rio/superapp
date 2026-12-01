@@ -1,7 +1,7 @@
-import { LEI_13460_PARAGRAPHS } from '@/constants/carta-de-servicos'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { LEI_13460_PARAGRAPHS } from '@/constants/carta-de-servicos'
 import { Lei13460Text } from '../components/lei-13460-text'
 
 function paragraphsIn(button: HTMLElement) {

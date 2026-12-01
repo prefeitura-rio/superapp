@@ -1,3 +1,4 @@
+import type { NextRequest } from 'next/server'
 import {
   CartaFetchError,
   cartaPdfFileName,
@@ -6,7 +7,6 @@ import {
   isValidSiciCode,
 } from '@/lib/carta-servicos/org-units'
 import { getCachedCartaPdf } from '@/lib/carta-servicos/pdf/render-carta-pdf'
-import type { NextRequest } from 'next/server'
 
 // react-pdf, jsdom e fs precisam do runtime Node.
 export const runtime = 'nodejs'

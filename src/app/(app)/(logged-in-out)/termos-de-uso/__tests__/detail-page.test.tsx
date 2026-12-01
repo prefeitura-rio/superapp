@@ -1,7 +1,7 @@
-import { PREF_RIO_V1_PARTS } from '@/constants/termos-de-uso/content/pref-rio-v1'
-import { TERMOS_DE_USO_PLATFORMS } from '@/constants/termos-de-uso/platforms'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { PREF_RIO_V1_PARTS } from '@/constants/termos-de-uso/content/pref-rio-v1'
+import { TERMOS_DE_USO_PLATFORMS } from '@/constants/termos-de-uso/platforms'
 
 vi.mock('@/app/components/header-wrapper-client', () => ({
   default: () => <header data-testid="header-global" />,
@@ -19,12 +19,12 @@ vi.mock('next/navigation', () => ({
 }))
 
 import { TermosDeUsoContent } from '../../servicos/(servicos)/trabalho/termos-de-uso/termos-de-uso-content'
+import * as detailPageModule from '../[plataforma]/page'
 import TermosDeUsoPlataformaPage, {
   dynamicParams,
   generateMetadata,
   generateStaticParams,
 } from '../[plataforma]/page'
-import * as detailPageModule from '../[plataforma]/page'
 import { TermosDeUsoDetail } from '../components/termos-de-uso-detail'
 
 const pageProps = (

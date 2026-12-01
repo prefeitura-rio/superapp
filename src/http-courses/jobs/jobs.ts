@@ -5,9 +5,9 @@
  * API de serviços para aplicativos da Prefeitura do Rio
  * OpenAPI spec version: 1.0
  */
-import type { ModelsErrorResponse, ModelsJob } from '../models'
 
 import { customFetch } from '../../../custom-fetch-course'
+import type { ModelsErrorResponse, ModelsJob } from '../models'
 
 export type getApiV1JobsJobIdStatusResponse200 = {
   data: ModelsJob

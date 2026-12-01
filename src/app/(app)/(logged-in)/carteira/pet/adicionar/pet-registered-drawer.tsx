@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import {
   Drawer,
@@ -7,7 +8,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer'
-import { useRouter } from 'next/navigation'
 
 interface PetRegisteredDrawerProps {
   open: boolean

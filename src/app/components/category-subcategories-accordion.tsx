@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { ArrowUpRight } from '@/assets/icons/arrow-up-right'
 import {
   Accordion,
@@ -10,8 +12,6 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ModelsServiceDocument } from '@/http-busca-search/models/modelsServiceDocument'
 import type { AppSubcategory } from '@/lib/carta-servicos/types'
-import Link from 'next/link'
-import { useEffect, useState } from 'react'
 
 interface CategorySubcategoriesAccordionProps {
   categorySlug: string

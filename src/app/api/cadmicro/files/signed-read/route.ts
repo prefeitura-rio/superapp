@@ -1,9 +1,9 @@
+import { type NextRequest, NextResponse } from 'next/server'
 import { authorizeCadmicroObjectRead } from '@/lib/cadmicro/authorize-object-read'
 import {
   CADMICRO_SIGNED_URL_TTL_MS,
   createGcsStorage,
 } from '@/lib/cadmicro/gcs'
-import { type NextRequest, NextResponse } from 'next/server'
 
 export async function POST(request: NextRequest) {
   let body: { objectUrl?: string; vehicleId?: string }

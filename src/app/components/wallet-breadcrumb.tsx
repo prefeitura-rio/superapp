@@ -1,8 +1,8 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import { isFeatureEnabled } from '@/lib/feature-flags'
-import { useSearchParams } from 'next/navigation'
 
 export function WalletBreadcrumb() {
   const searchParams = useSearchParams()

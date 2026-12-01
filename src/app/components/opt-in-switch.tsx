@@ -1,10 +1,10 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+import { useState, useTransition } from 'react'
 import { updateOptInStatus } from '@/actions/update-optin-status'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
 import { OptInConfirmationDrawerContent } from './drawer-contents/opt-in-confirmation-drawer-content'
 
 export function OptInSwitch({ authorized }: { authorized: boolean }) {

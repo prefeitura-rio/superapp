@@ -1,5 +1,6 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { ResponsiveWrapper } from '@/components/ui/custom/responsive-wrapper'
 import { useCadmicroQueryErrorToast } from '@/hooks/cadmicro/use-cadmicro-query-error-toast'
 import { useCadmicroVehicles } from '@/hooks/cadmicro/use-cadmicro-vehicles'
@@ -13,7 +14,6 @@ import {
 import type { WalletApiResponse } from '@/lib/wallet-api-types'
 import { getWalletDataInfo } from '@/lib/wallet-utils'
 import { useAuthStatus } from '@/providers/auth-status-provider'
-import { useQuery } from '@tanstack/react-query'
 import CarteiraSection from './wallet-section'
 import CarteiraSectionSwipe, {
   CarteiraSectionSwipeSkeleton,

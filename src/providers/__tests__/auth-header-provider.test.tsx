@@ -1,8 +1,8 @@
-import { server } from '@/test/mocks/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { HttpResponse, http } from 'msw'
 import { describe, expect, test } from 'vitest'
+import { server } from '@/test/mocks/server'
 import { AuthHeaderProvider, useAuthHeader } from '../auth-header-provider'
 
 function createWrapper() {

@@ -1,9 +1,9 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import { Loader2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { PhotoProvider, PhotoView } from 'react-photo-view'
+import { cn } from '@/lib/utils'
 import 'react-photo-view/dist/react-photo-view.css'
 
 interface DocumentFileCardProps {

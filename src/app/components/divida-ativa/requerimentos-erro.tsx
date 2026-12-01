@@ -1,10 +1,10 @@
 'use client'
 
-import { CustomButton } from '@/components/ui/custom/custom-button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
+import { CustomButton } from '@/components/ui/custom/custom-button'
 
 const TOAST =
   'Serviço de dívida ativa indisponível. Tente novamente em alguns minutos.'

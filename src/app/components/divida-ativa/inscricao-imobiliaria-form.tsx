@@ -1,5 +1,8 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from 'next/navigation'
+import { useForm } from 'react-hook-form'
 import {
   type InscricaoImobiliariaSchema,
   inscricaoImobiliariaSchema,
@@ -10,9 +13,6 @@ import {
   formatarInscricaoImobiliaria,
   somenteDigitos,
 } from '@/lib/divida-ativa-utils'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from 'next/navigation'
-import { useForm } from 'react-hook-form'
 
 /**
  * Campo aberto com máscara aplicada a cada tecla. O que sai daqui para a URL — e depois para

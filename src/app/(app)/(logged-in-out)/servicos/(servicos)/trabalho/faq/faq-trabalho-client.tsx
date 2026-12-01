@@ -1,12 +1,12 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
 import { useFaqHighlight } from '@/hooks/useFaqHighlight'
 import { useSectionTracker } from '@/hooks/useSectionTracker'
 import type { FaqSection } from '@/lib/faq-utils'
 import { FormattedContent, Highlighted } from '@/lib/faq-utils'
-import { useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
 
 const FADE_H = 32
 

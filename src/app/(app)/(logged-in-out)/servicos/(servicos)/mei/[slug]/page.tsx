@@ -1,18 +1,18 @@
+import { notFound } from 'next/navigation'
 import {
   MeiOpportunityDetailClient,
   type MeiOpportunityDetailData,
 } from '@/app/components/mei'
 import type { UserMeiContext } from '@/app/components/mei/service-type-drawer'
+import { getDepartmentsCdUa } from '@/http/departments/departments'
 import { getApiV1OportunidadesMeiId } from '@/http-courses/oportunidades-mei/oportunidades-mei'
 import { getApiV1PropostasMeiPorEmpresa } from '@/http-courses/propostas-mei/propostas-mei'
-import { getDepartmentsCdUa } from '@/http/departments/departments'
 import {
   mapApiToMeiOpportunityDetail,
   mapSituacaoCadastral,
 } from '@/lib/mei-utils'
 import { getUserLegalEntity } from '@/lib/mei-utils.server'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { notFound } from 'next/navigation'
 
 async function getMeiOpportunityBySlug(
   slug: string

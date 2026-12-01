@@ -1,12 +1,15 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import { deleteEnrollment } from '@/actions/courses/delete-enrollment'
-import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
-import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
-import { CourseStatusCard } from './course-status-card'
-
 import { MarkdownRenderer } from '@/app/(app)/(logged-in-out)/servicos/categoria/[category-slug]/[...service-params]/(service-detail)/components/markdown-renderer'
-import { CalendarIcon } from '@/assets/icons'
+import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
 import { CircleCheckIcon } from '@/assets/icons/circle-check-icon'
 import { ClockIcon } from '@/assets/icons/clock-icon'
 import { CycleIcon } from '@/assets/icons/cycle-icon'
@@ -16,32 +19,26 @@ import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { IconButton } from '@/components/ui/custom/icon-button'
 import { useUserEnrollment } from '@/hooks/courses/use-user-enrollment'
-import type { ModelsCurso } from '@/http-courses/models'
 import type { ModelsDepartmentResponse } from '@/http/models'
+import type { ModelsCurso } from '@/http-courses/models'
 import {
   getCourseEnrollmentInfo,
-  getScheduleUnavailableLabel,
   getSchedulesUnavailableLabel,
+  getScheduleUnavailableLabel,
   isScheduleSelectable,
   normalizeModalityDisplay,
   shouldGrayscaleCourseCover,
 } from '@/lib/course-utils'
 import { formatDate, formatTimeRange } from '@/lib/date'
-import { cn } from '@/lib/utils'
-import { getBackRoute } from '@/lib/utils'
+import { cn, getBackRoute } from '@/lib/utils'
 import type { Course } from '@/types'
 import {
   shouldShowExternalPartnerBadge,
   shouldShowExternalPartnerModal,
 } from '@/types/course'
-import { useQueryClient } from '@tanstack/react-query'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import toast from 'react-hot-toast'
 import { ExternalPartnerCourseDrawer } from '../drawer-contents/external-partner-course-drawer'
 import { IsExternalPartnerBadge } from './badges'
+import { CourseStatusCard } from './course-status-card'
 
 interface CourseDetailsProps {
   course: Course
@@ -497,7 +494,11 @@ function ScheduleRow({
   icon,
   label,
   value,
-}: { icon: ReactNode; label: string; value: ReactNode }) {
+}: {
+  icon: ReactNode
+  label: string
+  value: ReactNode
+}) {
   return (
     <div className="flex items-center gap-3 text-sm leading-5">
       <span className="text-foreground-light shrink-0">{icon}</span>

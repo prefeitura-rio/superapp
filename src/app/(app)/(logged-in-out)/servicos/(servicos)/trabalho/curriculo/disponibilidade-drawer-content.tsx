@@ -1,7 +1,7 @@
 'use client'
 
-import { RadioList } from '@/components/ui/custom/radio-list'
 import { useFormContext } from 'react-hook-form'
+import { RadioList } from '@/components/ui/custom/radio-list'
 import type { CurriculoSituacaoFormValues } from './curriculo-situacao-schema'
 import { useSituacaoApi } from './situacao-api-context'
 

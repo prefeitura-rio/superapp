@@ -1,10 +1,10 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
 import { EyeIcon } from 'lucide-react'
 import Image, { type StaticImageData } from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 
 interface WalletEducationCardProps {
   href: string

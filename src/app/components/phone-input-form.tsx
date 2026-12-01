@@ -1,7 +1,7 @@
 'use client'
 
+import { type CountryCode, getCountryCallingCode } from 'libphonenumber-js/max'
 import type React from 'react'
-
 import { InputField } from '@/components/ui/custom/input-field'
 import { useInputValidation } from '@/hooks/useInputValidation'
 import {
@@ -9,7 +9,6 @@ import {
   getPhonePlaceholder,
   isValidPhone,
 } from '@/lib/phone-utils'
-import { type CountryCode, getCountryCallingCode } from 'libphonenumber-js/max'
 import { ActionDiv } from './action-div'
 import { CountryCodeDrawerContent } from './drawer-contents/country-code-drawer-content'
 

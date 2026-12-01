@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import { createElement, type ReactNode } from 'react'
 import serviceIcon from '@/constants/bucket'
 import { getApiV1Categories } from '@/http-busca-search/categories/categories'
 import { GetApiV1CategoriesOrder } from '@/http-busca-search/models/getApiV1CategoriesOrder'
@@ -5,8 +7,6 @@ import { GetApiV1CategoriesSortBy } from '@/http-busca-search/models/getApiV1Cat
 import { fetchCartaServicosCategoryCatalog } from '@/lib/carta-servicos/fetch'
 import { normalizeCategoryName } from '@/lib/carta-servicos/normalize-category-name'
 import { isSalesforceServicesEnabled } from '@/lib/feature-flags'
-import Image from 'next/image'
-import { type ReactNode, createElement } from 'react'
 
 export { normalizeCategoryName }
 

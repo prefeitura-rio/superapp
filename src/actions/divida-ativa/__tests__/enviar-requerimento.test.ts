@@ -1,3 +1,6 @@
+import { HttpResponse, http } from 'msw'
+import { headers } from 'next/headers'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { enviarRequerimento } from '@/actions/divida-ativa/enviar-requerimento'
 import type {
   DadosCorrespondencia,
@@ -5,9 +8,6 @@ import type {
 } from '@/app/components/divida-ativa/dados-requerimento-schema'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { headers } from 'next/headers'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 const URL_REQUERIMENTO = `${TEST_ENV.BASE_API_URL_DIVIDA_ATIVA}/divida-ativa/requerimentos`
 const URL_SIMULAR = `${TEST_ENV.BASE_API_URL_DIVIDA_ATIVA}/divida-ativa/parcelamentos/simular`

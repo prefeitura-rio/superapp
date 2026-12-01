@@ -1,3 +1,4 @@
+import { type NextRequest, NextResponse } from 'next/server'
 import { allowRatingRequest } from '@/lib/carta-servicos/avaliacao/rate-limit'
 import {
   SERVICE_SLUG_PATTERN,
@@ -6,14 +7,13 @@ import {
 } from '@/lib/carta-servicos/avaliacao/request'
 import { submitVote } from '@/lib/carta-servicos/avaliacao/submit-vote'
 import {
-  VOTER_TOKEN_COOKIE,
   createVoterToken,
   isValidVoterToken,
+  VOTER_TOKEN_COOKIE,
   voterTokenCookieOptions,
 } from '@/lib/carta-servicos/avaliacao/voter-token'
 import { previewClientIp } from '@/lib/carta-servicos/preview-rate-limit'
 import { isServiceRatingEnabled } from '@/lib/feature-flags'
-import { type NextRequest, NextResponse } from 'next/server'
 
 const MAX_BODY_BYTES = 4 * 1024
 const noStore = { 'Cache-Control': 'no-store' }

@@ -1,13 +1,13 @@
-import { getChamadoPublico } from '@/http-pref-rio-chamados-publico/default/default'
+import { NextResponse } from 'next/server'
 import { getMaintenanceRequestProtocolo } from '@/http/maintenance-request/maintenance-request'
 import type { ModelsPublicMaintenanceRequestResponse } from '@/http/models'
+import { getChamadoPublico } from '@/http-pref-rio-chamados-publico/default/default'
 import { mapearDetalheSgrc, normalizarProtocoloSgrc } from '@/lib/chamados/sgrc'
 import {
   isSalesforceServicesEnabled,
   isSgrcHistoricoEnabled,
 } from '@/lib/feature-flags'
 import { parseJsonBody } from '@/lib/parse-json-body'
-import { NextResponse } from 'next/server'
 
 const ERRO_NAO_ENCONTRADO = 'Chamado não encontrado'
 const ERRO_CONSULTA = 'Não foi possível consultar o chamado'

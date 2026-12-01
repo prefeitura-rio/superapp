@@ -1,22 +1,14 @@
 'use client'
 
-import { parseMarkdownToHtml } from '@/lib/markdown-serializer'
-
-import { cn } from '@/lib/utils'
-
 import Link from '@tiptap/extension-link'
-
 import TaskItem from '@tiptap/extension-task-item'
-
 import TaskList from '@tiptap/extension-task-list'
-
 import Typography from '@tiptap/extension-typography'
-
 import { EditorContent, useEditor } from '@tiptap/react'
-
 import StarterKit from '@tiptap/starter-kit'
-
 import { useEffect } from 'react'
+import { parseMarkdownToHtml } from '@/lib/markdown-serializer'
+import { cn } from '@/lib/utils'
 
 interface MarkdownViewerProps {
   content: string

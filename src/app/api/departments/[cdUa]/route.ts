@@ -1,5 +1,5 @@
-import { getDepartmentsCdUa } from '@/http/departments/departments'
 import { NextResponse } from 'next/server'
+import { getDepartmentsCdUa } from '@/http/departments/departments'
 
 export async function GET(
   request: Request,

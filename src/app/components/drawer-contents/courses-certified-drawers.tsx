@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+import toast from 'react-hot-toast'
 import { DownloadIcon, EyeIcon, PrinterIcon, ShareIcon } from '@/assets/icons'
 import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import {
@@ -8,8 +10,6 @@ import {
   generateCertificate,
 } from '@/lib/certificate-generator'
 import type { CertificateData } from '@/types/certificate'
-import { useState } from 'react'
-import toast from 'react-hot-toast'
 import { CertificateMenuItem } from './certificate-menu-item'
 
 interface CoursesCertifiedDrawerProps {

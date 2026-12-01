@@ -1,9 +1,9 @@
+import { describe, expect, it } from 'vitest'
 import {
   canSignedReadObjectUrl,
   objectUrlBelongsToVehicle,
   parseCadmicroObjectUrl,
 } from '@/lib/cadmicro/gcs'
-import { describe, expect, it } from 'vitest'
 
 const BUCKET = 'rj-superapp-staging-prefrio'
 const OWNER_CPF = '47562396507'

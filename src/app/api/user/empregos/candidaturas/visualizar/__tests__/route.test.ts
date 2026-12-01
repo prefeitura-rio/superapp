@@ -1,5 +1,5 @@
-import { getUserInfoFromToken } from '@/lib/user-info'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getUserInfoFromToken } from '@/lib/user-info'
 import { customFetch } from '../../../../../../../../custom-fetch-course'
 import { PUT } from '../route'
 

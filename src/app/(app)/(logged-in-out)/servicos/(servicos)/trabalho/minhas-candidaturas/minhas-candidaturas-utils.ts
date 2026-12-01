@@ -1,6 +1,8 @@
 import { isVagaValida } from '@/app/components/empregos/vagas-utils'
-import type { EmpregabilidadeCandidatura } from '@/http-courses/models'
-import type { EmpregabilidadeStatusCandidatura } from '@/http-courses/models'
+import type {
+  EmpregabilidadeCandidatura,
+  EmpregabilidadeStatusCandidatura,
+} from '@/http-courses/models'
 
 export type StatusUi =
   | 'vaga_encerrada'

@@ -1,9 +1,9 @@
+import { HttpResponse, http } from 'msw'
+import { revalidateTag } from 'next/cache'
+import { describe, expect, test, vi } from 'vitest'
 import { getUserInfoFromToken } from '@/lib/user-info'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { revalidateTag } from 'next/cache'
-import { describe, expect, test, vi } from 'vitest'
 import { updateAddress } from '../update-user-address'
 
 const RMI_BASE_URL = TEST_ENV.BASE_API_URL_RMI

@@ -1,9 +1,9 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { deleteImoveisId } from '@/http-divida-ativa/imoveis/imoveis'
 import { mapApiToMensagemErro } from '@/lib/divida-ativa-mappers'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidatePath } from 'next/cache'
 import type { ResultadoAcaoDividaAtiva } from './resultado'
 
 /**

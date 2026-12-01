@@ -1,10 +1,10 @@
 'use server'
 
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { putCitizenCpfEmail } from '@/http/citizen/citizen'
 import type { HandlersErrorResponse } from '@/http/models'
 import type { ModelsSelfDeclaredEmailInput } from '@/http/models/modelsSelfDeclaredEmailInput'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function updateUserEmail(emailData: ModelsSelfDeclaredEmailInput) {
   const userAuthInfo = await getUserInfoFromToken()

@@ -1,7 +1,7 @@
+import { notFound, redirect } from 'next/navigation'
 import { buildAuthUrl } from '@/constants/url'
 import { getCadmicroVehicle } from '@/lib/cadmicro/vehicle-service'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { notFound, redirect } from 'next/navigation'
 import { VehicleDetailPage } from './components/vehicle-detail-page'
 
 interface VehicleDetailRouteProps {

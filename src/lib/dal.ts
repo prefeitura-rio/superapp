@@ -1,8 +1,18 @@
 // Data Access Layer (DAL)
 // This file is used to cache the data fetching functions
 
-import type { GetApiV1CategoriesCategorySubcategoriesParams } from '@/http-busca-search/models'
-import type { GetApiV1SubcategoriesSubcategoryServicesParams } from '@/http-busca-search/models'
+import { revalidateTag, unstable_cache } from 'next/cache'
+import { getAvatars, getCitizenCpfAvatar } from '@/http/avatars/avatars'
+import {
+  getCitizenCpf,
+  getCitizenCpfFirstlogin,
+  getCitizenCpfMaintenanceRequest,
+  getCitizenCpfWallet,
+} from '@/http/citizen/citizen'
+import type {
+  GetApiV1CategoriesCategorySubcategoriesParams,
+  GetApiV1SubcategoriesSubcategoryServicesParams,
+} from '@/http-busca-search/models'
 import {
   getApiV1CategoriesCategorySubcategories,
   getApiV1SubcategoriesSubcategoryServices,
@@ -11,6 +21,7 @@ import { getApiV1Categorias } from '@/http-courses/categorias/categorias'
 import { getApiPublicCourses } from '@/http-courses/courses/courses'
 import { getApiV1CoursesCourseIdEnrollments } from '@/http-courses/inscricoes/inscricoes'
 import type { GetApiPublicCoursesParams } from '@/http-courses/models'
+import { getImoveisInscricaoDividaAtiva } from '@/http-divida-ativa/divida-ativa/divida-ativa'
 import {
   getDividaAtivaDatasVencimento,
   getDividaAtivaRequerimentos,
@@ -18,20 +29,12 @@ import {
   postDividaAtivaConsultar,
   postDividaAtivaParcelamentosSimular,
 } from '@/http-divida-ativa/divida-ativa-requerimentos/divida-ativa-requerimentos'
-import { getImoveisInscricaoDividaAtiva } from '@/http-divida-ativa/divida-ativa/divida-ativa'
 import {
   getImoveis,
   getImoveisInscricaoCadastro,
   getImoveisInscricaoConsulta,
 } from '@/http-divida-ativa/imoveis/imoveis'
 import type { ConsultaFiltroRequest } from '@/http-divida-ativa/models'
-import { getAvatars, getCitizenCpfAvatar } from '@/http/avatars/avatars'
-import {
-  getCitizenCpf,
-  getCitizenCpfFirstlogin,
-  getCitizenCpfMaintenanceRequest,
-  getCitizenCpfWallet,
-} from '@/http/citizen/citizen'
 import {
   mapApiToDebitos,
   mapApiToImovel,
@@ -60,7 +63,6 @@ import type {
   ResultadoRevisaoPagamento,
   ResultadoSimulacao,
 } from '@/types/divida-ativa'
-import { revalidateTag, unstable_cache } from 'next/cache'
 
 /**
  * Dados de exemplo da dívida ativa no lugar de um erro da API — **só com opt-in**.

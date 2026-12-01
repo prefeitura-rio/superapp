@@ -1,10 +1,10 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
+import { Suspense } from 'react'
 import { VehicleCardsLoadingSkeleton } from '@/app/components/wallet-cards/vehicle-card'
 import { WalletTabs } from '@/app/components/wallet-tabs'
 import { isFeatureEnabled } from '@/lib/feature-flags'
-import { useSearchParams } from 'next/navigation'
-import { Suspense } from 'react'
 
 function WalletContentLoadingBody({
   activeTab,

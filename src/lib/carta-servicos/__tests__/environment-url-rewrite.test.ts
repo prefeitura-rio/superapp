@@ -1,3 +1,4 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
 import {
   rewriteServiceUrlForEnvironment,
@@ -6,7 +7,6 @@ import {
 import { mapServiceDetailToPrefRioService } from '@/lib/carta-servicos/mappers'
 import { groupServiceChannels } from '@/lib/carta-servicos/pdf/carta-pdf-content'
 import { sanitizeServiceHtml } from '@/lib/carta-servicos/sanitize-service-html'
-import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const PROD_GATEWAY_ALVARA =
   'https://gateway-idrio.apps.rio.gov.br/gateway?urlServico=https%3A%2F%2Fservices-carioca.rio.rj.gov.br%2Fgroup%2Fguest%2Falvara-de-licenca-para-estabelecimento'

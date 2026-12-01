@@ -1,5 +1,6 @@
+import { NextResponse } from 'next/server'
 import { listChamados } from '@/http-pref-rio-cidadao/default/default'
-import { POR_PAGINA_SGRC, mapearListaSgrc } from '@/lib/chamados/sgrc'
+import { mapearListaSgrc, POR_PAGINA_SGRC } from '@/lib/chamados/sgrc'
 import { getDalCitizenCpfMaintenanceRequest } from '@/lib/dal'
 import {
   isSalesforceServicesEnabled,
@@ -7,7 +8,6 @@ import {
 } from '@/lib/feature-flags'
 import { parseJsonBody } from '@/lib/parse-json-body'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { NextResponse } from 'next/server'
 
 const ERRO_CONSULTA = 'Não foi possível consultar os chamados'
 

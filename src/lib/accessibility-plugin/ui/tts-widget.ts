@@ -1,6 +1,6 @@
 import {
-  TTS_PAUSE_ATTR,
   renderTTSPauseButton,
+  TTS_PAUSE_ATTR,
   toggleTTSPause,
   ttsLabel,
 } from './tts-controls'

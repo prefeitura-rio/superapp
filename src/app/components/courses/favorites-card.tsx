@@ -1,13 +1,13 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import courseApi from '@/actions/courses'
 import { createCourseSlug } from '@/actions/courses/utils'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ModelsCurso } from '@/http-courses/models'
 import { normalizeModalityDisplay } from '@/lib/course-utils'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useEffect, useState } from 'react'
 import { providerIcons } from '../utils'
 
 function FavoritesSkeleton() {

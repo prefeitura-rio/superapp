@@ -1,11 +1,11 @@
 'use client'
 
+import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { SquarePenIcon } from '@/assets/icons'
 import { EditIcon } from '@/assets/icons/edit-icon'
 import { TrashIcon } from '@/assets/icons/trash-icon'
 import { UsersIcon } from '@/assets/icons/users-icon'
-import Link from 'next/link'
-import type { ReactNode } from 'react'
 
 interface VehicleActionTilesProps {
   vehicleId: string

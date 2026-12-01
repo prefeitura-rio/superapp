@@ -1,5 +1,8 @@
 'use client'
 
+import { FileText, ImageIcon } from 'lucide-react'
+import { useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import { DocumentFileCard } from '@/app/components/cadmicro/document-file-card'
 import { PdfPreviewDialog } from '@/app/components/cadmicro/pdf-preview-dialog'
 import {
@@ -9,9 +12,6 @@ import {
 import { isGcsObjectUrl } from '@/lib/cadmicro/file-types'
 import { isPdfName } from '@/lib/cadmicro/file-utils'
 import type { VehicleDocument } from '@/lib/cadmicro/types'
-import { FileText, ImageIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
-import toast from 'react-hot-toast'
 
 interface VerifiedDocumentSectionProps {
   message: string

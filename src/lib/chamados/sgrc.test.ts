@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest'
 import type {
   ModelsPaginatedMaintenanceRequests,
   ModelsPublicMaintenanceRequestResponse,
@@ -8,7 +9,6 @@ import {
   mapearListaSgrc,
   normalizarProtocoloSgrc,
 } from '@/lib/chamados/sgrc'
-import { describe, expect, test } from 'vitest'
 
 const CPF = '12345678901'
 const PROTOCOLO = 'RIO-48291037-6'

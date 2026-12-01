@@ -1,9 +1,9 @@
 'use client'
+import { useRouter } from 'next/navigation'
+import type React from 'react'
 import { categoriesUrl } from '@/constants/aditional-services'
 import type { Category } from '@/lib/categories'
 import { getCategoryDisplayName } from '@/lib/category-display-name'
-import { useRouter } from 'next/navigation'
-import type React from 'react'
 import { CategoryButton } from './category-button'
 
 interface CategoryGridProps {

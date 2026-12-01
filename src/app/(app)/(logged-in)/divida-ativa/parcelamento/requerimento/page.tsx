@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { AnexarDocumentos } from '@/app/components/divida-ativa/anexar-documentos'
 import {
   DadosCorrespondenciaForm,
@@ -8,8 +9,8 @@ import { EscolhaTipoSolicitante } from '@/app/components/divida-ativa/escolha-ti
 import { RevisarRequerimentoShell } from '@/app/components/divida-ativa/revisar-requerimento-shell'
 import { SimulacaoAviso } from '@/app/components/divida-ativa/simulacao-aviso'
 import {
-  type TipoSolicitante,
   isTipoSolicitante,
+  type TipoSolicitante,
 } from '@/app/components/divida-ativa/tipos-solicitante'
 import { SecondaryHeader } from '@/app/components/secondary-header'
 import {
@@ -19,7 +20,6 @@ import {
 } from '@/lib/dal'
 import { criterioDaUrl, somenteDigitos } from '@/lib/divida-ativa-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 
 const ETAPAS = [
   'tipo',

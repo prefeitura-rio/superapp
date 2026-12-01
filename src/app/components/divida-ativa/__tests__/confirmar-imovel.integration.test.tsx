@@ -1,6 +1,6 @@
-import type { ImovelDividaAtiva } from '@/types/divida-ativa'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
+import type { ImovelDividaAtiva } from '@/types/divida-ativa'
 
 import { ConfirmarImovel } from '../confirmar-imovel'
 

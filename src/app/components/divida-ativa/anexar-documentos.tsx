@@ -1,18 +1,18 @@
 'use client'
 
-import { ChevronRightIcon, XIcon } from '@/assets/icons'
-import { CustomButton } from '@/components/ui/custom/custom-button'
-import type { TipoDocumentoDam } from '@/http-divida-ativa/models'
 import { UploadIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { ChevronRightIcon, XIcon } from '@/assets/icons'
+import { CustomButton } from '@/components/ui/custom/custom-button'
+import type { TipoDocumentoDam } from '@/http-divida-ativa/models'
 import {
   type ArquivoAnexado,
   useDocumentosRequerimento,
 } from './documentos-requerimento-context'
 import {
-  FORMATOS_PERMITIDOS,
   extensaoPermitida,
+  FORMATOS_PERMITIDOS,
   limiteDoTipo,
 } from './documentos-requerimento-regras'
 import type { TipoSolicitante } from './tipos-solicitante'

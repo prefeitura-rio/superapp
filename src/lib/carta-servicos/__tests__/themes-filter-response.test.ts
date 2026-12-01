@@ -1,5 +1,5 @@
-import { getFilteredCategoryServices } from '@/lib/carta-servicos/themes-filter-response'
 import { describe, expect, it } from 'vitest'
+import { getFilteredCategoryServices } from '@/lib/carta-servicos/themes-filter-response'
 
 const cidadeFilteredResponse = {
   filtered_category: {

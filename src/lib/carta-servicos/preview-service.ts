@@ -1,9 +1,9 @@
+import { z } from 'zod'
 import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
 import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPrefRioService'
 import { mapServiceDetailToPrefRioService } from '@/lib/carta-servicos/mappers'
 import { sanitizePrefRioServiceHtml } from '@/lib/carta-servicos/sanitize-service-html'
 import type { ServiceTicketFlags } from '@/lib/carta-servicos/types'
-import { z } from 'zod'
 
 const SHORT_TEXT_MAX = 2_000
 const HTML_TEXT_MAX = 20_000

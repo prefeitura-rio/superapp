@@ -1,8 +1,8 @@
 'use client'
 
+import { useMemo } from 'react'
 import { MyCertificatesCard } from '@/app/components/courses/certified-card'
 import { useUserEnrollments } from '@/hooks/courses/use-user-enrollments'
-import { useMemo } from 'react'
 
 interface CertificatesContentProps {
   autoOpenCourseId?: string

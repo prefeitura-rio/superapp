@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server'
 import {
   GetApiPublicCoursesSort,
   type ModelsCurso,
@@ -12,9 +13,7 @@ import {
   parseCoursesListPagination,
   parseCoursesListResponse,
 } from '@/lib/course-utils'
-import { getDalCategorias } from '@/lib/dal'
-import { getDalCourses } from '@/lib/dal'
-import { NextResponse } from 'next/server'
+import { getDalCategorias, getDalCourses } from '@/lib/dal'
 
 export interface SearchCoursesFilters {
   q?: string

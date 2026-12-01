@@ -1,5 +1,6 @@
 'use server'
 
+import { headers } from 'next/headers'
 import {
   type DadosCorrespondencia,
   type DadosRequerente,
@@ -8,22 +9,21 @@ import {
   paraApi,
 } from '@/app/components/divida-ativa/dados-requerimento-schema'
 import {
-  FORMATOS_PERMITIDOS,
-  MAXIMO_DOCUMENTOS,
   extensaoPermitida,
+  FORMATOS_PERMITIDOS,
   isTipoDocumento,
   limiteDoTipo,
+  MAXIMO_DOCUMENTOS,
 } from '@/app/components/divida-ativa/documentos-requerimento-regras'
 import {
   CODIGO_VINCULO_DAM,
-  type TipoSolicitante,
   isTipoSolicitante,
+  type TipoSolicitante,
 } from '@/app/components/divida-ativa/tipos-solicitante'
 import { postDividaAtivaRequerimentos } from '@/http-divida-ativa/divida-ativa-requerimentos/divida-ativa-requerimentos'
 import { getDalDividaAtivaSimulacao } from '@/lib/dal'
 import { mapApiToMensagemErro } from '@/lib/divida-ativa-mappers'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { headers } from 'next/headers'
 import type { ResultadoAcaoDividaAtiva } from './resultado'
 
 const ERRO_GENERICO =

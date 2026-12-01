@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import {
-  type VisitedCourse,
   addVisitedCourse,
   clearVisitedCourses,
   getVisitedCourses,
   removeVisitedCourse,
+  type VisitedCourse,
 } from '../course-history'
 
 const KEY = 'courses-visited-history'

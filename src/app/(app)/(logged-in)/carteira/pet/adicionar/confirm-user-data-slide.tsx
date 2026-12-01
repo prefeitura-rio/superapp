@@ -1,5 +1,7 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { DisabilityDrawerContent } from '@/app/components/drawer-contents/disability-drawer-content'
 import { EducationDrawerContent } from '@/app/components/drawer-contents/education-drawer-content'
 import { FamilyIncomeDrawerContent } from '@/app/components/drawer-contents/family-income-drawer-content'
@@ -14,8 +16,6 @@ import { formatEducation } from '@/lib/format-education'
 import { formatFamilyIncome } from '@/lib/format-family-income'
 import { formatGender } from '@/lib/format-gender'
 import { formatTitleCase } from '@/lib/utils'
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
 
 interface ContactUpdateStatus {
   phoneNeedsUpdate: boolean

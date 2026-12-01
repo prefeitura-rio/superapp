@@ -1,8 +1,8 @@
+import { render, screen } from '@testing-library/react'
+import { HttpResponse, http } from 'msw'
+import { describe, expect, test } from 'vitest'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { render, screen } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { describe, expect, test } from 'vitest'
 
 import { ComprovanteRequerimento } from '../comprovante-requerimento'
 

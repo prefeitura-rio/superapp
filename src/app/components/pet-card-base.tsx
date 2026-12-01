@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { DogPawIcon } from '@/assets/icons/dog-paw-icon'
 import {
   PetCardBlobBottomLeft,
@@ -5,7 +6,6 @@ import {
   PetCardBlobTopLeft,
   PetCardBlobTopMiddle,
 } from '@/assets/icons/pet-card-blob'
-import type { ReactNode } from 'react'
 
 interface PetCardBaseProps {
   children: ReactNode

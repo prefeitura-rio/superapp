@@ -1,9 +1,9 @@
 'use client'
 
-import { Skeleton } from '@/components/ui/skeleton'
-import { useAuthHeader } from '@/providers/auth-header-provider'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useAuthHeader } from '@/providers/auth-header-provider'
 import {
   type BancoCurriculosStatus,
   subtituloMeuCurriculo,

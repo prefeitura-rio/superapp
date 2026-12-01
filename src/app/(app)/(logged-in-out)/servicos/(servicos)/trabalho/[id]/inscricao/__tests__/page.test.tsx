@@ -1,9 +1,9 @@
+import { redirect } from 'next/navigation'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getApiV1EmpregabilidadeCandidaturasUsuarioCpf } from '@/http-courses/empregabilidade-candidaturas/empregabilidade-candidaturas'
 import { getApiV1EmpregabilidadeOnboardingCpf } from '@/http-courses/empregabilidade-onboarding/empregabilidade-onboarding'
 import { getApiPublicEmpregabilidadeVagasId } from '@/http-courses/empregabilidade-vagas-public/empregabilidade-vagas-public'
 import { getDalCitizenCpf } from '@/lib/dal'
-import { redirect } from 'next/navigation'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import InscricaoPage from '../page'
 
 /**

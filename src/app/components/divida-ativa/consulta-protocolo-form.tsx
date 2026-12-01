@@ -1,10 +1,10 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { CustomInput } from '@/components/ui/custom/custom-input'
 import { somenteDigitos } from '@/lib/divida-ativa-utils'
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
 
 /**
  * Tamanho máximo do número do protocolo. O DAM devolve até nove dígitos com zeros à

@@ -1,12 +1,12 @@
 'use client'
 
+import Link from 'next/link'
+import { useState } from 'react'
 import { EditIcon, MapPinIcon, MoreVerticalIcon } from '@/assets/icons'
 import { Badge } from '@/components/ui/badge'
 import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import type { ModelsEnderecoPrincipal } from '@/http/models/modelsEnderecoPrincipal'
-import Link from 'next/link'
-import { useState } from 'react'
 
 interface AddressInfoCardProps {
   address: ModelsEnderecoPrincipal

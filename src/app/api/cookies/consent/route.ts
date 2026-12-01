@@ -1,8 +1,8 @@
-import { LEGACY_COOKIE_CONSENT_COOKIE } from '@/lib/cookie-consent/consent'
-import { addSpanEvent, withSpan } from '@/lib/telemetry'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+import { LEGACY_COOKIE_CONSENT_COOKIE } from '@/lib/cookie-consent/consent'
+import { addSpanEvent, withSpan } from '@/lib/telemetry'
 
 /**
  * Registro da escolha de cookies, sem dados pessoais.

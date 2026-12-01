@@ -1,24 +1,5 @@
 'use client'
 
-import { ActionDiv } from '@/app/components/action-div'
-import { CandidaturaEnviadaDrawer } from '@/app/components/empregos/candidatura-enviada-drawer'
-import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion'
-import {
-  CustomButton,
-  accordionCancelButtonClassName,
-  accordionSaveButtonClassName,
-} from '@/components/ui/custom/custom-button'
-import { CustomInput } from '@/components/ui/custom/custom-input'
-import { Separator } from '@/components/ui/separator'
-import type { EmpregabilidadeFormacaoAccordionRequest } from '@/http-courses/models'
-import { formatEducation } from '@/lib/format-education'
-import { cn } from '@/lib/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import confetti from 'canvas-confetti'
@@ -33,12 +14,31 @@ import {
   useFormContext,
 } from 'react-hook-form'
 import toast from 'react-hot-toast'
+import { ActionDiv } from '@/app/components/action-div'
+import { CandidaturaEnviadaDrawer } from '@/app/components/empregos/candidatura-enviada-drawer'
+import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
+import {
+  accordionCancelButtonClassName,
+  accordionSaveButtonClassName,
+  CustomButton,
+} from '@/components/ui/custom/custom-button'
+import { CustomInput } from '@/components/ui/custom/custom-input'
+import { Separator } from '@/components/ui/separator'
+import type { EmpregabilidadeFormacaoAccordionRequest } from '@/http-courses/models'
+import { formatEducation } from '@/lib/format-education'
+import { cn } from '@/lib/utils'
 import { AnoConclusaoDrawerContent } from './ano-conclusao-drawer-content'
 import { TEMPO_PROCURANDO_EMPREGO_CODE_TO_LABEL } from './constants'
 import type { CurriculoExperienciaFormValues } from './curriculo-experiencia-schema'
 import type { CurriculoFormacaoFormValues } from './curriculo-formacao-schema'
-import { curriculoSchema } from './curriculo-schema'
 import type { CurriculoFormValues } from './curriculo-schema'
+import { curriculoSchema } from './curriculo-schema'
 import type { CurriculoSituacaoFormValues } from './curriculo-situacao-schema'
 import { DiscardChangesDrawer } from './discard-changes-drawer'
 import { DisponibilidadeDrawerContent } from './disponibilidade-drawer-content'

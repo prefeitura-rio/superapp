@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { getApiV1PropostasMeiPorEmpresa } from '@/http-courses/propostas-mei/propostas-mei'
 import { mapLegalEntityToMeiCompanyData } from '@/lib/mei-utils'
 import {
@@ -5,7 +6,6 @@ import {
   getUserLegalEntity,
 } from '@/lib/mei-utils.server'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 import { MeiProposalClient } from './mei-proposal-client'
 
 export default async function MeiProposalPage({

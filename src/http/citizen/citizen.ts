@@ -5,6 +5,8 @@
  * API para gerenciamento de dados de cidadãos do Rio de Janeiro, incluindo autodeclaração de informações e verificação de contato.
  * OpenAPI spec version: 1.0
  */
+
+import { customFetch } from '../../../custom-fetch'
 import type {
   GetCitizenCpfLegalEntitiesParams,
   GetCitizenCpfMaintenanceRequestParams,
@@ -33,8 +35,6 @@ import type {
   ModelsUserConfigOptInResponse,
   ModelsUserConfigResponse,
 } from '../models'
-
-import { customFetch } from '../../../custom-fetch'
 
 export type getCitizenDisabilityOptionsResponse200 = {
   data: string[]

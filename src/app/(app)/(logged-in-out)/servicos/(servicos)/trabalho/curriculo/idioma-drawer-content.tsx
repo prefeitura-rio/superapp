@@ -1,7 +1,7 @@
 'use client'
 
-import { RadioList } from '@/components/ui/custom/radio-list'
 import { useFormContext } from 'react-hook-form'
+import { RadioList } from '@/components/ui/custom/radio-list'
 import type { CurriculoFormacaoFormValues } from './curriculo-formacao-schema'
 import { useFormacaoApi } from './formacao-api-context'
 import { getSelectedLanguageIds } from './utils/language-duplicate-detection'

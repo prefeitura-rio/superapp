@@ -1,8 +1,8 @@
+import { redirect } from 'next/navigation'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { ChevronRightIcon } from '@/assets/icons/chevron-right-icon'
-import { TICKET_FORM_BASE_URL, buildAuthUrl } from '@/constants/url'
+import { buildAuthUrl, TICKET_FORM_BASE_URL } from '@/constants/url'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 
 interface OuvidoriaPageProps {
   params: Promise<{ id: string }>

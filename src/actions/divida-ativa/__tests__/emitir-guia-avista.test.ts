@@ -1,8 +1,8 @@
+import { HttpResponse, http } from 'msw'
+import { describe, expect, test } from 'vitest'
 import { emitirGuiaAvista } from '@/actions/divida-ativa/emitir-guia-avista'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { describe, expect, test } from 'vitest'
 
 const URL_EMITIR = `${TEST_ENV.BASE_API_URL_DIVIDA_ATIVA}/divida-ativa/avista/emitir`
 const CDAS = ['01/137861/2025-00']

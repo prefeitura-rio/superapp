@@ -1,7 +1,7 @@
 'use client'
 
-import { Breadcrumb } from '@/app/components/breadcrumb'
 import { useSearchParams } from 'next/navigation'
+import { Breadcrumb } from '@/app/components/breadcrumb'
 import { filterTabFromParam } from '../helpers'
 
 const TAB_LABEL: Record<string, string> = {

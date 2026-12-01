@@ -1,11 +1,11 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
+import type { ReactNode } from 'react'
 import {
   FOOTER_EXCLUDED_PATTERNS,
   FOOTER_EXCLUDED_ROUTES,
 } from '@/constants/footer-excluded-routes'
-import { usePathname } from 'next/navigation'
-import type { ReactNode } from 'react'
 
 /**
  * Decide se exibe o footer com base na rota atual.

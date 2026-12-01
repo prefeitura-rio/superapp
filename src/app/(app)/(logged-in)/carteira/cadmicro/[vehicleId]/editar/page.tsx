@@ -1,3 +1,4 @@
+import { notFound, redirect } from 'next/navigation'
 import { buildAuthUrl } from '@/constants/url'
 import {
   getEmailValue,
@@ -14,7 +15,6 @@ import { getDalCitizenCpf } from '@/lib/dal'
 import { isUpdatedWithin } from '@/lib/date'
 import { formatPhone } from '@/lib/format-phone'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { notFound, redirect } from 'next/navigation'
 import { VehicleEditForm } from './vehicle-edit-form'
 
 export const dynamic = 'force-dynamic'

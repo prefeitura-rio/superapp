@@ -1,9 +1,9 @@
 'use client'
 
-import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
 import { Info } from 'lucide-react'
 import { forwardRef, useState } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import { Input } from '../input'
 
 interface CustomInputProps

@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { CookiePreferencesButton } from '@/components/cookie-preferences-button'
@@ -10,8 +12,6 @@ import {
   isServiceRatingEnabled,
 } from '@/lib/feature-flags'
 import { LOGIN_LOOP_COOKIE } from '@/lib/login-loop-guard'
-import type { Metadata } from 'next'
-import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
   title: 'Política de cookies',

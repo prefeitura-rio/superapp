@@ -1,7 +1,7 @@
-import type { ResultadoSimulacao } from '@/types/divida-ativa'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import type { ResultadoSimulacao } from '@/types/divida-ativa'
 
 import { SelecaoParcelas } from '../selecao-parcelas'
 

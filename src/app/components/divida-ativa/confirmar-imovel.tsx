@@ -1,7 +1,7 @@
+import Link from 'next/link'
 import { ImovelResumoCard } from '@/app/components/divida-ativa/imovel-resumo-card'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import type { ImovelDividaAtiva } from '@/types/divida-ativa'
-import Link from 'next/link'
 
 interface ConfirmarImovelProps {
   /** Resultado da consulta ao sistema fiscal. Ainda **não** está cadastrado. */

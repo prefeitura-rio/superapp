@@ -1,12 +1,12 @@
 'use client'
 
-import { updateUserEducation } from '@/actions/update-user-education'
-import { EDUCATIONS } from '@/app/components/drawer-contents/education-drawer-content'
-import { RadioList } from '@/components/ui/custom/radio-list'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import toast from 'react-hot-toast'
+import { updateUserEducation } from '@/actions/update-user-education'
+import { EDUCATIONS } from '@/app/components/drawer-contents/education-drawer-content'
+import { RadioList } from '@/components/ui/custom/radio-list'
 import type { CurriculoFormacaoFormValues } from './curriculo-formacao-schema'
 
 interface EscolaridadeDrawerContentProps {

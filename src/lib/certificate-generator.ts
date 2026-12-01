@@ -1,3 +1,11 @@
+import fontkit from '@pdf-lib/fontkit'
+import {
+  PDFDocument,
+  type PDFFont,
+  type PDFPage,
+  rgb,
+  StandardFonts,
+} from 'pdf-lib'
 import {
   getCertificateTemplate,
   getTemplateUrl,
@@ -7,14 +15,6 @@ import type {
   CertificateData,
   CertificateGenerationOptions,
 } from '@/types/certificate'
-import fontkit from '@pdf-lib/fontkit'
-import {
-  PDFDocument,
-  type PDFFont,
-  type PDFPage,
-  StandardFonts,
-  rgb,
-} from 'pdf-lib'
 
 const MONTSERRAT_REGULAR_PATH = '/fonts/montserrat/Montserrat-Regular.ttf'
 const MONTSERRAT_BOLD_PATH = '/fonts/montserrat/Montserrat-Bold.ttf'

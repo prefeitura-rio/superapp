@@ -1,5 +1,5 @@
-import { getUserInfoFromToken } from '@/lib/user-info'
 import { NextResponse } from 'next/server'
+import { getUserInfoFromToken } from '@/lib/user-info'
 
 // Disable Next.js caching - auth endpoints must always return fresh data
 export const dynamic = 'force-dynamic'

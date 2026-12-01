@@ -1,5 +1,9 @@
 'use client'
 
+import { BuildingIcon } from 'lucide-react'
+import Link from 'next/link'
+import { useState, useTransition } from 'react'
+import toast from 'react-hot-toast'
 import { emitirGuiaAvista } from '@/actions/divida-ativa/emitir-guia-avista'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import {
@@ -8,10 +12,6 @@ import {
   urlPdfDaPrefeitura,
 } from '@/lib/divida-ativa-utils'
 import type { ResultadoRevisaoPagamento } from '@/types/divida-ativa'
-import { BuildingIcon } from 'lucide-react'
-import Link from 'next/link'
-import { useState, useTransition } from 'react'
-import toast from 'react-hot-toast'
 
 type RevisaoOk = Extract<ResultadoRevisaoPagamento, { situacao: 'ok' }>
 

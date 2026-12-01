@@ -1,9 +1,9 @@
 'use client'
 
-import { CostIcon } from '@/assets/icons/cost-icon'
-import { DepartmentIcon } from '@/assets/icons/department-icon'
 import { ChevronRight, Clock, Tag } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { CostIcon } from '@/assets/icons/cost-icon'
+import { DepartmentIcon } from '@/assets/icons/department-icon'
 
 interface QuickInfoItemProps {
   icon: ReactNode

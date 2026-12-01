@@ -1,3 +1,6 @@
+// Sem equivalente em src/assets/icons (falta no design system).
+import { FileTextIcon, GraduationCapIcon, LayersIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { PhoneIcon, ServicesIcon, UserIcon, WalletIcon } from '@/assets/icons'
 import { MessageCircleIcon } from '@/assets/icons/message-circle'
 import { CARTA_DE_SERVICOS_ROUTE } from '@/constants/carta-de-servicos'
@@ -5,9 +8,6 @@ import { TERMOS_DE_USO_ROUTE } from '@/constants/termos-de-uso/platforms'
 import { TICKET_FORM_BASE_URL } from '@/constants/url'
 import { isFeatureEnabled } from '@/lib/feature-flags'
 import type { ServerFeatureFlags } from '@/providers/server-feature-flags-provider'
-// Sem equivalente em src/assets/icons (falta no design system).
-import { FileTextIcon, GraduationCapIcon, LayersIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
 
 /**
  * Menu global (PREF-418), fiel ao handoff "Handoff - fluxo de menu" do Figma

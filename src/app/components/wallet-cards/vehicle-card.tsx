@@ -1,5 +1,8 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRef } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   useCadmicroSignedUrl,
@@ -15,9 +18,6 @@ import {
   type WalletVehicle,
 } from '@/lib/cadmicro/types'
 import { cn } from '@/lib/utils'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useRef } from 'react'
 
 export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
   const card = (

@@ -12,8 +12,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, back }),
 }))
 
-import * as listPageModule from '../(main)/page'
-import TermosDeUsoPage from '../(main)/page'
+import TermosDeUsoPage, * as listPageModule from '../(main)/page'
 
 function platformLinks() {
   const nav = screen.getByRole('navigation', { name: 'Plataformas' })

@@ -1,8 +1,8 @@
 'use client'
 
-import type { CategoryFilter } from '@/lib/course-category-helpers'
 import Image from 'next/image'
 import Link from 'next/link'
+import type { CategoryFilter } from '@/lib/course-category-helpers'
 
 interface CategoryFiltersMobileProps {
   categoryFilters: CategoryFilter[]

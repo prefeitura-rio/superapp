@@ -1,5 +1,5 @@
-import { handleSsoLogout } from '@/lib/sso-logout'
 import type { NextRequest } from 'next/server'
+import { handleSsoLogout } from '@/lib/sso-logout'
 
 /**
  * `GET /api/auth/sso-logout/govbr`: o mesmo que `/api/auth/sso-logout`, mas o

@@ -1,4 +1,8 @@
 'use client'
+import confetti from 'canvas-confetti'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useState, useTransition } from 'react'
+import toast from 'react-hot-toast'
 import { updateUserDisplayName } from '@/actions/update-user-display-name'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { CustomButton } from '@/components/ui/custom/custom-button'
@@ -13,10 +17,6 @@ import {
 import { VIDEO_SOURCES } from '@/constants/videos-sources'
 import { useInputValidation } from '@/hooks/useInputValidation'
 import type { ModelsSelfDeclaredNomeExibicaoInput } from '@/http/models/modelsSelfDeclaredNomeExibicaoInput'
-import confetti from 'canvas-confetti'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useState, useTransition } from 'react'
-import toast from 'react-hot-toast'
 import { DisplayNameFeedback } from './display-name-feedback'
 
 const NAME_REGEX = /^[a-zA-ZÀ-ÿ\s]+$/

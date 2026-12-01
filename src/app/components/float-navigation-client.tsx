@@ -1,10 +1,10 @@
 'use client'
 
-import { cn } from '@/lib/utils'
+import { usePathname } from 'next/navigation'
 
 import { ServicesIcon, WalletIcon, WhatsappIcon } from '@/assets/icons'
 import { Home2Icon } from '@/assets/icons/home2-icon'
-import { usePathname } from 'next/navigation'
+import { cn } from '@/lib/utils'
 import { NavigationLink } from './navigation-link'
 
 interface NavItem {

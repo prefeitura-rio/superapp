@@ -1,10 +1,10 @@
 'use client'
 
+import { useState } from 'react'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
-import { useState } from 'react'
 import { subtituloBancoCurriculos } from './area-candidato-utils'
 
 interface BancoCurriculosCardProps {

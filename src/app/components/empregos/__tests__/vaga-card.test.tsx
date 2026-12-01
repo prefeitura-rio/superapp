@@ -1,6 +1,6 @@
-import type { EmpregabilidadeVaga } from '@/http-courses/models'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import type { EmpregabilidadeVaga } from '@/http-courses/models'
 import { VagaCard } from '../vaga-card'
 import { transformVagaToCardData } from '../vagas-utils'
 

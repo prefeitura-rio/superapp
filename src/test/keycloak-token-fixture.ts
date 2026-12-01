@@ -1,4 +1,4 @@
-import { type KeyObject, generateKeyPairSync, sign } from 'node:crypto'
+import { generateKeyPairSync, type KeyObject, sign } from 'node:crypto'
 
 export const KEYCLOAK_TEST_BASE =
   'https://auth.example.gov.br/auth/realms/teste/protocol/openid-connect'

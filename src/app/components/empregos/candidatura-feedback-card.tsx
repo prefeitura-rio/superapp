@@ -1,5 +1,5 @@
-import { EmpregabilidadeStatusCandidatura } from '@/http-courses/models'
 import { Check, Clock, X } from 'lucide-react'
+import { EmpregabilidadeStatusCandidatura } from '@/http-courses/models'
 
 interface CandidaturaFeedbackCardProps {
   statusCandidatura: EmpregabilidadeStatusCandidatura

@@ -5,6 +5,8 @@
  * Cadastro local de inscricoes imobiliarias e servicos de IPTU / Divida Ativa.
  * OpenAPI spec version: 1.0.0
  */
+
+import { customFetchDividaAtiva } from '../../../custom-fetch-divida-ativa'
 import type {
   CertidaoDamResponse,
   ConsultaFiltroRequest,
@@ -23,8 +25,6 @@ import type {
   SimulacaoAvistaResponse,
   SimulacaoParcelamentoResponse,
 } from '../models'
-
-import { customFetchDividaAtiva } from '../../../custom-fetch-divida-ativa'
 
 export type postDividaAtivaAvistaEmitirResponse200 = {
   data: GuiaDamResponse

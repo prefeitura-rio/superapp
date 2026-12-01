@@ -1,10 +1,10 @@
 'use client'
 
+import { ArrowLeft } from 'lucide-react'
+import type * as React from 'react'
 import { AiImproveIcon } from '@/assets/icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { ArrowLeft } from 'lucide-react'
-import type * as React from 'react'
 
 type AiImproveButtonMode = 'improve' | 'revert'
 

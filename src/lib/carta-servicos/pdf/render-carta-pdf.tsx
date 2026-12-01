@@ -1,6 +1,6 @@
+import { renderToBuffer } from '@react-pdf/renderer'
 import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
 import type { CartaOrgUnit } from '@/lib/carta-servicos/org-units'
-import { renderToBuffer } from '@react-pdf/renderer'
 import { CartaPdfDocument } from './carta-pdf-document'
 import { registerCartaPdfFonts } from './styles'
 

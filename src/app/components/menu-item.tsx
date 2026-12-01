@@ -1,8 +1,8 @@
-import { ChevronRightIcon } from '@/assets/icons'
-import { cn } from '@/lib/utils'
 import { Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import type React from 'react'
+import { ChevronRightIcon } from '@/assets/icons'
+import { cn } from '@/lib/utils'
 
 export function MenuItem({
   icon,

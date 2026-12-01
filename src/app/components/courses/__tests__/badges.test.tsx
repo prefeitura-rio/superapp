@@ -1,7 +1,7 @@
-import { AccessibilityPillBadge } from '@/app/components/courses/badges'
-import { PcdIcon } from '@/assets/icons'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { AccessibilityPillBadge } from '@/app/components/courses/badges'
+import { PcdIcon } from '@/assets/icons'
 
 /**
  * DEV-82 — o selo de acessibilidade dos cards de cursos usa o ícone de

@@ -5,6 +5,8 @@
  * API de integração para validação de identidade via Keycloak e sincronização de Person Account no Salesforce.
  * OpenAPI spec version: 1.0.3
  */
+
+import { customFetchPrefRioCidadao } from '../../../custom-fetch-pref-rio-cidadao'
 import type {
   AnonimizacaoResponse,
   ChamadoDetailResponse,
@@ -19,8 +21,6 @@ import type {
   UnauthorizedErrorResponse,
   UpsertResponse,
 } from '../models'
-
-import { customFetchPrefRioCidadao } from '../../../custom-fetch-pref-rio-cidadao'
 export type verifyCitizenResponse200 = {
   data: CitizenDTO
   status: 200
