@@ -18,7 +18,10 @@ interface EtapaVisual {
   fundo: string
 }
 
-/** Ícone e cor de cada etapa, do handoff do Figma: rosa, lilás, lilás e verde-água. */
+/**
+ * Ícone e cor de cada etapa: rosa, lilás, amarelo e verde-água (o amarelo do
+ * "Na Sapucaí" veio da homologação, no lugar do lilás repetido do handoff).
+ */
 const ETAPA_VISUAL: Record<SapucaiEtapaId, EtapaVisual> = {
   'antes-de-ir': {
     Icone: CalendarIcon,
@@ -33,7 +36,7 @@ const ETAPA_VISUAL: Record<SapucaiEtapaId, EtapaVisual> = {
   'na-sapucai': {
     Icone: PcdIcon,
     fundo:
-      'bg-sapucai-lilas/50 hover:bg-sapucai-lilas/80 dark:bg-sapucai-lilas dark:hover:bg-sapucai-lilas/90',
+      'bg-sapucai-amarelo/50 hover:bg-sapucai-amarelo/80 dark:bg-sapucai-amarelo dark:hover:bg-sapucai-amarelo/90',
   },
   'como-voltar': {
     Icone: HomeIcon,
