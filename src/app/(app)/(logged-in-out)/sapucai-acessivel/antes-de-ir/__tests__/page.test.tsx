@@ -122,7 +122,7 @@ describe('EtapaChips — componente reutilizável (DEV-893)', () => {
     render(<EtapaChips etapaAtual="antes-de-ir" />)
 
     for (const chip of within(getChips()).getAllByRole('link')) {
-      expect(chip).toHaveClass('min-h-11', 'rounded-full')
+      expect(chip).toHaveClass('min-h-11')
       if (chip.getAttribute('data-etapa') === 'antes-de-ir') {
         expect(chip).toHaveClass('bg-sapucai-titulo', 'text-sapucai-claro')
         expect(chip).not.toHaveClass('bg-sapucai-chip')
@@ -130,6 +130,18 @@ describe('EtapaChips — componente reutilizável (DEV-893)', () => {
         expect(chip).toHaveClass('bg-sapucai-chip', 'text-sapucai-texto')
         expect(chip).not.toHaveAttribute('aria-current')
       }
+    }
+  })
+
+  it('chips sem formato de pílula: raio de 16px, como os cards da área (DEV-904)', () => {
+    render(<EtapaChips etapaAtual="antes-de-ir" />)
+
+    const chips = within(getChips()).getAllByRole('link')
+    const incluiChipEmBreve = chips.some(chip => chip.tagName !== 'A')
+    expect(incluiChipEmBreve).toBe(true)
+    for (const chip of chips) {
+      expect(chip).toHaveClass('rounded-2xl')
+      expect(chip).not.toHaveClass('rounded-full')
     }
   })
 
