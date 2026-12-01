@@ -181,6 +181,7 @@ describe('middleware — gating do Sapucaí Acessível', () => {
   const sapucaiPaths = [
     '/sapucai-acessivel',
     '/sapucai-acessivel/',
+    '/sapucai-acessivel/antes-de-ir',
     '/sapucai-acessivel/etapa',
     '/sapucai-acessivel/etapa/detalhe',
   ]

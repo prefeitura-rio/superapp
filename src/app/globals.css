@@ -321,6 +321,8 @@ select:-webkit-autofill:focus {
   --color-sapucai-verde-agua: #c9eee4;
   --color-sapucai-titulo: #13335a;
   --color-sapucai-texto: #09090b;
+  --color-sapucai-claro: #f8fafc;
+  --color-sapucai-chip: #e4e4e7;
 }
 
 :root {
