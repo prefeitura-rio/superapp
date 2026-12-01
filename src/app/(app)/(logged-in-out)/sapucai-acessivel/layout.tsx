@@ -18,7 +18,9 @@ interface SapucaiAcessivelLayoutProps {
  * Layout compartilhado do Sapucaí Acessível: a página inicial e cada etapa
  * (`antes-de-ir`, `como-chegar`, `na-sapucai`, `como-voltar`) ficam sob o
  * mesmo hero, com o título e a frase da campanha, e o mesmo `<main>`. O hero
- * tem 120px de altura no mobile e 160px a partir de 768px (`md`).
+ * tem 120px de altura no mobile e 160px a partir de 768px (`md`), com 16px
+ * de recuo lateral até 1199px e os 896px inteiros do `max-w-4xl` a partir de
+ * 1200px.
  *
  * O hero segue o handoff do Figma (node 166:515), com a mesma construção do
  * banner da home, sem botão e sem dots: gradiente 135° rosa → lilás →
@@ -37,7 +39,7 @@ export default function SapucaiAcessivelLayout({
       <main className="flex flex-col">
         <section
           aria-labelledby="sapucai-acessivel-titulo"
-          className="relative mx-4 h-30 overflow-clip rounded-2xl bg-sapucai-hero md:h-40"
+          className="relative mx-4 h-30 overflow-clip rounded-2xl bg-sapucai-hero md:h-40 min-[1200px]:mx-0"
         >
           <HeroDecoracao />
           <Image

@@ -183,6 +183,17 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     expect(lista.className).not.toMatch(/(?:^|\s)(?:sm|md|lg|xl):grid-cols-/)
   })
 
+  it('a partir de 1200px, hero e cards ocupam os 896px do max-w-4xl, sem o recuo lateral de 16px (DEV-885)', () => {
+    renderRoute()
+
+    // Até 1199px o recuo de 16px continua (360 e 768px não mudam); a partir
+    // de 1200px hero e grade ocupam os 896px do layout: início em 152px na
+    // viewport de 1200px e cards de (896 − 3×8) / 4 = 218px.
+    const { hero } = getHero()
+    expect(hero).toHaveClass('mx-4', 'min-[1200px]:mx-0')
+    expect(getEtapasRegion()).toHaveClass('px-4', 'min-[1200px]:px-0')
+  })
+
   it('cards preenchem a célula, com altura mínima de 124px, alvo de toque ≥44px e foco visível', () => {
     renderRoute()
 
