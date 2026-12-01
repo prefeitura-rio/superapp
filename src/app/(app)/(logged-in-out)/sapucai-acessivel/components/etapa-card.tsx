@@ -52,9 +52,13 @@ interface EtapaCardProps {
  * Card de uma etapa do Sapucaí Acessível, como no handoff do Figma: ícone de
  * 24px à esquerda e chevron de 16px à direita, título 16/24 e descrição 13/18,
  * fundo pastel, raio 16px e padding 16px. O card inteiro é o link da etapa,
- * lido como "título + descrição" (e "em breve" quando a etapa ainda não está
- * disponível); os ícones são decorativos. A altura mínima é 124px e o
- * `h-full` faz os cards da mesma linha da grade terem a mesma altura.
+ * lido como "título + descrição"; os ícones são decorativos. A altura mínima
+ * é 124px e o `h-full` faz os cards da mesma linha da grade terem a mesma
+ * altura.
+ *
+ * Etapa indisponível (a rota ainda não existe) não navega (DEV-886): o card
+ * não tem `href` nem entra na ordem de tabulação, é marcado `aria-disabled` e
+ * lido como "título, descrição, em breve".
  */
 export function EtapaCard({ etapa, rotuloEmBreve }: EtapaCardProps) {
   const { Icone, fundo } = ETAPA_VISUAL[etapa.id]
@@ -66,16 +70,12 @@ export function EtapaCard({ etapa, rotuloEmBreve }: EtapaCardProps) {
     .filter(Boolean)
     .join(', ')
 
-  return (
-    <Link
-      href={etapa.href}
-      aria-label={nomeAcessivel}
-      data-etapa={etapa.id}
-      className={cn(
-        'flex h-full min-h-31 min-w-11 flex-col gap-2 rounded-2xl p-4 text-sapucai-texto transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        fundo
-      )}
-    >
+  const className = cn(
+    'flex h-full min-h-31 min-w-11 flex-col gap-2 rounded-2xl p-4 text-sapucai-texto transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    fundo
+  )
+  const conteudo = (
+    <>
       <span className="flex items-center justify-between gap-2">
         <Icone
           aria-hidden="true"
@@ -105,6 +105,31 @@ export function EtapaCard({ etapa, rotuloEmBreve }: EtapaCardProps) {
           {etapa.descricao}
         </span>
       </span>
+    </>
+  )
+
+  if (!etapa.disponivel) {
+    return (
+      <div
+        role="link"
+        aria-disabled="true"
+        aria-label={nomeAcessivel}
+        data-etapa={etapa.id}
+        className={className}
+      >
+        {conteudo}
+      </div>
+    )
+  }
+
+  return (
+    <Link
+      href={etapa.href}
+      aria-label={nomeAcessivel}
+      data-etapa={etapa.id}
+      className={className}
+    >
+      {conteudo}
     </Link>
   )
 }

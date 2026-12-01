@@ -12,7 +12,10 @@ export interface SapucaiEtapa {
   descricao: string
   /** Rota própria da etapa, sob `SAPUCAI_ACESSIVEL_BASE_PATH`. */
   href: string
-  /** `false` enquanto a página da etapa não existe: o card mostra "em breve". */
+  /**
+   * `false` enquanto a página da etapa não existe: o card mostra "em breve" e
+   * não é link. Só passe a `true` junto com a rota da etapa no ar (DEV-886).
+   */
   disponivel: boolean
 }
 
@@ -42,14 +45,14 @@ export const SAPUCAI_ACESSIVEL: SapucaiAcessivelConteudo = {
       titulo: 'Antes de ir',
       descricao: 'Horários, o que levar e como se planejar',
       href: `${SAPUCAI_ACESSIVEL_BASE_PATH}/antes-de-ir`,
-      disponivel: true,
+      disponivel: false,
     },
     {
       id: 'como-chegar',
       titulo: 'Como chegar',
       descricao: 'Caminhos acessíveis de metrô, ônibus e a pé',
       href: `${SAPUCAI_ACESSIVEL_BASE_PATH}/como-chegar`,
-      disponivel: true,
+      disponivel: false,
     },
     {
       id: 'na-sapucai',

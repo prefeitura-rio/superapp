@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, test } from 'vitest'
 
 import {
@@ -5,6 +7,11 @@ import {
   SAPUCAI_ACESSIVEL_BASE_PATH,
   type SapucaiEtapa,
 } from '../sapucai-acessivel'
+
+const ROTA_SAPUCAI_ACESSIVEL = path.resolve(
+  __dirname,
+  '../../app/(app)/(logged-in-out)/sapucai-acessivel'
+)
 
 /**
  * O conteúdo do Sapucaí Acessível é fixo (sem backend) e as páginas o leem
@@ -49,17 +56,29 @@ describe('SAPUCAI_ACESSIVEL', () => {
     ])
   })
 
-  test('só Antes de ir e Como chegar estão disponíveis', () => {
+  test('nenhuma etapa está disponível enquanto as rotas delas não existem (DEV-886)', () => {
     const disponibilidade = Object.fromEntries(
       etapas.map(etapa => [etapa.id, etapa.disponivel])
     )
     expect(disponibilidade).toEqual({
-      'antes-de-ir': true,
-      'como-chegar': true,
+      'antes-de-ir': false,
+      'como-chegar': false,
       'na-sapucai': false,
       'como-voltar': false,
     })
   })
+
+  test.each(etapas.map(etapa => [etapa.id, etapa] as const))(
+    '%s só fica disponível com a página da etapa no app',
+    (id, etapa: SapucaiEtapa) => {
+      const pagina = path.join(ROTA_SAPUCAI_ACESSIVEL, id, 'page.tsx')
+      // Card disponível é link: sem a página, o clique cairia em 404.
+      expect({
+        disponivel: etapa.disponivel,
+        temPagina: existsSync(pagina),
+      }).not.toEqual({ disponivel: true, temPagina: false })
+    }
+  )
 
   test.each(etapas.map(etapa => [etapa.id, etapa] as const))(
     '%s tem os campos de SapucaiEtapa preenchidos',
