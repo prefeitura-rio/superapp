@@ -1,5 +1,5 @@
-import { getUserInfoFromToken } from '@/lib/user-info'
 import { NextResponse } from 'next/server'
+import { getUserInfoFromToken } from '@/lib/user-info'
 import { customFetch } from '../../../../../../../custom-fetch-course'
 
 const NO_CACHE_HEADERS = {

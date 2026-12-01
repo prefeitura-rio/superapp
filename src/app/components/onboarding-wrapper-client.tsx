@@ -1,7 +1,7 @@
 'use client'
 
-import { setFirstLoginFalse } from '@/actions/first-login'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { setFirstLoginFalse } from '@/actions/first-login'
 import Onboarding from './on-boarding'
 
 type UserInfo = { cpf: string; name: string }

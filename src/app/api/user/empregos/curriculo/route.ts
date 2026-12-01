@@ -1,13 +1,13 @@
+import { NextResponse } from 'next/server'
 import { getCurriculoTermosAceitos } from '@/app/(app)/(logged-in-out)/servicos/(servicos)/trabalho/curriculo/get-curriculo-termos-data'
 import { getExperienciaOptions } from '@/app/(app)/(logged-in-out)/servicos/(servicos)/trabalho/curriculo/get-experiencia-options'
 import { getFormacaoOptions } from '@/app/(app)/(logged-in-out)/servicos/(servicos)/trabalho/curriculo/get-formacao-options'
 import { getSituacaoOptions } from '@/app/(app)/(logged-in-out)/servicos/(servicos)/trabalho/curriculo/get-situacao-options'
-import { getApiV1EmpregabilidadeCurriculoCpf } from '@/http-courses/empregabilidade-curriculo/empregabilidade-curriculo'
 import type { ModelsCitizen } from '@/http/models'
+import { getApiV1EmpregabilidadeCurriculoCpf } from '@/http-courses/empregabilidade-curriculo/empregabilidade-curriculo'
 import { getDalCitizenCpf } from '@/lib/dal'
 import { convertMonthsToYearsAndMonths } from '@/lib/experiencia-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { NextResponse } from 'next/server'
 
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'private, no-cache, no-store, must-revalidate',

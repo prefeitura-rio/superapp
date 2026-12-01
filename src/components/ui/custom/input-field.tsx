@@ -1,7 +1,7 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import type React from 'react'
+import { cn } from '@/lib/utils'
 import { CheckCircleIcon } from '../../../assets/icons/check-circle-icon'
 import { XCircleIcon } from '../../../assets/icons/x-circle-icon'
 import { Input } from '../input'

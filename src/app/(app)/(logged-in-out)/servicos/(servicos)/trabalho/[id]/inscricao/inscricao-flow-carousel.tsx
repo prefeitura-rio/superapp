@@ -1,16 +1,16 @@
 'use client'
 
-import { CurriculoSlide } from '@/app/components/empregos/curriculo-slide'
-import { EligibilityBlocker } from '@/app/components/empregos/eligibility-blocker'
-import type { FailedCriterio } from '@/lib/eligibility-utils'
 import { useRouter } from 'next/navigation'
 import { useCallback, useRef, useState } from 'react'
 import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
+import { CurriculoSlide } from '@/app/components/empregos/curriculo-slide'
+import { EligibilityBlocker } from '@/app/components/empregos/eligibility-blocker'
+import type { FailedCriterio } from '@/lib/eligibility-utils'
 import { BemVindoContent } from './bem-vindo/bem-vindo-content'
 import { ConfirmarInformacoesContent } from './confirmar-informacoes/confirmar-informacoes-content'
-import { PerguntasAdicionaisContent } from './confirmar-informacoes/perguntas-adicionais/perguntas-adicionais-content'
 import type { RespostaInfoComplementarPayload } from './confirmar-informacoes/perguntas-adicionais/perguntas-adicionais-content'
+import { PerguntasAdicionaisContent } from './confirmar-informacoes/perguntas-adicionais/perguntas-adicionais-content'
 import type {
   ContactUpdateStatus,
   EmpregosUserInfo,

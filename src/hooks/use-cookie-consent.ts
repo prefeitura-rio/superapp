@@ -1,5 +1,6 @@
 'use client'
 
+import { useSyncExternalStore } from 'react'
 import {
   getCookieConsent,
   getCookiePreferencesOpen,
@@ -7,7 +8,6 @@ import {
   subscribeCookiePreferences,
 } from '@/lib/cookie-consent/browser'
 import type { CookieConsentRecord } from '@/lib/cookie-consent/consent'
-import { useSyncExternalStore } from 'react'
 
 /**
  * Escolha de cookies do cidadão.

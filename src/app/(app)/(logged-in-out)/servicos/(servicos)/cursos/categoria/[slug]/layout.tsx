@@ -1,6 +1,6 @@
+import { notFound } from 'next/navigation'
 import { findCourseCategoryBySlug } from '@/lib/course-category-helpers'
 import { getDalCategorias } from '@/lib/dal'
-import { notFound } from 'next/navigation'
 
 // Above the number of course categories in the catalog, so one page holds all.
 const CATEGORIES_PAGE_SIZE = 100

@@ -1,6 +1,6 @@
+import Link from 'next/link'
 import type { ModelsCurso } from '@/http-courses/models'
 import type { AccessibilityProps } from '@/types/course'
-import Link from 'next/link'
 import { CourseCard } from '../courses/courses-card'
 
 interface MyCoursesHomeProps {

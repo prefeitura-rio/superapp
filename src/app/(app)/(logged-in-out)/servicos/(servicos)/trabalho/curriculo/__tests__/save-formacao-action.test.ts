@@ -1,8 +1,8 @@
+import { HttpResponse, http } from 'msw'
+import { describe, expect, test } from 'vitest'
 import type { EmpregabilidadeFormacaoAccordionRequest } from '@/http-courses/models'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { describe, expect, test } from 'vitest'
 import { saveFormacaoAccordion } from '../save-formacao-action'
 
 const COURSES_BASE_URL = TEST_ENV.COURSES_BASE_API_URL

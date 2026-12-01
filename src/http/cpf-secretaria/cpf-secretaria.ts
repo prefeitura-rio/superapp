@@ -5,12 +5,12 @@
  * API para gerenciamento de dados de cidadãos do Rio de Janeiro, incluindo autodeclaração de informações e verificação de contato.
  * OpenAPI spec version: 1.0
  */
+
+import { customFetch } from '../../../custom-fetch'
 import type {
   HandlersErrorResponse,
   ModelsCPFSecretariaQueryResponse,
 } from '../models'
-
-import { customFetch } from '../../../custom-fetch'
 
 export type getCpfSecretariaCpfResponse200 = {
   data: ModelsCPFSecretariaQueryResponse

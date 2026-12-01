@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw'
+import { HttpResponse, http } from 'msw'
 import { TEST_ENV } from './env'
 
 // API base URLs for handlers

@@ -1,5 +1,9 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   addVisitedCourse,
   getVisitedCourses,
@@ -18,10 +22,6 @@ import { VIDEO_SOURCES } from '@/constants/videos-sources'
 import type { ModelsCurso } from '@/http-courses/models'
 import type { CategoryFilter } from '@/lib/course-category-helpers'
 import { normalizeModalityDisplay } from '@/lib/course-utils'
-import Image from 'next/image'
-import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 const SEARCH_HISTORY_KEY = 'courses-search-history'
 const MAX_HISTORY_ITEMS = 8

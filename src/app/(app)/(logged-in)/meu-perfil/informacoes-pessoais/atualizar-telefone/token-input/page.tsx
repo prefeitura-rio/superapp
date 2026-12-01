@@ -1,4 +1,8 @@
 'use client'
+import confetti from 'canvas-confetti'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useRef, useState, useTransition } from 'react'
+import toast from 'react-hot-toast'
 import { validateUserPhoneToken } from '@/actions/validate-user-phone-token'
 import PhoneInputTokenForm from '@/app/components/phone-input-token-form'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
@@ -12,10 +16,6 @@ import {
 } from '@/components/ui/drawer'
 import { VIDEO_SOURCES } from '@/constants/videos-sources'
 import type { ModelsPhoneVerificationValidateRequest } from '@/http/models/modelsPhoneVerificationValidateRequest'
-import confetti from 'canvas-confetti'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
-import toast from 'react-hot-toast'
 
 export default function TokenInputForm() {
   const [token, setToken] = useState('')

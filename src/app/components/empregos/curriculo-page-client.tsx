@@ -1,5 +1,6 @@
 'use client'
 
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { CurriculoContent } from '@/app/(app)/(logged-in-out)/servicos/(servicos)/trabalho/curriculo/curriculo-content'
 import {
   areaFixaQueryOptions,
@@ -10,7 +11,6 @@ import {
 } from '@/app/(app)/(logged-in-out)/servicos/(servicos)/trabalho/curriculo/habilidades-competencias/habilidades-competencias-queries'
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 
 async function fetchCurriculoData() {
   const res = await fetch('/api/user/empregos/curriculo', { cache: 'no-store' })

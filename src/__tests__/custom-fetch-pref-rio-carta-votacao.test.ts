@@ -1,8 +1,9 @@
 // @vitest-environment node
+
+import { HttpResponse, http } from 'msw'
+import { beforeEach, describe, expect, test } from 'vitest'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, test } from 'vitest'
 import {
   customFetchPrefRioCartaVotacao,
   resetPrefRioCartaVotacaoTokenCache,

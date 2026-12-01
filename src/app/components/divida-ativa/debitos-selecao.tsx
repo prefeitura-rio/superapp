@@ -1,10 +1,10 @@
 'use client'
 
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useState } from 'react'
 import { DebitoCard } from '@/app/components/divida-ativa/debito-card'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import type { DebitoDividaAtiva } from '@/types/divida-ativa'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useState } from 'react'
 
 /** Onde a seleção viaja na URL, aqui e na tela seguinte. */
 const PARAM_CDAS = 'cdas'

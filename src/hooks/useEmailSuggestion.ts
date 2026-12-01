@@ -1,5 +1,5 @@
-import { suggestEmailDomain } from '@/lib/similarity/email-suggestion'
 import { useCallback, useEffect, useState } from 'react'
+import { suggestEmailDomain } from '@/lib/similarity/email-suggestion'
 
 interface EmailSuggestion {
   confidence: number

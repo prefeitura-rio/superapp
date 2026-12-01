@@ -1,10 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import { minhasSolicitacoesHref } from '@/app/(app)/(logged-in)/minhas-solicitacoes/origem'
 import { ChevronRightIcon } from '@/assets/icons'
 import { useChamadosParaAcompanhar } from '@/hooks/chamados/use-chamados'
 import { useAuthStatus } from '@/providers/auth-status-provider'
-import Link from 'next/link'
 
 const CARD_CLASS = 'mx-4 mt-2 h-14.5 shrink-0 rounded-2xl'
 

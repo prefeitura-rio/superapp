@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import acessoInformacao from '@/assets/acesso-informacao2.png'
 import brasaoPrefeitura from '@/assets/brasao-prefeitura.svg'
 import {
@@ -15,8 +17,6 @@ import {
   isHomeSolicitacoesEnabled,
   isSalesforceServicesEnabled,
 } from '@/lib/feature-flags'
-import Image from 'next/image'
-import Link from 'next/link'
 import { CookiePreferencesButton } from './cookie-preferences-button'
 import { FooterPhoneButton } from './footer-phone-button'
 

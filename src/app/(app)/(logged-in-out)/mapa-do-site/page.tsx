@@ -1,3 +1,6 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import {
@@ -37,9 +40,6 @@ import { TICKET_FORM_BASE_URL } from '@/constants/url'
 import { fetchCategories, normalizeCategoryName } from '@/lib/categories'
 import { COOKIE_POLICY_ROUTE } from '@/lib/cookie-consent/consent'
 import { isSalesforceServicesEnabled } from '@/lib/feature-flags'
-import type { Metadata } from 'next'
-import Link from 'next/link'
-import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
   title: 'Mapa do site',

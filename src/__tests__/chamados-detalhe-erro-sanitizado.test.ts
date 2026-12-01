@@ -1,9 +1,10 @@
 // @vitest-environment node
+
+import { HttpResponse, http } from 'msw'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { GET } from '@/app/api/chamados/[protocolo]/route'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 vi.mock('next/headers', () => ({
   cookies: async () => ({

@@ -1,5 +1,13 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
+import confetti from 'canvas-confetti'
+import { MapPin } from 'lucide-react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import toast from 'react-hot-toast'
+import { z } from 'zod'
 import { updateAddress } from '@/actions/update-user-address'
 import { AddressDetailsDrawerContent } from '@/app/components/drawer-contents/address-details-drawer-content'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
@@ -23,14 +31,6 @@ import type {
   AddressSubmissionData,
   GoogleAddressSuggestion,
 } from '@/types/address'
-import { zodResolver } from '@hookform/resolvers/zod'
-import confetti from 'canvas-confetti'
-import { MapPin } from 'lucide-react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import toast from 'react-hot-toast'
-import { z } from 'zod'
 
 // Define the schema for address validation
 const addressFormSchema = z

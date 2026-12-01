@@ -1,5 +1,8 @@
 'use client'
 
+import confetti from 'canvas-confetti'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import { ChevronLeftIcon } from '@/assets/icons'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import {
@@ -8,9 +11,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer'
-import confetti from 'canvas-confetti'
-import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
 
 interface ConductorInvitedDrawerProps {
   open: boolean

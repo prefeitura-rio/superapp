@@ -1,5 +1,9 @@
 'use client'
 
+import { REGEXP_ONLY_DIGITS } from 'input-otp'
+import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import { updateUserPhone } from '@/actions/update-user-phone'
 import { Button } from '@/components/ui/button'
 import {
@@ -7,11 +11,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from '@/components/ui/input-otp'
-import { OTP_CODE_LENGTH, extractOtpCode } from '@/lib/otp-code'
-import { REGEXP_ONLY_DIGITS } from 'input-otp'
-import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
-import toast from 'react-hot-toast'
+import { extractOtpCode, OTP_CODE_LENGTH } from '@/lib/otp-code'
 
 interface PhoneInputTokenFormProps {
   value: string

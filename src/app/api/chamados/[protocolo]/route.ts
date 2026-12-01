@@ -1,14 +1,14 @@
-import { getChamadoDetail } from '@/http-pref-rio-cidadao/default/default'
+import { cookies } from 'next/headers'
+import { NextResponse } from 'next/server'
 import { getMaintenanceRequestProtocolo } from '@/http/maintenance-request/maintenance-request'
 import type { ModelsPublicMaintenanceRequestResponse } from '@/http/models'
+import { getChamadoDetail } from '@/http-pref-rio-cidadao/default/default'
 import { mapearDetalheSgrc, normalizarProtocoloSgrc } from '@/lib/chamados/sgrc'
 import {
   isSalesforceServicesEnabled,
   isSgrcHistoricoEnabled,
 } from '@/lib/feature-flags'
 import { parseJsonBody } from '@/lib/parse-json-body'
-import { cookies } from 'next/headers'
-import { NextResponse } from 'next/server'
 
 const ERRO_NAO_ENCONTRADO = 'Chamado não encontrado'
 const ERRO_CONSULTA = 'Não foi possível consultar o chamado'

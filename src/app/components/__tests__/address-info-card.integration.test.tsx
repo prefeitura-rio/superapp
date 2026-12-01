@@ -1,7 +1,7 @@
-import type { ModelsEnderecoPrincipal } from '@/http/models/modelsEnderecoPrincipal'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
+import type { ModelsEnderecoPrincipal } from '@/http/models/modelsEnderecoPrincipal'
 
 import { AddressInfoCard } from '../address-info-card'
 

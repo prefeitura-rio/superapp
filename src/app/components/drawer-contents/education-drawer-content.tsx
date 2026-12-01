@@ -1,10 +1,10 @@
 'use client'
 
-import { updateUserEducation } from '@/actions/update-user-education'
-import { RadioList } from '@/components/ui/custom/radio-list'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import { updateUserEducation } from '@/actions/update-user-education'
+import { RadioList } from '@/components/ui/custom/radio-list'
 
 /** Opções de escolaridade (fonte única com Informações Pessoais e Meu Currículo). */
 export const EDUCATIONS = [

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { ClientsCartaChannel } from '@/http-app-catalogo/models/clientsCartaChannel'
 import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
 import type { ModelsCartaServiceSummary } from '@/http-app-catalogo/models/modelsCartaServiceSummary'
@@ -10,7 +11,6 @@ import { rewriteServiceUrlForEnvironment } from '@/lib/carta-servicos/environmen
 import { normalizeCategoryName } from '@/lib/carta-servicos/normalize-category-name'
 import type { AppSubcategory } from '@/lib/carta-servicos/types'
 import type { Category } from '@/lib/categories'
-import type { ReactNode } from 'react'
 
 function isChannelType(channel: ClientsCartaChannel, type: string): boolean {
   return channel.type?.toLowerCase() === type.toLowerCase()

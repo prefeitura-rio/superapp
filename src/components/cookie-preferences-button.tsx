@@ -1,10 +1,10 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { PILL_BUTTON_CLASS } from '@/components/cookie-consent'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { openCookiePreferences } from '@/lib/cookie-consent/browser'
 import { cn } from '@/lib/utils'
-import type { ReactNode } from 'react'
 
 interface CookiePreferencesButtonProps {
   /**

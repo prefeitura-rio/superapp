@@ -1,10 +1,11 @@
 // @vitest-environment node
+
+import { HttpResponse, http } from 'msw'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { GET as getChamadoDetailRoute } from '@/app/api/chamados/[protocolo]/route'
 import { GET as listChamadosRoute } from '@/app/api/chamados/route'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { customFetchPrefRioCidadao } from '../../custom-fetch-pref-rio-cidadao'
 
 const BASE = TEST_ENV.BASE_API_URL_PREF_RIO_CIDADAO

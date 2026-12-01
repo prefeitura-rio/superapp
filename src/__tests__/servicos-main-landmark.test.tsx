@@ -1,5 +1,9 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, waitFor } from '@testing-library/react'
+import type { ReactElement, ReactNode } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CoursesLoading from '@/app/(app)/(logged-in-out)/servicos/(servicos)/cursos/(main)/loading'
 import CoursesPage from '@/app/(app)/(logged-in-out)/servicos/(servicos)/cursos/(main)/page'
 import ServicosLayout from '@/app/(app)/(logged-in-out)/servicos/(servicos)/layout'
@@ -9,10 +13,6 @@ import CoursePageClient from '@/app/components/courses/courses-client'
 import { EmpregosPageClient } from '@/app/components/empregos/empregos-page-client'
 import type { VagaCardData } from '@/app/components/empregos/vaga-card'
 import type { CoursesPageResult } from '@/lib/courses-list-query'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, waitFor } from '@testing-library/react'
-import type { ReactElement, ReactNode } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
  * DEV-80 — o layout de /servicos/(servicos) já envolve as páginas no landmark
@@ -67,9 +67,7 @@ vi.mock(
   async importOriginal => {
     const actual =
       await importOriginal<
-        typeof import(
-          '@/http-courses/empregabilidade-vagas-public/empregabilidade-vagas-public'
-        )
+        typeof import('@/http-courses/empregabilidade-vagas-public/empregabilidade-vagas-public')
       >()
     return {
       ...actual,

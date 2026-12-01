@@ -1,11 +1,11 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
 import { UserIcon } from '@/assets/icons'
 import { Skeleton } from '@/components/ui/skeleton'
 import { buildAuthUrl } from '@/constants/url'
 import { sendGAEvent } from '@/lib/analytics/send-ga-event'
-import Image from 'next/image'
-import Link from 'next/link'
 import { GlobalMenuTrigger } from './global-menu/global-menu-trigger'
 
 interface HeaderUserLinkProps {

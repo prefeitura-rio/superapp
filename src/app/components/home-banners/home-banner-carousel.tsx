@@ -1,8 +1,5 @@
 'use client'
 
-import { sendGAEvent } from '@/lib/analytics/send-ga-event'
-import { cn } from '@/lib/utils'
-import { useAuthStatus } from '@/providers/auth-status-provider'
 import {
   type PointerEvent,
   useCallback,
@@ -11,6 +8,9 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { sendGAEvent } from '@/lib/analytics/send-ga-event'
+import { cn } from '@/lib/utils'
+import { useAuthStatus } from '@/providers/auth-status-provider'
 import { HomeBannerSlide } from './home-banner-slide'
 import {
   HOME_BANNER_AUTOPLAY_MS,

@@ -1,12 +1,12 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  KEYCLOAK_TEST_BASE,
-  KEYCLOAK_TEST_JWKS_URL,
   createRealmKey,
   jwksResponse,
+  KEYCLOAK_TEST_BASE,
+  KEYCLOAK_TEST_JWKS_URL,
   signAccessToken,
   unsignedAccessToken,
 } from '@/test/keycloak-token-fixture'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const realmKey = createRealmKey('kid-realm')
 const otherKey = createRealmKey('kid-outro')

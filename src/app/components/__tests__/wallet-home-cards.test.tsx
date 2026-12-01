@@ -1,6 +1,6 @@
+import { describe, expect, test } from 'vitest'
 import { buildHomeWalletCards } from '@/app/components/wallet-home-cards'
 import type { ModelsMaintenanceRequest } from '@/http/models'
-import { describe, expect, test } from 'vitest'
 
 const CHAMADOS: ModelsMaintenanceRequest[] = [
   { id: '1', status: 'Aberto' },

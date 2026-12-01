@@ -1,5 +1,6 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { NOME_IMOVEL_TAMANHO_MAXIMO } from '@/app/components/divida-ativa/nome-imovel-schema'
 import { postImoveis } from '@/http-divida-ativa/imoveis/imoveis'
 import {
@@ -12,7 +13,6 @@ import {
 } from '@/lib/divida-ativa-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
 import type { ImovelDividaAtiva } from '@/types/divida-ativa'
-import { revalidatePath } from 'next/cache'
 import type { ResultadoAcaoDividaAtiva } from './resultado'
 
 /**

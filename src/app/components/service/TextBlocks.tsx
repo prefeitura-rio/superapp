@@ -1,5 +1,6 @@
 'use client'
 
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   Collapsible,
   CollapsibleContent,
@@ -7,7 +8,6 @@ import {
 } from '@/components/ui/collapsible'
 import type { ServiceContentFormat } from '@/lib/carta-servicos/types'
 import { cn } from '@/lib/utils'
-import { useLayoutEffect, useRef, useState } from 'react'
 
 interface TextBlockProps {
   title: string

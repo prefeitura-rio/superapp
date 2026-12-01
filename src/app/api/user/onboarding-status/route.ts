@@ -1,6 +1,6 @@
+import { NextResponse } from 'next/server'
 import { getDalCitizenCpfFirstlogin } from '@/lib/dal'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
 

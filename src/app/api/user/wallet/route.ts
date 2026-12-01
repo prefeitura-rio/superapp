@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server'
 import { getCitizenCpfPets } from '@/http/citizen/citizen'
 import type { ModelsPet } from '@/http/models'
 import {
@@ -7,7 +8,6 @@ import {
   getDalHealthUnitRisk,
 } from '@/lib/dal'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { NextResponse } from 'next/server'
 
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'private, no-cache, no-store, must-revalidate',

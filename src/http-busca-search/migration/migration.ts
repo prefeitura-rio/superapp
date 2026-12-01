@@ -5,6 +5,8 @@
  * API para busca textual e vetorial usando Typesense e embeddings gerados via Google Gemini
  * OpenAPI spec version: 1.0
  */
+
+import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 import type {
   GetApiV1AdminMigrationHistory500,
   GetApiV1AdminMigrationHistoryParams,
@@ -24,8 +26,6 @@ import type {
   PostApiV1AdminMigrationStart409,
   PostApiV1AdminMigrationStart500,
 } from '.././models'
-
-import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 
 /**
  * Retorna o histórico completo de migrações com paginação

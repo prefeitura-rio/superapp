@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { CheckCircleIcon } from '@/assets/icons/check-circle-icon'
 import {
   Accordion,
@@ -8,7 +9,6 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import type { VehicleDetail } from '@/lib/cadmicro/types'
-import type { ReactNode } from 'react'
 import { AuthorizedConductorsSection } from './authorized-conductors-section'
 import { CirculationRulesSection } from './circulation-rules-section'
 import { GeneralInfoSection } from './general-info-section'

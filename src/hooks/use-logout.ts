@@ -1,10 +1,10 @@
 'use client'
 
+import { useCallback, useState } from 'react'
 import { build1746LogoutUrl } from '@/lib/1746-logout'
 import { buildGovbrLogoutUrl } from '@/lib/govbr-logout'
 import { isGoogleChrome } from '@/lib/is-google-chrome'
 import { getQueryClient } from '@/lib/query/query-client'
-import { useCallback, useState } from 'react'
 
 /** Tempo máximo esperando o logout em segundo plano (1746 e Gov.br). */
 const BACKGROUND_LOGOUT_TIMEOUT_MS = 5000

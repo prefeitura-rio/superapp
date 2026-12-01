@@ -1,11 +1,12 @@
 // @vitest-environment node
-import { GET as getChamadoPublicoRoute } from '@/app/api/chamados-publico/[protocolo]/route'
+
+import { HttpResponse, http } from 'msw'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { GET as getChamadoDetailRoute } from '@/app/api/chamados/[protocolo]/route'
 import { GET as listChamadosRoute } from '@/app/api/chamados/route'
+import { GET as getChamadoPublicoRoute } from '@/app/api/chamados-publico/[protocolo]/route'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 function jwt(claims: Record<string, unknown>): string {
   const parte = (valor: object) =>

@@ -1,11 +1,11 @@
 'use server'
 
+import { v4 as uuidv4 } from 'uuid'
 import { postApiV1CoursesCourseIdEnrollments } from '@/http-courses/inscricoes/inscricoes'
 import type { ModelsInscricao } from '@/http-courses/models/modelsInscricao'
 import type { ModelsInscricaoCustomFields } from '@/http-courses/models/modelsInscricaoCustomFields'
 import { calculateAge } from '@/lib/calculate-age'
 import { revalidateDalCourseEnrollment } from '@/lib/dal'
-import { v4 as uuidv4 } from 'uuid'
 
 // Generate a UUID v4 using crypto.randomUUID()
 function generateUUID(): string {

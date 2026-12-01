@@ -1,8 +1,8 @@
+import { z } from 'zod'
 import {
   isInscricaoImobiliariaValida,
   somenteDigitos,
 } from '@/lib/divida-ativa-utils'
-import { z } from 'zod'
 
 /**
  * O front valida **apenas formato**. Existência da inscrição, vínculo com o cidadão e dígito

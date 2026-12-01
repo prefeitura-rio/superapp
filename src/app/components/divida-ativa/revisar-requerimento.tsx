@@ -1,5 +1,8 @@
 'use client'
 
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import { enviarRequerimento } from '@/actions/divida-ativa/enviar-requerimento'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
@@ -10,9 +13,6 @@ import {
   rotuloNatureza,
 } from '@/lib/divida-ativa-utils'
 import type { DebitoDividaAtiva } from '@/types/divida-ativa'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { type RefObject, useEffect, useRef, useState } from 'react'
 import { ConfirmacaoDeclaracaoSheet } from './confirmacao-declaracao'
 import type {
   DadosCorrespondencia,
@@ -55,7 +55,10 @@ interface RevisarRequerimentoProps {
 function Linha({
   rotulo,
   valor,
-}: { rotulo: string; valor: string | null | undefined }) {
+}: {
+  rotulo: string
+  valor: string | null | undefined
+}) {
   if (!valor) return null
   return (
     <div className="flex flex-wrap gap-x-1">
@@ -104,7 +107,10 @@ function useLargura(ref: RefObject<HTMLElement | null>): number | null {
 function ParcelaCard({
   numeroCda,
   valor,
-}: { numeroCda: string; valor: number | null }) {
+}: {
+  numeroCda: string
+  valor: number | null
+}) {
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col gap-1 rounded-2xl bg-card p-4">
       <span className="text-xs font-normal leading-4 text-foreground-light">
@@ -141,7 +147,11 @@ function ParcelasPorCda({
   cdas,
   qtdeParcelas,
   valor1aParcela,
-}: { cdas: string[]; qtdeParcelas: number; valor1aParcela: number | null }) {
+}: {
+  cdas: string[]
+  qtdeParcelas: number
+  valor1aParcela: number | null
+}) {
   const containerRef = useRef<HTMLDivElement>(null)
   const largura = useLargura(containerRef)
 

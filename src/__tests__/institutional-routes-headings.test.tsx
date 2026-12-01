@@ -1,10 +1,10 @@
+import { render } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import FaqPagePrefRio from '@/app/(app)/(logged-in-out)/faq/prefrio/page'
 import OuvidoriaPage from '@/app/(app)/(logged-in-out)/ouvidoria/page'
 import ReclamacaoPage from '@/app/(app)/(logged-in-out)/ouvidoria/reclamacao/page'
 import CookiesPolicy from '@/app/(app)/(logged-in-out)/politicas-de-uso-de-cookies/page'
 import { faqSections } from '@/constants/faqs/pref-rio'
-import { render } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
 
 /**
  * DEV-508 — Ouvidoria, FAQ PrefRio e Política de Cookies expõem exatamente um

@@ -1,6 +1,6 @@
+import Link from 'next/link'
 import { SearchIcon } from '@/assets/icons'
 import { PrefLogo } from '@/assets/icons/pref-logo'
-import Link from 'next/link'
 import HeaderUserLink from './header-user-link'
 
 interface MainHeaderProps {

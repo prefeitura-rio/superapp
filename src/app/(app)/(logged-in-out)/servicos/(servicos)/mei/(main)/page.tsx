@@ -4,8 +4,10 @@ import type {
   ModelsOportunidadeMEI,
   ModelsPropostaMEI,
 } from '@/http-courses/models'
-import { getApiV1OportunidadesMei } from '@/http-courses/oportunidades-mei/oportunidades-mei'
-import { getApiV1OportunidadesMeiId } from '@/http-courses/oportunidades-mei/oportunidades-mei'
+import {
+  getApiV1OportunidadesMei,
+  getApiV1OportunidadesMeiId,
+} from '@/http-courses/oportunidades-mei/oportunidades-mei'
 import { getApiV1PropostasMeiPorEmpresa } from '@/http-courses/propostas-mei/propostas-mei'
 import { mapApiToMeiOpportunity, mapApiToMeiProposal } from '@/lib/mei-utils'
 import { getUserLegalEntity } from '@/lib/mei-utils.server'

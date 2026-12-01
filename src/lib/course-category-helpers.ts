@@ -1,3 +1,4 @@
+import type { StaticImageData } from 'next/image'
 import { slugify } from '@/actions/courses/utils'
 import artesImage from '@/assets/course-categories/artes.png'
 // Import category images
@@ -23,7 +24,6 @@ import sustentabilidadeImage from '@/assets/course-categories/sustentabilidade.p
 import tecnologiaImage from '@/assets/course-categories/tecnologia.png'
 import veterinariaImage from '@/assets/course-categories/veterinaria.png'
 import type { ModelsCategoria } from '@/http-courses/models'
-import type { StaticImageData } from 'next/image'
 
 export interface CategoryFilter {
   label: string

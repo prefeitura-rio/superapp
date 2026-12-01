@@ -1,10 +1,10 @@
 'use client'
 
+import confetti from 'canvas-confetti'
+import { useEffect, useState } from 'react'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { ThemeAwareVideo } from '@/components/ui/custom/theme-aware-video'
 import { VIDEO_SOURCES } from '@/constants/videos-sources'
-import confetti from 'canvas-confetti'
-import { useEffect, useState } from 'react'
 
 interface ChangeSuccessSlideProps {
   onFinish: () => void

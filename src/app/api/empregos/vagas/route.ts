@@ -1,11 +1,11 @@
+import { cookies } from 'next/headers'
+import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
 import { getApiPublicEmpregabilidadeVagas } from '@/http-courses/empregabilidade-vagas-public/empregabilidade-vagas-public'
 import type {
   EmpregabilidadeVaga,
   GetApiPublicEmpregabilidadeVagasParams,
 } from '@/http-courses/models'
-import { cookies } from 'next/headers'
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
 
 interface VagasApiResponse {
   data: EmpregabilidadeVaga[]

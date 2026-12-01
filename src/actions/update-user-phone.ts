@@ -1,9 +1,9 @@
 'use server'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { putCitizenCpfPhone } from '@/http/citizen/citizen'
 import type { HandlersErrorResponse } from '@/http/models/handlersErrorResponse'
 import type { ModelsSelfDeclaredPhoneInput } from '@/http/models/modelsSelfDeclaredPhoneInput'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function updateUserPhone(data: ModelsSelfDeclaredPhoneInput) {
   const user = await getUserInfoFromToken()

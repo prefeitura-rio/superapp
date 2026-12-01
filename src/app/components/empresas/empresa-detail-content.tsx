@@ -1,5 +1,8 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import type { VagaCardData } from '@/app/components/empregos/vaga-card'
 import { VagaCard } from '@/app/components/empregos/vaga-card'
 import { ChevronLeftIcon } from '@/assets/icons'
@@ -8,9 +11,6 @@ import {
   oportunidadesCariocasLogoDark,
 } from '@/constants/bucket'
 import type { EmpresaDetail } from '@/lib/empresa-utils'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 
 interface EmpresaDetailContentProps {
   empresa: EmpresaDetail

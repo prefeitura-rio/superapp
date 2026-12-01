@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
 import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPrefRioService'
 import { mapServiceDetailToPrefRioService } from '@/lib/carta-servicos/mappers'
@@ -5,7 +6,6 @@ import {
   sanitizePrefRioServiceHtml,
   sanitizeServiceHtml,
 } from '@/lib/carta-servicos/sanitize-service-html'
-import { describe, expect, it } from 'vitest'
 import { avaliacaoDeRiscoHtml } from './fixtures/avaliacao-de-risco'
 
 function serviceWith(

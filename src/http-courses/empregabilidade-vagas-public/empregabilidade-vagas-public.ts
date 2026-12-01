@@ -5,6 +5,8 @@
  * API de serviços para aplicativos da Prefeitura do Rio
  * OpenAPI spec version: 1.0
  */
+
+import { customFetch } from '../../../custom-fetch-course'
 import type {
   EmpregabilidadeVaga,
   EmpregabilidadeVagaPublicListResponse,
@@ -18,8 +20,6 @@ import type {
   GetApiPublicEmpregabilidadeVagasSlugSlug404,
   GetApiPublicEmpregabilidadeVagasSlugSlug500,
 } from '../models'
-
-import { customFetch } from '../../../custom-fetch-course'
 
 export type getApiPublicEmpregabilidadeVagasResponse200 = {
   data: EmpregabilidadeVagaPublicListResponse

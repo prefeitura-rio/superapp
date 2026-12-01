@@ -1,9 +1,9 @@
-import { COOKIE_POLICY_ROUTE } from '@/lib/cookie-consent/consent'
 import { describe, expect, expectTypeOf, it } from 'vitest'
+import { COOKIE_POLICY_ROUTE } from '@/lib/cookie-consent/consent'
 import {
-  TERMOS_DE_USO_CONTENT,
   formatTermosDeUsoLastUpdate,
   getTermosDeUsoDocument,
+  TERMOS_DE_USO_CONTENT,
 } from '../content'
 import { PREF_RIO_V1_PARTS } from '../content/pref-rio-v1'
 import { TERMOS_DE_USO_PLATFORMS, type TermosDeUsoSlug } from '../platforms'

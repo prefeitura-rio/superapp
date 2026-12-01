@@ -5,6 +5,8 @@
  * API para busca textual e vetorial usando Typesense e embeddings gerados via Google Gemini
  * OpenAPI spec version: 1.0
  */
+
+import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 import type {
   DeleteApiV1AdminTombamentosId400,
   DeleteApiV1AdminTombamentosId401,
@@ -33,8 +35,6 @@ import type {
   PutApiV1AdminTombamentosId404,
   PutApiV1AdminTombamentosId500,
 } from '.././models'
-
-import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 
 /**
  * Lista tombamentos com paginação e filtros opcionais

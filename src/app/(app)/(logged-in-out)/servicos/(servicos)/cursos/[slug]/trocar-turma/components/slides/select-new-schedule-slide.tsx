@@ -1,14 +1,14 @@
 'use client'
 
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import {
-  type UserEnrollmentExtended,
-  getScheduleUnavailableLabel,
-  isScheduleSelectable,
-} from '@/lib/course-utils'
-import { formatDate, formatTimeRange } from '@/lib/date'
 import { useEffect, useRef, useState } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import {
+  getScheduleUnavailableLabel,
+  isScheduleSelectable,
+  type UserEnrollmentExtended,
+} from '@/lib/course-utils'
+import { formatDate, formatTimeRange } from '@/lib/date'
 import type { ChangeScheduleFormData, NearbyUnit, Schedule } from '../../types'
 
 interface SelectNewScheduleSlideProps {

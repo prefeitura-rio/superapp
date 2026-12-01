@@ -1,7 +1,7 @@
+import { useRouter } from 'next/navigation'
 import { ChevronLeftIcon } from '@/assets/icons'
 import { IconButton } from '@/components/ui/custom/icon-button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useRouter } from 'next/navigation'
 
 export function CourseDetailsSkeleton() {
   const router = useRouter()

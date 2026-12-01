@@ -1,7 +1,7 @@
 'use client'
 
-import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
 import type { VagaCardData } from './vaga-card'
 import { VagaCard } from './vaga-card'
 

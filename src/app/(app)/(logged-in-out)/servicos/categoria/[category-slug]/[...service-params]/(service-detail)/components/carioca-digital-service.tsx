@@ -1,10 +1,10 @@
+import Link from 'next/link'
 import androidIcon from '@/assets/android_button.png'
 import iosIcon from '@/assets/ios_button.png'
 import { Button } from '@/components/ui/button'
 import { applyEtapaRules } from '@/lib/content-rules'
 import { convertUrlsToLinks, ensureUrlProtocol } from '@/lib/url-utils'
 import type { CariocaDigitalService } from '@/types/carioca-digital'
-import Link from 'next/link'
 import { CollapsibleText } from './collapsible-text'
 
 interface CariocaDigitalServiceProps {

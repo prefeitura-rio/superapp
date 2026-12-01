@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation'
 import { getDepartmentsCdUa } from '@/http/departments/departments'
 import { sanitizePrefRioServiceHtml } from '@/lib/carta-servicos/sanitize-service-html'
 import type {
@@ -10,7 +11,6 @@ import {
   isServiceRatingEnabled,
 } from '@/lib/feature-flags'
 import { fetchServiceBySlug, getCategoryNameBySlug } from '@/lib/services-utils'
-import { notFound } from 'next/navigation'
 import { PageClientWrapper } from './page-client-wrapper'
 
 export const revalidate = 1800

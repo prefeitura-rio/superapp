@@ -1,7 +1,7 @@
 'use client'
 
-import { ChevronLeftIcon } from '@/assets/icons'
 import { useRouter } from 'next/navigation'
+import { ChevronLeftIcon } from '@/assets/icons'
 import { hasSameOriginReferrer } from './back-button'
 import { BACK_CONTROL_CLASSNAME } from './back-link'
 

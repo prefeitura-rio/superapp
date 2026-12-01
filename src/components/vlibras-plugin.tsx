@@ -1,8 +1,8 @@
 'use client'
 
-import { watchVLibrasLandmark } from '@/lib/vlibras-landmark'
 import Script from 'next/script'
 import { useEffect } from 'react'
+import { watchVLibrasLandmark } from '@/lib/vlibras-landmark'
 
 interface VLibrasPluginProps {
   nonce?: string

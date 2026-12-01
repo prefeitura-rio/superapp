@@ -1,8 +1,8 @@
 'use client'
 
+import Image from 'next/image'
 import { BannerBase } from '@/components/ui/custom/banner-base'
 import { empregabilidadeBannerIcon } from '@/constants/bucket/banners'
-import Image from 'next/image'
 
 interface EmpregabilidadeBannerProps {
   onBannerClick?: () => void

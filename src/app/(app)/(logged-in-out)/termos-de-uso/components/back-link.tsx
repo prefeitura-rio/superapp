@@ -1,5 +1,5 @@
-import { ChevronLeftIcon } from '@/assets/icons'
 import Link from 'next/link'
+import { ChevronLeftIcon } from '@/assets/icons'
 
 /**
  * Visual do voltar das telas de Termos de uso (secondary: default `bg-card`,

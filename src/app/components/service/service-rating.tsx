@@ -1,5 +1,7 @@
 'use client'
 
+import { type ReactNode, useId, useState } from 'react'
+import toast from 'react-hot-toast'
 import { ThumbsDownIcon, ThumbsUpIcon } from '@/assets/icons'
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
@@ -12,8 +14,6 @@ import {
 import type { ServiceRatingRequest } from '@/lib/carta-servicos/avaliacao/request'
 import type { ServiceRatingTarget } from '@/lib/carta-servicos/types'
 import { cn } from '@/lib/utils'
-import { type ReactNode, useId, useState } from 'react'
-import toast from 'react-hot-toast'
 
 type Vote = ServiceRatingRequest['vote']
 

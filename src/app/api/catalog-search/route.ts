@@ -1,8 +1,8 @@
+import { NextResponse } from 'next/server'
 import { getApiPublicSearch } from '@/http-app-catalogo/busca/busca'
 import type { ModelsSearchItem } from '@/http-app-catalogo/models'
 import { getApiV1Search } from '@/http-busca-search/search/search'
 import { isSalesforceServicesEnabled } from '@/lib/feature-flags'
-import { NextResponse } from 'next/server'
 
 // Enquanto a Carta de Serviços (Salesforce) não está pronta para produção,
 // filtramos itens com source='salesforce' antes de retornar ao cliente.

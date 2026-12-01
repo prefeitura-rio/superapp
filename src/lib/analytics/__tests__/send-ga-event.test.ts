@@ -1,6 +1,6 @@
-import { saveCookieConsent } from '@/lib/cookie-consent/browser'
 import { sendGAEvent as sendGAEventToDataLayer } from '@next/third-parties/google'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { saveCookieConsent } from '@/lib/cookie-consent/browser'
 import { sendGAEvent } from '../send-ga-event'
 import { trackUserLogin } from '../tracker'
 

@@ -1,5 +1,7 @@
 'use client'
 
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect } from 'react'
 import { CourseCard } from '@/app/components/courses/courses-card'
 import { CourseCardSkeleton } from '@/app/components/courses/recently-added-courses-skeleton'
 import { Pagination } from '@/components/ui/pagination'
@@ -7,8 +9,6 @@ import { useAllCoursesPage } from '@/hooks/courses/use-all-courses-page'
 import type { CoursesPageResult } from '@/lib/courses-list-query'
 import { COURSES_PAGE_SIZE } from '@/lib/courses-list-query'
 import type { AccessibilityProps } from '@/types/course'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useEffect } from 'react'
 
 const ALL_COURSES_SKELETON_COUNT = 8
 

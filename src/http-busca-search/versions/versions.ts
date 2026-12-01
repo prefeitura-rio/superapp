@@ -5,6 +5,8 @@
  * API para busca textual e vetorial usando Typesense e embeddings gerados via Google Gemini
  * OpenAPI spec version: 1.0
  */
+
+import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 import type {
   GetApiV1AdminServicesIdVersions400,
   GetApiV1AdminServicesIdVersions401,
@@ -29,8 +31,6 @@ import type {
   PostApiV1AdminServicesIdRollback404,
   PostApiV1AdminServicesIdRollback500,
 } from '.././models'
-
-import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 
 /**
  * Cria uma nova versão que restaura o estado de uma versão anterior (git-revert style)

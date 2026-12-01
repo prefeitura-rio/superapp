@@ -1,10 +1,10 @@
 'use client'
 
-import { SearchIcon20 } from '@/assets/icons/search-icon'
-import { Pagination } from '@/components/ui/pagination'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
+import { SearchIcon20 } from '@/assets/icons/search-icon'
+import { Pagination } from '@/components/ui/pagination'
 import { TAB_TO_FILTRO_PARAM } from '../helpers'
 import type { RequestItem, RequestStatus } from '../types'
 import { StatusBadge } from './status-badge'
@@ -63,7 +63,10 @@ const MENSAGEM_VAZIA_PADRAO =
 function EmptyState({
   filtered,
   mensagemVazia = MENSAGEM_VAZIA_PADRAO,
-}: { filtered: boolean; mensagemVazia?: string }) {
+}: {
+  filtered: boolean
+  mensagemVazia?: string
+}) {
   return (
     <div className="flex justify-center items-center gap-2.5 self-stretch rounded-2xl bg-card p-4">
       <p className="text-foreground-light text-sm font-normal leading-5 tracking-normal">

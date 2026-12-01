@@ -1,8 +1,8 @@
+import { NextResponse } from 'next/server'
 import { ModelsSearchType } from '@/http-busca-search/models/modelsSearchType'
 import { getApiV2Search } from '@/http-busca-search/search-v2/search-v2'
 import { addSpanEvent, withSpan } from '@/lib/telemetry'
 import type { CourseData, JobData, ServiceData } from '@/types/search-v2'
-import { NextResponse } from 'next/server'
 
 export async function GET(request: Request) {
   return withSpan('api.search', async span => {

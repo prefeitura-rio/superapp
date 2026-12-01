@@ -1,10 +1,10 @@
 'use server'
 
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { putCitizenCpfDisability } from '@/http/citizen/citizen'
 import type { HandlersErrorResponse } from '@/http/models'
 import type { ModelsSelfDeclaredDeficienciaInput } from '@/http/models/modelsSelfDeclaredDeficienciaInput'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function updateUserDisability(disability: string) {
   const userInfo = await getUserInfoFromToken()

@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest'
 import {
   cdaParaApi,
   formatarCda,
@@ -18,7 +19,6 @@ import {
   somenteDigitos,
   urlPdfDaPrefeitura,
 } from '@/lib/divida-ativa-utils'
-import { describe, expect, test } from 'vitest'
 
 describe('somenteDigitos', () => {
   test('removes mask characters typed by the citizen', () => {

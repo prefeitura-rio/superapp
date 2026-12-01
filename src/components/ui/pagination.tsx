@@ -1,9 +1,9 @@
 'use client'
 
-import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
-import { type PaginationItem, getPaginationItems } from '@/lib/pagination'
-import { cn } from '@/lib/utils'
 import type { ReactNode } from 'react'
+import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
+import { getPaginationItems, type PaginationItem } from '@/lib/pagination'
+import { cn } from '@/lib/utils'
 
 interface PaginationProps {
   page: number

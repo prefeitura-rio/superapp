@@ -1,5 +1,8 @@
 'use client'
 
+import { ChevronDown, Globe, Lock } from 'lucide-react'
+import Image from 'next/image'
+import { useEffect, useRef, useState } from 'react'
 import { XIcon } from '@/assets/icons'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -11,9 +14,6 @@ import {
   brasaoPrefHeaderIcon,
   logoPrefHeaderIcon,
 } from '@/constants/bucket/logos'
-import { ChevronDown, Globe, Lock } from 'lucide-react'
-import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
 
 const OFFICIAL_BANNER_HIDDEN_KEY = 'official-banner-hidden'
 

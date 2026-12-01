@@ -1,5 +1,10 @@
 'use client'
 
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from 'next/navigation'
+import { useTransition } from 'react'
+import { useForm } from 'react-hook-form'
+import toast from 'react-hot-toast'
 import { adicionarImovel } from '@/actions/divida-ativa/adicionar-imovel'
 import {
   type NomeImovelSchema,
@@ -7,11 +12,6 @@ import {
 } from '@/app/components/divida-ativa/nome-imovel-schema'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { CustomInput } from '@/components/ui/custom/custom-input'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from 'next/navigation'
-import { useTransition } from 'react'
-import { useForm } from 'react-hook-form'
-import toast from 'react-hot-toast'
 
 interface NomeImovelFormProps {
   /** Inscrição confirmada no passo anterior — é ela que a action grava. */

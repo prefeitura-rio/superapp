@@ -1,10 +1,10 @@
 'use client'
 
+import { useId, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { formatarCpf } from '@/lib/divida-ativa-utils'
-import { useId, useState } from 'react'
 
 /** Texto da declaração — o mesmo do portal legado e da `poc_Imoveis`. */
 export const TEXTO_DECLARACAO =

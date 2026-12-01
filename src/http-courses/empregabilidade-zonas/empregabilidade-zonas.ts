@@ -5,6 +5,8 @@
  * API de serviços para aplicativos da Prefeitura do Rio
  * OpenAPI spec version: 1.0
  */
+
+import { customFetch } from '../../../custom-fetch-course'
 import type {
   DeleteApiV1EmpregabilidadeZonasId200,
   DeleteApiV1EmpregabilidadeZonasId400,
@@ -20,8 +22,6 @@ import type {
   PutApiV1EmpregabilidadeZonasId400,
   PutApiV1EmpregabilidadeZonasId500,
 } from '../models'
-
-import { customFetch } from '../../../custom-fetch-course'
 
 export type getApiV1EmpregabilidadeZonasResponse200 = {
   data: GetApiV1EmpregabilidadeZonas200

@@ -1,9 +1,9 @@
+import { Suspense } from 'react'
 import { FloatNavigationWrapper } from '@/app/components/float-navigation-wrapper'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { WalletBreadcrumb } from '@/app/components/wallet-breadcrumb'
 import { WalletPageClient } from '@/app/components/wallet-page-client'
 import { isSalesforceServicesEnabled } from '@/lib/feature-flags'
-import { Suspense } from 'react'
 
 export default function Wallet() {
   return (

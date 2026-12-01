@@ -1,6 +1,6 @@
+import { type NextRequest, NextResponse } from 'next/server'
 import { clearAuthCookies, logoutFromKeycloak } from '@/lib/auth-logout'
 import { withSpan } from '@/lib/telemetry'
-import { type NextRequest, NextResponse } from 'next/server'
 
 /**
  * `GET /api/auth/logout`: encerra a sessão no Keycloak, apaga os cookies e

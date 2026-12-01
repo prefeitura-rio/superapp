@@ -1,5 +1,5 @@
-import { JwksUnavailableError, verifyAccessToken } from '@/lib/keycloak-token'
 import { type NextRequest, NextResponse } from 'next/server'
+import { JwksUnavailableError, verifyAccessToken } from '@/lib/keycloak-token'
 
 /**
  * Guard for the routes that proxy the paid Google Maps APIs with

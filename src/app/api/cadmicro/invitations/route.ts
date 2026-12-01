@@ -1,6 +1,6 @@
+import { NextResponse } from 'next/server'
 import { listCadmicroInvitations } from '@/lib/cadmicro/invitation-service'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { NextResponse } from 'next/server'
 
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'private, no-cache, no-store, must-revalidate',

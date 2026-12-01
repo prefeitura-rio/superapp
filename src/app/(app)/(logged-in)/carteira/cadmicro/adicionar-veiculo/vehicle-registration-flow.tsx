@@ -1,8 +1,5 @@
 'use client'
 
-import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
-import { CustomButton } from '@/components/ui/custom/custom-button'
-import { useCreateVehicleMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -10,11 +7,14 @@ import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
+import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
+import { CustomButton } from '@/components/ui/custom/custom-button'
+import { useCreateVehicleMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
 import {
-  type VehicleFormData,
   isSerialPhotosSlideValid,
   isVehicleInfoSlideValid,
   toCreateVehiclePayload,
+  type VehicleFormData,
   vehicleFormSchema,
 } from './schema'
 import { SerialPhotosSlide } from './slides/serial-photos-slide'

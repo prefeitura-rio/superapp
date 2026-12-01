@@ -1,4 +1,14 @@
 import {
+  atualizarCadastroIcon,
+  cariocaIcon,
+  deslogadoIcon,
+  iptuBannerIcon,
+  licencaBannerIcon,
+  oportunidadesCariocasLogo,
+  oportunidadesCariocasLogoDark,
+} from './banners'
+import { brasaoPrefHeaderIcon, logoPrefHeaderIcon } from './logos'
+import {
   alvaraIcon,
   cadrioIcon,
   cadunicoIcon,
@@ -7,7 +17,6 @@ import {
   licencaSanitariaIcon,
   multasIcon,
 } from './most-accessed-services'
-
 import {
   ambienteIcon,
   animaisIcon,
@@ -44,18 +53,6 @@ import {
   turismoIcon,
 } from './services'
 
-import {
-  atualizarCadastroIcon,
-  cariocaIcon,
-  deslogadoIcon,
-  iptuBannerIcon,
-  licencaBannerIcon,
-  oportunidadesCariocasLogo,
-  oportunidadesCariocasLogoDark,
-} from './banners'
-
-import { brasaoPrefHeaderIcon, logoPrefHeaderIcon } from './logos'
-
 // Named exports
 export {
   alvaraIcon,
@@ -69,8 +66,8 @@ export {
   cariocaIcon,
   cidadaniaIcon,
   cidadeIcon,
-  culturaIcon,
   culturaELazerIcon,
+  culturaIcon,
   cursosIcon,
   defesaCivilIcon,
   deslogadoIcon,
@@ -80,8 +77,8 @@ export {
   esporteIcon,
   familiaIcon,
   fiscalizacaoIcon,
-  impostoIcon,
   imoveisIcon,
+  impostoIcon,
   iptuBannerIcon,
   iptuIcon,
   laiIcon,
@@ -100,8 +97,8 @@ export {
   processosIcon,
   saudeIcon,
   segurancaIcon,
-  servidorIcon,
   servicosUrbanosIcon,
+  servidorIcon,
   trabalhoIcon,
   transitoIcon,
   transparenciaIcon,

@@ -1,7 +1,7 @@
-import { ChevronRightIcon } from '@/assets/icons/chevron-right-icon'
-import meusImoveisIcon from '@/assets/meus-imoveis.png'
 import Image from 'next/image'
 import Link from 'next/link'
+import { ChevronRightIcon } from '@/assets/icons/chevron-right-icon'
+import meusImoveisIcon from '@/assets/meus-imoveis.png'
 
 interface MeusImoveisCardProps {
   /**

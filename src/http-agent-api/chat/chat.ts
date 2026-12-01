@@ -5,9 +5,9 @@
  * API pública intermediária entre o frontend do SuperApp e o agente de currículo (kagent). Expõe um único endpoint de chat que recebe a mensagem do usuário, encaminha ao agente via protocolo A2A (JSON-RPC 2.0) e devolve a resposta em texto.
  * OpenAPI spec version: 1.0.0
  */
-import type { ChatRequest, ChatResponse } from '../models'
 
 import { customFetchAgentApi } from '../../../custom-fetch-agent-api'
+import type { ChatRequest, ChatResponse } from '../models'
 
 /**
  * Recebe a mensagem do usuário e o identificador de sessão, encaminha ao agente de currículo e devolve a resposta em texto.

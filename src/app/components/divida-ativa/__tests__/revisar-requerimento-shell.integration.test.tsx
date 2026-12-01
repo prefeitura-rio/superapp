@@ -1,6 +1,6 @@
-import { renderNoWizard } from '@/test/documentos-requerimento'
 import { screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { renderNoWizard } from '@/test/documentos-requerimento'
 
 import {
   salvarDadosCorrespondencia,

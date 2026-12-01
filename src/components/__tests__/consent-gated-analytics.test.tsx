@@ -1,6 +1,6 @@
-import { saveCookieConsent } from '@/lib/cookie-consent/browser'
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { saveCookieConsent } from '@/lib/cookie-consent/browser'
 import { ConsentGatedAnalytics } from '../consent-gated-analytics'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }))

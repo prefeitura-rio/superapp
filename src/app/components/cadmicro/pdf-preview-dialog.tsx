@@ -1,13 +1,13 @@
 'use client'
 
+import { Loader2 } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Loader2 } from 'lucide-react'
-import dynamic from 'next/dynamic'
 
 // O pdfjs-dist acessa `DOMMatrix` ao ser importado e quebra o SSR de qualquer
 // página que importe este dialog (a de adicionar veículo respondia 500).

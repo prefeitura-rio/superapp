@@ -1,5 +1,5 @@
-import { shouldShowCaretakerCard } from '@/lib/maintenance-requests-utils'
 import { describe, expect, test } from 'vitest'
+import { shouldShowCaretakerCard } from '@/lib/maintenance-requests-utils'
 
 describe('shouldShowCaretakerCard', () => {
   test.each([

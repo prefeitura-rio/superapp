@@ -1,10 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import { PlusIcon } from '@/assets/icons'
 import { Button } from '@/components/ui/button'
 import { ThemeAwareVideo } from '@/components/ui/custom/theme-aware-video'
 import { VIDEO_SOURCES } from '@/constants/videos-sources'
-import Link from 'next/link'
 
 export function EmptyAddress() {
   return (

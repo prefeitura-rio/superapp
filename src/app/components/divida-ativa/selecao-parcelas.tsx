@@ -1,11 +1,11 @@
 'use client'
 
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useId, useState } from 'react'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { Input } from '@/components/ui/input'
 import { formatarValorBRL } from '@/lib/divida-ativa-utils'
 import type { ResultadoSimulacao } from '@/types/divida-ativa'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useId, useState } from 'react'
 
 type SimulacaoOk = Extract<ResultadoSimulacao, { situacao: 'ok' }>
 type OpcaoParcela = SimulacaoOk['opcoes'][number]

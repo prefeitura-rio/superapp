@@ -15,10 +15,10 @@ import type {
 } from '@/http-courses/models'
 import {
   type CatalogoPage,
-  type HabilidadesCompetenciasForm,
-  PAGE_SIZE,
   comoItem,
   comoLista,
+  type HabilidadesCompetenciasForm,
+  PAGE_SIZE,
 } from './catalogo'
 
 export type HabilidadesActionResult =

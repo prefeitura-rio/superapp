@@ -1,10 +1,10 @@
 'use client'
 
-import { updateUserGender } from '@/actions/update-user-gender'
-import { RadioList } from '@/components/ui/custom/radio-list'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import { updateUserGender } from '@/actions/update-user-gender'
+import { RadioList } from '@/components/ui/custom/radio-list'
 
 const GENDERS = [
   'Homem cisgênero',

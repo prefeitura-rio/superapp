@@ -1,8 +1,8 @@
 'use client'
 
+import { forwardRef } from 'react'
 import { ChevronRightIcon } from '@/assets/icons'
 import { cn } from '@/lib/utils'
-import { forwardRef } from 'react'
 
 interface CertificateMenuItemProps {
   icon: React.ReactNode

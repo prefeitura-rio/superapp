@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+import { useCallback, useState } from 'react'
 import { XIcon } from '@/assets/icons'
 import { Card, CardContent } from '@/components/ui/card'
 import { CustomButton } from '@/components/ui/custom/custom-button'
@@ -32,8 +34,6 @@ import {
 } from '@/lib/cookie-consent/consent'
 import { reloadPage } from '@/lib/cookie-consent/reload'
 import { cn } from '@/lib/utils'
-import Link from 'next/link'
-import { useCallback, useState } from 'react'
 
 interface CookieConsentProps {
   className?: string

@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { HttpResponse, http } from 'msw'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { parse } from 'yaml'
 import { getPostArticleVoteUrl } from '@/http-pref-rio-carta-votacao/default/default'
 import {
   DESCRIPTION_MAX_LENGTH,
@@ -11,9 +14,6 @@ import { toVoteRequest } from '@/lib/carta-servicos/avaliacao/request'
 import { submitVote } from '@/lib/carta-servicos/avaliacao/submit-vote'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { parse } from 'yaml'
 import { resetPrefRioCartaVotacaoTokenCache } from '../../custom-fetch-pref-rio-carta-votacao'
 
 /**

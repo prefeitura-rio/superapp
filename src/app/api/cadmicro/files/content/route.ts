@@ -1,6 +1,6 @@
+import { type NextRequest, NextResponse } from 'next/server'
 import { authorizeCadmicroObjectRead } from '@/lib/cadmicro/authorize-object-read'
 import { createGcsStorage } from '@/lib/cadmicro/gcs'
-import { type NextRequest, NextResponse } from 'next/server'
 
 function contentTypeForPath(objectPath: string): string {
   const lower = objectPath.toLowerCase()

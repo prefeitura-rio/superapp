@@ -1,10 +1,10 @@
 'use client'
 
+import { useState } from 'react'
+import toast from 'react-hot-toast'
 import { TrashIcon } from '@/assets/icons/trash-icon'
 import { useRemoveConductorMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
 import type { AuthorizedConductor } from '@/lib/cadmicro/types'
-import { useState } from 'react'
-import toast from 'react-hot-toast'
 import { RemoveConductorDrawer } from './remove-conductor-drawer'
 
 interface AuthorizedConductorsSectionProps {

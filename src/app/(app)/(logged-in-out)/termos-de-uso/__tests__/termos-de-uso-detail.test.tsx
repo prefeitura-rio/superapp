@@ -1,6 +1,6 @@
-import type { TermosDeUsoDocument } from '@/constants/termos-de-uso/types'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import type { TermosDeUsoDocument } from '@/constants/termos-de-uso/types'
 
 /**
  * Critério do card: "trocar o texto de uma plataforma exige alterar só o

@@ -1,9 +1,9 @@
-import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPrefRioService'
-import { PREVIEW_DATA_TYPE } from '@/lib/carta-servicos/preview-protocol'
-import type { ServicePreviewResponse } from '@/lib/carta-servicos/preview-service'
 import { act, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPrefRioService'
+import { PREVIEW_DATA_TYPE } from '@/lib/carta-servicos/preview-protocol'
+import type { ServicePreviewResponse } from '@/lib/carta-servicos/preview-service'
 import { PreviewClient } from '../preview-client'
 
 /**

@@ -1,6 +1,6 @@
+import type React from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
-import type React from 'react'
 
 interface CheckboxListProps {
   options:

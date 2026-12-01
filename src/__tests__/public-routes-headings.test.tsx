@@ -1,3 +1,7 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, waitFor } from '@testing-library/react'
+import type { ReactElement, ReactNode } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Home from '@/app/(app)/(logged-in-out)/(home)/page'
 import { SearchPage } from '@/app/(app)/(logged-in-out)/busca/search-page'
 import ServicesPage from '@/app/(app)/(logged-in-out)/servicos/(main)/page'
@@ -5,10 +9,6 @@ import CoursePageClient from '@/app/components/courses/courses-client'
 import { EmpregosPageClient } from '@/app/components/empregos/empregos-page-client'
 import type { VagaCardData } from '@/app/components/empregos/vaga-card'
 import type { CoursesPageResult } from '@/lib/courses-list-query'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, waitFor } from '@testing-library/react'
-import type { ReactElement, ReactNode } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
  * DEV-78 — cada rota pública expõe exatamente um H1 e uma hierarquia de

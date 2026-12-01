@@ -1,8 +1,8 @@
 // components/ui/custom/card-front-content.tsx
 'use client'
 
-import { PrefLogo } from '@/assets/icons/pref-logo'
 import type { ReactNode } from 'react'
+import { PrefLogo } from '@/assets/icons/pref-logo'
 
 interface CardFrontContentProps {
   title: string

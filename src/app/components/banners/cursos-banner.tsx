@@ -1,8 +1,8 @@
 'use client'
 
+import Image from 'next/image'
 import { BannerBase } from '@/components/ui/custom/banner-base'
 import { cursosBannerIcon } from '@/constants/bucket/banners'
-import Image from 'next/image'
 
 interface CursosBannerProps {
   onBannerClick?: () => void

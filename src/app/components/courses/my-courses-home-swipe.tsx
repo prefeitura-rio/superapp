@@ -1,9 +1,9 @@
 'use client'
 
+import Link from 'next/link'
 import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
 import type { ModelsCurso } from '@/http-courses/models'
 import type { AccessibilityProps } from '@/types/course'
-import Link from 'next/link'
 import { CourseCard } from './courses-card'
 
 interface MyCoursesHomeSwipeProps {

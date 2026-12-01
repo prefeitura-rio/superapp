@@ -1,3 +1,5 @@
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SearchContext, SearchResultItem } from '@/helpers/search-helpers'
 import {
   loadSearchHistory,
@@ -5,8 +7,6 @@ import {
   removeFromHistory as removeFromHistoryHelper,
   saveSearchToHistory as saveSearchToHistoryHelper,
 } from '@/helpers/search-helpers'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
 
 interface UseSearchReturn {
   query: string

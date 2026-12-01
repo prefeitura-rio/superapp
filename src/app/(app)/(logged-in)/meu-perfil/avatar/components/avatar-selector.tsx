@@ -1,13 +1,13 @@
 'use client'
 
-import { updateUserAvatar } from '@/actions/update-user-avatar'
-import { CustomButton } from '@/components/ui/custom/custom-button'
-import type { ModelsAvatarResponse } from '@/http/models'
 import { useQueryClient } from '@tanstack/react-query'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import { updateUserAvatar } from '@/actions/update-user-avatar'
+import { CustomButton } from '@/components/ui/custom/custom-button'
+import type { ModelsAvatarResponse } from '@/http/models'
 
 interface AvatarSelectorProps {
   avatars: ModelsAvatarResponse[]

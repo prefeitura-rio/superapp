@@ -4,20 +4,19 @@ import {
   getFormacaoOptions,
   getTiposPcdCatalogo,
 } from '@/app/(app)/(logged-in-out)/servicos/(servicos)/trabalho/curriculo/get-formacao-options'
-
+import type { ModelsCitizen } from '@/http/models'
 import { postApiV1EmpregabilidadeCandidaturas } from '@/http-courses/empregabilidade-candidaturas/empregabilidade-candidaturas'
 import { getApiV1EmpregabilidadeCurriculoCpf } from '@/http-courses/empregabilidade-curriculo/empregabilidade-curriculo'
 import { getApiPublicEmpregabilidadeVagasId } from '@/http-courses/empregabilidade-vagas-public/empregabilidade-vagas-public'
 import { EmpregabilidadeStatusCandidatura } from '@/http-courses/models/empregabilidadeStatusCandidatura'
-import type { ModelsCitizen } from '@/http/models'
 import { getDalCitizenCpf } from '@/lib/dal'
-import {
-  checkEligibility,
-  resolveEscolaridadeIdByDescricao,
-} from '@/lib/eligibility-utils'
 import type {
   ExperienciaCurriculo,
   FailedCriterio,
+} from '@/lib/eligibility-utils'
+import {
+  checkEligibility,
+  resolveEscolaridadeIdByDescricao,
 } from '@/lib/eligibility-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
 

@@ -1,7 +1,8 @@
 // @vitest-environment node
-import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
+
 import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
+import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
 import { htmlToPdf, htmlToPlainText } from '../html-to-pdf'
 import { renderCartaPdf } from '../render-carta-pdf'
 

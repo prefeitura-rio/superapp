@@ -1,23 +1,23 @@
 'use client'
 
+import { ChevronDownIcon, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Controller, useFieldArray, useFormContext } from 'react-hook-form'
+import toast from 'react-hot-toast'
 import { improveResumoProfissionalAction } from '@/actions/improve-text-with-ai'
 import { ActionDiv } from '@/app/components/action-div'
 import { Checkbox } from '@/components/ui/checkbox'
 import { AiImproveTextarea } from '@/components/ui/custom/ai-improve-textarea'
 import {
-  CustomButton,
   accordionCancelButtonClassName,
   accordionSaveButtonClassName,
+  CustomButton,
 } from '@/components/ui/custom/custom-button'
 import { CustomInput } from '@/components/ui/custom/custom-input'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
-import { ChevronDownIcon, Trash2 } from 'lucide-react'
-import { useState } from 'react'
-import { Controller, useFieldArray, useFormContext } from 'react-hook-form'
-import toast from 'react-hot-toast'
-import { curriculoExperienciaSchema } from './curriculo-experiencia-schema'
 import type { CurriculoExperienciaFormValues } from './curriculo-experiencia-schema'
+import { curriculoExperienciaSchema } from './curriculo-experiencia-schema'
 import { useExperienciaApi } from './experiencia-api-context'
 import { ExperienciaComprovadaDrawerContent } from './experiencia-comprovada-drawer-content'
 import { useFormDirtyState } from './hooks/use-form-dirty-state'

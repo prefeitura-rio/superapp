@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'vitest'
 import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
 import { mapServiceDetailToPrefRioService } from '@/lib/carta-servicos/mappers'
-import { describe, expect, it } from 'vitest'
 
 function makeTicketFlags(detail: ClientsCartaServiceDetail) {
   const flags = detail.flags

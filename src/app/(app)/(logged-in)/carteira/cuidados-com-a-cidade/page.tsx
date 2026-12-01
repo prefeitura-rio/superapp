@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import Calls from '@/app/components/calls'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { CaretakerCard } from '@/app/components/wallet-cards/caretaker-card'
@@ -9,7 +10,6 @@ import {
   getMaintenanceRequestStats,
 } from '@/lib/maintenance-requests-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import Link from 'next/link'
 
 export default async function CaretakerCardDetail() {
   const userAuthInfo = await getUserInfoFromToken()

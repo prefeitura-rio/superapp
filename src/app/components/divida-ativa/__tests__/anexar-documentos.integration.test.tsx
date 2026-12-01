@@ -1,7 +1,7 @@
-import { renderNoWizard } from '@/test/documentos-requerimento'
 import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { renderNoWizard } from '@/test/documentos-requerimento'
 
 import { AnexarDocumentos } from '../anexar-documentos'
 
