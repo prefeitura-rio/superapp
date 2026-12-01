@@ -1,9 +1,9 @@
 'use client'
 
-import { Pagination } from '@/components/ui/pagination'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
-import { VAGAS_PAGE_SIZE, useVagas } from './use-vagas'
+import { Pagination } from '@/components/ui/pagination'
+import { useVagas, VAGAS_PAGE_SIZE } from './use-vagas'
 import { VagaCard } from './vaga-card'
 import { type VagaFilterState, VagaFilters } from './vaga-filters'
 

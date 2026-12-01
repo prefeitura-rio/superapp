@@ -1,9 +1,9 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   getApiPublicEmpregabilidadeVagasId,
   getApiPublicEmpregabilidadeVagasSlugSlug,
 } from '@/http-courses/empregabilidade-vagas-public/empregabilidade-vagas-public'
 import type { EmpregabilidadeVaga } from '@/http-courses/models'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resolveVagaParam } from '../resolve-vaga-param'
 
 vi.mock(

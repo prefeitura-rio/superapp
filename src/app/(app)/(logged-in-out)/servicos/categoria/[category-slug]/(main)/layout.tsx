@@ -1,5 +1,5 @@
-import { lookupCategoryBySlug } from '@/lib/categories'
 import { notFound } from 'next/navigation'
+import { lookupCategoryBySlug } from '@/lib/categories'
 
 /**
  * Checks that the category exists before the page streams. The layout renders

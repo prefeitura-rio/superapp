@@ -1,3 +1,6 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { ArrowUpRight } from '@/assets/icons/arrow-up-right'
@@ -10,9 +13,6 @@ import {
   isValidSiciCode,
 } from '@/lib/carta-servicos/org-units'
 import { isSalesforceServicesEnabled } from '@/lib/feature-flags'
-import type { Metadata } from 'next'
-import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { VisualizarCartaButton } from '../components/visualizar-carta-button'
 
 export const revalidate = 600

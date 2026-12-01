@@ -1,5 +1,8 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { GlobalMenuTrigger } from '@/app/components/global-menu/global-menu-trigger'
 import { UserIcon } from '@/assets/icons'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -9,9 +12,6 @@ import {
 } from '@/constants/bucket'
 import { buildAuthUrl } from '@/constants/url'
 import { useAuthHeader } from '@/providers/auth-header-provider'
-import Image from 'next/image'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 
 export function EmpregosHeaderClient() {
   const { data, isLoading } = useAuthHeader()

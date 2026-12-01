@@ -1,10 +1,10 @@
 'use server'
 
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { putCitizenCpfFamilyIncome } from '@/http/citizen/citizen'
 import type { HandlersErrorResponse } from '@/http/models'
 import type { ModelsSelfDeclaredRendaFamiliarInput } from '@/http/models/modelsSelfDeclaredRendaFamiliarInput'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function updateUserFamilyIncome(familyIncome: string) {
   const userInfo = await getUserInfoFromToken()

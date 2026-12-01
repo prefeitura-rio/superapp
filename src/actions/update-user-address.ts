@@ -1,13 +1,13 @@
 // app/actions/update-address.ts
 'use server'
 
+import { revalidateTag } from 'next/cache'
 import { putCitizenCpfAddress } from '@/http/citizen/citizen'
 import type {
   HandlersErrorResponse,
   ModelsSelfDeclaredAddressInput,
 } from '@/http/models'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidateTag } from 'next/cache'
 
 export async function updateAddress(
   addressData: ModelsSelfDeclaredAddressInput

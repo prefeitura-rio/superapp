@@ -43,6 +43,6 @@ export function pushConsentModeUpdate(record: CookieConsentRecord | null) {
 function gtag(..._args: unknown[]) {
   if (typeof window === 'undefined') return
   window.dataLayer = window.dataLayer || []
-  // biome-ignore lint/style/noArguments: o gtag.js só reconhece comandos empilhados como o objeto `arguments`
+  // biome-ignore lint/complexity/noArguments: o gtag.js só reconhece comandos empilhados como o objeto `arguments`
   window.dataLayer.push(arguments)
 }

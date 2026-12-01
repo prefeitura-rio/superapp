@@ -1,7 +1,7 @@
-import type { DebitoDividaAtiva } from '@/types/divida-ativa'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import type { DebitoDividaAtiva } from '@/types/divida-ativa'
 
 import { DebitosSelecao } from '../debitos-selecao'
 import { DebitosVazio } from '../debitos-vazio'

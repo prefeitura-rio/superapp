@@ -1,5 +1,9 @@
 'use client'
 
+import Link from 'next/link'
+import { useParams, useSearchParams } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import { StatusBadge } from '@/app/(app)/(logged-in)/minhas-solicitacoes/components/status-badge'
 import {
   formatDate,
@@ -15,10 +19,6 @@ import { TICKET_FORM_BASE_URL } from '@/constants/url'
 import { useChamadoDetalhe } from '@/hooks/chamados/use-chamados'
 import type { ChamadoJson } from '@/lib/chamados/fetchers'
 import { decodeHtmlEntities } from '@/lib/html-entities'
-import Link from 'next/link'
-import { useParams, useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import toast from 'react-hot-toast'
 
 function InfoBlock({ label, value }: { label: string; value: string }) {
   return (
@@ -36,7 +36,10 @@ function InfoBlock({ label, value }: { label: string; value: string }) {
 function SectionCard({
   children,
   className,
-}: { children: React.ReactNode; className?: string }) {
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
   return (
     <div
       className={`bg-card rounded-2xl p-4 flex flex-col gap-3 ${className ?? ''}`}

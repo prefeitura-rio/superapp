@@ -1,5 +1,8 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+import type React from 'react'
+import type { UseFormReturn } from 'react-hook-form'
 import type { AddressFormSchema } from '@/app/(app)/(logged-in)/meu-perfil/endereco/atualizar-endereco/page'
 import {
   BottomSheet,
@@ -11,9 +14,6 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useViewportHeight } from '@/hooks/useViewport'
 import type { GoogleAddressSuggestion } from '@/types/address'
-import { useRouter } from 'next/navigation'
-import type React from 'react'
-import type { UseFormReturn } from 'react-hook-form'
 
 interface AddressDetailsDrawerContentProps {
   selectedAddress: GoogleAddressSuggestion | null

@@ -1,11 +1,11 @@
 'use client'
 
+import { Edit } from 'lucide-react'
+import { useState } from 'react'
 import { ServicesHeader } from '@/app/components/services-header'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
-import { Edit } from 'lucide-react'
-import { useState } from 'react'
 
 export default function AlertsPage() {
   const [preferences, setPreferences] = useState({

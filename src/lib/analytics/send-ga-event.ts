@@ -1,5 +1,5 @@
-import { hasAnalyticsConsent } from '@/lib/cookie-consent/browser'
 import { sendGAEvent as sendGAEventToDataLayer } from '@next/third-parties/google'
+import { hasAnalyticsConsent } from '@/lib/cookie-consent/browser'
 
 /**
  * `sendGAEvent` do `@next/third-parties`, mas só com consentimento de análise.

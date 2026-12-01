@@ -1,5 +1,7 @@
 'use client'
 
+import { ChevronDown } from 'lucide-react'
+import { useState } from 'react'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { RadioList } from '@/components/ui/custom/radio-list'
 import {
@@ -13,14 +15,12 @@ import {
   useTemChamadosSalesforce,
 } from '@/hooks/chamados/use-chamados'
 import { cn } from '@/lib/utils'
-import { ChevronDown } from 'lucide-react'
-import { useState } from 'react'
 import {
   DEFAULT_ORIGEM,
+  mensagemSemChamados,
   ORIGEM_LABEL,
   ORIGEM_PARAM,
   type Origem,
-  mensagemSemChamados,
   origemPadrao as origemPadraoDoAcessoDireto,
   origemToParam,
 } from '../origem'

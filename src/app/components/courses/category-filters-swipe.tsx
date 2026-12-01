@@ -1,9 +1,9 @@
 'use client'
 
-import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
-import type { CategoryFilter } from '@/lib/course-category-helpers'
 import Image from 'next/image'
 import Link from 'next/link'
+import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
+import type { CategoryFilter } from '@/lib/course-category-helpers'
 
 interface CategoryFiltersSwipeProps {
   categoryFilters: CategoryFilter[]

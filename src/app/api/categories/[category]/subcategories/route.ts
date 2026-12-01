@@ -1,5 +1,5 @@
-import { fetchSubcategoriesByCategory } from '@/lib/services-utils'
 import { NextResponse } from 'next/server'
+import { fetchSubcategoriesByCategory } from '@/lib/services-utils'
 
 export async function GET(
   _request: Request,

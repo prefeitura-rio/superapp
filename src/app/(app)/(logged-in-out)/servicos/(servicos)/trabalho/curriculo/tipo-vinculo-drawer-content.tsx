@@ -1,7 +1,7 @@
 'use client'
 
-import { CheckboxList } from '@/components/ui/custom/checkbox-list'
 import { useFormContext } from 'react-hook-form'
+import { CheckboxList } from '@/components/ui/custom/checkbox-list'
 import type { CurriculoSituacaoFormValues } from './curriculo-situacao-schema'
 import { useSituacaoApi } from './situacao-api-context'
 

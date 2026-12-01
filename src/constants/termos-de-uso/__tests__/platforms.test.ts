@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  TERMOS_DE_USO_PLATFORMS,
   buildTermosDeUsoHref,
   filterTermosDeUsoPlatforms,
+  TERMOS_DE_USO_PLATFORMS,
 } from '../platforms'
 
 function names(query: string) {

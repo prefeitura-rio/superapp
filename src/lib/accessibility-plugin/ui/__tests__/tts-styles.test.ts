@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { STYLES_ID, injectStyles } from '../styles'
+import { injectStyles, STYLES_ID } from '../styles'
 
 /**
  * DEV-549 — os botões de pausar/parar e o progresso da Leitura em Voz (no

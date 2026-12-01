@@ -5,6 +5,8 @@
  * API de serviços para aplicativos da Prefeitura do Rio
  * OpenAPI spec version: 1.0
  */
+
+import { customFetch } from '../../../custom-fetch-course'
 import type {
   EmpregabilidadeAssociacaoRecusadaResponse,
   EmpregabilidadeAssociarVagasRequest,
@@ -29,8 +31,6 @@ import type {
   PostApiV1EmpregabilidadeBancoCurriculosCpfAssociacoes404,
   PostApiV1EmpregabilidadeBancoCurriculosCpfAssociacoes500,
 } from '../models'
-
-import { customFetch } from '../../../custom-fetch-course'
 
 export type getApiV1EmpregabilidadeBancoCurriculosResponse200 = {
   data: EmpregabilidadeBancoCurriculoListResponse

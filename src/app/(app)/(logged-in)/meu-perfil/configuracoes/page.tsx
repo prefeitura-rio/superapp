@@ -1,9 +1,9 @@
 'use client'
 
+import { useTheme } from 'next-themes'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { MoonIcon, SunIcon } from '@/assets/icons'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { useTheme } from 'next-themes'
 
 export default function UserSettingsForm() {
   const { setTheme, theme } = useTheme()

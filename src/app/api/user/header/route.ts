@@ -1,7 +1,7 @@
+import { NextResponse } from 'next/server'
 import { getDalCitizenCpf, getDalCitizenCpfAvatar } from '@/lib/dal'
 import { getUserInfoFromToken } from '@/lib/user-info'
 import { getDisplayName } from '@/lib/utils'
-import { NextResponse } from 'next/server'
 
 const NO_CACHE_HEADERS = {
   'Cache-Control': 'private, no-cache, no-store, must-revalidate',

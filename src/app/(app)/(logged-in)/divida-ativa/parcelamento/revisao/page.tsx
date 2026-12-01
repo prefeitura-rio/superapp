@@ -1,10 +1,10 @@
+import { redirect } from 'next/navigation'
 import { RevisaoPagamento } from '@/app/components/divida-ativa/revisao-pagamento'
 import { SimulacaoAviso } from '@/app/components/divida-ativa/simulacao-aviso'
 import { SecondaryHeader } from '@/app/components/secondary-header'
 import { getDalDividaAtivaRevisaoPagamento } from '@/lib/dal'
 import { criterioDaUrl } from '@/lib/divida-ativa-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 
 /**
  * "Revise as informações de pagamento" — entre a seleção de débitos e a simulação.

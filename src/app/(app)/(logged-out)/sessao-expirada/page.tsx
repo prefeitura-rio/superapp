@@ -1,13 +1,13 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import govbrLogo from '@/assets/govbr.svg'
 import { ThemeAwareVideo } from '@/components/ui/custom/theme-aware-video'
 import { REDIRECT_DIRECT_TO_GOVBR_ROUTE } from '@/constants/url'
 import { VIDEO_SOURCES } from '@/constants/videos-sources'
 import { useViewportHeight } from '@/hooks/useViewport'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 
 export default function SessionExpired() {
   const { isBelowBreakpoint } = useViewportHeight(648)

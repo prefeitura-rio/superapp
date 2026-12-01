@@ -1,8 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { SearchIcon } from '@/assets/icons'
 import { sendGAEvent } from '@/lib/analytics/send-ga-event'
-import Link from 'next/link'
 
 interface OportunidadesSearchPlaceholderProps {
   searchUrl: string

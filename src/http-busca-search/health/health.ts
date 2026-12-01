@@ -5,9 +5,9 @@
  * API para busca textual e vetorial usando Typesense e embeddings gerados via Google Gemini
  * OpenAPI spec version: 1.0
  */
-import type { HandlersHealthResponse } from '.././models'
 
 import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
+import type { HandlersHealthResponse } from '.././models'
 
 /**
  * Verifica a saúde completa da aplicação (para monitoramento externo de uptime)

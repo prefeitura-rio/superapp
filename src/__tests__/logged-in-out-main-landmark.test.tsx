@@ -1,3 +1,5 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ConsultaProtocoloPage from '@/app/(app)/(logged-in-out)/consulta-protocolo/page'
 import FaqPageCourses from '@/app/(app)/(logged-in-out)/faq/cursos/page'
 import FaqPagePrefRio from '@/app/(app)/(logged-in-out)/faq/prefrio/page'
@@ -8,8 +10,6 @@ import CookiesPolicy from '@/app/(app)/(logged-in-out)/politicas-de-uso-de-cooki
 import SolicitacaoOuvidoriaPage from '@/app/(app)/(logged-in-out)/solicitacoes/[id]/ouvidoria/page'
 import RequestDetailPage from '@/app/(app)/(logged-in-out)/solicitacoes/[id]/page'
 import { renderWithQuery } from '@/test/render-with-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
  * DEV-234 — o layout comum de `(app)` não abre <main>, então cada página do

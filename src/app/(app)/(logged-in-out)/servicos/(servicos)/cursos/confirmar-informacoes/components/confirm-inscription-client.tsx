@@ -1,30 +1,21 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useForm } from 'react-hook-form'
+import { toast } from 'react-hot-toast'
 import type { SwiperRef } from 'swiper/react'
-
+import { submitCourseInscription } from '@/actions/courses/submit-inscription'
 import { ChevronLeftIcon } from '@/assets/icons'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import {
   oportunidadesCariocasLogo,
   oportunidadesCariocasLogoDark,
 } from '@/constants/bucket'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { toast } from 'react-hot-toast'
-import { ConfirmInscriptionSlider } from './confirm-inscription-slider'
-import ConfirmUserDataSlide from './slides/confirm-user-data-slide'
-import { CustomFieldSlide } from './slides/custom-field-slide'
-import { SelectOnlineClassSlide } from './slides/select-online-class-slide'
-import { SelectScheduleSlide } from './slides/select-schedule-slide'
-import { SelectUnitSlide } from './slides/select-unit-slide'
-import { SuccessSlide } from './slides/success-slide'
-
-import { submitCourseInscription } from '@/actions/courses/submit-inscription'
-
 import { getEmailValue, hasValidEmail } from '@/helpers/email-data-helpers'
 import { getPhoneValue, hasValidPhone } from '@/helpers/phone-data-helpers'
 import { calculateAge } from '@/lib/calculate-age'
@@ -33,15 +24,21 @@ import {
   isScheduleSelectable,
 } from '@/lib/course-utils'
 import { formatAddressComplete } from '@/lib/format-address-complete'
-import { useQueryClient } from '@tanstack/react-query'
 import {
   type CourseUserInfo,
   type CustomField,
+  createInscriptionSchema,
   type InscriptionFormData,
   type NearbyUnit,
   type Schedule,
-  createInscriptionSchema,
 } from '../types'
+import { ConfirmInscriptionSlider } from './confirm-inscription-slider'
+import ConfirmUserDataSlide from './slides/confirm-user-data-slide'
+import { CustomFieldSlide } from './slides/custom-field-slide'
+import { SelectOnlineClassSlide } from './slides/select-online-class-slide'
+import { SelectScheduleSlide } from './slides/select-schedule-slide'
+import { SelectUnitSlide } from './slides/select-unit-slide'
+import { SuccessSlide } from './slides/success-slide'
 
 export type ContactUpdateStatus = {
   phoneNeedsUpdate: boolean

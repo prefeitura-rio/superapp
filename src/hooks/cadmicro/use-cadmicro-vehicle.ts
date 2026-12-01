@@ -1,8 +1,8 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { cadmicroVehicleQueryOptions } from '@/hooks/cadmicro/cadmicro-fetch'
 import type { VehicleDetail } from '@/lib/cadmicro/types'
-import { useQuery } from '@tanstack/react-query'
 
 export function useCadmicroVehicle(
   vehicleId: string,

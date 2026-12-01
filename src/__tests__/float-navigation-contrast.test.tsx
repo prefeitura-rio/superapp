@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { FloatNavigationClient } from '@/app/components/float-navigation-client'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { FloatNavigationClient } from '@/app/components/float-navigation-client'
 
 /**
  * DEV-161 — os rótulos da barra de navegação inferior (Home/Serviços/Documentos)

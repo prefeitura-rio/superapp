@@ -1,10 +1,9 @@
 'use client'
 
-import googleIcon from '@/assets/google.svg'
-import { JobDrawer } from '@/components/ui/custom/job-drawer'
-
 import { Bookmark } from 'lucide-react'
 import Image from 'next/image'
+import googleIcon from '@/assets/google.svg'
+import { JobDrawer } from '@/components/ui/custom/job-drawer'
 import { providerIcons } from './utils'
 
 interface Job {

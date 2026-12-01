@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { DebitosErro } from '@/app/components/divida-ativa/debitos-erro'
 import { DebitosSelecao } from '@/app/components/divida-ativa/debitos-selecao'
 import { DebitosVazio } from '@/app/components/divida-ativa/debitos-vazio'
@@ -5,7 +6,6 @@ import { SecondaryHeader } from '@/app/components/secondary-header'
 import { getDalDividaAtivaConsultaAvulsa } from '@/lib/dal'
 import { criterioDaUrl } from '@/lib/divida-ativa-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 
 /**
  * Débitos encontrados para o número consultado, e a seleção do que entra no parcelamento.

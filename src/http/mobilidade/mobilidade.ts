@@ -5,6 +5,8 @@
  * API para gerenciamento de dados de cidadãos do Rio de Janeiro, incluindo autodeclaração de informações e verificação de contato.
  * OpenAPI spec version: 1.0
  */
+
+import { customFetch } from '../../../custom-fetch'
 import type {
   GetAdminMobilidadeVehicleModelsParams,
   GetCitizenCpfVehiclesParams,
@@ -16,8 +18,8 @@ import type {
   ModelsRespondInvitationRequest,
   ModelsVehicleBrand,
   ModelsVehicleBrandCreateRequest,
-  ModelsVehicleBrandUpdateRequest,
   ModelsVehicleBrandsResponse,
+  ModelsVehicleBrandUpdateRequest,
   ModelsVehicleColorsResponse,
   ModelsVehicleConductor,
   ModelsVehicleCreateRequest,
@@ -25,12 +27,10 @@ import type {
   ModelsVehicleInvitationsResponse,
   ModelsVehicleModel,
   ModelsVehicleModelCreateRequest,
-  ModelsVehicleModelUpdateRequest,
   ModelsVehicleModelsResponse,
+  ModelsVehicleModelUpdateRequest,
   ModelsVehicleUpdateRequest,
 } from '../models'
-
-import { customFetch } from '../../../custom-fetch'
 
 export type getAdminMobilidadeVehicleBrandsResponse200 = {
   data: ModelsVehicleBrandsResponse

@@ -1,5 +1,5 @@
-import { SearchIcon } from '@/assets/icons'
 import Link from 'next/link'
+import { SearchIcon } from '@/assets/icons'
 
 interface SearchButtonProps {
   href?: string

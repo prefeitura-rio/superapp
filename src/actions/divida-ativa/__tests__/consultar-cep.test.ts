@@ -1,8 +1,8 @@
+import { HttpResponse, http } from 'msw'
+import { describe, expect, test } from 'vitest'
 import { consultarCep } from '@/actions/divida-ativa/consultar-cep'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { describe, expect, test } from 'vitest'
 
 const URL_CEP = `${TEST_ENV.BASE_API_URL_DIVIDA_ATIVA}/divida-ativa/cep/:cep`
 

@@ -1,10 +1,10 @@
+import { z } from 'zod'
 import {
   isCnpjValido,
   isCpfValido,
   isTelefoneValido,
   somenteDigitos,
 } from '@/lib/divida-ativa-utils'
-import { z } from 'zod'
 
 /**
  * Dados do requerente e de correspondência do requerimento de parcelamento.

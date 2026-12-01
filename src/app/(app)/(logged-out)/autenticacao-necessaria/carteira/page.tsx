@@ -1,9 +1,9 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import { FloatNavigationWrapper } from '@/app/components/float-navigation-wrapper'
 // import authReqWalletCards from '@/assets/auth-req-wallet-cards.png'
 import govbrLogo from '@/assets/govbr.svg'
 import { buildAuthUrl } from '@/constants/url'
-import Image from 'next/image'
-import Link from 'next/link'
 
 const authReqWalletCardsPng = '/carteira-deslogada.png'
 

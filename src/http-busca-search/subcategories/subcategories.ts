@@ -5,6 +5,8 @@
  * API para busca textual e vetorial usando Typesense e embeddings gerados via Google Gemini
  * OpenAPI spec version: 1.0
  */
+
+import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 import type {
   GetApiV1CategoriesCategorySubcategories400,
   GetApiV1CategoriesCategorySubcategories500,
@@ -15,8 +17,6 @@ import type {
   ModelsSubcategoryResponse,
   ModelsSubcategoryServicesResponse,
 } from '.././models'
-
-import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 
 /**
  * Retorna lista de subcategorias dentro de uma categoria pai, ordenadas por popularidade, quantidade de serviços ou ordem alfabética. Subcategorias são extraídas dinamicamente dos serviços via facet search no Typesense.

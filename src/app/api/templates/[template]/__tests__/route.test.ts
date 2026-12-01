@@ -1,12 +1,12 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
+import type { NextRequest } from 'next/server'
+import { describe, expect, it } from 'vitest'
 import {
   CERTIFICATE_TEMPLATES,
   getCertificateTemplate,
   usesNewCertificateLayout,
 } from '@/lib/certificate-template-mapping'
-import type { NextRequest } from 'next/server'
-import { describe, expect, it } from 'vitest'
 import { GET } from '../route'
 
 const TEMPLATES_DIR = path.join(process.cwd(), 'src', 'lib', 'templates')

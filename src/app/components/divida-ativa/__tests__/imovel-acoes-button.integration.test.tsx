@@ -1,7 +1,7 @@
-import { excluirImovel } from '@/actions/divida-ativa/excluir-imovel'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { excluirImovel } from '@/actions/divida-ativa/excluir-imovel'
 
 import { ImovelAcoesButton } from '../imovel-acoes-button'
 

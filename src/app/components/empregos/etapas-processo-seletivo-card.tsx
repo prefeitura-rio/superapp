@@ -1,5 +1,6 @@
 'use client'
 
+import { Check, X } from 'lucide-react'
 import {
   Accordion,
   AccordionContent,
@@ -8,7 +9,6 @@ import {
 } from '@/components/ui/accordion'
 import { EmpregabilidadeStatusCandidatura } from '@/http-courses/models'
 import type { EtapaProcessoSeletivo } from '@/lib/emprego-utils'
-import { Check, X } from 'lucide-react'
 
 const ETAPA_ENVIO_CANDIDATURA = {
   ordem: 1,

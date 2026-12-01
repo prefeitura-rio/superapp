@@ -1,7 +1,7 @@
-import { adicionarImovel } from '@/actions/divida-ativa/adicionar-imovel'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { adicionarImovel } from '@/actions/divida-ativa/adicionar-imovel'
 
 import { NomeImovelForm } from '../nome-imovel-form'
 

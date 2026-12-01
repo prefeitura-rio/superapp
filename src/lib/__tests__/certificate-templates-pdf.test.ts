@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import { describe, expect, it } from 'vitest'
 import {
   CERTIFICATE_TEMPLATES,
   usesNewCertificateLayout,
 } from '@/lib/certificate-template-mapping'
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
-import { describe, expect, it } from 'vitest'
 
 /**
  * Garante que os templates em `src/lib/templates/` são "mudos": o design entrega

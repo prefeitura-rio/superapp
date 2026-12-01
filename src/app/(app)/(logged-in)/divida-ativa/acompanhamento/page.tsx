@@ -1,7 +1,7 @@
+import Link from 'next/link'
 import { ConsultaProtocoloForm } from '@/app/components/divida-ativa/consulta-protocolo-form'
 import { SecondaryHeader } from '@/app/components/secondary-header'
 import { ChevronRightIcon } from '@/assets/icons/chevron-right-icon'
-import Link from 'next/link'
 
 /**
  * Entrada do acompanhamento de requerimento de parcelamento — Fase 3 (Marco 3, 23/10/2026).

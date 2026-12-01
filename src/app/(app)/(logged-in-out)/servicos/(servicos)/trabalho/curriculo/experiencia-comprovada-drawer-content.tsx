@@ -1,7 +1,7 @@
 'use client'
 
-import { RadioList } from '@/components/ui/custom/radio-list'
 import { useFormContext } from 'react-hook-form'
+import { RadioList } from '@/components/ui/custom/radio-list'
 import { SIM_NAO_OPCOES } from './constants'
 
 interface ExperienciaComprovadaDrawerContentProps {

@@ -1,5 +1,5 @@
-import type { ServerFeatureFlags } from '@/providers/server-feature-flags-provider'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import type { ServerFeatureFlags } from '@/providers/server-feature-flags-provider'
 import type { GlobalMenuEntry, GlobalMenuLink } from '../global-menu'
 
 /**

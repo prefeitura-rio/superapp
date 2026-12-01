@@ -1,14 +1,13 @@
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
+import { EducationCard } from '@/app/components/wallet-cards/education-card'
+import { MapPinIcon, PhoneIcon, WhatsappIcon } from '@/assets/icons'
+import { getDalCitizenCpfWallet } from '@/lib/dal'
 import {
   formatEducationOperatingHours,
   getOperatingStatus,
 } from '@/lib/operating-status'
 import { getUserInfoFromToken } from '@/lib/user-info'
-
-import { EducationCard } from '@/app/components/wallet-cards/education-card'
-import { MapPinIcon, PhoneIcon, WhatsappIcon } from '@/assets/icons'
-import { getDalCitizenCpfWallet } from '@/lib/dal'
 
 export default async function EducationCardDetail() {
   const userAuthInfo = await getUserInfoFromToken()

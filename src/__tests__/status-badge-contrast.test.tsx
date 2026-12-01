@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { StatusBadge } from '@/app/(app)/(logged-in)/minhas-solicitacoes/components/status-badge'
-import type { RequestStatus } from '@/app/(app)/(logged-in)/minhas-solicitacoes/types'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { StatusBadge } from '@/app/(app)/(logged-in)/minhas-solicitacoes/components/status-badge'
+import type { RequestStatus } from '@/app/(app)/(logged-in)/minhas-solicitacoes/types'
 
 /**
  * DEV-202 — os badges de status de Minhas Solicitações, do detalhe da

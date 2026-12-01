@@ -1,9 +1,9 @@
+import { describe, expect, it } from 'vitest'
 import {
   getCertificateTemplate,
   getTemplateUrl,
   usesNewCertificateLayout,
 } from '@/lib/certificate-template-mapping'
-import { describe, expect, it } from 'vitest'
 
 describe('getCertificateTemplate', () => {
   it('mapeia órgãos para templates v2', () => {

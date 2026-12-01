@@ -1,5 +1,7 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import {
   type ConsultaAnterior,
   MODOS_CONSULTA,
@@ -14,8 +16,6 @@ import {
   somenteDigitos,
 } from '@/lib/divida-ativa-utils'
 import type { ImovelDividaAtiva } from '@/types/divida-ativa'
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
 
 interface ConsultaInscricaoFormProps {
   /**

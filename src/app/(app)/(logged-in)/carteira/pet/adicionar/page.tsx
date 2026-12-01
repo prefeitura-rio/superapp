@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { buildAuthUrl } from '@/constants/url'
 import { hasValidEmail, normalizeEmailData } from '@/helpers/email-data-helpers'
 import { hasValidPhone, normalizePhoneData } from '@/helpers/phone-data-helpers'
@@ -8,7 +9,6 @@ import type {
 import { getDalCitizenCpf } from '@/lib/dal'
 import { isUpdatedWithin } from '@/lib/date'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 import { PetRegistrationFlow } from './pet-registration-flow'
 
 export const dynamic = 'force-dynamic'

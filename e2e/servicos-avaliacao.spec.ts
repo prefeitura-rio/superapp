@@ -1,4 +1,4 @@
-import { type Page, type Request, expect, test } from '@playwright/test'
+import { expect, type Page, type Request, test } from '@playwright/test'
 import { applyE2ECookieConsent } from './fixtures/auth'
 
 /**

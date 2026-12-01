@@ -1,4 +1,5 @@
 'use client'
+import { useState } from 'react'
 import {
   Accordion,
   AccordionContent,
@@ -16,7 +17,6 @@ import {
   getMaintenanceRequestStatusTextColor,
   isValidMaintenanceRequestStatus,
 } from '@/lib/maintenance-requests-utils'
-import { useState } from 'react'
 
 interface CallsAccordionProps {
   requests: ModelsMaintenanceRequest[]

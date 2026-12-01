@@ -1,6 +1,6 @@
+import { type NextRequest, NextResponse } from 'next/server'
 import { guardGoogleMapsRequest } from '@/lib/google-maps-guard'
 import { addSpanEvent, withSpan } from '@/lib/telemetry'
-import { type NextRequest, NextResponse } from 'next/server'
 
 export async function GET(req: NextRequest) {
   return withSpan('api.cep_lookup', async span => {

@@ -5,6 +5,8 @@
  * API para busca textual e vetorial usando Typesense e embeddings gerados via Google Gemini
  * OpenAPI spec version: 1.0
  */
+
+import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 import type {
   GetApiV1Search400,
   GetApiV1Search500,
@@ -14,8 +16,6 @@ import type {
   ModelsPrefRioService,
   ModelsSearchResponse,
 } from '.././models'
-
-import { customFetchBuscaSearch } from '../../../custom-fetch-busca-search'
 
 /**
  * Executa busca com 4 estratégias: keyword (textual), semantic (vetorial), hybrid (combinada) ou ai (agente inteligente). Resposta inclui total_count (total do Typesense) e filtered_count (após aplicar thresholds).

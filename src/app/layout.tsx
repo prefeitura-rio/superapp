@@ -1,5 +1,9 @@
 export const dynamic = 'force-dynamic'
 
+import type { Metadata } from 'next'
+import { DM_Sans, Montserrat } from 'next/font/google'
+import { headers } from 'next/headers'
+import { Toaster } from 'react-hot-toast'
 import { AccessibilityPlugin } from '@/components/accessibility-plugin'
 import { ConsentGatedAnalytics } from '@/components/consent-gated-analytics'
 import { VLibrasPlugin } from '@/components/vlibras-plugin'
@@ -14,10 +18,6 @@ import { PWAProvider } from '@/providers/pwa-provider'
 import { ServerFeatureFlagsProvider } from '@/providers/server-feature-flags-provider'
 import { ThemeColorMeta } from '@/providers/theme-color-meta'
 import { ThemeProvider } from '@/providers/theme-provider'
-import type { Metadata } from 'next'
-import { DM_Sans, Montserrat } from 'next/font/google'
-import { headers } from 'next/headers'
-import { Toaster } from 'react-hot-toast'
 import './globals.css'
 
 const dmSans = DM_Sans({

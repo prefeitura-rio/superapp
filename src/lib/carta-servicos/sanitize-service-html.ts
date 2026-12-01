@@ -1,8 +1,8 @@
+import type { Config } from 'dompurify'
+import DOMPurify from 'dompurify'
+import { JSDOM } from 'jsdom'
 import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPrefRioService'
 import { rewriteServiceUrlForEnvironment } from '@/lib/carta-servicos/environment-url-rewrite'
-import DOMPurify from 'dompurify'
-import type { Config } from 'dompurify'
-import { JSDOM } from 'jsdom'
 
 /**
  * Server-only sanitizer for Carta de Serviços HTML.

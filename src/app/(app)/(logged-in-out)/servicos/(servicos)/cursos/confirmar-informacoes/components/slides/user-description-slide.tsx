@@ -1,5 +1,5 @@
-import { Textarea } from '@/components/ui/textarea'
 import type { UseFormReturn } from 'react-hook-form'
+import { Textarea } from '@/components/ui/textarea'
 import type { InscriptionFormData } from '../../types'
 
 interface UserDescriptionSlideProps {

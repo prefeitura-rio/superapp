@@ -1,12 +1,12 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { type FAQSection, faqSections } from '@/constants/faqs/pref-rio'
 import { useFaqHighlight } from '@/hooks/useFaqHighlight'
 import { useSectionTracker } from '@/hooks/useSectionTracker'
 import { FormattedContent, Highlighted } from '@/lib/faq-utils'
-import { useSearchParams } from 'next/navigation'
 
 const SECTIONS_FOR_TRACKER = faqSections.map(s => ({
   id: s.id,

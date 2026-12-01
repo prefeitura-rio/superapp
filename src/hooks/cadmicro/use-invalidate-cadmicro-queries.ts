@@ -1,11 +1,11 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
 import {
   cadmicroInvitationsQueryKey,
   cadmicroVehicleQueryKey,
   cadmicroVehiclesQueryKey,
 } from '@/lib/cadmicro/query-keys'
-import { useQueryClient } from '@tanstack/react-query'
 
 export function useInvalidateCadmicroQueries() {
   const queryClient = useQueryClient()

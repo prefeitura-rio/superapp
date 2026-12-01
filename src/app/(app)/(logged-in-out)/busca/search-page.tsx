@@ -1,5 +1,7 @@
 'use client'
 
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { ExternalLinkDrawer } from '@/app/components/drawer-contents/external-link-drawer'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
@@ -14,8 +16,6 @@ import {
 import { VIDEO_SOURCES } from '@/constants/videos-sources'
 import type { ModelsSearchItem } from '@/http-app-catalogo/models'
 import { sendGAEvent } from '@/lib/analytics/send-ga-event'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
 import type { CatalogSearchContext } from './hooks/use-catalog-search'
 import {
   saveCatalogHistory,

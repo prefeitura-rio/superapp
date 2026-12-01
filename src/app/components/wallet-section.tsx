@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import type {
   ModelsCitizenWallet,
@@ -8,10 +9,9 @@ import type {
 } from '@/http/models'
 import type { WalletVehicle } from '@/lib/cadmicro/types'
 import { useServerFeatureFlags } from '@/providers/server-feature-flags-provider'
-import { useEffect, useState } from 'react'
 import {
-  type HomeWalletHealthCardData,
   buildHomeWalletCards,
+  type HomeWalletHealthCardData,
 } from './wallet-home-cards'
 
 interface CartereiraSectionProps {

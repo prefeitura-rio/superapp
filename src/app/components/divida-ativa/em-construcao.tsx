@@ -1,7 +1,7 @@
+import Link from 'next/link'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { Skeleton } from '@/components/ui/skeleton'
-import Link from 'next/link'
 
 interface EmConstrucaoProps {
   titulo: string

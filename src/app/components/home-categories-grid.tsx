@@ -1,11 +1,11 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
 import { Skeleton } from '@/components/ui/skeleton'
 import { categoriesUrl } from '@/constants/aditional-services'
 import type { Category } from '@/lib/categories'
 import { getCategoryDisplayName } from '@/lib/category-display-name'
-import { useEffect, useState } from 'react'
 import { CategoryLink } from './category-link'
 
 interface HomeCategoriesGridProps {

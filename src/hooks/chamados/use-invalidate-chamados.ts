@@ -1,8 +1,8 @@
 'use client'
 
-import { chamadosKeys } from '@/lib/chamados/query-keys'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
+import { chamadosKeys } from '@/lib/chamados/query-keys'
 
 /**
  * Invalidação do cache de chamados. `invalidateQueries` marca como stale e

@@ -1,7 +1,7 @@
+import { NextResponse } from 'next/server'
 import type { CategoryFilter } from '@/lib/course-category-helpers'
 import { transformCategoriesToFilters } from '@/lib/course-category-helpers'
 import { getDalCategorias } from '@/lib/dal'
-import { NextResponse } from 'next/server'
 
 /**
  * Route handler to fetch course categories

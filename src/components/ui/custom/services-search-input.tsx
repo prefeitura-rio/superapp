@@ -1,8 +1,8 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import { Search, X } from 'lucide-react'
 import * as React from 'react'
+import { cn } from '@/lib/utils'
 
 interface ServicesSearchInputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {

@@ -5,6 +5,8 @@
  * API de serviços para aplicativos da Prefeitura do Rio
  * OpenAPI spec version: 1.0
  */
+
+import { customFetch } from '../../../custom-fetch-course'
 import type {
   DeleteApiV1CoursesCourseId200,
   GetApiPublicCoursesParams,
@@ -21,8 +23,6 @@ import type {
   PostApiV1CoursesDraft201,
   PutApiV1CoursesCourseId200,
 } from '../models'
-
-import { customFetch } from '../../../custom-fetch-course'
 
 export type getApiPublicCoursesResponse200 = {
   data: ModelsCursoListResponse

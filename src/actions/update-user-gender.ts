@@ -1,10 +1,10 @@
 'use server'
 
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { putCitizenCpfGender } from '@/http/citizen/citizen'
 import type { HandlersErrorResponse } from '@/http/models'
 import type { ModelsSelfDeclaredGeneroInput } from '@/http/models/modelsSelfDeclaredGeneroInput'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function updateUserGender(gender: string) {
   const userInfo = await getUserInfoFromToken()

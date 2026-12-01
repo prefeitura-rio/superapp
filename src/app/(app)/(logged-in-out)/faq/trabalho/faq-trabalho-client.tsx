@@ -1,12 +1,12 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { useFaqHighlight } from '@/hooks/useFaqHighlight'
 import { useSectionTracker } from '@/hooks/useSectionTracker'
 import type { FaqSection } from '@/lib/faq-utils'
 import { FormattedContent, Highlighted } from '@/lib/faq-utils'
-import { useSearchParams } from 'next/navigation'
 
 const FADE_H = 32
 

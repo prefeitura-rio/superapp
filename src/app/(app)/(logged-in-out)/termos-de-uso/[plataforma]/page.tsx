@@ -1,17 +1,17 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { getTermosDeUsoDocument } from '@/constants/termos-de-uso/content'
 import {
-  TERMOS_DE_USO_ORIGINS,
-  TERMOS_DE_USO_ORIGIN_PARAM,
   parseTermosDeUsoOrigin,
+  TERMOS_DE_USO_ORIGIN_PARAM,
+  TERMOS_DE_USO_ORIGINS,
 } from '@/constants/termos-de-uso/origins'
 import {
-  TERMOS_DE_USO_PLATFORMS,
   findTermosDeUsoPlatform,
+  TERMOS_DE_USO_PLATFORMS,
 } from '@/constants/termos-de-uso/platforms'
-import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 import { TermosDeUsoDetail } from '../components/termos-de-uso-detail'
 
 /** Só as plataformas cadastradas existem; qualquer outro slug é 404. */

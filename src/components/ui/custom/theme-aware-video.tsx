@@ -1,9 +1,9 @@
 'use client'
 
-import type { VideoSourceProps } from '@/constants/videos-sources'
 import { useTheme } from 'next-themes'
 import type React from 'react'
 import { useEffect, useState } from 'react'
+import type { VideoSourceProps } from '@/constants/videos-sources'
 
 interface ThemeAwareVideoProps {
   source: VideoSourceProps

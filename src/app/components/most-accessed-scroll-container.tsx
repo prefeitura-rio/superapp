@@ -4,7 +4,9 @@ import { useDragScroll } from '@/hooks/use-drag-scroll'
 
 export function MostAccessedScrollContainer({
   children,
-}: { children: React.ReactNode }) {
+}: {
+  children: React.ReactNode
+}) {
   const {
     ref,
     onMouseDown,

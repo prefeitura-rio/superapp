@@ -1,15 +1,14 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
 import { ChevronLeftIcon } from '@/assets/icons/chevron-left-icon'
 import { IconButton } from '@/components/ui/custom/icon-button'
 import {
   oportunidadesCariocasLogo,
   oportunidadesCariocasLogoDark,
 } from '@/constants/bucket'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { usePathname } from 'next/navigation'
 
 /**
  * Custom back button for "Meus cursos" page that prevents navigation loops.

@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest'
 import { getImoveisInscricaoDividaAtiva } from '@/http-divida-ativa/divida-ativa/divida-ativa'
 import {
   getImoveis,
@@ -13,7 +14,6 @@ import {
   normalizarConsultaFazenda,
   normalizarListaImoveis,
 } from '@/lib/divida-ativa-mappers'
-import { describe, expect, test } from 'vitest'
 
 /**
  * Teste de fiação do módulo.

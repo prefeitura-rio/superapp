@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactElement } from 'react'
 import type {
   ModelsCitizenWallet,
   ModelsMaintenanceRequest,
@@ -17,12 +18,11 @@ import {
   getOperatingStatus,
 } from '@/lib/operating-status'
 import {
-  WALLET_CARD_TYPES,
   getCardPosition,
   sendWalletCardGAEvent,
+  WALLET_CARD_TYPES,
 } from '@/lib/wallet-tracking-utils'
 import type { RiskStatusProps } from '@/types/health'
-import type { ReactElement } from 'react'
 import { CaretakerCard } from './wallet-cards/caretaker-card'
 import { EducationCard } from './wallet-cards/education-card'
 import { HealthCard } from './wallet-cards/health-card'

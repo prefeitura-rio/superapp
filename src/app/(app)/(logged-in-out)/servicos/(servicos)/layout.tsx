@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { FloatNavigationWrapper } from '@/app/components/float-navigation-wrapper'
 import { OportunidadesSearchPlaceholder } from '@/app/components/oportunidades/oportunidades-search-placeholder'
 import {
@@ -10,7 +11,6 @@ import {
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
 import { OportunidadesTypeToggle } from '@/app/components/oportunidades/oportunidades-type-toggle'
 import { AuthHeaderProvider } from '@/providers/auth-header-provider'
-import { usePathname } from 'next/navigation'
 
 export default function ServicosLayout({
   children,

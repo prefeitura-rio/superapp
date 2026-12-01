@@ -1,13 +1,13 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
+import type { UseFormReturn } from 'react-hook-form'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import {
   getScheduleUnavailableLabel,
   isScheduleSelectable,
 } from '@/lib/course-utils'
 import { formatDate } from '@/lib/date'
-import { useEffect, useRef, useState } from 'react'
-import type { UseFormReturn } from 'react-hook-form'
 import type { InscriptionFormData, Schedule } from '../../types'
 
 interface SelectOnlineClassSlideProps {

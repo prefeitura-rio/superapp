@@ -1,9 +1,9 @@
 'use server'
 
+import { revalidateTag } from 'next/cache'
 import { putCitizenCpfOptin } from '@/http/citizen/citizen'
 import type { HandlersErrorResponse } from '@/http/models/handlersErrorResponse'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { revalidateTag } from 'next/cache'
 
 export async function updateOptInStatus(optin: boolean) {
   const user = await getUserInfoFromToken()

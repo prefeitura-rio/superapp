@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { SelecaoDataVencimento } from '@/app/components/divida-ativa/selecao-data-vencimento'
 import { SelecaoParcelas } from '@/app/components/divida-ativa/selecao-parcelas'
 import { SimulacaoAviso } from '@/app/components/divida-ativa/simulacao-aviso'
@@ -7,7 +8,6 @@ import {
   getDalDividaAtivaSimulacao,
 } from '@/lib/dal'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 
 /**
  * Simulação de parcelamento — duas etapas na mesma rota.

@@ -1,7 +1,7 @@
-import ServicosLayout from '@/app/(app)/(logged-in-out)/servicos/(servicos)/layout'
 import { render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import ServicosLayout from '@/app/(app)/(logged-in-out)/servicos/(servicos)/layout'
 
 /**
  * DEV-402 — em /servicos/cursos e /servicos/trabalho, a Faixa 2 do

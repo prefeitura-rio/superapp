@@ -1,15 +1,15 @@
-import { TEST_ENV } from '@/test/mocks/env'
-import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
+import { HttpResponse, http } from 'msw'
 import {
-  type MockInstance,
   afterEach,
   beforeEach,
   describe,
   expect,
+  type MockInstance,
   test,
   vi,
 } from 'vitest'
+import { TEST_ENV } from '@/test/mocks/env'
+import { server } from '@/test/mocks/server'
 import { submitCourseInscription } from '../submit-inscription'
 
 const COURSES_BASE_URL = TEST_ENV.COURSES_BASE_API_URL

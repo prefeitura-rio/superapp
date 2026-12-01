@@ -1,21 +1,22 @@
 // @vitest-environment node
+
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { ModelsCurso } from '@/http-courses/models'
 import {
-  type UserEnrollmentExtended,
   collectCourseSchedules,
   filterCoursesExcludingMyCourses,
   filterVisibleCourses,
   getCourseEnrollmentInfo,
   getScheduleAvailability,
-  getScheduleUnavailableLabel,
   getSchedulesUnavailableLabel,
+  getScheduleUnavailableLabel,
   isScheduleSelectable,
   normalizeModalityDisplay,
   shouldGrayscaleCourseCover,
   shouldShowCourse,
   sortCourses,
+  type UserEnrollmentExtended,
 } from '@/lib/course-utils'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 function createCourse(overrides: Partial<ModelsCurso> = {}): ModelsCurso {
   return {

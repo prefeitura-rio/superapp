@@ -1,8 +1,8 @@
 'use client'
 
-import { PrefLogo } from '@/assets/icons/pref-logo'
 import Image from 'next/image'
 import { useState } from 'react'
+import { PrefLogo } from '@/assets/icons/pref-logo'
 import { Badge } from '../badge'
 
 interface PetCardFrontContentProps {

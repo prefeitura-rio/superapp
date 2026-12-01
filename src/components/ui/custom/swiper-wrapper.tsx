@@ -1,7 +1,7 @@
 'use client'
 
-import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
 import { useRef, useState } from 'react'
+import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
 import 'swiper/css'
 import 'swiper/css/pagination'
 import { Pagination } from 'swiper/modules'

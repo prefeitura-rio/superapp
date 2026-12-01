@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server'
 import { isPreviewCartaServicosEnabled } from '@/constants/venvs'
 import { PREVIEW_MAX_BODY_BYTES } from '@/lib/carta-servicos/preview-protocol'
 import {
@@ -8,7 +9,6 @@ import {
   cartaServiceDetailSchema,
   prepareServicePreview,
 } from '@/lib/carta-servicos/preview-service'
-import { NextResponse } from 'next/server'
 
 const noStore = { 'Cache-Control': 'no-store' }
 

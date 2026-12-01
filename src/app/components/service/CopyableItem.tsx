@@ -1,8 +1,8 @@
 'use client'
 
-import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { Check, Copy } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 
 interface CopyableItemProps {
   text: string

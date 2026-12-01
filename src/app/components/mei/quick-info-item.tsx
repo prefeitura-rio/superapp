@@ -1,7 +1,7 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import type { ComponentType, SVGProps } from 'react'
+import { cn } from '@/lib/utils'
 
 interface QuickInfoItemProps {
   icon: ComponentType<SVGProps<SVGSVGElement>>

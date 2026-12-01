@@ -5,6 +5,8 @@
  * API de serviços para aplicativos da Prefeitura do Rio
  * OpenAPI spec version: 1.0
  */
+
+import { customFetch } from '../../../custom-fetch-course'
 import type {
   EmpregabilidadeCatalogoItem,
   EmpregabilidadeCreateComportamentoAtitudesRequest,
@@ -15,8 +17,6 @@ import type {
   ResponseListComportamentoAtitudesPaginatedResponse,
   ResponseSuccessResponse,
 } from '../models'
-
-import { customFetch } from '../../../custom-fetch-course'
 
 export type getApiV1EmpregabilidadeComportamentosAtitudesResponse200 = {
   data: ResponseListComportamentoAtitudesPaginatedResponse

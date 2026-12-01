@@ -1,6 +1,6 @@
-import { MostAccessedScrollContainer } from '@/app/components/most-accessed-scroll-container'
 import { fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { MostAccessedScrollContainer } from '@/app/components/most-accessed-scroll-container'
 
 const originalMatchMedia = window.matchMedia
 

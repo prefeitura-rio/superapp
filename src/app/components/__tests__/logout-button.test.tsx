@@ -1,10 +1,10 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   type BrowserWithBrands,
   restoreBrowser,
   stubBrowser,
 } from '@/test/browser-brands'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LogoutButton } from '../logout-button'
 
 const GOVBR_LOGOUT_PREFIX =

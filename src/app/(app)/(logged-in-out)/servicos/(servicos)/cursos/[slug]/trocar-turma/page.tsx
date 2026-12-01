@@ -1,10 +1,10 @@
+import { notFound, redirect } from 'next/navigation'
 import { getUserEnrollment } from '@/actions/courses/get-user-enrollment'
 import { buildAuthUrl } from '@/constants/url'
 import { getApiPublicCoursesCourseId } from '@/http-courses/courses/courses'
 import type { UserEnrollmentExtended } from '@/lib/course-utils'
 import { parseCourseDetailResponse } from '@/lib/course-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { notFound, redirect } from 'next/navigation'
 import { ChangeScheduleClient } from './components/change-schedule-client'
 import type { NearbyUnit, Schedule } from './types'
 

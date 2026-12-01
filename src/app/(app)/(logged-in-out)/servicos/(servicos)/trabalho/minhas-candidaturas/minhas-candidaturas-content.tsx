@@ -1,10 +1,10 @@
 'use client'
 
+import Link from 'next/link'
+import * as React from 'react'
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import Link from 'next/link'
-import * as React from 'react'
 import type { CandidaturaCardData, StatusUi } from './minhas-candidaturas-utils'
 
 const STATUS_CONFIG: Record<StatusUi, { label: string; className: string }> = {
@@ -32,7 +32,9 @@ const STATUS_CONFIG: Record<StatusUi, { label: string; className: string }> = {
 
 function CandidaturaCard({
   candidatura,
-}: { candidatura: CandidaturaCardData }) {
+}: {
+  candidatura: CandidaturaCardData
+}) {
   const [progress, setProgress] = React.useState(0)
   const statusConfig = STATUS_CONFIG[candidatura.status]
   const hasEtapas = candidatura.totalEtapas > 0

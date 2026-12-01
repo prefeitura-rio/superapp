@@ -1,7 +1,11 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "organizeImports": {
-    "enabled": true
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
   },
   "formatter": {
     "indentStyle": "space",
@@ -17,21 +21,43 @@
       "trailingCommas": "es5"
     }
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "markdown": {
+    "formatter": {
+      "enabled": false
+    },
+    "linter": {
+      "enabled": false
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "enabled": false
+    },
+    "linter": {
+      "enabled": false
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "a11y": {
         "noSvgWithoutTitle": "off",
         "useFocusableInteractive": "off",
         "useSemanticElements": "off",
-        "useKeyWithClickEvents": "off"
+        "useKeyWithClickEvents": "off",
+        "noStaticElementInteractions": "off",
+        "useAriaPropsSupportedByRole": "off"
       },
       "style": {
+        "noInferrableTypes": "error",
         "noNonNullAssertion": "off",
-        "noUnusedTemplateLiteral": "off"
-      },
-      "nursery": {
+        "noParameterAssign": "error",
         "noRestrictedImports": {
           "level": "error",
           "options": {
@@ -39,61 +65,87 @@
               "@next/third-parties/google": "Use sendGAEvent de '@/lib/analytics/send-ga-event' e o ConsentGatedAnalytics: o GA só pode rodar com consentimento de cookies (LGPD). Não use GoogleTagManager."
             }
           }
-        }
+        },
+        "noUnusedTemplateLiteral": "off",
+        "noUselessElse": "error",
+        "useAsConstAssertion": "error",
+        "useConst": "error",
+        "useDefaultParameterLast": "error",
+        "useEnumInitializers": "error",
+        "useExponentiationOperator": "error",
+        "useExportType": "error",
+        "useImportType": "error",
+        "useLiteralEnumMembers": "error",
+        "useNodejsImportProtocol": "error",
+        "useNumberNamespace": "error",
+        "useSelfClosingElements": "error",
+        "useShorthandFunctionType": "error",
+        "useSingleVarDeclarator": "error",
+        "useTemplate": "error"
       },
       "suspicious": {
         "noArrayIndexKey": "off",
         "noImplicitAnyLet": "off",
-        "noExplicitAny": "off"
+        "noExplicitAny": "off",
+        "noVar": "error",
+        "useIterableCallbackReturn": "off"
       },
       "security": {
         "noDangerouslySetInnerHtml": "off"
       },
       "complexity": {
         "useOptionalChain": "off",
-        "noForEach": "off"
+        "noForEach": "off",
+        "noArguments": "error",
+        "noCommaOperator": "error",
+        "useNumericLiterals": "error",
+        "useWhile": "error"
+      },
+      "correctness": {
+        "noComponentHookFactories": "off"
       }
     }
   },
   "files": {
-    "ignore": [
-      ".next/**",
-      "next.config.js",
-      "next-env.d.ts",
-      "tsconfig.json",
-      "node_modules/**",
-      "package-lock.json",
-      "**/*.js",
-      "public/pdf.worker.min.mjs",
-      "coverage/**",
-      "playwright-report/**",
-      "test-results/**",
-      ".claude/**"
+    "includes": [
+      "**",
+      "!**/.next",
+      "!**/next.config.js",
+      "!**/next-env.d.ts",
+      "!**/tsconfig.json",
+      "!**/node_modules",
+      "!**/package-lock.json",
+      "!**/*.js",
+      "!**/public/pdf.worker.min.mjs",
+      "!**/coverage",
+      "!**/playwright-report",
+      "!**/test-results",
+      "!**/.claude"
     ]
   },
   "overrides": [
     {
-      "include": [
-        "src/lib/analytics/send-ga-event.ts",
-        "src/lib/analytics/__tests__/send-ga-event.test.ts",
-        "src/components/consent-gated-analytics.tsx"
+      "includes": [
+        "**/src/lib/analytics/send-ga-event.ts",
+        "**/src/lib/analytics/__tests__/send-ga-event.test.ts",
+        "**/src/components/consent-gated-analytics.tsx"
       ],
       "linter": {
         "rules": {
-          "nursery": {
+          "style": {
             "noRestrictedImports": "off"
           }
         }
       }
     },
     {
-      "include": [
-        "src/http/**",
-        "src/http-agent-api/**",
-        "src/http-app-catalogo/**",
-        "src/http-busca-search/**",
-        "src/http-courses/**",
-        "src/http-divida-ativa/**"
+      "includes": [
+        "**/src/http/**",
+        "**/src/http-agent-api/**",
+        "**/src/http-app-catalogo/**",
+        "**/src/http-busca-search/**",
+        "**/src/http-courses/**",
+        "**/src/http-divida-ativa/**"
       ],
       "linter": {
         "rules": {

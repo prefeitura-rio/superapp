@@ -1,6 +1,6 @@
-import type { CategoryFilter } from '@/lib/course-category-helpers'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import type { CategoryFilter } from '@/lib/course-category-helpers'
 import { CategoryFiltersMobile } from '../category-filters-mobile'
 import { CategoryFiltersSwipe } from '../category-filters-swipe'
 

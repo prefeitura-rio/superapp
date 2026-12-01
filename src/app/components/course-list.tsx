@@ -1,12 +1,12 @@
 'use client'
 
+import Image from 'next/image'
+import { useRef } from 'react'
 import google from '@/assets/google.svg'
 import senac from '@/assets/senac.svg'
 import senai from '@/assets/senai.svg'
 import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-import Image from 'next/image'
-import { useRef } from 'react'
 
 interface Course {
   id: string

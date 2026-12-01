@@ -1,5 +1,6 @@
 'use client'
 
+import { useMutation } from '@tanstack/react-query'
 import {
   createVehicle,
   deleteVehicle,
@@ -14,7 +15,6 @@ import type { UpdateVehiclePayload } from '@/app/(app)/(logged-in)/carteira/cadm
 import type { CreateVehiclePayload } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/schema'
 import { useInvalidateCadmicroQueries } from '@/hooks/cadmicro/use-invalidate-cadmicro-queries'
 import type { ModelsInvitationResponseStatus } from '@/http/models/modelsInvitationResponseStatus'
-import { useMutation } from '@tanstack/react-query'
 
 export function useCreateVehicleMutation() {
   const invalidate = useInvalidateCadmicroQueries()

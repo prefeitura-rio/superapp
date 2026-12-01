@@ -1,5 +1,5 @@
-import { ChevronRightIcon } from '@/assets/icons'
 import Image from 'next/image'
+import { ChevronRightIcon } from '@/assets/icons'
 
 interface MicroshippingStatusCardProps {
   href: string

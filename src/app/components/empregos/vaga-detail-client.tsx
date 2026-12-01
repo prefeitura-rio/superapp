@@ -1,9 +1,9 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { VagaDetailContent } from '@/app/components/empregos/vaga-detail-content'
 import { useHeaderData } from '@/hooks/use-header-data'
 import type { VagaDetail } from '@/lib/emprego-utils'
-import { useQuery } from '@tanstack/react-query'
 
 async function fetchCandidaturaVaga(vagaId: string) {
   const res = await fetch(`/api/user/empregos/candidaturas?vagaId=${vagaId}`, {

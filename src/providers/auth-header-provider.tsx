@@ -1,13 +1,13 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
+import { createContext, type ReactNode, useCallback, useContext } from 'react'
 import {
-  HEADER_QUERY_KEY,
-  type HeaderData,
   defaultHeaderData,
   fetchHeaderData,
+  HEADER_QUERY_KEY,
+  type HeaderData,
 } from '@/hooks/use-header-data'
-import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, createContext, useCallback, useContext } from 'react'
 
 export type AuthHeaderData = HeaderData
 

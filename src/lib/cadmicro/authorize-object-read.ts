@@ -1,14 +1,14 @@
+import { cookies } from 'next/headers'
+import { NextResponse } from 'next/server'
 import { getCitizenCpfVehiclesVehicleId } from '@/http/mobilidade/mobilidade'
 import {
-  type GcsCredentials,
   canSignedReadObjectUrl,
+  type GcsCredentials,
   getCpfDigitsFromAccessToken,
   getGcsCredentials,
   parseCadmicroObjectUrl,
 } from '@/lib/cadmicro/gcs'
 import { isJwtExpired } from '@/lib/jwt-utils'
-import { cookies } from 'next/headers'
-import { NextResponse } from 'next/server'
 
 export type AuthorizedCadmicroObject = {
   credentials: GcsCredentials

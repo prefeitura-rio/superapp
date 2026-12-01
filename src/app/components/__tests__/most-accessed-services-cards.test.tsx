@@ -1,6 +1,6 @@
-import { MOST_ACCESSED_SERVICES } from '@/constants/most-accessed-services'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { MOST_ACCESSED_SERVICES } from '@/constants/most-accessed-services'
 import MostAccessedServiceCards from '../most-accessed-services-cards'
 
 describe('MostAccessedServiceCards', () => {

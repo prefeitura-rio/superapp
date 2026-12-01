@@ -1,7 +1,7 @@
-import ConsultaProtocoloPage from '@/app/(app)/(logged-in-out)/consulta-protocolo/page'
-import { renderWithQuery } from '@/test/render-with-query'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import ConsultaProtocoloPage from '@/app/(app)/(logged-in-out)/consulta-protocolo/page'
+import { renderWithQuery } from '@/test/render-with-query'
 
 /**
  * DEV-789 — `/consulta-protocolo` não é subpágina de Ouvidoria: a trilha é

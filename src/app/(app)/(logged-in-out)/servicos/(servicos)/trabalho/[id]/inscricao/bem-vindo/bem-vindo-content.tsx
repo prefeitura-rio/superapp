@@ -1,10 +1,10 @@
 'use client'
 
-import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
-import { CustomButton } from '@/components/ui/custom/custom-button'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
+import { CustomButton } from '@/components/ui/custom/custom-button'
 import { completeOnboarding } from './actions'
 
 interface BemVindoContentProps {

@@ -4,11 +4,11 @@ import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPref
 import { getApiV1SearchId } from '@/http-busca-search/search/search'
 import { getApiV1ServicesSlug } from '@/http-busca-search/services/services'
 import {
-  type SubcategoriesFetchResult,
   fetchCartaServicosServiceBySlug,
   fetchCartaServicosServicesByCategory,
   fetchCartaServicosServicesBySubcategory,
   fetchCartaServicosSubcategoriesByCategory,
+  type SubcategoriesFetchResult,
 } from '@/lib/carta-servicos/fetch'
 import type { PrefRioServiceWithFlags } from '@/lib/carta-servicos/types'
 import {

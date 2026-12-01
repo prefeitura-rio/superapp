@@ -1,12 +1,13 @@
+import { redirect } from 'next/navigation'
 import { extractCourseId } from '@/actions/courses/utils'
 import { buildAuthUrl } from '@/constants/url'
 import { hasValidEmail, normalizeEmailData } from '@/helpers/email-data-helpers'
 import { hasValidPhone, normalizePhoneData } from '@/helpers/phone-data-helpers'
-import { getApiPublicCoursesCourseId } from '@/http-courses/courses/courses'
 import type {
   ModelsEmailPrincipal,
   ModelsTelefonePrincipal,
 } from '@/http/models'
+import { getApiPublicCoursesCourseId } from '@/http-courses/courses/courses'
 import {
   getCourseEnrollmentInfo,
   parseCourseDetailResponse,
@@ -14,7 +15,6 @@ import {
 import { getDalCitizenCpf } from '@/lib/dal'
 import { isUpdatedWithin } from '@/lib/date'
 import { getUserInfoFromToken } from '@/lib/user-info'
-import { redirect } from 'next/navigation'
 import { ConfirmInscriptionClient } from '../components/confirm-inscription-client'
 
 interface PageProps {

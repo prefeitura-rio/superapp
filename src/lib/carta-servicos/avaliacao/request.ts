@@ -1,5 +1,5 @@
-import type { VoteRequest } from '@/http-pref-rio-carta-votacao/models/voteRequest'
 import { z } from 'zod'
+import type { VoteRequest } from '@/http-pref-rio-carta-votacao/models/voteRequest'
 import {
   DESCRIPTION_MAX_LENGTH,
   OTHER_REASON,

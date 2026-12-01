@@ -1,14 +1,14 @@
 'use client'
 
+import { useRef, useState } from 'react'
 import { SearchIcon, XIcon } from '@/assets/icons'
 import { MenuItem } from '@/components/ui/custom/menu-item'
 import { SearchInput } from '@/components/ui/custom/search-input'
 import {
-  type TermosDeUsoPlatform,
   buildTermosDeUsoHref,
   filterTermosDeUsoPlatforms,
+  type TermosDeUsoPlatform,
 } from '@/constants/termos-de-uso/platforms'
-import { useRef, useState } from 'react'
 
 interface PlatformListProps {
   platforms: readonly TermosDeUsoPlatform[]

@@ -1,9 +1,9 @@
+import { HttpResponse, http } from 'msw'
+import { revalidatePath } from 'next/cache'
+import { describe, expect, test, vi } from 'vitest'
 import { excluirImovel } from '@/actions/divida-ativa/excluir-imovel'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
-import { http, HttpResponse } from 'msw'
-import { revalidatePath } from 'next/cache'
-import { describe, expect, test, vi } from 'vitest'
 
 const DIVIDA_ATIVA = TEST_ENV.BASE_API_URL_DIVIDA_ATIVA
 

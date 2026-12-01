@@ -1,10 +1,10 @@
 'use client'
 
+import { PhotoProvider, PhotoView } from 'react-photo-view'
 import { VehicleCard } from '@/app/components/wallet-cards/vehicle-card'
 import { useCadmicroSignedUrl } from '@/hooks/cadmicro/use-cadmicro-signed-url'
 import { isImageAsset } from '@/lib/cadmicro/file-utils'
 import type { VehicleDetail } from '@/lib/cadmicro/types'
-import { PhotoProvider, PhotoView } from 'react-photo-view'
 import 'react-photo-view/dist/react-photo-view.css'
 
 interface VehicleCardPhotoGalleryProps {

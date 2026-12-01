@@ -1,10 +1,10 @@
 'use client'
 
-import { ChevronLeftIcon, ChevronRightIcon, XIcon } from '@/assets/icons'
-import { cn } from '@/lib/utils'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import Image from 'next/image'
 import { useCallback, useEffect } from 'react'
+import { ChevronLeftIcon, ChevronRightIcon, XIcon } from '@/assets/icons'
+import { cn } from '@/lib/utils'
 
 import type { MeiAttachment } from './attachment-gallery'
 

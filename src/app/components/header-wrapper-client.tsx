@@ -6,7 +6,9 @@ import SearchPlaceholder from './search-placeholder'
 
 export default function HeaderWrapperClient({
   showSearchPlaceholder = false,
-}: { showSearchPlaceholder?: boolean }) {
+}: {
+  showSearchPlaceholder?: boolean
+}) {
   const { data, isLoading } = useHeaderData()
 
   return (
