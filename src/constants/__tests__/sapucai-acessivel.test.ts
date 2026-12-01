@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest'
 import {
   SAPUCAI_ACESSIVEL,
   SAPUCAI_ACESSIVEL_BASE_PATH,
+  SAPUCAI_ANTES_DE_IR_CABECALHO,
   type SapucaiEtapa,
 } from '../sapucai-acessivel'
 
@@ -38,6 +39,16 @@ describe('SAPUCAI_ACESSIVEL', () => {
     )
   })
 
+  test('traz o título da página, o título e o apoio da etapa "Antes de ir" (DEV-893)', () => {
+    expect(SAPUCAI_ANTES_DE_IR_CABECALHO).toEqual({
+      tituloPagina: 'Antes de ir | Sapucaí Acessível',
+      titulo: 'O que você precisa saber antes de ir para o Carnaval',
+      apoio:
+        'Veja os horários, o que levar e como se planejar para curtir o desfile com tranquilidade.',
+    })
+    expect(SAPUCAI_ACESSIVEL.rotuloNavegacaoEtapas.trim()).not.toBe('')
+  })
+
   test('as descrições das etapas são as do handoff do Figma', () => {
     expect(etapas.map(etapa => etapa.descricao)).toEqual([
       'Horários, o que levar e como se planejar',
@@ -56,12 +67,12 @@ describe('SAPUCAI_ACESSIVEL', () => {
     ])
   })
 
-  test('nenhuma etapa está disponível enquanto as rotas delas não existem (DEV-886)', () => {
+  test('só "Antes de ir" está disponível: as outras rotas ainda não existem (DEV-886, DEV-893)', () => {
     const disponibilidade = Object.fromEntries(
       etapas.map(etapa => [etapa.id, etapa.disponivel])
     )
     expect(disponibilidade).toEqual({
-      'antes-de-ir': false,
+      'antes-de-ir': true,
       'como-chegar': false,
       'na-sapucai': false,
       'como-voltar': false,

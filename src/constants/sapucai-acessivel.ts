@@ -29,7 +29,17 @@ export interface SapucaiAcessivelConteudo {
   tituloEtapas: string
   /** Texto de apoio do título das etapas. */
   apoioEtapas: string
+  /** Nome acessível da navegação entre as etapas (chips). */
+  rotuloNavegacaoEtapas: string
   etapas: readonly SapucaiEtapa[]
+}
+
+/** Cabeçalho da página de uma etapa, abaixo do hero e dos chips. */
+export interface SapucaiEtapaCabecalho {
+  /** `<title>` da página. */
+  tituloPagina: string
+  titulo: string
+  apoio: string
 }
 
 export const SAPUCAI_ACESSIVEL: SapucaiAcessivelConteudo = {
@@ -39,13 +49,14 @@ export const SAPUCAI_ACESSIVEL: SapucaiAcessivelConteudo = {
   tituloEtapas: 'Sua noite na Sapucaí, passo a passo',
   apoioEtapas:
     'Veja o que fazer antes, durante e depois do desfile. Toque em um passo para ver os detalhes.',
+  rotuloNavegacaoEtapas: 'Etapas do Sapucaí Acessível',
   etapas: [
     {
       id: 'antes-de-ir',
       titulo: 'Antes de ir',
       descricao: 'Horários, o que levar e como se planejar',
       href: `${SAPUCAI_ACESSIVEL_BASE_PATH}/antes-de-ir`,
-      disponivel: false,
+      disponivel: true,
     },
     {
       id: 'como-chegar',
@@ -69,6 +80,14 @@ export const SAPUCAI_ACESSIVEL: SapucaiAcessivelConteudo = {
       disponivel: false,
     },
   ],
+}
+
+/** Cabeçalho da etapa "Antes de ir" (Figma 167:52). */
+export const SAPUCAI_ANTES_DE_IR_CABECALHO: SapucaiEtapaCabecalho = {
+  tituloPagina: 'Antes de ir | Sapucaí Acessível',
+  titulo: 'O que você precisa saber antes de ir para o Carnaval',
+  apoio:
+    'Veja os horários, o que levar e como se planejar para curtir o desfile com tranquilidade.',
 }
 
 export type SapucaiEtapaId =

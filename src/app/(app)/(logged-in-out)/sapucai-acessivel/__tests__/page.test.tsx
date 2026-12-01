@@ -136,13 +136,17 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     ])
   })
 
-  it('nenhum card navega para uma etapa sem página: os 4 estão em breve, sem href (DEV-886)', () => {
+  it('só o card "Antes de ir" navega; as etapas sem página estão em breve, sem href (DEV-886, DEV-893)', () => {
     renderRoute()
 
     const lista = getEtapasList()
-    expect(lista.querySelectorAll('a, [href]')).toHaveLength(0)
+    const anchors = lista.querySelectorAll('a[href]')
+    expect(anchors).toHaveLength(1)
+    expect(anchors[0]).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
+    expect(anchors[0]).toHaveAttribute('data-etapa', 'antes-de-ir')
+    expect(within(lista).queryAllByText('Em breve')).toHaveLength(3)
 
-    for (const etapa of SAPUCAI_ACESSIVEL.etapas) {
+    for (const etapa of SAPUCAI_ACESSIVEL.etapas.filter(e => !e.disponivel)) {
       const card = within(lista).getByRole('link', {
         name: `${etapa.titulo}, ${etapa.descricao}, em breve`,
       })
@@ -153,6 +157,18 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
       expect(card).not.toHaveAttribute('tabindex')
       expect(within(card).getByText('Em breve')).toBeInTheDocument()
     }
+  })
+
+  it('o card "Antes de ir" liga a página inicial à rota da etapa (DEV-893)', () => {
+    renderRoute()
+
+    const etapa = SAPUCAI_ACESSIVEL.etapas[0]
+    const link = within(getEtapasList()).getByRole('link', {
+      name: `${etapa.titulo}, ${etapa.descricao}`,
+    })
+    expect(link.tagName).toBe('A')
+    expect(link).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
+    expect(link).not.toHaveAttribute('aria-disabled')
   })
 
   it('etapa disponível continua sendo link para a rota dela, sem "em breve"', () => {

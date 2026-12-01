@@ -68,9 +68,15 @@ describe('Sapucaí Acessível — layout compartilhado (DEV-866)', () => {
   })
 })
 
-describe('Sapucaí Acessível — rotas filhas ainda não existem (DEV-866)', () => {
-  it.each(['antes-de-ir', 'como-chegar', 'na-sapucai', 'como-voltar'])(
-    '%s não tem pasta: a rota cai no 404 do app',
+describe('Sapucaí Acessível — rotas filhas (DEV-866, DEV-893)', () => {
+  it('antes-de-ir tem página própria', () => {
+    expect(existsSync(path.join(ROUTE_DIR, 'antes-de-ir', 'page.tsx'))).toBe(
+      true
+    )
+  })
+
+  it.each(['como-chegar', 'na-sapucai', 'como-voltar'])(
+    '%s ainda não tem pasta: a rota cai no 404 do app',
     etapa => {
       expect(existsSync(path.join(ROUTE_DIR, etapa))).toBe(false)
     }
