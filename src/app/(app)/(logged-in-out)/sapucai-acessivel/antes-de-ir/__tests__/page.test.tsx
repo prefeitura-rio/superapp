@@ -119,10 +119,14 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
       carrossel.querySelectorAll('[aria-roledescription="card"]')
     ).toHaveLength(6)
     // Sem setas nas laterais da faixa: elas ficam na linha do título (DEV-922;
-    // posição e estado no teste do carrossel). Sem pontos (DEV-908).
-    expect(
-      within(carrossel).queryAllByRole('button', { hidden: true })
-    ).toHaveLength(0)
+    // posição e estado no teste do carrossel). Sem pontos (DEV-908). Os
+    // únicos botões da faixa são os do acordeão do card de deficiência
+    // (DEV-942).
+    const botoes = within(carrossel).queryAllByRole('button', { hidden: true })
+    expect(botoes).toHaveLength(3)
+    for (const botao of botoes) {
+      expect(botao).toHaveAttribute('aria-expanded')
+    }
   })
 
   it('termina com "Anterior" (Página Inicial) e "Próxima" (Como chegar, em breve), depois do carrossel (PREF-782)', () => {

@@ -13,6 +13,7 @@ import type {
   SapucaiAntesDeIrCardId,
 } from '@/constants/sapucai-antes-de-ir'
 import type { IconProps } from '@/types/icons'
+import { GruposDeEtiquetas } from './antes-de-ir-grupos-etiquetas'
 
 /**
  * Ícone de cada card, do design system (`src/assets/icons`): o Figma avisa
@@ -42,7 +43,8 @@ interface AntesDeIrCardProps {
  * Conteúdo de um card do carrossel "Antes de ir" (Figma 167:2, "Cards do
  * carrossel"): ícone em círculo de 40px (#e4e4e7), título 18/24 Medium e os
  * blocos na ordem das constantes, 12px entre cada um. Listas são `ul`/`ol` de
- * verdade, para o leitor de tela contar os itens.
+ * verdade, para o leitor de tela contar os itens. Os grupos de etiquetas
+ * ("Se você tem deficiência") ficam num acordeão (DEV-942).
  */
 export function AntesDeIrCard({ card }: AntesDeIrCardProps) {
   const Icone = ICONE_DO_CARD[card.id]
@@ -114,28 +116,7 @@ function Bloco({ bloco }: { bloco: SapucaiAntesDeIrBloco }) {
         </ul>
       )
     case 'grupos-etiquetas':
-      return (
-        <>
-          {bloco.grupos.map(grupo => (
-            <div key={grupo.titulo} className="flex flex-col gap-1.5">
-              {/* Caixa alta só no estilo: o leitor de tela lê a palavra. */}
-              <h4 className="text-xs leading-4 font-medium uppercase text-foreground-light">
-                {grupo.titulo}
-              </h4>
-              <ul className="flex flex-wrap gap-1.5">
-                {grupo.itens.map(item => (
-                  <li
-                    key={item}
-                    className="rounded-full bg-sapucai-chip px-3 py-1.5 text-[13px] leading-4 text-sapucai-texto"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </>
-      )
+      return <GruposDeEtiquetas grupos={bloco.grupos} />
     case 'aviso':
       return (
         <p className="text-[13px] leading-[18px] text-foreground-light">

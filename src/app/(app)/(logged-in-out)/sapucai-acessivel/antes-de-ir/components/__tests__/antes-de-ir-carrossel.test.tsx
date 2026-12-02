@@ -175,6 +175,13 @@ function proximo() {
   return screen.getByRole('button', { name: 'Próximo card' })
 }
 
+/** Botões fora da faixa: só as setas, quando aparecem. */
+function setasDoCarrossel() {
+  return screen
+    .queryAllByRole('button')
+    .filter(botao => !carrossel().contains(botao))
+}
+
 function setas() {
   const grupo = anterior().parentElement
   if (!grupo) throw new Error('setas sem contêiner')
@@ -210,15 +217,32 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
       expect(cards().map(item => item.getAttribute('aria-label'))).toEqual([
         '1 de 6: Horários',
         '2 de 6: O que levar para entrar',
-        '3 de 6: Pode levar',
-        '4 de 6: Não pode levar',
-        '5 de 6: Se você tem deficiência',
+        // Homologação 3 (Figma 267:2, DEV-942): o card de deficiência é o 3º.
+        '3 de 6: Se você tem deficiência',
+        '4 de 6: Pode levar',
+        '5 de 6: Não pode levar',
         '6 de 6: Planeje sua visita',
       ])
       for (const item of cards()) {
         expect(item).toHaveAttribute('role', 'group')
         expect(item).toHaveClass('w-75', 'rounded-2xl', 'bg-card', 'p-4')
         expect(item).toHaveClass('flex', 'flex-col', 'gap-3')
+      }
+    })
+
+    it('todos os cards têm a mesma altura, no mínimo 330px, com o conteúdo no topo (DEV-942)', () => {
+      render(<AntesDeIrCarrossel />)
+
+      // O slide perde a altura de 100% do CSS do Swiper: a faixa (flex)
+      // estica todos até o mais alto, e o card ocupa o slide inteiro.
+      expect(screen.getByTestId('swiper')).toHaveClass(
+        '[&_.swiper-slide]:h-auto!'
+      )
+      for (const item of cards()) {
+        expect(item).toHaveClass('h-full', 'min-h-82.5', 'justify-start')
+        expect(item.className).not.toMatch(
+          /(^|\s)(justify-(center|between|end)|h-\[)/
+        )
       }
     })
 
@@ -294,51 +318,80 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
     it('Pode levar e Não pode levar: listas e o aviso; o estado está no texto, não na cor', () => {
       render(<AntesDeIrCarrossel />)
 
-      const pode = within(card(3)).getByRole('list', { hidden: true })
+      const pode = within(card(4)).getByRole('list', { hidden: true })
       expect(pode.tagName).toBe('UL')
       expect(
         within(pode).getAllByRole('listitem', { hidden: true })
       ).toHaveLength(3)
 
-      const naoPode = within(card(4)).getByRole('list', { hidden: true })
+      const naoPode = within(card(5)).getByRole('list', { hidden: true })
       expect(
         within(naoPode).getAllByRole('listitem', { hidden: true })
       ).toHaveLength(7)
       expect(
-        within(card(4)).getByText(/Menores de 16 anos só entram/)
+        within(card(5)).getByText(/Menores de 16 anos só entram/)
       ).toHaveClass('text-foreground-light')
 
       expect(
-        within(card(3)).getByRole('heading', { hidden: true })
+        within(card(4)).getByRole('heading', { hidden: true })
       ).toHaveTextContent('Pode levar')
       expect(
-        within(card(4)).getByRole('heading', { hidden: true })
+        within(card(5)).getByRole('heading', { hidden: true })
       ).toHaveTextContent('Não pode levar')
     })
 
-    it('Se você tem deficiência: 3 grupos de etiquetas, cada um em lista', () => {
+    it('Se você tem deficiência: 3 grupos de etiquetas, cada um em lista, com os mesmos chips', () => {
       render(<AntesDeIrCarrossel />)
 
-      const grupos = within(card(5)).getAllByRole('heading', {
+      expect(
+        within(card(3)).getByText(/Leve só o que ajuda no seu conforto/)
+      ).toBeInTheDocument()
+      const grupos = within(card(3)).getAllByRole('heading', {
         level: 4,
         hidden: true,
       })
       expect(grupos.map(grupo => grupo.textContent)).toEqual([
-        'Para se identificar',
-        'Para os sentidos',
-        'Para o conforto',
+        'Para se identificar3',
+        'Para os sentidos4',
+        'Para o conforto4',
       ])
-      expect(grupos[0]).toHaveClass('uppercase')
-      const listas = within(card(5)).getAllByRole('list', { hidden: true })
+      expect(grupos[0]).toHaveClass(
+        'text-[13px]',
+        'leading-[18px]',
+        'font-medium',
+        'text-sapucai-titulo'
+      )
+      // Recolhidos, os chips continuam no DOM: nada some (DEV-942).
+      const listas = within(card(3)).getAllByRole('list', { hidden: true })
       expect(
-        listas.map(
-          lista =>
-            within(lista).getAllByRole('listitem', { hidden: true }).length
+        listas.map(lista =>
+          within(lista)
+            .getAllByRole('listitem', { hidden: true })
+            .map(item => item.textContent)
         )
-      ).toEqual([3, 4, 4])
+      ).toEqual([
+        [
+          'Colar de girassol',
+          'Colar de quebra-cabeça (autismo)',
+          'Documento de pessoa com deficiência, com contato de família',
+        ],
+        [
+          'Objeto que acalma',
+          'Abafador de ruído',
+          'Óculos escuros',
+          'Prancha de comunicação no celular',
+        ],
+        [
+          'Roupa e sapato confortáveis',
+          'Mochila leve',
+          'Água e lanche',
+          'Capa de chuva ou leque',
+        ],
+      ])
       expect(within(listas[0]).getByText('Colar de girassol')).toHaveClass(
-        'rounded-full',
-        'bg-sapucai-chip'
+        'rounded-2xl',
+        'bg-sapucai-chip',
+        'text-xs'
       )
     })
 
@@ -386,11 +439,16 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
     it('sem as setas laterais do SwiperWrapper sobre os cards (DEV-922)', () => {
       render(<AntesDeIrCarrossel />)
 
-      expect(screen.getAllByRole('button')).toHaveLength(2)
+      expect(setasDoCarrossel()).toEqual([anterior(), proximo()])
       expect(
         screen.queryByRole('button', { name: /slide/i })
       ).not.toBeInTheDocument()
-      expect(carrossel().querySelector('button')).toBeNull()
+      // Dentro da faixa, só os botões do acordeão do card de deficiência.
+      expect(
+        Array.from(carrossel().querySelectorAll('button')).map(botao =>
+          botao.getAttribute('aria-expanded')
+        )
+      ).toEqual(['false', 'false', 'false'])
       for (const seta of [anterior(), proximo()]) {
         expect(seta.className).not.toMatch(/(^|\s)(absolute|-left-7|-right-7)/)
         expect(seta.className).not.toMatch(/top-\[40%\]/)
@@ -514,7 +572,7 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
       render(<AntesDeIrCarrossel />)
 
       act(() => swiper.instancia?.travar())
-      expect(screen.queryAllByRole('button')).toHaveLength(0)
+      expect(setasDoCarrossel()).toHaveLength(0)
       // Sem as setas, o apoio ocupa a largura toda.
       expect(apoio()).toHaveClass('col-span-2')
       expect(carrossel()).toBeInTheDocument()

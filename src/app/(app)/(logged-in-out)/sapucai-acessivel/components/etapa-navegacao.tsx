@@ -177,7 +177,8 @@ interface EtapaNavegacaoProps {
  * de toque ≥ 44px), com o chevron do lado do destino. Cada um mostra o
  * rótulo (12/16) e o nome do destino (14/20 Medium), e é lido como
  * "Anterior: Página Inicial". Recuo de 16px até 1199px e os 896px do layout a
- * partir de 1200px, como o hero.
+ * partir de 1200px, como o hero. Vão fixo de 16px acima, até o conteúdo da
+ * etapa (Homologação 3, Figma 267:2, DEV-942).
  *
  * Destino sem página (`disponivel: false`) fica desabilitado, como os cards e
  * os chips das etapas (DEV-886): sem `href`, fora da ordem de tabulação,
@@ -192,7 +193,7 @@ export function EtapaNavegacao({ etapaAtual }: EtapaNavegacaoProps) {
   return (
     <nav
       aria-label={navegacaoEtapa.rotulo}
-      className="flex gap-2 px-4 pt-2 pb-16 min-[1200px]:px-0"
+      className="flex gap-2 px-4 pt-4 pb-16 min-[1200px]:px-0"
     >
       {anterior && (
         <BotaoEtapa

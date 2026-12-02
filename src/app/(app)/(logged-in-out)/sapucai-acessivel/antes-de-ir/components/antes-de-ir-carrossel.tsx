@@ -81,6 +81,10 @@ interface AntesDeIrCarrosselProps {
  *   leitor de tela, numa região `aria-live` invisível.
  * - Movimento reduzido (PREF-782): com `prefers-reduced-motion`, a troca de
  *   card é instantânea (`speed` 0), sem a animação de deslize.
+ * - Altura (Homologação 3, Figma 267:2, DEV-942): todos os cards têm a mesma
+ *   altura, a do mais alto, e no mínimo 330px (a do card "Se você tem
+ *   deficiência" recolhido), com o conteúdo no topo. Quando um grupo do
+ *   acordeão abre, o card cresce e os outros e a faixa crescem junto.
  */
 export function AntesDeIrCarrossel({
   conteudo = SAPUCAI_ANTES_DE_IR,
@@ -160,10 +164,12 @@ export function AntesDeIrCarrossel({
             onSlideChange={swiper => setAtivo(swiper.activeIndex)}
             // Com `slidesPerView="auto"`, o Swiper mede a largura do slide,
             // que o CSS dele fixa em 100%; `w-auto` deixa o card de 300px
-            // ditar a largura. O `!` é necessário: o CSS do Swiper não usa
-            // cascade layer e vence os utilitários do Tailwind (em
-            // `@layer utilities`).
-            className="[&_.swiper-slide]:w-auto!"
+            // ditar a largura. `h-auto` tira a altura de 100% do slide: a
+            // faixa (flex) estica todos até o mais alto, e os cards
+            // acompanham quando um grupo do acordeão abre (DEV-942). O `!` é
+            // necessário: o CSS do Swiper não usa cascade layer e vence os
+            // utilitários do Tailwind (em `@layer utilities`).
+            className="[&_.swiper-slide]:h-auto! [&_.swiper-slide]:w-auto!"
           >
             {cards.map((card, index) => (
               <div
@@ -173,7 +179,7 @@ export function AntesDeIrCarrossel({
                 aria-label={`${index + 1} de ${total}: ${card.titulo}`}
                 data-card={card.id}
                 data-ativo={index === indiceAtivo ? 'true' : undefined}
-                className="flex w-75 flex-col gap-3 rounded-2xl bg-card p-4"
+                className="flex h-full min-h-82.5 w-75 flex-col justify-start gap-3 rounded-2xl bg-card p-4"
               >
                 <AntesDeIrCard card={card} />
               </div>
