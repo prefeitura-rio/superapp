@@ -90,6 +90,14 @@ export const SAPUCAI_ANTES_DE_IR_CABECALHO: SapucaiEtapaCabecalho = {
     'Veja os horários, o que levar e como se planejar para curtir o desfile com tranquilidade.',
 }
 
+/** Cabeçalho da etapa "Como chegar" (Figma 167:1020). */
+export const SAPUCAI_COMO_CHEGAR_CABECALHO: SapucaiEtapaCabecalho = {
+  tituloPagina: 'Como chegar | Sapucaí Acessível',
+  titulo: 'Como chegar à Sapucaí',
+  apoio:
+    'Mostramos o caminho completo, da saída de casa até a entrada do seu setor. Escolha como você vai.',
+}
+
 export type SapucaiEtapaId =
   | 'antes-de-ir'
   | 'como-chegar'

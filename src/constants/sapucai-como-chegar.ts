@@ -720,6 +720,8 @@ export interface SetorSapucaiMetro {
   nomeEstacao: NomeEstacaoMetro
   saida: string
   linha: LinhaMetro
+  /** Números dos setores da Sapucaí deste grupo (de 1 a 13). */
+  numeros: readonly number[]
   /** Recursos de acessibilidade do caminho até o setor. */
   destaques: readonly string[]
 }
@@ -732,6 +734,7 @@ export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
     nomeEstacao: 'Praça Onze',
     saida: 'Saída A',
     linha: '1',
+    numeros: [2, 4, 6, 8, 10, 12],
     destaques: ['Elevador no acesso A', 'Sinalização tátil'],
   },
   {
@@ -741,9 +744,50 @@ export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
     nomeEstacao: 'Central do Brasil / Centro',
     saida: 'Saída A',
     linha: '1/2',
+    numeros: [1, 3, 5, 7, 9, 11, 13],
     destaques: [
       'Plataformas verticais no acesso A e no mezanino',
       'Sinalização tátil',
     ],
   },
 ]
+
+/**
+ * Destaques de um setor numa frase, como o card mostra: "elevador no acesso A
+ * e sinalização tátil.". Quando um item já tem " e ", o último vem depois de
+ * vírgula ("…no acesso A e no mezanino, e sinalização tátil."), para a frase
+ * não ficar ambígua.
+ */
+export function fraseDestaquesSetor(destaques: readonly string[]): string {
+  const itens = destaques.map(
+    item => item.charAt(0).toLocaleLowerCase('pt-BR') + item.slice(1)
+  )
+  if (itens.length === 0) return ''
+  if (itens.length === 1) return `${itens[0]}.`
+
+  const ultimo = itens[itens.length - 1]
+  const anteriores = itens.slice(0, -1)
+  const separador = anteriores.some(item => item.includes(' e '))
+    ? ', e '
+    : ' e '
+  return `${anteriores.join(', ')}${separador}${ultimo}.`
+}
+
+/** Textos da etapa "Como chegar", aba Metrô (Figma 167:1020). */
+export const SAPUCAI_COMO_CHEGAR_METRO = {
+  /** Título do grupo dos chips de transporte. */
+  tituloTransporte: 'Como você vai?',
+  transportes: {
+    metro: 'Metrô',
+    trem: 'Trem',
+  },
+  tituloSetores: 'De metrô: qual é o seu setor?',
+  apoioSetores:
+    'Veja o setor no seu ingresso e desça na estação certa. Use as linhas 1, 2 ou 4.',
+  /** Prefixo do nome do setor ("Setor PAR"); a tela mostra em caixa alta. */
+  prefixoSetor: 'Setor',
+  /** Nome acessível da lista dos números dos setores ("Setores 2, 4…"). */
+  rotuloNumerosSetor: 'Setores',
+  rotuloDesembarque: 'Desça na estação',
+  rotuloAcessibilidade: 'Acessibilidade da estação:',
+} as const

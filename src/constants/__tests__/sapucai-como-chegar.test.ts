@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import {
   ESTACOES_METRO,
+  fraseDestaquesSetor,
   type LinhaMetro,
   rotuloLinhaMetro,
   SETORES_SAPUCAI_METRO,
@@ -136,6 +137,15 @@ describe('SETORES_SAPUCAI_METRO', () => {
     ])
   })
 
+  test('PAR tem os setores pares e ÍMPAR os ímpares, de 1 a 13, sem repetir', () => {
+    const [par, impar] = SETORES_SAPUCAI_METRO
+    expect(par.numeros).toEqual([2, 4, 6, 8, 10, 12])
+    expect(impar.numeros).toEqual([1, 3, 5, 7, 9, 11, 13])
+    expect([...par.numeros, ...impar.numeros].sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 13 }, (_, indice) => indice + 1)
+    )
+  })
+
   test('a estação de cada setor está na lista, com a mesma linha', () => {
     for (const setor of SETORES_SAPUCAI_METRO) {
       const item = estacao(setor.nomeEstacao)
@@ -154,5 +164,32 @@ describe('rotuloLinhaMetro', () => {
     ['1/2', 'Linhas 1 e 2'],
   ])('%s → %s', (linha, rotulo) => {
     expect(rotuloLinhaMetro(linha)).toBe(rotulo)
+  })
+})
+
+describe('fraseDestaquesSetor', () => {
+  test('junta os destaques em minúscula, com "e" antes do último e ponto final', () => {
+    expect(
+      fraseDestaquesSetor(['Elevador no acesso A', 'Sinalização tátil'])
+    ).toBe('elevador no acesso A e sinalização tátil.')
+  })
+
+  test('usa vírgula antes do último quando um item já tem " e "', () => {
+    expect(
+      fraseDestaquesSetor([
+        'Plataformas verticais no acesso A e no mezanino',
+        'Sinalização tátil',
+      ])
+    ).toBe(
+      'plataformas verticais no acesso A e no mezanino, e sinalização tátil.'
+    )
+  })
+
+  test('um destaque só, três destaques e nenhum', () => {
+    expect(fraseDestaquesSetor(['Rampa'])).toBe('rampa.')
+    expect(fraseDestaquesSetor(['Rampa', 'Elevador', 'Piso tátil'])).toBe(
+      'rampa, elevador e piso tátil.'
+    )
+    expect(fraseDestaquesSetor([])).toBe('')
   })
 })
