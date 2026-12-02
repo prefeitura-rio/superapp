@@ -120,6 +120,29 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     ).toEqual(['Slide anterior', 'Próximo slide'])
   })
 
+  it('termina com "Anterior" (Página Inicial) e "Próxima" (Como chegar, em breve), depois do carrossel (PREF-782)', () => {
+    const { container } = renderRoute()
+
+    const navegacao = screen.getByRole('navigation', {
+      name: 'Navegação entre etapas',
+    })
+    const carrossel = screen.getByRole('region', {
+      name: 'Informações antes de ir',
+    })
+    expect(carrossel.nextElementSibling).toBe(navegacao)
+    expect(container.querySelector('main')?.lastElementChild).toBe(navegacao)
+
+    const anterior = within(navegacao).getByRole('link', {
+      name: 'Anterior: Página Inicial',
+    })
+    expect(anterior).toHaveAttribute('href', '/sapucai-acessivel')
+    const proxima = within(navegacao).getByRole('link', {
+      name: 'Próxima: Como chegar, em breve',
+    })
+    expect(proxima).not.toHaveAttribute('href')
+    expect(proxima).toHaveAttribute('aria-disabled', 'true')
+  })
+
   it('a partir de 1200px, o título ocupa os 896px, sem o recuo de 16px', () => {
     renderRoute()
 

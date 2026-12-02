@@ -25,6 +25,8 @@ interface SwiperWrapperProps {
     }
   }
   arrowsVerticalPosition?: string
+  /** Duração da troca de slide em ms; omitido, vale a do Swiper (300). */
+  speed?: number
   onSlideChange?: (swiper: SwiperType) => void
 }
 
@@ -38,6 +40,7 @@ export function SwiperWrapper({
   spaceBetween = 8,
   breakpoints,
   arrowsVerticalPosition,
+  speed,
   onSlideChange,
 }: SwiperWrapperProps) {
   const swiperRef = useRef<SwiperType | null>(null)
@@ -92,6 +95,7 @@ export function SwiperWrapper({
         slidesPerView={slidesPerView}
         slidesPerGroup={slidesPerGroup}
         spaceBetween={spaceBetween}
+        speed={speed}
         breakpoints={breakpoints}
         pagination={showPagination ? { clickable: true } : false}
         modules={[Pagination]}

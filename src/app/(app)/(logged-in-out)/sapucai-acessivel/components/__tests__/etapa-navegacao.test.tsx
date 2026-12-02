@@ -1,0 +1,182 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it } from 'vitest'
+import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
+import { destinosDaEtapa, EtapaNavegacao } from '../etapa-navegacao'
+
+function comoChegar() {
+  const etapa = SAPUCAI_ACESSIVEL.etapas.find(item => item.id === 'como-chegar')
+  if (!etapa) throw new Error('etapa como-chegar ausente')
+  return etapa
+}
+
+function navegacao() {
+  return screen.getByRole('navigation', { name: 'Navegação entre etapas' })
+}
+
+function anterior() {
+  return within(navegacao()).getByRole('link', { name: /^Anterior:/ })
+}
+
+function proxima() {
+  return within(navegacao()).getByRole('link', { name: /^Próxima:/ })
+}
+
+describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
+  afterEach(() => {
+    comoChegar().disponivel = false
+  })
+
+  it('"Anterior" da primeira etapa leva à Página Inicial e mostra o nome do destino', () => {
+    render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
+
+    const botao = anterior()
+    expect(botao.tagName).toBe('A')
+    expect(botao).toHaveAttribute('href', '/sapucai-acessivel')
+    expect(botao).toHaveAccessibleName('Anterior: Página Inicial')
+    expect(within(botao).getByText('Anterior')).toHaveClass(
+      'text-xs',
+      'leading-4',
+      'text-foreground-light'
+    )
+    expect(within(botao).getByText('Página Inicial')).toHaveClass(
+      'text-sm',
+      'leading-5',
+      'font-medium'
+    )
+  })
+
+  it('"Próxima" mostra Como chegar, mas fica desabilitada enquanto a etapa não tem página', () => {
+    render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
+
+    const botao = proxima()
+    expect(botao).toHaveAccessibleName('Próxima: Como chegar, em breve')
+    expect(botao.tagName).not.toBe('A')
+    expect(botao).not.toHaveAttribute('href')
+    expect(botao).not.toHaveAttribute('tabindex')
+    expect(botao).toHaveAttribute('aria-disabled', 'true')
+    expect(botao).toHaveClass('cursor-not-allowed', 'bg-sapucai-chip')
+    expect(within(botao).getByText('Como chegar')).toBeInTheDocument()
+    expect(within(botao).getByText('Próxima (em breve)')).toBeInTheDocument()
+  })
+
+  it('pelo teclado, o Tab chega a "Anterior" e pula a "Próxima" desabilitada', async () => {
+    const user = userEvent.setup()
+    render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
+
+    await user.tab()
+    expect(anterior()).toHaveFocus()
+    await user.tab()
+    expect(document.body).toHaveFocus()
+  })
+
+  it('"Próxima" vira link azul-marinho para /sapucai-acessivel/como-chegar quando a etapa estiver disponível', () => {
+    comoChegar().disponivel = true
+
+    render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
+
+    const botao = proxima()
+    expect(botao.tagName).toBe('A')
+    expect(botao).toHaveAttribute('href', '/sapucai-acessivel/como-chegar')
+    expect(botao).toHaveAccessibleName('Próxima: Como chegar')
+    expect(botao).not.toHaveAttribute('aria-disabled')
+    expect(botao).toHaveClass(
+      'justify-end',
+      'bg-sapucai-titulo',
+      'text-sapucai-claro'
+    )
+    expect(within(botao).getByText('Próxima')).toHaveClass(
+      'text-xs',
+      'text-sapucai-claro/80'
+    )
+    expect(within(botao).getByText('Como chegar')).toHaveClass(
+      'text-sm',
+      'font-medium'
+    )
+  })
+
+  it('dois botões de mesma largura, raio 16px, alvo ≥ 44px e foco visível', () => {
+    render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
+
+    expect(navegacao()).toHaveClass(
+      'flex',
+      'gap-2',
+      'px-4',
+      'pt-2',
+      'pb-16',
+      'min-[1200px]:px-0'
+    )
+    const botoes = navegacao().querySelectorAll('[data-navegacao]')
+    expect(
+      Array.from(botoes).map(botao => botao.getAttribute('data-navegacao'))
+    ).toEqual(['anterior', 'proxima'])
+    for (const botao of botoes) {
+      expect(botao).toHaveClass(
+        'flex-1',
+        'basis-0',
+        'min-h-11',
+        'rounded-2xl',
+        'py-2',
+        'focus-visible:ring-2',
+        'focus-visible:ring-ring',
+        'motion-reduce:transition-none'
+      )
+    }
+    expect(anterior()).toHaveClass('bg-card', 'pl-2', 'pr-3')
+    expect(proxima()).toHaveClass('pl-3', 'pr-2')
+  })
+
+  it('os chevrons são decorativos: o nome do botão vem do texto', () => {
+    render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
+
+    const icones = navegacao().querySelectorAll('svg')
+    expect(icones).toHaveLength(2)
+    for (const icone of icones) {
+      expect(icone).toHaveAttribute('aria-hidden', 'true')
+      expect(icone).toHaveClass('size-6')
+    }
+    // Chevron à esquerda em "Anterior" e à direita em "Próxima".
+    expect(anterior().firstElementChild?.tagName.toLowerCase()).toBe('svg')
+    expect(proxima().lastElementChild?.tagName.toLowerCase()).toBe('svg')
+  })
+})
+
+describe('destinosDaEtapa (PREF-782)', () => {
+  it('segue a ordem da jornada; a primeira volta à página inicial e a última não tem próxima', () => {
+    expect(destinosDaEtapa('antes-de-ir')).toEqual({
+      anterior: {
+        titulo: 'Página Inicial',
+        href: '/sapucai-acessivel',
+        disponivel: true,
+      },
+      proxima: {
+        titulo: 'Como chegar',
+        href: '/sapucai-acessivel/como-chegar',
+        disponivel: false,
+      },
+    })
+    expect(destinosDaEtapa('na-sapucai')).toEqual({
+      anterior: {
+        titulo: 'Como chegar',
+        href: '/sapucai-acessivel/como-chegar',
+        disponivel: false,
+      },
+      proxima: {
+        titulo: 'Como voltar',
+        href: '/sapucai-acessivel/como-voltar',
+        disponivel: false,
+      },
+    })
+    expect(destinosDaEtapa('como-voltar').proxima).toBeNull()
+  })
+
+  it('"Anterior" de uma etapa sem página também fica desabilitado', () => {
+    render(<EtapaNavegacao etapaAtual="na-sapucai" />)
+
+    const botao = anterior()
+    expect(botao).toHaveAccessibleName('Anterior: Como chegar, em breve')
+    expect(botao).not.toHaveAttribute('href')
+    expect(botao).toHaveAttribute('aria-disabled', 'true')
+    expect(botao.firstElementChild?.tagName.toLowerCase()).toBe('svg')
+  })
+})
