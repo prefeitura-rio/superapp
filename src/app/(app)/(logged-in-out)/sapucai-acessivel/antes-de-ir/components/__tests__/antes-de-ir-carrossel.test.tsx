@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { SAPUCAI_ANTES_DE_IR_CABECALHO } from '@/constants/sapucai-acessivel'
 import { SAPUCAI_ANTES_DE_IR } from '@/constants/sapucai-antes-de-ir'
 import { AntesDeIrCarrossel } from '../antes-de-ir-carrossel'
 
@@ -15,6 +16,9 @@ interface InstanciaFalsa {
   isEnd: boolean
   slideNext: () => void
   slidePrev: () => void
+  /** Como o Swiper com `watchOverflow` quando todos os cards cabem. */
+  travar: () => void
+  destravar: () => void
 }
 
 type EventoDoSwiper = (swiper: InstanciaFalsa) => void
@@ -30,10 +34,13 @@ interface PropsDoSwiper {
   onReachBeginning?: EventoDoSwiper
   onReachEnd?: EventoDoSwiper
   onFromEdge?: EventoDoSwiper
+  onLock?: EventoDoSwiper
+  onUnlock?: EventoDoSwiper
 }
 
 const swiper = vi.hoisted(() => ({
   props: null as PropsDoSwiper | null,
+  instancia: null as InstanciaFalsa | null,
 }))
 
 /**
@@ -65,6 +72,16 @@ vi.mock('swiper/react', async () => {
         slidePrev() {
           irPara(encaixe - 1)
         },
+        travar() {
+          encaixe = 0
+          instancia.isBeginning = true
+          instancia.isEnd = true
+          propsRef.current.onLock?.(instancia)
+        },
+        destravar() {
+          instancia.isEnd = encaixe === ultimoEncaixe
+          propsRef.current.onUnlock?.(instancia)
+        },
       }
       const irPara = (proximo: number) => {
         const eventos = propsRef.current
@@ -88,6 +105,7 @@ vi.mock('swiper/react', async () => {
         }
       }
       instanciaRef.current = instancia
+      swiper.instancia = instancia
     }
     useEffect(() => {
       if (instanciaRef.current)
@@ -138,12 +156,28 @@ function esperaAtivo(posicao: number) {
   ).toEqual([card(posicao)])
 }
 
+function cabecalho() {
+  return screen.getByRole('region', {
+    name: SAPUCAI_ANTES_DE_IR_CABECALHO.titulo,
+  })
+}
+
+function apoio() {
+  return within(cabecalho()).getByText(SAPUCAI_ANTES_DE_IR_CABECALHO.apoio)
+}
+
 function anterior() {
-  return screen.getByRole('button', { name: 'Slide anterior' })
+  return screen.getByRole('button', { name: 'Card anterior' })
 }
 
 function proximo() {
-  return screen.getByRole('button', { name: 'Próximo slide' })
+  return screen.getByRole('button', { name: 'Próximo card' })
+}
+
+function setas() {
+  const grupo = anterior().parentElement
+  if (!grupo) throw new Error('setas sem contêiner')
+  return grupo
 }
 
 function iconeDa(seta: HTMLElement) {
@@ -153,17 +187,20 @@ function iconeDa(seta: HTMLElement) {
 }
 
 function esperaHabilitada(seta: HTMLElement) {
-  expect(seta).toBeEnabled()
+  expect(seta).toHaveAttribute('aria-disabled', 'false')
   expect(iconeDa(seta)).toHaveClass('text-foreground')
   expect(iconeDa(seta)).not.toHaveClass('text-muted-foreground')
 }
 
+/** Desabilitada só por `aria-disabled`: continua focável (DEV-922). */
 function esperaDesabilitada(seta: HTMLElement) {
-  expect(seta).toBeDisabled()
+  expect(seta).toHaveAttribute('aria-disabled', 'true')
+  expect(seta).not.toHaveAttribute('disabled')
   expect(iconeDa(seta)).toHaveClass('text-muted-foreground')
+  expect(iconeDa(seta)).not.toHaveClass('text-foreground')
 }
 
-describe('AntesDeIrCarrossel (DEV-894, DEV-910)', () => {
+describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
   describe('renderização', () => {
     it('é um carrossel com o rótulo do Figma e os 6 cards na ordem', () => {
       render(<AntesDeIrCarrossel />)
@@ -338,39 +375,25 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910)', () => {
     it('fica na largura do hero: 16px de margem até 1199px e os 896px a partir de 1200px, sem sangrar', () => {
       const { container } = render(<AntesDeIrCarrossel />)
 
-      expect(carrossel()).toHaveClass(
-        'px-4',
-        'min-[1200px]:px-0',
-        'overflow-x-clip',
-        'min-[1200px]:overflow-x-visible',
-        'pt-4'
-      )
+      expect(carrossel()).toHaveClass('px-4', 'min-[1200px]:px-0', 'pt-4')
       // Nada mais escapa do container até a borda da tela.
       expect(container.innerHTML).not.toContain('50vw')
       // O corte dos cards é o do `.swiper` (overflow hidden do Swiper).
       expect(carrossel()).toContainElement(screen.getByTestId('swiper'))
     })
 
-    it('setas só com o ícone de 28px, sem círculo, 28px para fora do container e a 40% da altura', () => {
+    it('sem as setas laterais do SwiperWrapper sobre os cards (DEV-922)', () => {
       render(<AntesDeIrCarrossel />)
 
       expect(screen.getAllByRole('button')).toHaveLength(2)
+      expect(
+        screen.queryByRole('button', { name: /slide/i })
+      ).not.toBeInTheDocument()
+      expect(carrossel().querySelector('button')).toBeNull()
       for (const seta of [anterior(), proximo()]) {
-        expect(seta).toHaveAttribute('type', 'button')
-        expect(seta).toHaveClass(
-          'absolute',
-          'top-[40%]',
-          '-translate-y-1/2',
-          'bg-transparent',
-          'border-0',
-          'shadow-none'
-        )
-        expect(iconeDa(seta)).toHaveClass('h-7', 'w-7')
+        expect(seta.className).not.toMatch(/(^|\s)(absolute|-left-7|-right-7)/)
+        expect(seta.className).not.toMatch(/top-\[40%\]/)
       }
-      expect(anterior()).toHaveClass('-left-7')
-      expect(proximo()).toHaveClass('-right-7')
-      // O `Button` fixa 16px em svg sem `size-*`; o carrossel devolve os 28px.
-      expect(carrossel()).toHaveClass('[&_.swiper~button_svg]:size-7!')
     })
 
     it('sem pontos nem contador "1 de 6" visível (DEV-908)', () => {
@@ -460,23 +483,168 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910)', () => {
       esperaHabilitada(proximo())
     })
 
-    it('as setas são alcançadas pelo teclado e trocam de slide com Enter', async () => {
+    it('desabilitadas continuam focáveis, não rolam, e o teclado troca de card com Enter (DEV-922)', async () => {
       const user = userEvent.setup()
       render(<AntesDeIrCarrossel />)
 
-      // A anterior começa desabilitada: o Tab vai direto à próxima.
+      // A anterior começa desabilitada, mas o Tab ainda passa por ela.
+      await user.tab()
+      expect(anterior()).toHaveFocus()
+      await user.keyboard('{Enter}')
+      esperaAtivo(1)
+      esperaDesabilitada(anterior())
+
       await user.tab()
       expect(proximo()).toHaveFocus()
       await user.keyboard('{Enter}')
+      esperaAtivo(2)
       esperaHabilitada(anterior())
+    })
+
+    it('arrastar a faixa (eventos do Swiper) também atualiza as setas', () => {
+      render(<AntesDeIrCarrossel />)
+
+      act(() => swiper.instancia?.slideNext())
+      esperaHabilitada(anterior())
+      esperaAtivo(2)
+    })
+
+    it('se todos os cards cabem na tela, as duas setas somem, e voltam quando não cabem mais', () => {
+      render(<AntesDeIrCarrossel />)
+
+      act(() => swiper.instancia?.travar())
+      expect(screen.queryAllByRole('button')).toHaveLength(0)
+      // Sem as setas, o apoio ocupa a largura toda.
+      expect(apoio()).toHaveClass('col-span-2')
+      expect(carrossel()).toBeInTheDocument()
+
+      act(() => swiper.instancia?.destravar())
+      esperaDesabilitada(anterior())
+      esperaHabilitada(proximo())
+      expect(apoio()).toHaveClass('col-start-1')
     })
   })
 
-  it('sem cards, não mostra nada', () => {
-    const { container } = render(
+  describe('setas no padrão "Mais recentes" (DEV-922)', () => {
+    it('título e apoio ficam antes do carrossel, e as setas controlam a faixa', () => {
+      render(<AntesDeIrCarrossel />)
+
+      const titulo = within(cabecalho()).getByRole('heading', { level: 2 })
+      expect(titulo).toHaveTextContent(SAPUCAI_ANTES_DE_IR_CABECALHO.titulo)
+      expect(cabecalho()).toContainElement(anterior())
+      expect(cabecalho()).toContainElement(proximo())
+      expect(
+        cabecalho().compareDocumentPosition(carrossel()) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      for (const seta of [anterior(), proximo()]) {
+        expect(seta).toHaveAttribute('type', 'button')
+        expect(seta).toHaveAttribute('aria-controls', carrossel().id)
+      }
+      expect(carrossel().id).not.toBe('')
+    })
+
+    it('desktop (md+): setas na linha do título, à direita; mobile: na linha do apoio, que cai para 12px', () => {
+      render(<AntesDeIrCarrossel />)
+
+      expect(cabecalho()).toHaveClass(
+        'grid',
+        'grid-cols-[1fr_auto]',
+        'items-center',
+        'gap-2',
+        'px-4',
+        'pt-6',
+        'min-[1200px]:px-0'
+      )
+      const titulo = within(cabecalho()).getByRole('heading', { level: 2 })
+      // O título tem a largura toda no mobile e divide a linha com as setas
+      // a partir de 768px.
+      expect(titulo).toHaveClass('col-span-2', 'md:col-span-1')
+      expect(setas()).toHaveClass(
+        'col-start-2',
+        'row-start-2',
+        'md:row-start-1',
+        'flex'
+      )
+      expect(apoio()).toHaveClass(
+        'col-start-1',
+        'row-start-2',
+        'text-xs',
+        'leading-4',
+        'md:col-span-2',
+        'md:text-sm',
+        'md:leading-5',
+        'text-foreground-light'
+      )
+      // Alinhadas na borda direita: o traço do chevron encosta no conteúdo.
+      expect(setas()).toHaveClass('-mr-2')
+    })
+
+    it('só o chevron do projeto, sem círculo, fundo, borda nem sombra; 24px entre as setas e toque de 44×44px', () => {
+      render(<AntesDeIrCarrossel />)
+
+      // Caixas de 24px lado a lado, sem gap: 24px de centro a centro.
+      expect(setas().className).not.toMatch(/(^|\s)gap-/)
+      for (const seta of [anterior(), proximo()]) {
+        expect(seta).toHaveClass('relative', 'size-6', 'after:absolute')
+        // 24px + 10px acima e abaixo = 44px de altura de toque.
+        expect(seta).toHaveClass('after:-inset-y-2.5')
+        expect(seta.className).not.toMatch(
+          /(^|\s)(bg-|border|shadow|rounded-full)/
+        )
+        const icone = iconeDa(seta)
+        expect(icone).toHaveClass('size-6')
+        expect(icone).toHaveAttribute('aria-hidden', 'true')
+        expect(icone.querySelector('path')).toHaveAttribute(
+          'stroke-linecap',
+          'round'
+        )
+      }
+      // 44px de largura de toque em cada uma, lado a lado (a da anterior
+      // termina 12px antes da caixa dela, onde a da próxima começa 12px
+      // antes da sua), e a da próxima só 8px além da caixa: com o `-mr-2`,
+      // 16px além do conteúdo, dentro da margem da página.
+      expect(anterior()).toHaveClass('after:-left-8', 'after:right-3')
+      expect(proximo()).toHaveClass('after:-left-3', 'after:-right-2')
+      expect(iconeDa(anterior()).querySelector('path')?.getAttribute('d')).toBe(
+        'M15 18L9 12L15 6'
+      )
+      expect(iconeDa(proximo()).querySelector('path')?.getAttribute('d')).toBe(
+        'M9 18L15 12L9 6'
+      )
+    })
+
+    it('cada clique rola um card, pelo Swiper (transição suave dele)', async () => {
+      const user = userEvent.setup()
+      render(<AntesDeIrCarrossel />)
+      const instancia = swiper.instancia
+      if (!instancia) throw new Error('Swiper não iniciou')
+      const proximoSlide = vi.spyOn(instancia, 'slideNext')
+      const slideAnterior = vi.spyOn(instancia, 'slidePrev')
+
+      await user.click(proximo())
+      expect(proximoSlide).toHaveBeenCalledTimes(1)
+      esperaAtivo(2)
+      await user.click(anterior())
+      expect(slideAnterior).toHaveBeenCalledTimes(1)
+      esperaAtivo(1)
+
+      // Desabilitada, o clique não chama o Swiper.
+      await user.click(anterior())
+      expect(slideAnterior).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('sem cards, mostra só o título e o apoio, sem setas nem carrossel', () => {
+    render(
       <AntesDeIrCarrossel conteudo={{ ...SAPUCAI_ANTES_DE_IR, cards: [] }} />
     )
 
-    expect(container).toBeEmptyDOMElement()
+    expect(cabecalho()).toBeInTheDocument()
+    expect(apoio()).toHaveClass('col-span-2')
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+    expect(
+      screen.queryByRole('region', { name: 'Informações antes de ir' })
+    ).not.toBeInTheDocument()
   })
 })
