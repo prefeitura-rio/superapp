@@ -1,3 +1,5 @@
+// `scope=openid` faz o Keycloak devolver o id_token, que o logout usa como
+// `id_token_hint`. Sem ele, a Identidade Carioca v2 só devolve o access_token.
 // Helper function to build auth URL with optional govbr hint
 function buildAuthUrlWithParams(includeGovbrHint = false): string {
   const baseUrl = `${process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL}/auth`
@@ -5,6 +7,7 @@ function buildAuthUrlWithParams(includeGovbrHint = false): string {
     client_id: process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID!,
     redirect_uri: process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI!,
     response_type: 'code',
+    scope: 'openid',
   })
 
   if (includeGovbrHint) {
@@ -44,6 +47,7 @@ export function buildAuthUrl(returnUrl?: string): string {
     client_id: process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID!,
     redirect_uri: process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI!,
     response_type: 'code',
+    scope: 'openid',
   })
 
   // Only add govbr hint in production
