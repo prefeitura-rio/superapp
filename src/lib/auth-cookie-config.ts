@@ -52,7 +52,8 @@ export const getAccessTokenCookieConfig = () => ({
 /**
  * Retorna configuração completa para id_token cookie.
  * Só serve de `id_token_hint` no logout do Keycloak; vive o mesmo que o
- * access_token. O Keycloak aceita `id_token_hint` expirado no logout.
+ * access_token. O Keycloak 26 aceita `id_token_hint` expirado no logout
+ * (testado na v2 de staging em 02/12/2026).
  */
 export const getIdTokenCookieConfig = () => getAccessTokenCookieConfig()
 

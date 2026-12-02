@@ -618,3 +618,65 @@ describe('middleware — páginas que exigem login sob rotas públicas (PREF-768
     }
   )
 })
+
+describe('middleware — /encerrar-sessao', () => {
+  const validToken = [
+    'eyJhbGciOiJIUzI1NiJ9',
+    btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 })),
+    'assinatura',
+  ].join('.')
+
+  beforeEach(() => {
+    vi.stubEnv(
+      'NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL',
+      'https://auth.example.gov.br/realms/idrio/protocol/openid-connect'
+    )
+    vi.stubEnv('NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID', 'test-client')
+    vi.stubEnv(
+      'NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI',
+      'http://localhost:3000/auth/callback'
+    )
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  test('sem login não redireciona para o Keycloak e fica fora do cache', async () => {
+    const response = await middleware(requestFor('/encerrar-sessao'))
+
+    expect(redirectTarget(response)).toBeNull()
+    expect(response?.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(response?.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+  })
+
+  test('com login segue para a página, sem cache público', async () => {
+    const request = requestFor('/encerrar-sessao')
+    request.cookies.set('access_token', validToken)
+
+    const response = await middleware(request)
+
+    expect(redirectTarget(response)).toBeNull()
+    expect(response?.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(response?.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+  })
+
+  test('token expirado não passa pela renovação nem pela sessão expirada', async () => {
+    const request = requestFor('/encerrar-sessao')
+    request.cookies.set('access_token', 'nao-e-jwt')
+
+    const response = await middleware(request)
+
+    expect(redirectTarget(response)).toBeNull()
+    expect(response?.headers.get('Cache-Control')).toBe('private, no-store')
+  })
+
+  test('ignora a query string e não redireciona para fora', async () => {
+    const response = await middleware(
+      requestFor('/encerrar-sessao?redirect=https://evil.example')
+    )
+
+    expect(redirectTarget(response)).toBeNull()
+    expect(response?.headers.get('Cache-Control')).toBe('private, no-store')
+  })
+})

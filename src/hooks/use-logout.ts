@@ -91,7 +91,42 @@ function logoutFromGovbr(): Promise<void> {
  *   do Gov.br vai na navegação de topo, por `/api/auth/sso-logout/govbr`
  *   (Keycloak → Gov.br). O usuário termina no Gov.br, deslogado.
  *
- * Compartilhado entre o menu global e o botão Sair.
+ * `continueOnLocalFailure`: a página `/encerrar-sessao` segue mesmo se o
+ * logout local falhar, porque o SSO logout apaga os cookies de qualquer
+ * forma. O botão Sair não liga essa opção: em falha, o cidadão permanece na
+ * página e pode tentar de novo.
+ *
+ * Devolve `false` quando para por falha do logout local.
+ */
+export async function runSynchronizedLogout(
+  options: { continueOnLocalFailure?: boolean } = {}
+): Promise<boolean> {
+  try {
+    await fetch('/api/auth/logout')
+  } catch (error) {
+    console.error('Logout failed:', error)
+    if (!options.continueOnLocalFailure) return false
+  }
+
+  // Sessão encerrada: nada do cidadão (chamados, carteira…) pode ficar em
+  // memória para o próximo usuário deste navegador.
+  getQueryClient().clear()
+
+  if (isGoogleChrome()) {
+    await Promise.all([logoutFrom1746(), logoutFromGovbr()])
+    window.location.assign(SSO_LOGOUT_ROUTE)
+    return true
+  }
+
+  // O 1746 termina antes: a navegação de topo cancelaria o fetch.
+  await logoutFrom1746()
+  window.location.assign(SSO_LOGOUT_GOVBR_ROUTE)
+  return true
+}
+
+/**
+ * "Sair" do menu global e do botão Sair. A página `/encerrar-sessao` chama
+ * `runSynchronizedLogout` direto, no carregamento.
  */
 export function useLogout() {
   const [isLoading, setIsLoading] = useState(false)
@@ -100,27 +135,8 @@ export function useLogout() {
     if (isLoading) return // evita cliques repetidos
     setIsLoading(true)
 
-    try {
-      await fetch('/api/auth/logout')
-    } catch (error) {
-      console.error('Logout failed:', error)
-      setIsLoading(false)
-      return
-    }
-
-    // Sessão encerrada: nada do cidadão (chamados, carteira…) pode ficar em
-    // memória para o próximo usuário deste navegador.
-    getQueryClient().clear()
-
-    if (isGoogleChrome()) {
-      await Promise.all([logoutFrom1746(), logoutFromGovbr()])
-      window.location.assign(SSO_LOGOUT_ROUTE)
-      return
-    }
-
-    // O 1746 termina antes: a navegação de topo cancelaria o fetch.
-    await logoutFrom1746()
-    window.location.assign(SSO_LOGOUT_GOVBR_ROUTE)
+    const proceeded = await runSynchronizedLogout()
+    if (!proceeded) setIsLoading(false)
   }, [isLoading])
 
   return { logout, isLoading }

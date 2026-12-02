@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import {
+  absoluteHttpUrl,
   buildKeycloakLogoutUrl,
   clearAuthCookies,
   isSpeculativeRequest,
@@ -73,11 +74,10 @@ export async function handleSsoLogout(
       keycloakLogoutUrl ? 'keycloak' : govbrLogoutUrl ? 'govbr' : 'home'
     )
 
-    const homeUrl = process.env.NEXT_PUBLIC_HOME_URL?.trim()
-    const destination =
-      keycloakLogoutUrl ??
-      govbrLogoutUrl ??
-      (homeUrl || new URL('/', request.url).toString())
+    const homeUrl =
+      absoluteHttpUrl(process.env.NEXT_PUBLIC_HOME_URL) ??
+      new URL('/', request.url).toString()
+    const destination = keycloakLogoutUrl ?? govbrLogoutUrl ?? homeUrl
 
     const response = clearAuthCookies(NextResponse.redirect(destination, 303))
     response.headers.set('Cache-Control', 'no-store')

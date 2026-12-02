@@ -6,7 +6,7 @@ Auth **custom** OAuth2/OIDC contra Identidade Carioca (Keycloak). Cookies httpOn
 
 - `access_token`
 - `refresh_token`
-- `id_token` (só para o `id_token_hint` do logout do Keycloak; nunca em log, span ou URL fora do logout)
+- `id_token` (só para o `id_token_hint` do logout do Keycloak; nunca em log, span ou URL fora do logout). O login pede `scope=openid`; sem ele a v2 não devolve o `id_token`. O hint só vai se o `iss` do token for o emissor configurado.
 
 **Não use next-auth.** Auth é o fluxo Keycloak em cookies; não há camada Auth.js.
 
@@ -28,12 +28,13 @@ Heimdall **não** entra no fluxo do cidadão neste portal.
 | Logout SSO + gov.br (303 → Keycloak → logout do gov.br), destino do "Sair" do Pref.Rio fora do Chrome | `src/app/api/auth/sso-logout/govbr/route.ts` |
 | Helpers de logout no servidor | `src/lib/auth-logout.ts`, `src/lib/sso-logout.ts` (corpo das duas rotas de SSO logout) |
 | "Sair" no client (Chrome: 1746 + iframe gov.br → `sso-logout`; outros: 1746 → `sso-logout/govbr`) | `src/hooks/use-logout.ts`, `src/lib/is-google-chrome.ts`, `src/lib/1746-logout.ts`, `src/lib/govbr-logout.ts` |
+| Entrada do "Sair" do Liferay (página pública `/encerrar-sessao`) | `src/app/(app)/(logged-out)/encerrar-sessao/page.tsx` |
 | Ler usuário do JWT | `src/lib/user-info.ts` |
 | Refresh no client | `src/components/token-refresh-provider.tsx`, `src/hooks/useTokenRefresh.ts` |
 
 ## Rotas públicas (resumo)
 
-Definidas em `src/middleware.ts`: `/`, `/faq`, `/busca/*`, `/servicos/*`, `/ouvidoria/*`, `/sessao-expirada`, políticas de cookies, manifest, e alguns fluxos de “auth necessária”.
+Definidas em `src/middleware.ts`: `/`, `/faq`, `/busca/*`, `/servicos/*`, `/ouvidoria/*`, `/sessao-expirada`, `/encerrar-sessao`, políticas de cookies, manifest, e alguns fluxos de “auth necessária”.
 
 Tudo o mais (ex.: `/carteira`, `/meu-perfil`) exige token válido; expirado → refresh ou redirect para login / sessão expirada.
 
