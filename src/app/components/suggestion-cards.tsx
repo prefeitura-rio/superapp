@@ -13,7 +13,7 @@ export default function SuggestionCards() {
     return (
       <div className="relative w-full overflow-x-auto overflow-y-hidden pb-3 no-scrollbar">
         <div className="overflow-x-auto no-scrollbar">
-          <div className="flex gap-2 px-4 py-2 w-max">
+          <div className="flex gap-2 pl-4 py-2 w-max">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={`mobile-skeleton-${i}`} className="flex flex-col">
                 <Skeleton className="w-full h-[120px] rounded-xl min-w-[328px]" />
@@ -50,9 +50,9 @@ export default function SuggestionCards() {
   }
 
   return (
-    <div className="relative w-full overflow-x-auto overflow-y-hidden pb-3 no-scrollbar">
+    <div className="relative w-full overflow-x-auto overflow-y-hidden pb-3 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
       <div className="overflow-x-auto no-scrollbar">
-        <div className="flex gap-2 px-4 py-2 w-max">
+        <div className="flex gap-2 pl-4 py-2 w-max">
           {filteredBanners.map((banner, index) => {
             const BannerComponent = banner.component
             const route = resolveBannerRoute(banner, isLoggedIn)

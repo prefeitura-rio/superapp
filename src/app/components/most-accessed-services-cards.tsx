@@ -45,7 +45,7 @@ export default function MostAccessedServiceCards({
         <h2 className="text-md font-medium text-foreground">Mais acessados</h2>
       </div>
       <MostAccessedScrollContainer>
-        <div className="flex gap-2 w-max min-w-full">
+        <div className="flex gap-2 w-max px-4 sm:px-0">
           {services.map((service, index) => (
             <MostAccessedServiceLink
               key={`${service.id}-${index}`}
