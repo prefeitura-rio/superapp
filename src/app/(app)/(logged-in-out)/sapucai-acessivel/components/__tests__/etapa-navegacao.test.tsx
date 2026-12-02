@@ -46,21 +46,42 @@ describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
     )
   })
 
-  it('"Próxima" mostra Como chegar, mas fica desabilitada enquanto a etapa não tem página', () => {
+  it('"Próxima" sem página mantém o azul-marinho do Handoff 3, sem "(em breve)", e não navega (DEV-941)', () => {
     render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
 
     const botao = proxima()
-    expect(botao).toHaveAccessibleName('Próxima: Como chegar, em breve')
+    expect(botao).toHaveAccessibleName('Próxima: Como chegar')
+    expect(botao).toHaveTextContent(/^PróximaComo chegar$/)
+    expect(botao).toHaveClass(
+      'justify-end',
+      'bg-sapucai-titulo',
+      'text-sapucai-claro',
+      'pl-3',
+      'pr-2'
+    )
+    expect(botao).not.toHaveClass(
+      'bg-sapucai-chip',
+      'text-sapucai-texto',
+      'cursor-not-allowed'
+    )
+    expect(within(botao).getByText('Próxima')).toHaveClass(
+      'text-xs',
+      'text-sapucai-claro/80'
+    )
+    expect(within(botao).getByText('Como chegar')).toHaveClass(
+      'text-sm',
+      'font-medium'
+    )
+    expect(botao.querySelector('svg')).toHaveClass('text-sapucai-claro')
+    expect(within(botao).queryByText(/em breve/i)).not.toBeInTheDocument()
+
     expect(botao.tagName).not.toBe('A')
     expect(botao).not.toHaveAttribute('href')
     expect(botao).not.toHaveAttribute('tabindex')
     expect(botao).toHaveAttribute('aria-disabled', 'true')
-    expect(botao).toHaveClass('cursor-not-allowed', 'bg-sapucai-chip')
-    expect(within(botao).getByText('Como chegar')).toBeInTheDocument()
-    expect(within(botao).getByText('Próxima (em breve)')).toBeInTheDocument()
   })
 
-  it('pelo teclado, o Tab chega a "Anterior" e pula a "Próxima" desabilitada', async () => {
+  it('pelo teclado, o Tab chega a "Anterior" e pula a "Próxima" sem página', async () => {
     const user = userEvent.setup()
     render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
 
@@ -170,13 +191,26 @@ describe('destinosDaEtapa (PREF-782)', () => {
     expect(destinosDaEtapa('como-voltar').proxima).toBeNull()
   })
 
-  it('"Anterior" de uma etapa sem página também fica desabilitado', () => {
+  it('"Anterior" de uma etapa sem página não muda: cinza com "em breve"', () => {
     render(<EtapaNavegacao etapaAtual="na-sapucai" />)
 
     const botao = anterior()
     expect(botao).toHaveAccessibleName('Anterior: Como chegar, em breve')
     expect(botao).not.toHaveAttribute('href')
     expect(botao).toHaveAttribute('aria-disabled', 'true')
+    expect(botao).toHaveClass('cursor-not-allowed', 'bg-sapucai-chip')
+    expect(within(botao).getByText('Anterior (em breve)')).toBeInTheDocument()
     expect(botao.firstElementChild?.tagName.toLowerCase()).toBe('svg')
+  })
+
+  it('"Próxima" de uma etapa intermediária sem página também fica azul-marinho', () => {
+    render(<EtapaNavegacao etapaAtual="na-sapucai" />)
+
+    const botao = proxima()
+    expect(botao).toHaveAccessibleName('Próxima: Como voltar')
+    expect(botao).not.toHaveAttribute('href')
+    expect(botao).toHaveAttribute('aria-disabled', 'true')
+    expect(botao).toHaveClass('bg-sapucai-titulo', 'text-sapucai-claro')
+    expect(botao).not.toHaveClass('bg-sapucai-chip')
   })
 })
