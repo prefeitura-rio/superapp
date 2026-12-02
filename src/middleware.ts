@@ -30,6 +30,9 @@ const publicRoutes = [
   { path: '/autenticacao-necessaria/carteira', whenAuthenticated: 'redirect' },
   { path: '/manifest.json', whenAuthenticated: 'next' },
   { path: '/sessao-expirada', whenAuthenticated: 'next' },
+  // O bloco mais abaixo responde a rota de fato (no-store, sem checar o JWT).
+  // A entrada aqui registra que ela é pública nos dois estados de login.
+  { path: '/encerrar-sessao', whenAuthenticated: 'next' },
   { path: '/politicas-de-uso-de-cookies', whenAuthenticated: 'next' },
   { path: '/termos-de-uso', whenAuthenticated: 'next' },
   { path: '/termos-de-uso/*', whenAuthenticated: 'next' },
@@ -394,6 +397,25 @@ export async function middleware(request: NextRequest) {
         applySecurityHeaders(response, contentSecurityPolicyHeaderValue)
         response.headers.set('X-Robots-Tag', 'noindex, nofollow')
         response.headers.set('Referrer-Policy', 'no-referrer')
+        response.headers.set('Cache-Control', 'private, no-store')
+        span.setStatus({ code: SpanStatusCode.OK })
+        span.end()
+        return response
+      }
+
+      // Logout disparado pelo Liferay, por navegação de topo. Pública com ou
+      // sem cookie: sem isso, quem não tem sessão no Pref.Rio seria mandado ao
+      // login e a sessão SSO do Keycloak renasceria. Fica fora da checagem de
+      // JWT expirado para o middleware não renovar o token antes do JavaScript
+      // da página encerrar a sessão.
+      if (path === '/encerrar-sessao') {
+        const response = NextResponse.next({
+          request: {
+            headers: requestHeaders,
+          },
+        })
+        applySecurityHeaders(response, contentSecurityPolicyHeaderValue)
+        response.headers.set('X-Robots-Tag', 'noindex, nofollow')
         response.headers.set('Cache-Control', 'private, no-store')
         span.setStatus({ code: SpanStatusCode.OK })
         span.end()

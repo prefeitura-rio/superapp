@@ -132,6 +132,23 @@ O POST de logout com `refresh_token` (ainda usado em `/api/auth/logout` e em `/a
 
 O `client_id` vai na URL porque o Keycloak 18+ passa a exigi-lo quando não há `id_token_hint`. Isso **não basta** para o upgrade: ver §5.6.
 
+### 2.6 Liferay → Pref.Rio
+
+O Gestor Carioca (Liferay) autentica no mesmo realm `idrio_cidadao`, em outro client. O "Sair" de lá invalida só a sessão local do Liferay e, em seguida, abre por **navegação de topo** (não `fetch`, não iframe):
+
+| Ambiente | URL |
+|---|---|
+| Staging | `https://staging.app.dados.rio/encerrar-sessao` |
+| Produção | `https://pref.rio/encerrar-sessao` |
+
+Sem query string. A página reexecuta o "Sair" do Pref.Rio na origem do Pref.Rio, onde o `fetch` ao 1746 é same-site e o iframe do gov.br já está na CSP:
+
+1. `GET /api/auth/logout` (se falhar, a página segue mesmo assim).
+2. Chrome: 1746 + iframe do gov.br, depois `/api/auth/sso-logout` (Keycloak → home).
+3. Outros navegadores: 1746, depois `/api/auth/sso-logout/govbr` (Keycloak → logout do gov.br). O usuário termina em `servicos.acesso.gov.br`.
+
+O Liferay não chama o Keycloak. Essa página é quem encerra a sessão SSO do realm (inclusive o client do Liferay), o gov.br e, quando houver sessão, o 1746. Apontar o Liferay direto para `/api/auth/sso-logout` deixaria gov.br e Salesforce de fora: aquele endpoint só apaga os cookies do Pref.Rio e redireciona ao Keycloak.
+
 ---
 
 ## 3. O que mudou no código (Pref.Rio)
@@ -146,7 +163,8 @@ O `client_id` vai na URL porque o Keycloak 18+ passa a exigi-lo quando não há 
 | SSO logout | `src/app/api/auth/sso-logout/route.ts` | ponto final compartilhado (303 → Keycloak → home) |
 | SSO logout + gov.br | `src/app/api/auth/sso-logout/govbr/route.ts` | "Sair" do Pref.Rio fora do Chrome (303 → Keycloak → logout do gov.br) |
 | Logout local | `src/app/api/auth/logout/route.ts` | 204; só limpa cookies + tenta POST Keycloak |
-| Hook do "Sair" | `src/hooks/use-logout.ts` | Chrome: 1746 + iframe gov.br em paralelo → `sso-logout`; outros: 1746 → `sso-logout/govbr` |
+| Hook do "Sair" | `src/hooks/use-logout.ts` | `runSynchronizedLogout`: Chrome: 1746 + iframe gov.br em paralelo → `sso-logout`; outros: 1746 → `sso-logout/govbr`. O botão para se `/api/auth/logout` falhar |
+| Entrada do Liferay | `src/app/(app)/(logged-out)/encerrar-sessao/page.tsx` | Página pública que chama `runSynchronizedLogout` no carregamento e segue mesmo se o logout local falhar |
 | CSP | `src/middleware.ts` | origem de `NEXT_PUBLIC_1746_LOGOUT_URL` em `connect-src` |
 
 ### Variável de ambiente

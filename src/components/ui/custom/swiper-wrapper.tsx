@@ -28,6 +28,10 @@ interface SwiperWrapperProps {
   /** Duração da troca de slide em ms; omitido, vale a do Swiper (300). */
   speed?: number
   onSlideChange?: (swiper: SwiperType) => void
+  /** Recebe a instância do Swiper, para setas fora do wrapper. */
+  onSwiper?: (swiper: SwiperType) => void
+  /** Avisa quando a faixa chega ou sai do início ou do fim, ou trava porque tudo cabe. */
+  onEdgesChange?: (swiper: SwiperType) => void
 }
 
 export function SwiperWrapper({
@@ -42,6 +46,8 @@ export function SwiperWrapper({
   arrowsVerticalPosition,
   speed,
   onSlideChange,
+  onSwiper,
+  onEdgesChange,
 }: SwiperWrapperProps) {
   const swiperRef = useRef<SwiperType | null>(null)
   const [isBeginning, setIsBeginning] = useState(true)
@@ -50,6 +56,7 @@ export function SwiperWrapper({
   const syncEdges = (swiper: SwiperType) => {
     setIsBeginning(swiper.isBeginning)
     setIsEnd(swiper.isEnd)
+    onEdgesChange?.(swiper)
   }
 
   const handleSlideChange = (swiper: SwiperType) => {
@@ -82,8 +89,8 @@ export function SwiperWrapper({
       <Swiper
         onSwiper={swiper => {
           swiperRef.current = swiper
-          setIsBeginning(swiper.isBeginning)
-          setIsEnd(swiper.isEnd)
+          onSwiper?.(swiper)
+          syncEdges(swiper)
         }}
         onSlideChange={handleSlideChange}
         // Com `slidesPerView="auto"`, o último passo só encosta a faixa no fim
@@ -92,6 +99,10 @@ export function SwiperWrapper({
         onReachBeginning={syncEdges}
         onReachEnd={syncEdges}
         onFromEdge={syncEdges}
+        // Com `watchOverflow` (padrão do Swiper), a faixa trava quando tudo
+        // cabe na tela: início e fim ao mesmo tempo.
+        onLock={syncEdges}
+        onUnlock={syncEdges}
         slidesPerView={slidesPerView}
         slidesPerGroup={slidesPerGroup}
         spaceBetween={spaceBetween}
