@@ -17,14 +17,19 @@ interface InstanciaFalsa {
   slidePrev: () => void
 }
 
+type EventoDoSwiper = (swiper: InstanciaFalsa) => void
+
 interface PropsDoSwiper {
   children?: ReactNode
   className?: string
   slidesPerView?: number | 'auto'
   spaceBetween?: number
   pagination?: unknown
-  onSwiper?: (swiper: InstanciaFalsa) => void
-  onSlideChange?: (swiper: InstanciaFalsa) => void
+  onSwiper?: EventoDoSwiper
+  onSlideChange?: EventoDoSwiper
+  onReachBeginning?: EventoDoSwiper
+  onReachEnd?: EventoDoSwiper
+  onFromEdge?: EventoDoSwiper
 }
 
 const swiper = vi.hoisted(() => ({
@@ -33,8 +38,10 @@ const swiper = vi.hoisted(() => ({
 
 /**
  * jsdom não tem layout, e o Swiper real sem medidas trava a faixa. O falso
- * guarda as props que o `SwiperWrapper` passa e anda de slide em slide como o
- * Swiper com 3 cards na vista: no fim quando o último card chega à vista.
+ * guarda as props que o `SwiperWrapper` passa e anda como o Swiper com
+ * `slidesPerView="auto"` e 3 cards e um pedaço na vista (medido em 1280px):
+ * o slide ativo vai de 0 a 3, mas há um encaixe a mais, o do fim da faixa, que
+ * só encosta a faixa no fim, sem `slideChange`, e emite `reachEnd`.
  */
 vi.mock('swiper/react', async () => {
   const { Children, useEffect, useRef } = await import('react')
@@ -45,23 +52,40 @@ vi.mock('swiper/react', async () => {
     const total = Children.count(props.children)
     const instanciaRef = useRef<InstanciaFalsa | null>(null)
     if (!instanciaRef.current) {
-      const ultimo = Math.max(0, total - NA_VISTA)
+      const ultimoAtivo = Math.max(0, total - NA_VISTA)
+      const ultimoEncaixe = ultimoAtivo + 1
+      let encaixe = 0
       const instancia: InstanciaFalsa = {
         activeIndex: 0,
         isBeginning: true,
-        isEnd: ultimo === 0,
+        isEnd: false,
         slideNext() {
-          irPara(instancia.activeIndex + 1)
+          irPara(encaixe + 1)
         },
         slidePrev() {
-          irPara(instancia.activeIndex - 1)
+          irPara(encaixe - 1)
         },
       }
-      const irPara = (indice: number) => {
-        instancia.activeIndex = Math.min(Math.max(indice, 0), ultimo)
-        instancia.isBeginning = instancia.activeIndex === 0
-        instancia.isEnd = instancia.activeIndex === ultimo
-        propsRef.current.onSlideChange?.(instancia)
+      const irPara = (proximo: number) => {
+        const eventos = propsRef.current
+        const eraInicio = instancia.isBeginning
+        const eraFim = instancia.isEnd
+        encaixe = Math.min(Math.max(proximo, 0), ultimoEncaixe)
+        instancia.isBeginning = encaixe === 0
+        instancia.isEnd = encaixe === ultimoEncaixe
+        if (instancia.isBeginning && !eraInicio)
+          eventos.onReachBeginning?.(instancia)
+        if (instancia.isEnd && !eraFim) eventos.onReachEnd?.(instancia)
+        if (
+          (eraInicio && !instancia.isBeginning) ||
+          (eraFim && !instancia.isEnd)
+        )
+          eventos.onFromEdge?.(instancia)
+        const ativo = Math.min(encaixe, ultimoAtivo)
+        if (ativo !== instancia.activeIndex) {
+          instancia.activeIndex = ativo
+          eventos.onSlideChange?.(instancia)
+        }
       }
       instanciaRef.current = instancia
     }
@@ -329,6 +353,8 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910)', () => {
       }
       expect(anterior()).toHaveClass('-left-7')
       expect(proximo()).toHaveClass('-right-7')
+      // O `Button` fixa 16px em svg sem `size-*`; o carrossel devolve os 28px.
+      expect(carrossel()).toHaveClass('[&_.swiper~button_svg]:size-7!')
     })
 
     it('sem pontos nem contador "1 de 6"', () => {
@@ -354,7 +380,7 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910)', () => {
       esperaHabilitada(proximo())
     })
 
-    it('no meio as duas ficam escuras; no fim a próxima fica cinza e desabilitada', async () => {
+    it('no meio as duas ficam escuras; no fim da faixa a próxima fica cinza e desabilitada, e de volta ao início a anterior', async () => {
       const user = userEvent.setup()
       render(<AntesDeIrCarrossel />)
 
@@ -362,14 +388,25 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910)', () => {
       esperaHabilitada(anterior())
       esperaHabilitada(proximo())
 
+      // Até o último card ativo: a próxima ainda leva ao fim da faixa.
       for (let passo = 1; passo < TOTAL - NA_VISTA; passo++) {
         await user.click(proximo())
       }
+      esperaHabilitada(proximo())
+
+      // O último passo só encosta a faixa no fim, sem trocar o card ativo.
+      await user.click(proximo())
       esperaHabilitada(anterior())
       esperaDesabilitada(proximo())
 
       await user.click(anterior())
       esperaHabilitada(anterior())
+      esperaHabilitada(proximo())
+
+      for (let passo = 0; passo < TOTAL - NA_VISTA; passo++) {
+        await user.click(anterior())
+      }
+      esperaDesabilitada(anterior())
       esperaHabilitada(proximo())
     })
 

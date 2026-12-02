@@ -39,10 +39,12 @@ export function AntesDeIrCarrossel({
     // As setas ficam fora do swiper, sobre a margem de 16px: até 1199px a
     // margem é menor que elas, e o `overflow-x-clip` evita a rolagem lateral
     // da página. A partir de 1200px sobram 152px de cada lado.
+    // O ícone da seta pede 28px (`h-7 w-7`), mas o `Button` do ui kit fixa
+    // 16px em todo svg sem classe `size-*`; o `size-7!` devolve os 28px.
     <section
       aria-roledescription="carrossel"
       aria-label={rotuloCarrossel}
-      className="overflow-x-clip px-4 pt-4 min-[1200px]:overflow-x-visible min-[1200px]:px-0"
+      className="overflow-x-clip px-4 pt-4 min-[1200px]:overflow-x-visible min-[1200px]:px-0 [&_.swiper~button_svg]:size-7!"
     >
       <SwiperWrapper
         slidesPerView="auto"

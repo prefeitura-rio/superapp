@@ -44,9 +44,13 @@ export function SwiperWrapper({
   const [isBeginning, setIsBeginning] = useState(true)
   const [isEnd, setIsEnd] = useState(false)
 
-  const handleSlideChange = (swiper: SwiperType) => {
+  const syncEdges = (swiper: SwiperType) => {
     setIsBeginning(swiper.isBeginning)
     setIsEnd(swiper.isEnd)
+  }
+
+  const handleSlideChange = (swiper: SwiperType) => {
+    syncEdges(swiper)
     onSlideChange?.(swiper)
   }
 
@@ -79,6 +83,12 @@ export function SwiperWrapper({
           setIsEnd(swiper.isEnd)
         }}
         onSlideChange={handleSlideChange}
+        // Com `slidesPerView="auto"`, o último passo só encosta a faixa no fim
+        // sem trocar o slide ativo (não há `slideChange`): as bordas também
+        // atualizam o estado das setas.
+        onReachBeginning={syncEdges}
+        onReachEnd={syncEdges}
+        onFromEdge={syncEdges}
         slidesPerView={slidesPerView}
         slidesPerGroup={slidesPerGroup}
         spaceBetween={spaceBetween}
