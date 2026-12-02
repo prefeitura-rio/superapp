@@ -45,17 +45,6 @@ const BANNERS_V3_ON_REASON =
 const BANNERS_V3_OFF_REASON =
   'Só roda com FEATURE_HOME_BANNERS_V3 desligada no servidor'
 
-/**
- * `FEATURE_SAPUCAI_ACESSIVEL`, também só de servidor e lida em runtime (na CI,
- * ausente). Ligada, o banner do Sapucaí Acessível é o 1º do carrossel v3 e os
- * testes que contam com os 3 banners de sempre não se aplicam.
- */
-const sapucaiAcessivelEnabled = process.env.FEATURE_SAPUCAI_ACESSIVEL === 'true'
-const THREE_BANNERS_REASON =
-  'Conta com os 3 banners: só roda com FEATURE_SAPUCAI_ACESSIVEL desligada'
-const SAPUCAI_BANNER_REASON =
-  'Depende de FEATURE_HOME_BANNERS_V3=true e FEATURE_SAPUCAI_ACESSIVEL=true no servidor'
-
 test.describe('Home (público)', () => {
   test.beforeEach(async ({ context }) => {
     await applyE2ECookieConsent(context)
@@ -112,7 +101,6 @@ test.describe('Home (público)', () => {
     page,
   }) => {
     test.skip(!homeBannersV3Enabled, BANNERS_V3_ON_REASON)
-    test.skip(sapucaiAcessivelEnabled, THREE_BANNERS_REASON)
     await page.goto('/')
     const carousel = page.getByRole('region', { name: 'Destaques' })
 
@@ -139,7 +127,6 @@ test.describe('Home (público)', () => {
     page,
   }) => {
     test.skip(!homeBannersV3Enabled, BANNERS_V3_ON_REASON)
-    test.skip(sapucaiAcessivelEnabled, THREE_BANNERS_REASON)
     // Relógio simulado: avança os 8s sem esperar de verdade.
     await page.clock.install()
     await page.goto('/')
@@ -268,7 +255,6 @@ async function measureWelcomeBanner(page: Page) {
 
 test.describe('Carrossel de banners × Figma', () => {
   test.skip(!homeBannersV3Enabled, BANNERS_V3_ON_REASON)
-  test.skip(sapucaiAcessivelEnabled, THREE_BANNERS_REASON)
 
   test.beforeEach(async ({ context }) => {
     await applyE2ECookieConsent(context)
@@ -396,109 +382,6 @@ test.describe('Carrossel de banners × Figma', () => {
       await expect(welcome).toBeVisible()
       expect(new URL(page.url()).pathname).toBe('/')
     })
-  })
-})
-
-test.describe('Banner do Sapucaí Acessível × Figma', () => {
-  test.skip(
-    !homeBannersV3Enabled || !sapucaiAcessivelEnabled,
-    SAPUCAI_BANNER_REASON
-  )
-
-  test.beforeEach(async ({ context }) => {
-    await applyE2ECookieConsent(context)
-  })
-
-  for (const { width, expected } of [
-    {
-      width: 360,
-      expected: {
-        height: 120,
-        titleTop: 16,
-        subtitleTop: 40,
-        cta: 20,
-        ctaGap: 16,
-      },
-    },
-    {
-      width: 768,
-      expected: {
-        height: 160,
-        titleTop: 20,
-        subtitleTop: 50,
-        cta: 28,
-        ctaGap: 20,
-      },
-    },
-    {
-      width: 1200,
-      expected: {
-        height: 160,
-        titleTop: 20,
-        subtitleTop: 50,
-        cta: 28,
-        ctaGap: 20,
-      },
-    },
-  ]) {
-    test(`é o 1º slide e segue o handoff — ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 })
-      await page.goto('/')
-      const carousel = page.getByRole('region', { name: 'Destaques' })
-      const link = carousel.getByRole('link', { name: /Sapucaí Acessível/ })
-      await expect(link).toBeVisible()
-      await expect(link).toHaveAttribute('href', '/sapucai-acessivel')
-      await expect(
-        carousel.getByRole('button', { name: 'Mostrar banner 1 de 4' })
-      ).toHaveAttribute('aria-current', 'true')
-
-      const m = await link.evaluate(a => {
-        const box = a.getBoundingClientRect()
-        const rel = (el: Element) => {
-          const r = el.getBoundingClientRect()
-          return {
-            top: r.top - box.top,
-            bottom: r.bottom - box.top,
-            height: r.height,
-          }
-        }
-        const text = Array.from(a.children).find(
-          s => s.querySelector('span') && !s.hasAttribute('aria-hidden')
-        )
-        if (!text) throw new Error('bloco de texto do banner não encontrado')
-        const [title, subtitle] = Array.from(text.children)
-        const cta = a.lastElementChild
-        if (!cta) throw new Error('botão do banner não encontrado')
-        return {
-          height: box.height,
-          radius: getComputedStyle(a).borderTopLeftRadius,
-          color: getComputedStyle(title).color,
-          title: rel(title),
-          subtitle: rel(subtitle),
-          cta: rel(cta),
-          ctaColor: getComputedStyle(cta).color,
-          ctaBackground: getComputedStyle(cta).backgroundColor,
-        }
-      })
-      expect(m.height).toBe(expected.height)
-      expect(m.radius).toBe('16px')
-      expect(m.color).toBe('rgb(19, 51, 90)')
-      expect(m.title.top).toBeCloseTo(expected.titleTop, 0)
-      expect(m.subtitle.top).toBeCloseTo(expected.subtitleTop, 0)
-      expect(m.cta.height).toBe(expected.cta)
-      expect(m.height - m.cta.bottom).toBeCloseTo(expected.ctaGap, 0)
-      expect(m.ctaColor).toBe('rgb(19, 51, 90)')
-      expect(m.ctaBackground).toBe('rgb(255, 255, 255)')
-    })
-  }
-
-  test('tocar no banner abre /sapucai-acessivel', async ({ page }) => {
-    await page.goto('/')
-    await page
-      .getByRole('region', { name: 'Destaques' })
-      .getByRole('link', { name: /Sapucaí Acessível/ })
-      .click()
-    await expect(page).toHaveURL(/\/sapucai-acessivel$/)
   })
 })
 
