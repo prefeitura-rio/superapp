@@ -37,10 +37,11 @@ interface AntesDeIrCarrosselProps {
  *   (scroll-padding de 16px), sem barra de rolagem e sem setas, e sangra até a
  *   borda da tela: 1 card e meio em 360px, 2 e meio em 768px e 3 a partir de
  *   1200px, alinhados aos 896px do layout.
- * - Navega por toque e rolagem (nativos), arrastando com o mouse, pelas setas,
- *   Home e End do teclado (com o foco na faixa ou num ponto) e pelos pontos.
- * - Pontos clicáveis (ativo 24px #13335a, inativo 6px #e4e4e7, alvo de 44px,
- *   "Mostrar card N de 6") e o contador "N de 6", que anuncia o card ativo.
+ * - Navega por toque e rolagem (nativos), arrastando com o mouse e pelas
+ *   setas, Home e End do teclado (com o foco na faixa).
+ * - Sem indicador de progresso (pontos ou contador "N de 6"), como no handoff
+ *   do Figma (DEV-908): o card ativo é anunciado só ao leitor de tela, numa
+ *   região `aria-live` invisível; nada no carrossel fica fixo na tela.
  * - A altura da faixa acompanha o card ativo (e os outros que estão inteiros
  *   na vista, para nenhum ser cortado no desktop); cards fora da vista ficam
  *   `inert` e `aria-hidden`.
@@ -62,9 +63,8 @@ export function AntesDeIrCarrossel({
 
   const faixaRef = useRef<HTMLDivElement>(null)
   const cardsRef = useRef<(HTMLDivElement | null)[]>([])
-  const pontosRef = useRef<(HTMLButtonElement | null)[]>([])
   const ativoRef = useRef(0)
-  // Troca pedida por ponto, tecla ou arraste: a rolagem que ela provoca não
+  // Troca pedida por tecla ou arraste: a rolagem que ela provoca não
   // muda o ativo no caminho.
   const alvoRef = useRef<number | null>(null)
   const fimDaRolagemRef = useRef<number | null>(null)
@@ -112,7 +112,7 @@ export function AntesDeIrCarrossel({
   }, [])
 
   const irPara = useCallback(
-    (index: number, { focarPonto = false } = {}) => {
+    (index: number) => {
       const proximo = Math.min(Math.max(index, 0), total - 1)
       setAtivo(proximo)
       const faixa = faixaRef.current
@@ -128,7 +128,6 @@ export function AntesDeIrCarrossel({
           behavior: reducedMotion ? 'auto' : 'smooth',
         })
       }
-      if (focarPonto) pontosRef.current[proximo]?.focus()
       medir(proximo)
     },
     [medir, posicaoDoCard, reducedMotion, total]
@@ -149,7 +148,7 @@ export function AntesDeIrCarrossel({
       }
     }
     // No fim da faixa os últimos cards não chegam ao encaixe: o ativo pedido
-    // por ponto ou tecla continua ativo enquanto estiver na vista.
+    // por tecla continua ativo enquanto estiver na vista.
     const noFim = rolagem >= faixa.scrollWidth - faixa.clientWidth - 1
     if (noFim && ativoRef.current > maisPerto) return ativoRef.current
     return maisPerto
@@ -202,9 +201,6 @@ export function AntesDeIrCarrossel({
   }, [medir])
 
   const aoTeclar = (event: KeyboardEvent<HTMLElement>) => {
-    const focoNoPonto = pontosRef.current.some(
-      ponto => ponto !== null && ponto === event.target
-    )
     const destinos: Record<string, number> = {
       ArrowLeft: ativo - 1,
       ArrowRight: ativo + 1,
@@ -214,7 +210,7 @@ export function AntesDeIrCarrossel({
     const destino = destinos[event.key]
     if (destino === undefined) return
     event.preventDefault()
-    irPara(destino, { focarPonto: focoNoPonto })
+    irPara(destino)
   }
 
   // Toque e trackpad rolam a faixa sozinhos; o mouse precisa arrastar.
@@ -321,45 +317,9 @@ export function AntesDeIrCarrossel({
         })}
       </div>
 
-      <div className="flex items-center justify-between gap-2 px-4 min-[1200px]:px-0">
-        {/* Recuo negativo: o ponto ativo começa alinhado ao conteúdo. */}
-        <div className="-ml-2.5 flex">
-          {cards.map((card, index) => {
-            const estaAtivo = index === ativo
-            return (
-              <button
-                key={card.id}
-                ref={elemento => {
-                  pontosRef.current[index] = elemento
-                }}
-                type="button"
-                aria-label={`Mostrar card ${index + 1} de ${total}`}
-                aria-current={estaAtivo ? 'true' : undefined}
-                onClick={() => irPara(index)}
-                className="group flex size-11 cursor-pointer items-center justify-center rounded-full outline-none"
-              >
-                <span
-                  className={cn(
-                    'h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none',
-                    'group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ring',
-                    estaAtivo
-                      ? 'w-6 bg-sapucai-titulo'
-                      : 'w-1.5 bg-sapucai-chip'
-                  )}
-                />
-              </button>
-            )
-          })}
-        </div>
-        <p
-          aria-live="polite"
-          aria-atomic="true"
-          className="text-sm leading-5 text-foreground-light"
-        >
-          {ativo + 1} de {total}
-          <span className="sr-only">: {cardAtivo.titulo}</span>
-        </p>
-      </div>
+      <p aria-live="polite" aria-atomic="true" className="sr-only">
+        {ativo + 1} de {total}: {cardAtivo.titulo}
+      </p>
     </section>
   )
 }

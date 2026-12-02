@@ -29,25 +29,19 @@ function card(posicao: number) {
   return cards()[posicao - 1]
 }
 
-function ponto(posicao: number) {
-  return screen.getByRole('button', {
-    name: `Mostrar card ${posicao} de ${TOTAL}`,
-  })
-}
-
-function contador() {
-  return screen.getByText(`de ${TOTAL}`, { exact: false, selector: 'p' })
+/** Região invisível que anuncia o card ativo ao leitor de tela. */
+function anuncio() {
+  const regiao = carrossel().querySelector<HTMLElement>('[aria-live]')
+  if (!regiao) throw new Error('carrossel sem região aria-live')
+  return regiao
 }
 
 function esperaAtivo(posicao: number) {
-  expect(contador()).toHaveTextContent(
+  expect(anuncio()).toHaveTextContent(
     `${posicao} de ${TOTAL}: ${SAPUCAI_ANTES_DE_IR.cards[posicao - 1].titulo}`
   )
-  expect(ponto(posicao)).toHaveAttribute('aria-current', 'true')
   expect(
-    screen
-      .getAllByRole('button')
-      .filter(botao => botao.hasAttribute('aria-current'))
+    cards().filter(item => item.getAttribute('data-ativo') === 'true')
   ).toHaveLength(1)
   expect(card(posicao)).not.toHaveAttribute('inert')
   expect(card(posicao)).toHaveAttribute('aria-hidden', 'false')
@@ -157,11 +151,8 @@ describe('AntesDeIrCarrossel (DEV-894)', () => {
         'gap-2',
         'items-start'
       )
-      // Só os 6 pontos são botões: nenhuma seta de anterior/próximo.
-      expect(screen.getAllByRole('button')).toHaveLength(TOTAL)
-      expect(
-        screen.queryByRole('button', { name: /anterior|próxim/i })
-      ).not.toBeInTheDocument()
+      // Nenhum botão: sem setas de anterior/próximo e sem pontos.
+      expect(screen.queryAllByRole('button', { hidden: true })).toHaveLength(0)
     })
 
     it('cada card tem ícone decorativo e título em h3', () => {
@@ -298,19 +289,34 @@ describe('AntesDeIrCarrossel (DEV-894)', () => {
       expect(carrossel()).not.toHaveTextContent('DEFINIR')
     })
 
-    it('indicador: 6 pontos com alvo de 44px e o contador "1 de 6"', () => {
+    it('sem indicador de progresso: nem pontos nem contador "1 de 6" visível (DEV-908)', () => {
       render(<AntesDeIrCarrossel />)
 
+      expect(
+        screen.queryByRole('button', { name: /mostrar card/i, hidden: true })
+      ).not.toBeInTheDocument()
+      expect(carrossel().querySelectorAll('button')).toHaveLength(0)
+      // A faixa dos cards é o único elemento visível do carrossel; o card
+      // ativo é anunciado só ao leitor de tela.
+      const visiveis = Array.from(carrossel().children).filter(
+        filho => !filho.classList.contains('sr-only')
+      )
+      expect(visiveis).toEqual([faixa()])
+      expect(anuncio()).toHaveClass('sr-only')
+      expect(anuncio()).toHaveAttribute('aria-live', 'polite')
       esperaAtivo(1)
-      expect(contador()).toHaveAttribute('aria-live', 'polite')
-      for (let posicao = 1; posicao <= TOTAL; posicao++) {
-        expect(ponto(posicao)).toHaveClass('size-11')
-        const marca = ponto(posicao).querySelector('span')
-        if (posicao === 1) {
-          expect(marca).toHaveClass('h-1.5', 'w-6', 'bg-sapucai-titulo')
-        } else {
-          expect(marca).toHaveClass('h-1.5', 'w-1.5', 'bg-sapucai-chip')
-        }
+    })
+
+    it('nada do carrossel fica fixo ou flutuando na tela (DEV-908)', () => {
+      render(<AntesDeIrCarrossel />)
+
+      for (const elemento of [
+        carrossel(),
+        ...carrossel().querySelectorAll('*'),
+      ]) {
+        expect(elemento.getAttribute('class') ?? '').not.toMatch(
+          /(^|\s|:)(fixed|sticky)(\s|$)/
+        )
       }
     })
 
@@ -357,34 +363,24 @@ describe('AntesDeIrCarrossel (DEV-894)', () => {
       expect(faixa()).toHaveFocus()
     })
 
-    it('Tab chega aos pontos; Enter num ponto e as setas sobre eles trocam de card e levam o foco', async () => {
+    it('a faixa é a única parada de Tab do carrossel: sem pontos para focar', async () => {
       const user = setupUser()
       render(<AntesDeIrCarrossel />)
 
       await user.tab()
+      expect(faixa()).toHaveFocus()
       await user.tab()
-      expect(ponto(1)).toHaveFocus()
-
-      await user.keyboard('{ArrowRight}')
-      esperaAtivo(2)
-      expect(ponto(2)).toHaveFocus()
-
-      await user.tab()
-      await user.tab()
-      expect(ponto(4)).toHaveFocus()
-      await user.keyboard('{Enter}')
-      esperaAtivo(4)
-
-      await user.keyboard('{End}')
-      esperaAtivo(6)
-      expect(ponto(6)).toHaveFocus()
+      expect(carrossel()).not.toContainElement(
+        document.activeElement as HTMLElement
+      )
     })
 
-    it('clicar num ponto rola até o card, com animação suave', () => {
+    it('trocar de card pelas setas rola até ele, com animação suave', () => {
       render(<AntesDeIrCarrossel />)
       simularLayout(360, 16, ALTURAS)
 
-      fireEvent.click(ponto(3))
+      fireEvent.keyDown(faixa(), { key: 'ArrowRight' })
+      fireEvent.keyDown(faixa(), { key: 'ArrowRight' })
       esperaAtivo(3)
       expect(scrollTo).toHaveBeenLastCalledWith({
         left: 616,
@@ -397,12 +393,12 @@ describe('AntesDeIrCarrossel (DEV-894)', () => {
       render(<AntesDeIrCarrossel />)
       simularLayout(360, 16, ALTURAS)
 
-      fireEvent.click(ponto(2))
+      fireEvent.keyDown(faixa(), { key: 'ArrowRight' })
       expect(scrollTo).toHaveBeenLastCalledWith({ left: 308, behavior: 'auto' })
       expect(faixa()).toHaveClass('motion-reduce:transition-none')
     })
 
-    it('rolar a faixa (toque) atualiza o card ativo, o contador e os pontos', () => {
+    it('rolar a faixa (toque) atualiza o card ativo e o anúncio', () => {
       render(<AntesDeIrCarrossel />)
       simularLayout(360, 16, ALTURAS)
 
@@ -491,7 +487,7 @@ describe('AntesDeIrCarrossel (DEV-894)', () => {
       expect(faixa()).toHaveStyle({ height: '300px' })
     })
 
-    it('em 1200px, no fim da faixa, o ponto escolhido continua ativo', () => {
+    it('em 1200px, no fim da faixa, o card escolhido pelo teclado continua ativo', () => {
       render(<AntesDeIrCarrossel />)
       simularLayout(1200, 152, ALTURAS)
       scrollTo.mockImplementation(({ left }: { left: number }) => {
@@ -499,7 +495,7 @@ describe('AntesDeIrCarrossel (DEV-894)', () => {
         fireEvent.scroll(faixa())
       })
 
-      fireEvent.click(ponto(6))
+      fireEvent.keyDown(faixa(), { key: 'End' })
       // O fim da faixa (944px) fica logo depois do encaixe do card 4: 5 e 6 nunca chegam
       // ao início, mas ficam ativos quando escolhidos.
       expect(scrollTo).toHaveBeenLastCalledWith({
@@ -509,7 +505,7 @@ describe('AntesDeIrCarrossel (DEV-894)', () => {
       act(() => vi.advanceTimersByTime(100))
       esperaAtivo(6)
 
-      fireEvent.click(ponto(5))
+      fireEvent.keyDown(faixa(), { key: 'ArrowLeft' })
       act(() => vi.advanceTimersByTime(100))
       esperaAtivo(5)
       expect(faixa()).toHaveStyle({ height: '520px' })
