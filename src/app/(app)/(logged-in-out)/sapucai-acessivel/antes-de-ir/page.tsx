@@ -16,7 +16,8 @@ export const metadata: Metadata = {
  * ocupa os 896px do layout. O título e o apoio são do `AntesDeIrCarrossel`,
  * porque as setas do carrossel ficam na linha deles (DEV-922). No fim,
  * "Anterior" (Página Inicial) e "Próxima" (Como chegar), link para a etapa
- * desde que ela foi ao ar (PREF-782, DEV-898).
+ * desde que ela foi ao ar, sempre em azul-marinho (PREF-782, DEV-898,
+ * DEV-941).
  *
  * Sem os chips das etapas (`EtapaChips`): o handoff do Figma não os tem nesta
  * página (DEV-909); a navegação entre etapas é pelos cards da página inicial.

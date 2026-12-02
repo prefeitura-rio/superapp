@@ -9,43 +9,11 @@
  * Gradientes, cores e posições vêm do Figma. Por isso as classes arbitrárias
  * ficam aqui, num só lugar.
  */
-import {
-  SAPUCAI_ACESSIVEL,
-  SAPUCAI_ACESSIVEL_BASE_PATH,
-} from '@/constants/sapucai-acessivel'
-
 export type HomeBannerShape = 'circle' | 'diamond' | 'tilted-square'
 
-/** Cores do texto, das formas decorativas e dos indicadores (classes Tailwind). */
-export type HomeBannerColors = {
-  /** Texto e anel de foco do banner. */
-  text: string
-  /** Preenchimento das três formas, da maior para a menor. */
-  shapes: readonly [string, string, string]
-  /** Indicador do banner ativo. */
-  dotActive: string
-  /** Indicadores dos outros banners. */
-  dotInactive: string
-  /** Contorno de foco do indicador (variante `group-focus-visible`). */
-  dotFocus: string
-}
-
-/** Branco sobre os gradientes escuros: as cores dos banners sem `colors`. */
-export const defaultHomeBannerColors: HomeBannerColors = {
-  text: 'text-white focus-visible:ring-white',
-  shapes: ['bg-white/7', 'bg-white/10', 'bg-white/12'],
-  dotActive: 'bg-white',
-  dotInactive: 'bg-white/60',
-  dotFocus: 'group-focus-visible:outline-white',
-}
-
 export type HomeBanner = {
-  id: 'sapucai-acessivel' | 'boas-vindas' | 'trabalho' | 'cursos'
+  id: 'boas-vindas' | 'trabalho' | 'cursos'
   title: string
-  /** Tipografia do título quando difere do padrão (classes Tailwind). */
-  titleClassName?: string
-  /** Posição do bloco de título e subtítulo quando difere do padrão. */
-  textBlockClassName?: string
   /** Subtítulo curto, até 767px. */
   subtitle: string
   /** Subtítulo longo, a partir de 768px. */
@@ -60,18 +28,9 @@ export type HomeBanner = {
   href: string
   /** Fundo em gradiente (classe Tailwind). */
   backgroundClassName: string
-  /**
-   * Cor do texto do botão (classe Tailwind) e, quando difere do padrão, a
-   * posição, a altura e a tipografia dele.
-   */
+  /** Cor do texto do botão (classe Tailwind). */
   ctaClassName: string
-  /** Sem ele, `defaultHomeBannerColors` (branco). */
-  colors?: HomeBannerColors
   shape: HomeBannerShape
-  /** Posição das formas quando difere do padrão (o centro segue a ilustração). */
-  shapesClassName?: string
-  /** Ícones de Carnaval sobre as formas, atrás da ilustração. */
-  decoration?: 'carnaval'
   illustration: {
     /**
      * PNG em `public/banners/home`, exportado do Figma em 4x a partir do banner
@@ -159,55 +118,3 @@ export const homeBanners: HomeBanner[] = [
     },
   },
 ]
-
-/**
- * Banner do Sapucaí Acessível (Figma "Sapucaí acessível", node 166-2): fundo
- * pastel, então texto, botão e indicadores em azul-marinho. Fica fora de
- * `homeBanners` porque só existe com `FEATURE_SAPUCAI_ACESSIVEL`.
- */
-export const sapucaiAcessivelBanner: HomeBanner = {
-  id: 'sapucai-acessivel',
-  title: SAPUCAI_ACESSIVEL.titulo,
-  titleClassName: 'md:text-xl md:leading-7',
-  textBlockClassName: 'md:top-5',
-  subtitle: SAPUCAI_ACESSIVEL.frase,
-  subtitleWide: SAPUCAI_ACESSIVEL.frase,
-  subtitleClassName:
-    'mt-1 text-sapucai-texto md:mt-0.5 md:text-sm md:leading-5',
-  cta: 'Saiba mais',
-  href: SAPUCAI_ACESSIVEL_BASE_PATH,
-  backgroundClassName: 'bg-sapucai-hero',
-  ctaClassName:
-    'text-sapucai-titulo md:bottom-5 md:h-7 md:px-4 md:text-[13px] md:leading-4',
-  colors: {
-    text: 'text-sapucai-titulo focus-visible:ring-sapucai-titulo',
-    shapes: [
-      'bg-sapucai-icone-lilas/16',
-      'bg-sapucai-icone-lilas/24',
-      'bg-sapucai-icone-lilas/30',
-    ],
-    dotActive: 'bg-sapucai-titulo',
-    dotInactive: 'bg-sapucai-titulo/35',
-    dotFocus: 'group-focus-visible:outline-sapucai-titulo',
-  },
-  shape: 'circle',
-  shapesClassName: 'left-[83%]',
-  decoration: 'carnaval',
-  illustration: {
-    // O PNG oficial (1080×1350, com margem transparente) ocupa a caixa da
-    // ilustração do Figma: 112px de altura no mobile e 149px a partir de 768px.
-    src: '/banners/home/sapucai-acessivel.png',
-    width: 1080,
-    height: 1350,
-    alt: '',
-    className: 'top-2 left-[83%] w-[90px] md:top-1.5 md:left-[75%] md:w-30',
-    sizes: '(min-width: 768px) 120px, 90px',
-  },
-}
-
-/** Banners da home, com o do Sapucaí Acessível em 1º quando a feature está ligada. */
-export function getHomeBanners(sapucaiAcessivelEnabled: boolean): HomeBanner[] {
-  return sapucaiAcessivelEnabled
-    ? [sapucaiAcessivelBanner, ...homeBanners]
-    : homeBanners
-}
