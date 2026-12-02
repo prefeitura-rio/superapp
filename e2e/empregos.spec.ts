@@ -4,6 +4,7 @@ import {
   applyE2ECookieConsent,
   hasE2EAuth,
 } from './fixtures/auth'
+import { globalMenuTrigger, openGlobalMenu } from './fixtures/global-menu'
 
 /**
  * Espera real pela visibilidade: true assim que o elemento aparece, false se
@@ -319,9 +320,7 @@ test.describe('Empregos — home (autenticado)', () => {
     page,
   }) => {
     await page.goto('/servicos/trabalho')
-    await expect(
-      page.getByRole('button', { name: 'Menu', exact: true })
-    ).toBeVisible({
+    await expect(globalMenuTrigger(page)).toBeVisible({
       timeout: 15000,
     })
   })
@@ -330,9 +329,7 @@ test.describe('Empregos — home (autenticado)', () => {
     page,
   }) => {
     await page.goto('/servicos/trabalho')
-    await expect(
-      page.getByRole('button', { name: 'Menu', exact: true })
-    ).toBeVisible({
+    await expect(globalMenuTrigger(page)).toBeVisible({
       timeout: 15000,
     })
     // Ícone de ajuda só aparece para deslogados; menu aparece para logados
@@ -1701,18 +1698,18 @@ test.describe('Empregos — menu global (autenticado)', () => {
   }) => {
     await page.goto('/servicos/trabalho')
 
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await page.getByRole('button', { name: 'Oportunidades Cariocas' }).click()
+    const menu = await openGlobalMenu(page)
+    await menu.getByRole('button', { name: 'Oportunidades Cariocas' }).click()
 
-    await expect(page.getByRole('link', { name: 'Ver vagas' })).toHaveAttribute(
+    await expect(menu.getByRole('link', { name: 'Ver vagas' })).toHaveAttribute(
       'href',
       '/servicos/trabalho'
     )
     await expect(
-      page.getByRole('link', { name: 'Minhas candidaturas' })
+      menu.getByRole('link', { name: 'Minhas candidaturas' })
     ).toHaveAttribute('href', '/servicos/trabalho/minhas-candidaturas')
     await expect(
-      page.getByRole('link', { name: 'Meu currículo' })
+      menu.getByRole('link', { name: 'Meu currículo' })
     ).toHaveAttribute('href', '/servicos/trabalho/curriculo')
   })
 
@@ -1721,9 +1718,9 @@ test.describe('Empregos — menu global (autenticado)', () => {
   }) => {
     await page.goto('/servicos/trabalho')
 
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await page.getByRole('button', { name: 'Oportunidades Cariocas' }).click()
-    await page.getByRole('link', { name: 'Minhas candidaturas' }).click()
+    const menu = await openGlobalMenu(page)
+    await menu.getByRole('button', { name: 'Oportunidades Cariocas' }).click()
+    await menu.getByRole('link', { name: 'Minhas candidaturas' }).click()
 
     await page.waitForURL('**/servicos/trabalho/minhas-candidaturas', {
       timeout: 15000,
@@ -1738,9 +1735,9 @@ test.describe('Empregos — menu global (autenticado)', () => {
   }) => {
     await page.goto('/servicos/trabalho')
 
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await page.getByRole('button', { name: 'Oportunidades Cariocas' }).click()
-    await page.getByRole('link', { name: 'Meu currículo' }).click()
+    const menu = await openGlobalMenu(page)
+    await menu.getByRole('button', { name: 'Oportunidades Cariocas' }).click()
+    await menu.getByRole('link', { name: 'Meu currículo' }).click()
 
     await page.waitForURL('**/servicos/trabalho/curriculo', { timeout: 15000 })
     await expect(

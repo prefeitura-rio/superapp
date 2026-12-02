@@ -5,6 +5,12 @@ import {
   hasE2EAuth,
 } from './fixtures/auth'
 import { secondaryStateRules } from './fixtures/button-states'
+import {
+  globalMenu,
+  globalMenuHref,
+  globalMenuTrigger,
+  openGlobalMenu,
+} from './fixtures/global-menu'
 
 /**
  * Termos de uso — tela lista: Header Global, busca pelo nome da plataforma e os 5
@@ -559,10 +565,11 @@ test.describe('Termos de uso — Header Global (público)', () => {
       // Visitante: o Perfil leva ao login do Identidade Carioca...
       expect(new URL(href).pathname).toMatch(/\/auth$/)
       expect(new URL(href).origin).not.toBe(new URL(page.url()).origin)
-      // ...e o Menu abre o menu global.
-      await expect(
-        banner.getByRole('button', { name: 'Menu', exact: true })
-      ).toHaveAttribute('aria-haspopup', 'dialog')
+      // ...e o Menu leva ao menu global (rota /menu, com a tela de origem).
+      await expect(globalMenuTrigger(banner)).toHaveAttribute(
+        'href',
+        globalMenuHref(screen.path)
+      )
       // Header próprio de módulo (ex.: faixa Oportunidades Cariocas) não aparece.
       await expect(
         page.getByRole('navigation', { name: 'Oportunidades Cariocas' })
@@ -606,9 +613,30 @@ test.describe('Termos de uso — Header Global (público)', () => {
         )
     }
 
-    const list = await controlsOf(SCREENS[0].path)
-    const detail = await controlsOf(SCREENS[1].path)
+    // O Menu leva a /menu com a tela de origem no `from`: confere o destino
+    // de cada tela e compara o resto.
+    const withoutMenuOrigin = (
+      controls: Awaited<ReturnType<typeof controlsOf>>,
+      path: string
+    ) =>
+      controls.map(control => {
+        if (control.name !== 'Menu') return control
+        expect(control.href).toBe(globalMenuHref(path))
+        return { ...control, href: '/menu' }
+      })
+
+    const list = withoutMenuOrigin(
+      await controlsOf(SCREENS[0].path),
+      SCREENS[0].path
+    )
+    const detail = withoutMenuOrigin(
+      await controlsOf(SCREENS[1].path),
+      SCREENS[1].path
+    )
     expect(list.length).toBe(3)
+    expect(list.filter(control => control.name === 'Menu')).toEqual([
+      { tag: 'A', name: 'Menu', href: '/menu' },
+    ])
     expect(detail).toEqual(list)
   })
 })
@@ -791,10 +819,7 @@ const STATE_CONTROLS = [
   {
     screen: '/termos-de-uso',
     name: 'Menu do Header Global',
-    get: (page: Page) =>
-      page
-        .getByRole('banner')
-        .getByRole('button', { name: 'Menu', exact: true }),
+    get: (page: Page) => globalMenuTrigger(page.getByRole('banner')),
   },
   {
     screen: '/termos-de-uso/cursos',
@@ -923,13 +948,9 @@ test.describe('Termos de uso — Menu logado (desktop)', () => {
     await applyE2EAuthCookies(context)
   })
 
-  test('o botão Menu logado também muda para focused no hover', async ({
-    page,
-  }) => {
+  test('o Menu logado também muda para focused no hover', async ({ page }) => {
     await page.goto('/termos-de-uso')
-    const menu = page
-      .getByRole('banner')
-      .getByRole('button', { name: 'Menu', exact: true })
+    const menu = globalMenuTrigger(page.getByRole('banner'))
     await expect(menu).toBeVisible()
     const bg = () => menu.evaluate(el => getComputedStyle(el).backgroundColor)
 
@@ -946,13 +967,7 @@ test.describe('Termos de uso — Menu logado (desktop)', () => {
 
 async function openTermosFromGlobalMenu(page: Page) {
   // Primeiro <header>, não role=banner: na home o header fica dentro do <main>.
-  await page
-    .locator('header')
-    .first()
-    .getByRole('button', { name: 'Menu', exact: true })
-    .click()
-  const menu = page.getByRole('dialog', { name: 'Menu' })
-  await expect(menu).toBeVisible()
+  const menu = await openGlobalMenu(page, page.locator('header').first())
   // Item de primeiro nível no handoff: Termos de uso e Política de
   // Privacidade são um documento só.
   const termos = menu.getByRole('link', {
@@ -964,7 +979,7 @@ async function openTermosFromGlobalMenu(page: Page) {
   ).toHaveCount(0)
   await termos.click()
   await page.waitForURL(url => url.pathname === '/termos-de-uso')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(globalMenu(page)).toHaveCount(0)
 }
 
 async function expectListThenDetailThenBack(page: Page) {
