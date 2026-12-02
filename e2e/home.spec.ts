@@ -4,6 +4,12 @@ import {
   applyE2ECookieConsent,
   hasE2EAuth,
 } from './fixtures/auth'
+import {
+  globalMenu,
+  globalMenuHref,
+  globalMenuTrigger,
+  openGlobalMenu,
+} from './fixtures/global-menu'
 
 /**
  * `src/app/(app)/layout.tsx` renderiza `<main>{children}</main>` e a home adiciona
@@ -451,9 +457,7 @@ test.describe('Menu global (público)', () => {
     page,
   }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-
-    const menu = page.getByRole('dialog')
+    const menu = await openGlobalMenu(page)
     await expect(menu).toBeVisible()
     await expect(
       menu.getByRole('link', { name: 'Faça seu login' })
@@ -480,8 +484,7 @@ test.describe('Menu global (público)', () => {
   }) => {
     test.skip(!salesforceEnabled, SALESFORCE_SKIP_REASON)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    const menu = page.getByRole('dialog')
+    const menu = await openGlobalMenu(page)
 
     // A flag é só de servidor: o menu (client component) precisa recebê-la
     // do layout, e não ler process.env no navegador.
@@ -503,8 +506,7 @@ test.describe('Menu global (público)', () => {
   }) => {
     test.skip(salesforceEnabled, 'Só roda com FEATURE_SALESFORCE desligada')
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    const menu = page.getByRole('dialog')
+    const menu = await openGlobalMenu(page)
 
     await expect(
       menu.getByRole('link', { name: 'Perguntas frequentes' })
@@ -525,14 +527,11 @@ test.describe('Menu global (público)', () => {
   test('Carta de serviços leva à carta e fecha o menu', async ({ page }) => {
     test.skip(!salesforceEnabled, SALESFORCE_SKIP_REASON)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await page
-      .getByRole('dialog')
-      .getByRole('link', { name: 'Carta de serviços' })
-      .click()
+    const menu = await openGlobalMenu(page)
+    await menu.getByRole('link', { name: 'Carta de serviços' }).click()
 
     await page.waitForURL('**/carta-de-servicos', { timeout: 15000 })
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(globalMenu(page)).toHaveCount(0)
   })
 
   test('Atendimentos deslogado: Consulta de protocolo, Ouvidoria e LAI', async ({
@@ -540,8 +539,7 @@ test.describe('Menu global (público)', () => {
   }) => {
     test.skip(!salesforceEnabled, SALESFORCE_SKIP_REASON)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    const menu = page.getByRole('dialog')
+    const menu = await openGlobalMenu(page)
 
     await menu.getByRole('button', { name: 'Atendimentos' }).click()
     await expect(
@@ -561,9 +559,7 @@ test.describe('Menu global (público)', () => {
 
   test('deslogado oculta os itens que exigem login', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-
-    const menu = page.getByRole('dialog')
+    const menu = await openGlobalMenu(page)
     // Documentos continua no menu, mas leva à tela de autenticação necessária
     await expect(
       menu.getByRole('link', { name: 'Documentos' })
@@ -586,11 +582,8 @@ test.describe('Menu global (público)', () => {
     page,
   }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await page
-      .getByRole('dialog')
-      .getByRole('link', { name: 'Documentos' })
-      .click()
+    const menu = await openGlobalMenu(page)
+    await menu.getByRole('link', { name: 'Documentos' }).click()
 
     await page.waitForURL('**/autenticacao-necessaria/carteira', {
       timeout: 15000,
@@ -604,32 +597,33 @@ test.describe('Menu global (público)', () => {
   test('fecha ao navegar por um item', async ({ page }) => {
     test.skip(!salesforceEnabled, SALESFORCE_SKIP_REASON)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await page
+    const menu = await openGlobalMenu(page)
+    await menu
       .getByRole('link', { name: 'Termos de uso e política de privacidade' })
       .click()
 
     await page.waitForURL('**/termos-de-uso', { timeout: 15000 })
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(globalMenu(page)).toHaveCount(0)
     await expect(
       page.getByRole('heading', { level: 1, name: 'Termos de uso' })
     ).toBeVisible({ timeout: 15000 })
   })
 
-  test('fecha pelo botão X', async ({ page }) => {
+  test('fecha pelo botão X e volta à rota de origem', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await expect(page.getByRole('dialog')).toBeVisible()
+    const menu = await openGlobalMenu(page)
 
-    await page.getByRole('button', { name: 'Fechar menu' }).click()
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await menu.getByRole('button', { name: 'Fechar menu' }).click()
+    await page.waitForURL(url => url.pathname === '/', { timeout: 15000 })
+    await expect(globalMenu(page)).toHaveCount(0)
+    await expect(homeMain(page)).toBeVisible()
   })
 
   test('toggle "Tema claro" alterna o tema do app', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    const menu = await openGlobalMenu(page)
 
-    const toggle = page.locator('#global-menu-theme')
+    const toggle = menu.locator('#global-menu-theme')
     await expect(toggle).toHaveAttribute('data-state', 'checked')
 
     await toggle.click()
@@ -655,9 +649,7 @@ test.describe('Menu global (autenticado)', () => {
     page,
   }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-
-    const menu = page.getByRole('dialog')
+    const menu = await openGlobalMenu(page)
     await expect(menu.getByText(/\d{3}\.\d{3}\.\d{3}-\d{2}/)).toBeVisible({
       timeout: 15000,
     })
@@ -678,8 +670,7 @@ test.describe('Menu global (autenticado)', () => {
   }) => {
     test.skip(!salesforceEnabled, SALESFORCE_SKIP_REASON)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    const menu = page.getByRole('dialog')
+    const menu = await openGlobalMenu(page)
     await expect(menu.getByRole('button', { name: 'Sair' })).toBeVisible({
       timeout: 15000,
     })
@@ -701,8 +692,7 @@ test.describe('Menu global (autenticado)', () => {
     page,
   }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    const menu = page.getByRole('dialog')
+    const menu = await openGlobalMenu(page)
     await expect(menu.getByRole('button', { name: 'Sair' })).toBeVisible({
       timeout: 15000,
     })
@@ -727,8 +717,7 @@ test.describe('Menu global (autenticado)', () => {
   }) => {
     test.skip(!salesforceEnabled, SALESFORCE_SKIP_REASON)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    const menu = page.getByRole('dialog')
+    const menu = await openGlobalMenu(page)
     await expect(menu.getByRole('button', { name: 'Sair' })).toBeVisible({
       timeout: 15000,
     })
@@ -751,11 +740,11 @@ test.describe('Menu global (autenticado)', () => {
 
   test('bloco do usuário leva para Dados pessoais', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    const menu = await openGlobalMenu(page)
 
-    await page
-      .getByRole('dialog')
-      .getByRole('link', { name: /\d{3}\.\d{3}\.\d{3}-\d{2}/ })
+    // Na página /menu o bloco do usuário (nome + CPF) é um botão.
+    await menu
+      .getByRole('button', { name: /\d{3}\.\d{3}\.\d{3}-\d{2}/ })
       .click()
 
     await page.waitForURL('**/meu-perfil', { timeout: 15000 })
@@ -789,12 +778,9 @@ test.describe('Menus por módulo absorvidos pelo menu global', () => {
 
       await page.goto(from)
       await page.waitForURL(url => url.pathname === to)
-      await expect(
-        page
-          .locator('header')
-          .first()
-          .getByRole('button', { name: 'Menu', exact: true })
-      ).toBeVisible({ timeout: 15000 })
+      const trigger = globalMenuTrigger(page.locator('header').first())
+      await expect(trigger).toBeVisible({ timeout: 15000 })
+      await expect(trigger).toHaveAttribute('href', globalMenuHref(to))
     })
   }
 })
@@ -856,11 +842,10 @@ test.describe('Minhas solicitações pela aba do menu global (autenticado)', () 
 
 /**
  * Visitante que ainda não respondeu ao banner de cookies (sem o cookie de
- * consentimento). O menu global é modal: com ele aberto, o resto da página
- * não recebe cliques. O banner fica por cima do menu e, se continuasse
- * visível, o toque em "Rejeitar" cairia no item do menu embaixo dele (em
- * staging abria Perguntas frequentes). O banner some com o menu aberto e
- * volta, clicável, ao fechar.
+ * consentimento). O menu global é a página /menu, que cobre a tela; o banner
+ * do layout fica por cima dela e, se continuasse visível, tamparia os itens
+ * do menu embaixo dele (em staging, Perguntas frequentes). O banner some na
+ * página /menu e volta, clicável, ao fechar o menu.
  */
 test.describe('Menu global × banner de cookies (visitante sem consentimento)', () => {
   test.use({ viewport: { width: 375, height: 812 } })
@@ -877,21 +862,15 @@ test.describe('Menu global × banner de cookies (visitante sem consentimento)', 
       .first()
     await expect(rejeitar).toBeVisible()
 
-    await page
-      .locator('header')
-      .first()
-      .getByRole('button', { name: 'Menu', exact: true })
-      .click()
-    const menu = page.getByRole('dialog', { name: 'Menu' })
-    await expect(menu).toBeVisible()
-    // Por CSS, não por papel: com o menu (modal) aberto o resto da página
-    // ganha aria-hidden, e getByRole deixaria de achar o banner mesmo com ele
-    // visível na tela.
+    const menu = await openGlobalMenu(page, page.locator('header').first())
+    // Por CSS, não por papel: o que importa é o elemento do banner estar fora
+    // da tela, não só fora da árvore de acessibilidade.
     await expect(
       page.locator('[aria-label="Consentimento de cookies"]')
     ).toBeHidden()
 
     await menu.getByRole('button', { name: 'Fechar menu' }).click()
+    await page.waitForURL(url => url.pathname === '/', { timeout: 15000 })
     await expect(menu).toBeHidden()
     await expect(rejeitar).toBeVisible()
 

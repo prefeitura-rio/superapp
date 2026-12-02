@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { applyE2EAuthCookies, hasE2EAuth } from './fixtures/auth'
+import { openGlobalMenu } from './fixtures/global-menu'
 
 /**
  * Clica no campo de um ActionDiv que abre um bottom sheet.
@@ -79,9 +80,9 @@ test.describe('Meu Perfil — hub (autenticado)', () => {
       page.getByRole('heading', { level: 1, name: 'Dados pessoais' })
     ).toBeVisible({ timeout: 15000 })
 
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    const menu = await openGlobalMenu(page)
     await expect(
-      page.getByRole('dialog').getByRole('link', { name: 'Meu perfil' })
+      menu.getByRole('link', { name: 'Meu perfil' })
     ).toHaveAttribute('href', '/meu-perfil')
 
     // Intercepta o logout da API (para não encerrar a sessão do teste), o
@@ -107,7 +108,7 @@ test.describe('Meu Perfil — hub (autenticado)', () => {
       route => route.fulfill({ status: 204 })
     )
 
-    const sairBtn = page.getByRole('button', { name: 'Sair' })
+    const sairBtn = menu.getByRole('button', { name: 'Sair' })
     await expect(sairBtn).toBeVisible()
     await sairBtn.click()
 
