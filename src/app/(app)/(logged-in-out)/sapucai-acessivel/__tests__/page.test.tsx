@@ -50,7 +50,7 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     expect(hero).toHaveClass('h-30', 'md:h-40')
   })
 
-  it('monta o hero como o banner do Figma: gradiente, raio 16px, padrão decorativo e ilustração à direita', () => {
+  it('monta o hero como o Handoff 8 do Figma: gradiente, raio 16px e só a ilustração à direita (DEV-938)', () => {
     renderRoute()
 
     const { titulo, hero } = getHero()
@@ -61,9 +61,14 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
       'relative'
     )
 
-    const decoracao = within(hero).getByTestId('sapucai-hero-decoracao')
-    expect(decoracao).toHaveAttribute('aria-hidden', 'true')
-    expect(decoracao.querySelectorAll('svg').length).toBeGreaterThan(0)
+    // Handoff 8: saem os círculos de fundo e os ícones soltos de Carnaval; o
+    // destaque é só o degradê e a ilustração (DEV-938).
+    expect(
+      within(hero).queryByTestId('sapucai-hero-decoracao')
+    ).not.toBeInTheDocument()
+    expect(hero.querySelectorAll('svg')).toHaveLength(0)
+    expect(hero.querySelectorAll('.rounded-full')).toHaveLength(0)
+    expect(hero.querySelectorAll('img')).toHaveLength(1)
 
     // Ilustração oficial (DEV-878), decorativa: alt vazio, centrada em 83% no
     // mobile e em 75% a partir de 768px, como no banner da home.
@@ -347,7 +352,7 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     const css = readFileSync(GLOBALS_CSS, 'utf8')
 
     expect(css).toMatch(
-      /--background-image-sapucai-hero:\s*linear-gradient\(\s*135deg,\s*#fbe1ea 0%,\s*#e7e3f7 45%,\s*#c9eee4 100%\s*\)/
+      /--background-image-sapucai-hero:\s*linear-gradient\(\s*135deg,\s*#f8c7e0 0%,\s*#e6c2f2 28%,\s*#c2b8f2 55%,\s*#a8e0d2 100%\s*\)/
     )
     expect(css).toContain('--color-sapucai-rosa: #fbe1ea;')
     expect(css).toContain('--color-sapucai-lilas: #e7e3f7;')
