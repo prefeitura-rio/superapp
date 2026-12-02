@@ -123,7 +123,8 @@ describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
       'flex',
       'gap-2',
       'px-4',
-      'pt-2',
+      // Vão fixo de 16px até o carrossel (Homologação 3, DEV-942).
+      'pt-4',
       'pb-16',
       'min-[1200px]:px-0'
     )

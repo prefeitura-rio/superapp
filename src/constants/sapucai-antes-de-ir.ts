@@ -4,6 +4,8 @@
  * componentes só renderizem e o conteúdo mude num lugar só.
  *
  * Textos do Figma (handoff da etapa, node 167-2, seção "Cards do carrossel").
+ * Ordem da Homologação 3 (node 267-2, DEV-942): "Se você tem deficiência" é o
+ * 3º card, logo depois de "O que levar para entrar".
  */
 
 export type SapucaiAntesDeIrCardId =
@@ -118,43 +120,6 @@ export const SAPUCAI_ANTES_DE_IR: SapucaiAntesDeIrConteudo = {
       ],
     },
     {
-      id: 'pode-levar',
-      titulo: 'Pode levar',
-      blocos: [
-        {
-          tipo: 'lista',
-          itens: [
-            'Até 2 garrafas de 500 ml por pessoa, com água, suco, refrigerante ou cerveja',
-            'Até 2 itens de comida por pessoa: sanduíche, fruta, salgado ou biscoito',
-            'Capa de chuva de plástico',
-          ],
-        },
-      ],
-    },
-    {
-      id: 'nao-pode-levar',
-      titulo: 'Não pode levar',
-      blocos: [
-        {
-          tipo: 'lista',
-          itens: [
-            'Garrafa de vidro, lata e garrafa térmica',
-            'Desodorante spray e perfume',
-            'Pau de selfie, gelo e gelo em gel',
-            'Objeto cortante e arma',
-            'Sinalizador e fogos de artifício',
-            'Isopor, cooler, bolsa térmica e saco plástico',
-            'Guarda-chuva e animais',
-          ],
-        },
-        {
-          tipo: 'aviso',
-          texto:
-            'Menores de 16 anos só entram com pai, mãe ou responsável. Menores de 5 anos não entram, nem acompanhados.',
-        },
-      ],
-    },
-    {
       id: 'se-voce-tem-deficiencia',
       titulo: 'Se você tem deficiência',
       blocos: [
@@ -193,6 +158,43 @@ export const SAPUCAI_ANTES_DE_IR: SapucaiAntesDeIrConteudo = {
               ],
             },
           ],
+        },
+      ],
+    },
+    {
+      id: 'pode-levar',
+      titulo: 'Pode levar',
+      blocos: [
+        {
+          tipo: 'lista',
+          itens: [
+            'Até 2 garrafas de 500 ml por pessoa, com água, suco, refrigerante ou cerveja',
+            'Até 2 itens de comida por pessoa: sanduíche, fruta, salgado ou biscoito',
+            'Capa de chuva de plástico',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'nao-pode-levar',
+      titulo: 'Não pode levar',
+      blocos: [
+        {
+          tipo: 'lista',
+          itens: [
+            'Garrafa de vidro, lata e garrafa térmica',
+            'Desodorante spray e perfume',
+            'Pau de selfie, gelo e gelo em gel',
+            'Objeto cortante e arma',
+            'Sinalizador e fogos de artifício',
+            'Isopor, cooler, bolsa térmica e saco plástico',
+            'Guarda-chuva e animais',
+          ],
+        },
+        {
+          tipo: 'aviso',
+          texto:
+            'Menores de 16 anos só entram com pai, mãe ou responsável. Menores de 5 anos não entram, nem acompanhados.',
         },
       ],
     },
