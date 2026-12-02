@@ -136,14 +136,13 @@ Independente das flags de Salesforce. Função: `isHomeBannersV3Enabled()` em
 
 ### FEATURE_SAPUCAI_ACESSIVEL
 
-Uma única flag para toda a feature Sapucaí Acessível (rotas, cards e banner da
-home). Função: `isSapucaiAcessivelEnabled()` em `src/lib/feature-flags.ts`.
+Uma única flag para toda a feature Sapucaí Acessível (rotas e cards; não muda o
+carrossel da home). Função: `isSapucaiAcessivelEnabled()` em `src/lib/feature-flags.ts`.
 Ligada em dev (`.env.example`) e staging (`env` do Rollout em
 `k8s/staging/resources.yaml`); ausente em produção.
 
 | Superfície | `false` (ou ausente) | `true` |
 |---|---|---|
-| Home — carrossel v3 (só com `FEATURE_HOME_BANNERS_V3=true`) | Só os 3 banners (boas-vindas, trabalho, cursos) | Banner do Sapucaí Acessível como 1º slide (`sapucaiAcessivelBanner`, `getHomeBanners()` em `home-banners.ts`) |
 | Middleware — `/sapucai-acessivel` e `/sapucai-acessivel/*` | Rewrite para `/not-found`, logado ou não | Libera |
 
 ### FEATURE_AVALIACAO_SERVICO
