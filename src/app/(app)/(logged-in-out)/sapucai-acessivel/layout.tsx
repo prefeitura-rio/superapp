@@ -3,7 +3,6 @@ import Image from 'next/image'
 import type { ReactNode } from 'react'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
-import { HeroDecoracao } from './components/hero-decoracao'
 
 export const metadata: Metadata = {
   title: SAPUCAI_ACESSIVEL.titulo,
@@ -22,10 +21,10 @@ interface SapucaiAcessivelLayoutProps {
  * de recuo lateral até 1199px e os 896px inteiros do `max-w-4xl` a partir de
  * 1200px.
  *
- * O hero segue o handoff do Figma (node 166:515), com a mesma construção do
- * banner da home, sem botão e sem dots: gradiente 135° rosa → lilás →
- * verde-água, raio 16px, padrão decorativo e a ilustração à direita, centrada
- * em 83% no mobile e em 75% a partir de 768px.
+ * O hero segue o handoff do Figma (node 166:515, com o ajuste do Handoff 8,
+ * node 249:2), sem botão e sem dots: gradiente 135° rosa → lilás → roxo suave
+ * → verde-água, raio 16px e só a ilustração à direita, sem círculos nem ícones
+ * de fundo, centrada em 83% no mobile e em 75% a partir de 768px.
  *
  * A rota é pública para logado e deslogado (`publicRoutes` em
  * `src/middleware.ts`).
@@ -41,7 +40,6 @@ export default function SapucaiAcessivelLayout({
           aria-labelledby="sapucai-acessivel-titulo"
           className="relative mx-4 h-30 overflow-clip rounded-2xl bg-sapucai-hero md:h-40 min-[1200px]:mx-0"
         >
-          <HeroDecoracao />
           <Image
             src="/banners/home/sapucai-acessivel.png"
             width={1080}

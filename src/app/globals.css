@@ -310,9 +310,10 @@ select:-webkit-autofill:focus {
      Figma, fixas nos dois temas porque o fundo pastel não inverte */
   --background-image-sapucai-hero: linear-gradient(
     135deg,
-    #fbe1ea 0%,
-    #e7e3f7 45%,
-    #c9eee4 100%
+    #f8c7e0 0%,
+    #e6c2f2 28%,
+    #c2b8f2 55%,
+    #a8e0d2 100%
   );
   --color-sapucai-rosa: #fbe1ea;
   --color-sapucai-lilas: #e7e3f7;
