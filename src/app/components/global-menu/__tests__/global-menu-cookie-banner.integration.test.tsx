@@ -8,30 +8,41 @@ import { setGlobalMenuOpen } from '@/hooks/use-global-menu-open'
 import { server } from '@/test/mocks/server'
 
 vi.mock('next/navigation', () => ({
+  useRouter: () => ({ back: vi.fn(), push: vi.fn() }),
   usePathname: () => '/',
 }))
 
+import MenuPage from '@/app/(app)/menu/page'
 import { GlobalMenuTrigger } from '../global-menu-trigger'
 
 /**
- * O menu global é modal: com ele aberto, o resto da página não recebe
- * cliques. O banner de cookies fica por cima do menu e, visível, pareceria
- * clicável, mas o toque cairia no item do menu que está embaixo (em staging,
- * "Rejeitar" abria Perguntas frequentes). Por isso o banner some enquanto o
- * menu está aberto e volta ao fechar.
+ * O menu global (a página /menu) cobre a tela e o banner de cookies fica por
+ * cima dele: visível, esconderia itens do menu. Por isso o banner some
+ * enquanto o menu está na tela e volta quando a pessoa sai dele. O banner é
+ * do layout: continua montado enquanto a rota troca da tela para o menu e de
+ * volta.
  */
+type Rota = 'tela' | 'menu'
+
 function renderPage() {
-  render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
-      <GlobalMenuTrigger />
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  const page = (rota: Rota) => (
+    <QueryClientProvider client={client}>
+      {rota === 'tela' ? (
+        <GlobalMenuTrigger />
+      ) : (
+        <MenuPage searchParams={Promise.resolve({ from: '/' })} />
+      )}
       <CookieConsent />
     </QueryClientProvider>
   )
-  return userEvent.setup()
+  const { rerender } = render(page('tela'))
+  return {
+    user: userEvent.setup(),
+    goTo: (rota: Rota) => rerender(page(rota)),
+  }
 }
 
 const banner = () =>
@@ -81,17 +92,21 @@ describe('Menu global × banner de cookies', () => {
     expect(
       await screen.findByRole('region', { name: 'Consentimento de cookies' })
     ).not.toHaveClass('hidden')
+    expect(screen.getByRole('link', { name: 'Menu' })).toHaveAttribute(
+      'href',
+      '/menu?from=%2F'
+    )
   })
 
-  it('o banner some enquanto o menu está aberto e volta ao fechar', async () => {
-    const user = renderPage()
+  it('o banner some enquanto o menu está na tela e volta ao sair dele', async () => {
+    const { goTo } = renderPage()
     await screen.findByRole('region', { name: 'Consentimento de cookies' })
 
-    await user.click(screen.getByRole('button', { name: 'Menu' }))
-    const menu = await screen.findByRole('dialog', { name: 'Menu' })
+    goTo('menu')
+    await screen.findByRole('button', { name: 'Fechar menu' })
     expect(banner()).toHaveClass('hidden')
 
-    await user.click(within(menu).getByRole('button', { name: 'Fechar menu' }))
+    goTo('tela')
     expect(banner()).not.toHaveClass('hidden')
     expect(
       within(banner()).getAllByRole('button', { name: 'Apenas essenciais' })
@@ -99,35 +114,31 @@ describe('Menu global × banner de cookies', () => {
     ).toBeGreaterThan(0)
   })
 
-  it('se o header sai da tela com o menu aberto, o banner volta (não fica oculto até recarregar)', async () => {
+  it('se o menu sai da tela por outra navegação, o banner volta (não fica oculto até recarregar)', async () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     })
-    const page = (comHeader: boolean) => (
+    const page = (comMenu: boolean) => (
       <QueryClientProvider client={client}>
-        {comHeader && <GlobalMenuTrigger />}
+        {comMenu && <MenuPage searchParams={Promise.resolve({ from: '/' })} />}
         <CookieConsent />
       </QueryClientProvider>
     )
     const { rerender } = render(page(true))
-    const user = userEvent.setup()
-    await screen.findByRole('region', { name: 'Consentimento de cookies' })
-
-    await user.click(screen.getByRole('button', { name: 'Menu' }))
-    await screen.findByRole('dialog', { name: 'Menu' })
+    await screen.findByRole('button', { name: 'Fechar menu' })
     expect(banner()).toHaveClass('hidden')
 
-    // Ex.: navegação para uma tela sem o Header Global, com o menu aberto.
+    // Ex.: um item do menu leva a uma tela sem o Header Global.
     rerender(page(false))
 
     expect(
-      screen.queryByRole('dialog', { name: 'Menu', hidden: true })
+      screen.queryByRole('button', { name: 'Fechar menu' })
     ).not.toBeInTheDocument()
     expect(banner()).not.toHaveClass('hidden')
   })
 
   it('o banner mantém o estado: recusado com o menu fechado, não volta ao abrir e fechar o menu', async () => {
-    const user = renderPage()
+    const { user, goTo } = renderPage()
     const region = await screen.findByRole('region', {
       name: 'Consentimento de cookies',
     })
@@ -135,9 +146,9 @@ describe('Menu global × banner de cookies', () => {
     await user.click(
       within(region).getAllByRole('button', { name: 'Apenas essenciais' })[0]
     )
-    await user.click(screen.getByRole('button', { name: 'Menu' }))
-    const menu = await screen.findByRole('dialog', { name: 'Menu' })
-    await user.click(within(menu).getByRole('button', { name: 'Fechar menu' }))
+    goTo('menu')
+    await screen.findByRole('button', { name: 'Fechar menu' })
+    goTo('tela')
 
     // Recusado, o banner é desmontado; abrir e fechar o menu não o traz de
     // volta.
