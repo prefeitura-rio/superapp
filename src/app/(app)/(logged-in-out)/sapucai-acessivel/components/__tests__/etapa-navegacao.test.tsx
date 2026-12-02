@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
 import { destinosDaEtapa, EtapaNavegacao } from '../etapa-navegacao'
 
@@ -22,11 +22,19 @@ function proxima() {
   return within(navegacao()).getByRole('link', { name: /^Próxima:/ })
 }
 
-describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
-  afterEach(() => {
-    comoChegar().disponivel = false
-  })
+// Fixture: "Como chegar" sem página, para testar o destino indisponível com
+// as etapas reais da jornada; a etapa foi ao ar na DEV-898.
+const comoChegarDisponivel = comoChegar().disponivel
 
+beforeEach(() => {
+  comoChegar().disponivel = false
+})
+
+afterEach(() => {
+  comoChegar().disponivel = comoChegarDisponivel
+})
+
+describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
   it('"Anterior" da primeira etapa leva à Página Inicial e mostra o nome do destino', () => {
     render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
 

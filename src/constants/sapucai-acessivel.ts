@@ -83,7 +83,7 @@ export const SAPUCAI_ACESSIVEL: SapucaiAcessivelConteudo = {
       titulo: 'Como chegar',
       descricao: 'Caminhos acessíveis de metrô, ônibus e a pé',
       href: `${SAPUCAI_ACESSIVEL_BASE_PATH}/como-chegar`,
-      disponivel: false,
+      disponivel: true,
     },
     {
       id: 'na-sapucai',

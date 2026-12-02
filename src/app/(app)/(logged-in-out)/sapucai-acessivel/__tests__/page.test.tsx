@@ -141,15 +141,21 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     ])
   })
 
-  it('só o card "Antes de ir" navega; as etapas sem página estão em breve, sem href (DEV-886, DEV-893)', () => {
+  it('só os cards "Antes de ir" e "Como chegar" navegam; as etapas sem página estão em breve, sem href (DEV-886, DEV-893, DEV-898)', () => {
     renderRoute()
 
     const lista = getEtapasList()
-    const anchors = lista.querySelectorAll('a[href]')
-    expect(anchors).toHaveLength(1)
-    expect(anchors[0]).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
-    expect(anchors[0]).toHaveAttribute('data-etapa', 'antes-de-ir')
-    expect(within(lista).queryAllByText('Em breve')).toHaveLength(3)
+    const anchors = Array.from(lista.querySelectorAll('a[href]'))
+    expect(
+      anchors.map(anchor => [
+        anchor.getAttribute('data-etapa'),
+        anchor.getAttribute('href'),
+      ])
+    ).toEqual([
+      ['antes-de-ir', '/sapucai-acessivel/antes-de-ir'],
+      ['como-chegar', '/sapucai-acessivel/como-chegar'],
+    ])
+    expect(within(lista).queryAllByText('Em breve')).toHaveLength(2)
 
     for (const etapa of SAPUCAI_ACESSIVEL.etapas.filter(e => !e.disponivel)) {
       const card = within(lista).getByRole('link', {
@@ -174,6 +180,18 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     expect(link.tagName).toBe('A')
     expect(link).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
     expect(link).not.toHaveAttribute('aria-disabled')
+  })
+
+  it('o card "Como chegar" liga a página inicial à rota da etapa, que está no ar (DEV-898)', () => {
+    renderRoute()
+
+    const link = within(getEtapasList()).getByRole('link', {
+      name: 'Como chegar, Caminhos acessíveis de metrô, ônibus e a pé',
+    })
+    expect(link.tagName).toBe('A')
+    expect(link).toHaveAttribute('href', '/sapucai-acessivel/como-chegar')
+    expect(link).not.toHaveAttribute('aria-disabled')
+    expect(within(link).queryByText('Em breve')).not.toBeInTheDocument()
   })
 
   it('etapa disponível continua sendo link para a rota dela, sem "em breve"', () => {
