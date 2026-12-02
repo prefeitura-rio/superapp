@@ -11,7 +11,7 @@ interface EtapaChipsProps {
 }
 
 const CHIP_BASE =
-  'inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-4 text-sm leading-5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+  'inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-2xl px-4 text-sm leading-5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
 
 /**
  * Chips de navegação entre as etapas do Sapucaí Acessível, abaixo do hero de
