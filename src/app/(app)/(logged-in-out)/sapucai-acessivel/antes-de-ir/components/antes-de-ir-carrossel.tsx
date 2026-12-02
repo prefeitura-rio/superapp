@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { type FocusEvent, useRef, useState, useSyncExternalStore } from 'react'
 import type { Swiper as SwiperType } from 'swiper/types'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
 import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
@@ -47,6 +47,27 @@ const ID_CARROSSEL = 'sapucai-antes-de-ir-carrossel'
  */
 const CLASSE_SETA =
   'relative flex size-6 cursor-pointer items-center justify-center rounded-sm outline-none after:absolute after:-inset-y-2.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-disabled:cursor-default'
+
+/**
+ * Foco num botão de dentro de um card (o acordeão do card de deficiência,
+ * DEV-942): o navegador rola o `.swiper` (overflow hidden) para mostrar o
+ * botão, o que desalinha a faixa do `translate` do Swiper e as setas. Desfaz
+ * essa rolagem e, quando o foco vem do teclado (`:focus-visible`) e o card
+ * não está inteiro na vista, leva a faixa até ele, pelo Swiper. O clique do
+ * mouse não move a faixa.
+ */
+function mostraCardFocado(swiper: SwiperType | null, alvo: EventTarget) {
+  if (!swiper?.el || !(alvo instanceof HTMLElement)) return
+  const slide = alvo.closest<HTMLElement>('.swiper-slide')
+  if (!slide) return
+  swiper.el.scrollLeft = 0
+  if (!alvo.matches(':focus-visible')) return
+  const indice = swiper.slides.indexOf(slide)
+  const faixa = swiper.el.getBoundingClientRect()
+  const card = slide.getBoundingClientRect()
+  if (indice >= 0 && (card.left < faixa.left || card.right > faixa.right))
+    swiper.slideTo(indice)
+}
 
 interface Bordas {
   inicio: boolean
@@ -150,6 +171,13 @@ export function AntesDeIrCarrossel({
           aria-roledescription="carrossel"
           aria-label={rotuloCarrossel}
           className="px-4 pt-4 min-[1200px]:px-0"
+          onFocus={(evento: FocusEvent<HTMLElement>) => {
+            const { target } = evento
+            // Depois da rolagem que o navegador faz ao focar.
+            requestAnimationFrame(() =>
+              mostraCardFocado(swiperRef.current, target)
+            )
+          }}
         >
           <SwiperWrapper
             slidesPerView="auto"
