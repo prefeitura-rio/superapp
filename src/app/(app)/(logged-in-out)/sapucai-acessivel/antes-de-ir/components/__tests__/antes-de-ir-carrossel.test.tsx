@@ -579,41 +579,54 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
       esperaHabilitada(anterior())
     })
 
-    it('Tab num botão de um card fora da vista desfaz a rolagem do navegador e leva a faixa ao card (DEV-942)', async () => {
-      const user = userEvent.setup()
-      render(<AntesDeIrCarrossel />)
+    /**
+     * Prepara o card 3 fora da vista (jsdom não tem layout) e imita o
+     * navegador, que rola o `.swiper` ao focar um botão de dentro dele.
+     */
+    function cardTresForaDaVista() {
       const instancia = swiper.instancia
-      if (!instancia?.el) throw new Error('Swiper não iniciou')
-      const slideTo = vi.spyOn(instancia, 'slideTo')
-      // jsdom não tem layout: o card 3 fica à direita da faixa.
+      const el = instancia?.el
+      if (!instancia || !el) throw new Error('Swiper não iniciou')
       const slide = card(3).parentElement as HTMLElement
       vi.spyOn(slide, 'getBoundingClientRect').mockReturnValue(
         new DOMRect(616, 0, 300, 400)
       )
-      vi.spyOn(instancia.el, 'getBoundingClientRect').mockReturnValue(
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(
         new DOMRect(0, 0, 358, 400)
+      )
+      el.addEventListener('focusin', () => {
+        el.scrollLeft = 587
+      })
+      const gatilho = within(card(3)).getByRole('button', {
+        name: /^Para se identificar/,
+      })
+      return { instancia, el, gatilho, slideTo: vi.spyOn(instancia, 'slideTo') }
+    }
+
+    function proximoQuadro() {
+      return act(
+        () => new Promise(resolve => requestAnimationFrame(() => resolve(null)))
+      )
+    }
+
+    it('Tab num botão de um card fora da vista desfaz a rolagem do navegador e leva a faixa ao card (DEV-942)', async () => {
+      const user = userEvent.setup()
+      render(<AntesDeIrCarrossel />)
+      const { el, gatilho, slideTo } = cardTresForaDaVista()
+      // jsdom não marca `:focus-visible`; no navegador, o foco por Tab marca.
+      const matches = gatilho.matches.bind(gatilho)
+      vi.spyOn(gatilho, 'matches').mockImplementation(
+        seletor => seletor === ':focus-visible' || matches(seletor)
       )
 
       await user.tab()
       await user.tab()
       expect(proximo()).toHaveFocus()
       await user.tab()
-      const gatilho = within(card(3)).getByRole('button', {
-        name: /^Para se identificar/,
-      })
       expect(gatilho).toHaveFocus()
-      // jsdom não marca `:focus-visible`; no navegador, o foco por Tab marca.
-      const matches = gatilho.matches.bind(gatilho)
-      vi.spyOn(gatilho, 'matches').mockImplementation(
-        seletor => seletor === ':focus-visible' || matches(seletor)
-      )
-      // O navegador rolou o `.swiper` para mostrar o botão.
-      instancia.el.scrollLeft = 587
-      await act(
-        () => new Promise(resolve => requestAnimationFrame(() => resolve(null)))
-      )
+      await proximoQuadro()
 
-      expect(instancia.el.scrollLeft).toBe(0)
+      expect(el.scrollLeft).toBe(0)
       expect(slideTo).toHaveBeenCalledWith(2)
       esperaAtivo(3)
     })
@@ -621,23 +634,12 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
     it('clicar num botão de um card não move a faixa (DEV-942)', async () => {
       const user = userEvent.setup()
       render(<AntesDeIrCarrossel />)
-      const instancia = swiper.instancia
-      if (!instancia?.el) throw new Error('Swiper não iniciou')
-      const slideTo = vi.spyOn(instancia, 'slideTo')
-      const slide = card(3).parentElement as HTMLElement
-      vi.spyOn(slide, 'getBoundingClientRect').mockReturnValue(
-        new DOMRect(616, 0, 300, 400)
-      )
+      const { el, gatilho, slideTo } = cardTresForaDaVista()
 
-      await user.click(
-        within(card(3)).getByRole('button', { name: /^Para se identificar/ })
-      )
-      instancia.el.scrollLeft = 20
-      await act(
-        () => new Promise(resolve => requestAnimationFrame(() => resolve(null)))
-      )
+      await user.click(gatilho)
+      await proximoQuadro()
 
-      expect(instancia.el.scrollLeft).toBe(0)
+      expect(el.scrollLeft).toBe(0)
       expect(slideTo).not.toHaveBeenCalled()
       esperaAtivo(1)
     })
