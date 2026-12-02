@@ -75,24 +75,26 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     expect(regiao).toHaveClass('gap-2', 'pt-6')
   })
 
-  it('mostra os chips entre o hero e o título, com "Antes de ir" ativo', () => {
-    renderRoute()
+  it('não mostra os chips das etapas: o título vem logo depois do hero, 24px abaixo (DEV-909)', () => {
+    const { container } = renderRoute()
 
-    const nav = getChips()
+    expect(
+      screen.queryByRole('navigation', {
+        name: 'Etapas do Sapucaí Acessível',
+      })
+    ).not.toBeInTheDocument()
+    expect(container.querySelector('[data-etapa]')).toBeNull()
+    expect(
+      screen.queryByRole('link', { name: 'Antes de ir' })
+    ).not.toBeInTheDocument()
+
     const hero = screen.getByRole('heading', { level: 1 }).closest('section')
-    const titulo = screen.getByRole('heading', { level: 2 })
     if (!hero) throw new Error('hero sem <section>')
-    expect(
-      hero.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy()
-    expect(
-      nav.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy()
-
-    const ativo = within(nav).getByRole('link', { name: 'Antes de ir' })
-    expect(ativo).toHaveAttribute('aria-current', 'page')
-    expect(ativo).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
-    expect(nav.querySelectorAll('[aria-current]')).toHaveLength(1)
+    const regiao = screen.getByRole('region', {
+      name: 'O que você precisa saber antes de ir para o Carnaval',
+    })
+    expect(hero.nextElementSibling).toBe(regiao)
+    expect(regiao).toHaveClass('pt-6')
   })
 
   it('mostra o carrossel dos 6 cards abaixo do título (DEV-894)', () => {
@@ -115,10 +117,9 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('a partir de 1200px, chips e título ocupam os 896px, sem o recuo de 16px', () => {
+  it('a partir de 1200px, o título ocupa os 896px, sem o recuo de 16px', () => {
     renderRoute()
 
-    expect(getChips()).toHaveClass('px-4', 'min-[1200px]:px-0')
     expect(
       screen.getByRole('region', {
         name: 'O que você precisa saber antes de ir para o Carnaval',
