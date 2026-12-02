@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SAPUCAI_ANTES_DE_IR_CABECALHO } from '@/constants/sapucai-acessivel'
+import { EtapaNavegacao } from '../components/etapa-navegacao'
 import { AntesDeIrCarrossel } from './components/antes-de-ir-carrossel'
 
 export const metadata: Metadata = {
@@ -13,11 +14,18 @@ export const metadata: Metadata = {
  * entre eles, 24px abaixo do hero) e o carrossel com os 6 cards da etapa
  * (PREF-781). Como o hero, perde o recuo lateral de 16px a partir de 1200px e
  * ocupa os 896px do layout. O título e o apoio são do `AntesDeIrCarrossel`,
- * porque as setas do carrossel ficam na linha deles (DEV-922).
+ * porque as setas do carrossel ficam na linha deles (DEV-922). No fim,
+ * "Anterior" (Página Inicial) e "Próxima" (Como chegar), desabilitada
+ * enquanto a etapa não tem página (PREF-782).
  *
  * Sem os chips das etapas (`EtapaChips`): o handoff do Figma não os tem nesta
  * página (DEV-909); a navegação entre etapas é pelos cards da página inicial.
  */
 export default function SapucaiAntesDeIrPage() {
-  return <AntesDeIrCarrossel cabecalho={SAPUCAI_ANTES_DE_IR_CABECALHO} />
+  return (
+    <>
+      <AntesDeIrCarrossel cabecalho={SAPUCAI_ANTES_DE_IR_CABECALHO} />
+      <EtapaNavegacao etapaAtual="antes-de-ir" />
+    </>
+  )
 }
