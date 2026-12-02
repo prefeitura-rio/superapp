@@ -600,10 +600,12 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
           'round'
         )
       }
-      // 24px + 20px para fora do par = 44px de largura de toque, sem uma
-      // área cobrir a outra.
-      expect(anterior()).toHaveClass('after:-left-5', 'after:right-0')
-      expect(proximo()).toHaveClass('after:-right-5', 'after:left-0')
+      // 44px de largura de toque em cada uma, lado a lado (a da anterior
+      // termina 12px antes da caixa dela, onde a da próxima começa 12px
+      // antes da sua), e a da próxima só 8px além da caixa: com o `-mr-2`,
+      // 16px além do conteúdo, dentro da margem da página.
+      expect(anterior()).toHaveClass('after:-left-8', 'after:right-3')
+      expect(proximo()).toHaveClass('after:-left-3', 'after:-right-2')
       expect(iconeDa(anterior()).querySelector('path')?.getAttribute('d')).toBe(
         'M15 18L9 12L15 6'
       )

@@ -24,8 +24,10 @@ const ID_CARROSSEL = 'sapucai-antes-de-ir-carrossel'
 /**
  * Seta do padrão "Mais recentes" (Trabalho/vagas): o desenho tem 24px (o
  * chevron de ~6×12px do ícone), e a área de toque de 44×44px vem de um
- * `::after` que cresce 10px para cima e para baixo e 20px para fora do par,
- * sem aumentar o desenho e sem uma área cobrir a outra.
+ * `::after` que cresce 10px para cima e para baixo, sem aumentar o desenho.
+ * Na largura, as duas áreas ficam lado a lado, sem uma cobrir a outra, e a
+ * da próxima termina a 16px da borda do conteúdo: até 1199px, é a margem da
+ * página, e nada passa da tela (sem rolagem lateral).
  */
 const CLASSE_SETA =
   'relative flex size-6 cursor-pointer items-center justify-center rounded-sm outline-none after:absolute after:-inset-y-2.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-disabled:cursor-default'
@@ -190,8 +192,11 @@ function SetaDoCarrossel({
       className={cn(
         CLASSE_SETA,
         direcao === 'anterior'
-          ? 'after:-left-5 after:right-0'
-          : 'after:-right-5 after:left-0'
+          ? // 32px à esquerda e 12px para dentro: 32 + 24 - 12 = 44px.
+            'after:-left-8 after:right-3'
+          : // 12px à esquerda e 8px à direita: 12 + 24 + 8 = 44px; com o
+            // `-mr-2` do par, a área acaba 16px depois da borda do conteúdo.
+            'after:-left-3 after:-right-2'
       )}
     >
       <Icone
