@@ -27,7 +27,7 @@ function ssoLogoutRequest(
 
 function expectCookiesCleared(response: Response) {
   const setCookie = response.headers.getSetCookie()
-  for (const name of ['access_token', 'refresh_token']) {
+  for (const name of ['access_token', 'refresh_token', 'id_token']) {
     const cookie = setCookie.find(c => c.startsWith(`${name}=`))
     expect(cookie, `${name} deve ser apagado`).toBeDefined()
     expect(cookie).toMatch(new RegExp(`^${name}=;`))
@@ -80,6 +80,30 @@ describe('GET /api/auth/sso-logout', () => {
     expect(init.method).toBe('POST')
     const body = new URLSearchParams(init.body)
     expect(body.get('refresh_token')).toBe('refresh-sintetico')
+  })
+
+  it('com id_token, envia id_token_hint no logout do Keycloak, mantendo client_id e post_logout_redirect_uri', async () => {
+    const response = await GET(
+      ssoLogoutRequest('', {
+        ...sessionCookies,
+        id_token: 'id.token.sintetico',
+      })
+    )
+
+    expect(response.status).toBe(303)
+    const location = new URL(response.headers.get('location') ?? '')
+    expect(location.searchParams.get('id_token_hint')).toBe(
+      'id.token.sintetico'
+    )
+    expect(location.searchParams.get('client_id')).toBe('test-client')
+    expect(location.searchParams.get('post_logout_redirect_uri')).toBe(HOME_URL)
+    expectCookiesCleared(response)
+  })
+
+  it('sem id_token (sessão antiga), a URL do Keycloak não tem id_token_hint', async () => {
+    const response = await GET(ssoLogoutRequest('', sessionCookies))
+
+    expect(response.headers.get('location')).not.toContain('id_token_hint')
   })
 
   it('sem refresh_token, ainda redireciona para o logout do Keycloak e apaga os cookies', async () => {

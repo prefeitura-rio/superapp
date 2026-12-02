@@ -3,7 +3,7 @@ import { AUTH_COOKIE_CONFIG } from './auth-cookie-config'
 
 const KEYCLOAK_LOGOUT_TIMEOUT_MS = 5000
 
-const AUTH_COOKIE_NAMES = ['access_token', 'refresh_token'] as const
+const AUTH_COOKIE_NAMES = ['access_token', 'refresh_token', 'id_token'] as const
 
 /**
  * Resultado da revogação do refresh token no Keycloak, para telemetria.
@@ -56,8 +56,12 @@ export async function logoutFromKeycloak(
  * continua batendo com o cookie original; com atributos diferentes o
  * navegador manteria o cookie antigo.
  */
-export function clearAuthCookies(response: NextResponse): NextResponse {
+export function clearAuthCookies(
+  response: NextResponse,
+  options: { keepIdToken?: boolean } = {}
+): NextResponse {
   for (const name of AUTH_COOKIE_NAMES) {
+    if (name === 'id_token' && options.keepIdToken) continue
     response.cookies.set(name, '', { ...AUTH_COOKIE_CONFIG, maxAge: 0 })
   }
   return response
@@ -90,15 +94,16 @@ export function isSpeculativeRequest(request: NextRequest): boolean {
  * Gov.br), nunca da requisição. `null` quando o Keycloak ou o destino não
  * estão configurados no ambiente.
  *
- * A versão atual do Keycloak aceita `post_logout_redirect_uri` sem
- * `id_token_hint`. A partir do Keycloak 18, sem `id_token_hint` o Keycloak
- * exige `client_id`, só aceita URIs cadastradas em "Valid post logout redirect
- * URIs" e mostra uma tela de confirmação antes de sair. Antes desse upgrade, é
- * preciso passar a enviar o `id_token_hint` e cadastrar a home e o logout do
- * Gov.br nessas URIs (ver `docs/logout-sincronizado-1746.md`).
+ * Sem `id_token_hint`, o Keycloak 18+ (Identidade Carioca v2) mostra uma tela
+ * de confirmação e só aceita URIs cadastradas em "Valid post logout redirect
+ * URIs". Com o `id_token` da sessão como `idTokenHint` o logout é direto. O
+ * Keycloak antigo (v1) ignora o parâmetro. Sem `idTokenHint` (sessões antigas),
+ * a URL é a mesma de antes. O `id_token` só vai nesta URL de logout (ver
+ * `docs/logout-sincronizado-1746.md`).
  */
 export function buildKeycloakLogoutUrl(
-  postLogoutRedirectUri?: string
+  postLogoutRedirectUri?: string,
+  idTokenHint?: string
 ): string | null {
   const baseUrl = process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL?.trim()
   const redirectUri =
@@ -108,6 +113,7 @@ export function buildKeycloakLogoutUrl(
   const params = new URLSearchParams()
   const clientId = process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID
   if (clientId) params.set('client_id', clientId)
+  if (idTokenHint) params.set('id_token_hint', idTokenHint)
   params.set('post_logout_redirect_uri', redirectUri)
 
   return `${baseUrl}/logout?${params.toString()}`

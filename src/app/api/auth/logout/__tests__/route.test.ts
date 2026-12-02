@@ -74,6 +74,16 @@ describe('GET /api/auth/logout', () => {
     expect(init.signal).toBeInstanceOf(AbortSignal)
   })
 
+  it('preserva o id_token para o SSO logout usar como id_token_hint', async () => {
+    const response = await GET(
+      logoutRequest('', { ...sessionCookies, id_token: 'id.token.sintetico' })
+    )
+
+    expect(
+      response.headers.getSetCookie().some(c => c.startsWith('id_token='))
+    ).toBe(false)
+  })
+
   it('com o Keycloak indisponível, ainda apaga os cookies', async () => {
     fetchMock.mockRejectedValue(new Error('ECONNREFUSED'))
 
