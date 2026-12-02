@@ -111,8 +111,8 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
       carrossel.querySelectorAll('[aria-roledescription="card"]')
     ).toHaveLength(6)
     expect(
-      within(carrossel).getByRole('button', { name: 'Mostrar card 2 de 6' })
-    ).toBeInTheDocument()
+      within(carrossel).queryByRole('button', { hidden: true })
+    ).not.toBeInTheDocument()
   })
 
   it('a partir de 1200px, chips e título ocupam os 896px, sem o recuo de 16px', () => {
