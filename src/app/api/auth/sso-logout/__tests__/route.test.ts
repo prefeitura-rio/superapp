@@ -39,6 +39,14 @@ function expectCookiesCleared(response: Response) {
   }
 }
 
+function syntheticIdToken(iss: string): string {
+  const encode = (value: object) =>
+    Buffer.from(JSON.stringify(value)).toString('base64url')
+  return `${encode({ alg: 'none' })}.${encode({ iss })}.assinatura`
+}
+
+const ISSUER = 'https://auth.example.gov.br/realms/idrio'
+
 const sessionCookies = {
   access_token: 'access-sintetico',
   refresh_token: 'refresh-sintetico',
@@ -82,23 +90,51 @@ describe('GET /api/auth/sso-logout', () => {
     expect(body.get('refresh_token')).toBe('refresh-sintetico')
   })
 
-  it('com id_token, envia id_token_hint no logout do Keycloak, mantendo client_id e post_logout_redirect_uri', async () => {
+  it('com id_token do emissor configurado, envia id_token_hint no logout do Keycloak, mantendo client_id e post_logout_redirect_uri', async () => {
+    const idToken = syntheticIdToken(ISSUER)
     const response = await GET(
-      ssoLogoutRequest('', {
-        ...sessionCookies,
-        id_token: 'id.token.sintetico',
-      })
+      ssoLogoutRequest('', { ...sessionCookies, id_token: idToken })
     )
 
     expect(response.status).toBe(303)
     const location = new URL(response.headers.get('location') ?? '')
-    expect(location.searchParams.get('id_token_hint')).toBe(
-      'id.token.sintetico'
-    )
+    expect(location.searchParams.get('id_token_hint')).toBe(idToken)
     expect(location.searchParams.get('client_id')).toBe('test-client')
     expect(location.searchParams.get('post_logout_redirect_uri')).toBe(HOME_URL)
     expectCookiesCleared(response)
   })
+
+  it('com id_token de outro emissor (cookie da v1 depois da troca), não envia id_token_hint, porque o Keycloak responderia 400', async () => {
+    const response = await GET(
+      ssoLogoutRequest('', {
+        ...sessionCookies,
+        id_token: syntheticIdToken(
+          'https://auth-antigo.example.gov.br/realms/idrio'
+        ),
+      })
+    )
+
+    const location = new URL(response.headers.get('location') ?? '')
+    expect(location.searchParams.has('id_token_hint')).toBe(false)
+    expect(location.searchParams.get('post_logout_redirect_uri')).toBe(HOME_URL)
+    expectCookiesCleared(response)
+  })
+
+  it.each([
+    ['sem payload', 'so-um-pedaco'],
+    ['payload que não é JSON', 'a.bm8tanNvbg.c'],
+    ['payload sem iss', `a.${Buffer.from('{}').toString('base64url')}.c`],
+  ])(
+    'com id_token malformado (%s), não envia id_token_hint',
+    async (_nome, idToken) => {
+      const response = await GET(
+        ssoLogoutRequest('', { ...sessionCookies, id_token: idToken })
+      )
+
+      expect(response.headers.get('location')).not.toContain('id_token_hint')
+      expectCookiesCleared(response)
+    }
+  )
 
   it('sem id_token (sessão antiga), a URL do Keycloak não tem id_token_hint', async () => {
     const response = await GET(ssoLogoutRequest('', sessionCookies))

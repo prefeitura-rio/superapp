@@ -51,7 +51,7 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     expect(container.querySelectorAll('h1')).toHaveLength(1)
   })
 
-  it('mostra o título e o texto de apoio da etapa, com a tipografia do Figma', () => {
+  it('mostra o título e o texto de apoio da etapa, com a tipografia do Figma (apoio em 12px no mobile, DEV-922)', () => {
     renderRoute()
 
     const titulo = screen.getByRole('heading', {
@@ -71,7 +71,13 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
       within(regiao).getByText(
         'Veja os horários, o que levar e como se planejar para curtir o desfile com tranquilidade.'
       )
-    ).toHaveClass('text-sm', 'leading-5', 'text-foreground-light')
+    ).toHaveClass(
+      'text-xs',
+      'leading-4',
+      'md:text-sm',
+      'md:leading-5',
+      'text-foreground-light'
+    )
     expect(regiao).toHaveClass('gap-2', 'pt-6')
   })
 
@@ -112,12 +118,11 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     expect(
       carrossel.querySelectorAll('[aria-roledescription="card"]')
     ).toHaveLength(6)
-    // Setas de anterior/próximo (DEV-910); sem pontos (DEV-908).
+    // Sem setas nas laterais da faixa: elas ficam na linha do título (DEV-922;
+    // posição e estado no teste do carrossel). Sem pontos (DEV-908).
     expect(
-      within(carrossel)
-        .getAllByRole('button', { hidden: true })
-        .map(botao => botao.getAttribute('aria-label'))
-    ).toEqual(['Slide anterior', 'Próximo slide'])
+      within(carrossel).queryAllByRole('button', { hidden: true })
+    ).toHaveLength(0)
   })
 
   it('a partir de 1200px, o título ocupa os 896px, sem o recuo de 16px', () => {

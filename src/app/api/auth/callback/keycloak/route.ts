@@ -94,8 +94,9 @@ export async function GET(req: NextRequest) {
       data.refresh_token,
       getRefreshTokenCookieConfig()
     )
-    // Só para o `id_token_hint` do logout do Keycloak (v2). Sem ele (v1 antigo
-    // ou resposta sem id_token) o logout segue como antes.
+    // Só para o `id_token_hint` do logout do Keycloak (v2). A v2 só devolve o
+    // `id_token` quando o login pede `scope=openid` (ver `src/constants/url.ts`).
+    // Sem ele, o logout segue como antes.
     if (typeof data.id_token === 'string' && data.id_token) {
       res.cookies.set('id_token', data.id_token, getIdTokenCookieConfig())
     }
