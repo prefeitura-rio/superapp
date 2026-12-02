@@ -79,6 +79,7 @@ const noPublicCacheRoutes = [
  * divulgadas: os menus por módulo foram absorvidos pelo menu global.
  */
 const legacyRedirects: Record<string, string> = {
+  '/menu': '/',
   '/servicos/cursos/opcoes': '/servicos/cursos',
   '/servicos/trabalho/menu': '/servicos/trabalho',
 }

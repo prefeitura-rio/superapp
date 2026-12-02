@@ -878,6 +878,7 @@ test.describe('Menus por módulo absorvidos pelo menu global', () => {
   })
 
   for (const [from, to] of [
+    ['/menu', '/'],
     ['/servicos/cursos/opcoes', '/servicos/cursos'],
     ['/servicos/trabalho/menu', '/servicos/trabalho'],
   ]) {
