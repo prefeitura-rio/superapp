@@ -1,13 +1,14 @@
 /**
  * Hosts que o VLibras e o plugin de recursos assistivos anexam direto no
- * `body`, fora de qualquer diálogo. O menu global é modal: um pointerdown
- * nesses nós seria "fora" e fecharia o menu.
+ * `body`. Um pointerdown neles é "fora" de um diálogo e o fecharia.
  */
 export const ACCESSIBILITY_WIDGET_ROOT_IDS = [
   'a11y-btn-wrapper',
   'a11y-panel',
   'a11y-vlibras-wrapper',
   'vlibras-access-wrapper',
+  // Player do avatar: o widget cria este host no body ao abrir, fora do botão.
+  'vlibras-app-root',
   'a11y-tts-widget',
   'a11y-mobile-overlay',
 ] as const

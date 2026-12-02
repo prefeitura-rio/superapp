@@ -37,7 +37,6 @@ const publicRoutes = [
   { path: '/termos-de-uso', whenAuthenticated: 'next' },
   { path: '/termos-de-uso/*', whenAuthenticated: 'next' },
   { path: '/mapa-do-site', whenAuthenticated: 'next' },
-  { path: '/menu', whenAuthenticated: 'next' },
 ] as const
 
 /**
