@@ -6,7 +6,6 @@ import {
 } from './fixtures/auth'
 import {
   globalMenu,
-  globalMenuHref,
   globalMenuTrigger,
   openGlobalMenu,
 } from './fixtures/global-menu'
@@ -859,10 +858,8 @@ test.describe('Menu global (autenticado)', () => {
     await page.goto('/')
     const menu = await openGlobalMenu(page)
 
-    // Na página /menu o bloco do usuário (nome + CPF) é um botão.
-    await menu
-      .getByRole('button', { name: /\d{3}\.\d{3}\.\d{3}-\d{2}/ })
-      .click()
+    // O bloco do usuário (nome + CPF) é o link para Meu perfil.
+    await menu.getByRole('link', { name: /\d{3}\.\d{3}\.\d{3}-\d{2}/ }).click()
 
     await page.waitForURL('**/meu-perfil', { timeout: 15000 })
     await expect(
@@ -897,7 +894,7 @@ test.describe('Menus por módulo absorvidos pelo menu global', () => {
       await page.waitForURL(url => url.pathname === to)
       const trigger = globalMenuTrigger(page.locator('header').first())
       await expect(trigger).toBeVisible({ timeout: 15000 })
-      await expect(trigger).toHaveAttribute('href', globalMenuHref(to))
+      await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
     })
   }
 })
@@ -959,10 +956,10 @@ test.describe('Minhas solicitações pela aba do menu global (autenticado)', () 
 
 /**
  * Visitante que ainda não respondeu ao banner de cookies (sem o cookie de
- * consentimento). O menu global é a página /menu, que cobre a tela; o banner
- * do layout fica por cima dela e, se continuasse visível, tamparia os itens
- * do menu embaixo dele (em staging, Perguntas frequentes). O banner some na
- * página /menu e volta, clicável, ao fechar o menu.
+ * consentimento). O menu global é um diálogo por cima da tela; o banner
+ * do layout fica por cima dele e, se continuasse visível, tamparia os itens
+ * do menu embaixo dele (em staging, Perguntas frequentes). O banner some com
+ * o menu aberto e volta, clicável, ao fechar o menu.
  */
 test.describe('Menu global × banner de cookies (visitante sem consentimento)', () => {
   test.use({ viewport: { width: 375, height: 812 } })

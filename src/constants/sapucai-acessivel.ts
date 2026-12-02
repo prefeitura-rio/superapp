@@ -19,6 +19,19 @@ export interface SapucaiEtapa {
   disponivel: boolean
 }
 
+/**
+ * Textos da navegação "Anterior / Próxima" no fim da página de uma etapa
+ * (Figma 167:153). Cada botão mostra o rótulo e, abaixo, o nome do destino.
+ */
+export interface SapucaiNavegacaoEtapa {
+  /** Nome acessível da navegação. */
+  rotulo: string
+  anterior: string
+  proxima: string
+  /** Nome do destino "Anterior" da primeira etapa: a página inicial. */
+  tituloInicio: string
+}
+
 export interface SapucaiAcessivelConteudo {
   titulo: string
   /** Frase oficial da campanha. */
@@ -31,6 +44,7 @@ export interface SapucaiAcessivelConteudo {
   apoioEtapas: string
   /** Nome acessível da navegação entre as etapas (chips). */
   rotuloNavegacaoEtapas: string
+  navegacaoEtapa: SapucaiNavegacaoEtapa
   etapas: readonly SapucaiEtapa[]
 }
 
@@ -50,6 +64,12 @@ export const SAPUCAI_ACESSIVEL: SapucaiAcessivelConteudo = {
   apoioEtapas:
     'Veja o que fazer antes, durante e depois do desfile. Toque em um passo para ver os detalhes.',
   rotuloNavegacaoEtapas: 'Etapas do Sapucaí Acessível',
+  navegacaoEtapa: {
+    rotulo: 'Navegação entre etapas',
+    anterior: 'Anterior',
+    proxima: 'Próxima',
+    tituloInicio: 'Página Inicial',
+  },
   etapas: [
     {
       id: 'antes-de-ir',

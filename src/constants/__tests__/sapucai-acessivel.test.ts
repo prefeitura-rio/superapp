@@ -49,6 +49,15 @@ describe('SAPUCAI_ACESSIVEL', () => {
     expect(SAPUCAI_ACESSIVEL.rotuloNavegacaoEtapas.trim()).not.toBe('')
   })
 
+  test('traz os textos da navegação Anterior / Próxima do handoff do Figma (PREF-782)', () => {
+    expect(SAPUCAI_ACESSIVEL.navegacaoEtapa).toEqual({
+      rotulo: 'Navegação entre etapas',
+      anterior: 'Anterior',
+      proxima: 'Próxima',
+      tituloInicio: 'Página Inicial',
+    })
+  })
+
   test('as descrições das etapas são as do handoff do Figma', () => {
     expect(etapas.map(etapa => etapa.descricao)).toEqual([
       'Horários, o que levar e como se planejar',

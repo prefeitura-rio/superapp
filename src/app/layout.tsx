@@ -96,52 +96,55 @@ export default async function RootLayout({
         className={`${dmSans.className} ${montserrat.variable} antialiased`}
         suppressHydrationWarning
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange
-          nonce={nonce}
-        >
-          {/* Flags só de servidor lidas a cada requisição (layout dinâmico)
-              para os client components, como o Menu global. */}
-          <ServerFeatureFlagsProvider
-            flags={{
-              salesforce: isSalesforceServicesEnabled(),
-              sgrcHistorico: isSgrcHistoricoEnabled(),
-            }}
+        {/* inert enquanto o menu global está aberto; VLibras e o plugin ficam no body, fora daqui */}
+        <div id="app-root">
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="light"
+            enableSystem
+            disableTransitionOnChange
+            nonce={nonce}
           >
-            <PWAProvider>{children}</PWAProvider>
-          </ServerFeatureFlagsProvider>
-          {/* O Google Analytics só carrega com consentimento de análise. */}
-          {isServicePreview ? null : (
-            <ConsentGatedAnalytics
-              debugMode={process.env.NODE_ENV === 'development'}
-              nonce={nonce}
-              gaId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID}
+            {/* Flags só de servidor lidas a cada requisição (layout dinâmico)
+              para os client components, como o Menu global. */}
+            <ServerFeatureFlagsProvider
+              flags={{
+                salesforce: isSalesforceServicesEnabled(),
+                sgrcHistorico: isSgrcHistoricoEnabled(),
+              }}
+            >
+              <PWAProvider>{children}</PWAProvider>
+            </ServerFeatureFlagsProvider>
+            {/* O Google Analytics só carrega com consentimento de análise. */}
+            {isServicePreview ? null : (
+              <ConsentGatedAnalytics
+                debugMode={process.env.NODE_ENV === 'development'}
+                nonce={nonce}
+                gaId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID}
+              />
+            )}
+            <ThemeColorMeta />
+            <Toaster
+              position="bottom-center"
+              toastOptions={{
+                className:
+                  'rounded-full! bg-secondary! text-foreground! py-3! px-5! text-sm! font-normal! shadow-none!',
+                success: {
+                  iconTheme: {
+                    primary: 'var(--success) !important',
+                    secondary: 'var(--background) !important',
+                  },
+                },
+                error: {
+                  iconTheme: {
+                    primary: 'var(--foreground) !important',
+                    secondary: 'var(--background) !important',
+                  },
+                },
+              }}
             />
-          )}
-          <ThemeColorMeta />
-          <Toaster
-            position="bottom-center"
-            toastOptions={{
-              className:
-                'rounded-full! bg-secondary! text-foreground! py-3! px-5! text-sm! font-normal! shadow-none!',
-              success: {
-                iconTheme: {
-                  primary: 'var(--success) !important',
-                  secondary: 'var(--background) !important',
-                },
-              },
-              error: {
-                iconTheme: {
-                  primary: 'var(--foreground) !important',
-                  secondary: 'var(--background) !important',
-                },
-              },
-            }}
-          />
-        </ThemeProvider>
+          </ThemeProvider>
+        </div>
       </body>
     </html>
   )

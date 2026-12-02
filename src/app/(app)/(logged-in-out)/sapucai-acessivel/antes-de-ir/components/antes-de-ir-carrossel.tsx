@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import type { Swiper as SwiperType } from 'swiper/types'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
 import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
@@ -17,6 +17,22 @@ import { AntesDeIrCard } from './antes-de-ir-card'
 
 /** Espaço entre os cards (Figma 167:2: gap de 8px na faixa). */
 const ESPACO_ENTRE_CARDS = 8
+
+const MOVIMENTO_REDUZIDO = '(prefers-reduced-motion: reduce)'
+
+function assinaMovimentoReduzido(onChange: () => void) {
+  const query = window.matchMedia?.(MOVIMENTO_REDUZIDO)
+  query?.addEventListener('change', onChange)
+  return () => query?.removeEventListener('change', onChange)
+}
+
+function usePrefereMovimentoReduzido() {
+  return useSyncExternalStore(
+    assinaMovimentoReduzido,
+    () => window.matchMedia?.(MOVIMENTO_REDUZIDO).matches ?? false,
+    () => false
+  )
+}
 
 const ID_TITULO = 'sapucai-antes-de-ir-titulo'
 const ID_CARROSSEL = 'sapucai-antes-de-ir-carrossel'
@@ -63,6 +79,8 @@ interface AntesDeIrCarrosselProps {
  *   são cortados nessa borda, como no Figma.
  * - Sem pontos nem contador visíveis (DEV-908): o card ativo é anunciado só ao
  *   leitor de tela, numa região `aria-live` invisível.
+ * - Movimento reduzido (PREF-782): com `prefers-reduced-motion`, a troca de
+ *   card é instantânea (`speed` 0), sem a animação de deslize.
  */
 export function AntesDeIrCarrossel({
   conteudo = SAPUCAI_ANTES_DE_IR,
@@ -72,6 +90,7 @@ export function AntesDeIrCarrossel({
   const total = cards.length
   const swiperRef = useRef<SwiperType | null>(null)
   const [ativo, setAtivo] = useState(0)
+  const movimentoReduzido = usePrefereMovimentoReduzido()
   const [bordas, setBordas] = useState<Bordas>({ inicio: true, fim: false })
 
   const sincronizarBordas = (swiper: SwiperType) =>
@@ -133,6 +152,7 @@ export function AntesDeIrCarrossel({
             spaceBetween={ESPACO_ENTRE_CARDS}
             showArrows={false}
             showPagination={false}
+            speed={movimentoReduzido ? 0 : undefined}
             onSwiper={swiper => {
               swiperRef.current = swiper
             }}

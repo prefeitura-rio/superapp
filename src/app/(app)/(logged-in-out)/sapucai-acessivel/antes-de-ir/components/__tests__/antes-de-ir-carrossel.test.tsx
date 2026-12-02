@@ -1,7 +1,7 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SAPUCAI_ANTES_DE_IR_CABECALHO } from '@/constants/sapucai-acessivel'
 import { SAPUCAI_ANTES_DE_IR } from '@/constants/sapucai-antes-de-ir'
 import { AntesDeIrCarrossel } from '../antes-de-ir-carrossel'
@@ -29,6 +29,7 @@ interface PropsDoSwiper {
   slidesPerView?: number | 'auto'
   spaceBetween?: number
   pagination?: unknown
+  speed?: number
   onSwiper?: EventoDoSwiper
   onSlideChange?: EventoDoSwiper
   onReachBeginning?: EventoDoSwiper
@@ -522,6 +523,42 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
       esperaDesabilitada(anterior())
       esperaHabilitada(proximo())
       expect(apoio()).toHaveClass('col-start-1')
+    })
+  })
+
+  describe('acessibilidade (PREF-782)', () => {
+    afterEach(() => {
+      preferenciaDeMovimento(false)
+    })
+
+    function preferenciaDeMovimento(reduzido: boolean) {
+      vi.mocked(window.matchMedia).mockImplementation(
+        (query: string) =>
+          ({
+            matches: query === '(prefers-reduced-motion: reduce)' && reduzido,
+            media: query,
+            onchange: null,
+            addListener: vi.fn(),
+            removeListener: vi.fn(),
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+            dispatchEvent: vi.fn(),
+          }) as unknown as MediaQueryList
+      )
+    }
+
+    it('com movimento reduzido, a troca de card é instantânea (speed 0)', () => {
+      preferenciaDeMovimento(true)
+      render(<AntesDeIrCarrossel />)
+
+      expect(swiper.props?.speed).toBe(0)
+    })
+
+    it('sem preferência, mantém a animação padrão do Swiper', () => {
+      preferenciaDeMovimento(false)
+      render(<AntesDeIrCarrossel />)
+
+      expect(swiper.props?.speed).toBeUndefined()
     })
   })
 

@@ -23,16 +23,15 @@ html::-webkit-scrollbar {
 }
 
 /*
- * VLibras e o plugin de recursos assistivos são injetados no body, fora do
- * menu global. Com o Dialog modal aberto, o Radix define pointer-events: none
- * no body — e a propriedade é herdada. Os botões ficam por cima (z-index
- * maior), mas o clique atravessa até o menu. auto interrompe a herança só
- * nesses hosts; os filhos herdam auto de novo.
+ * VLibras e o plugin de acessibilidade ficam no body, fora de #app-root.
+ * Um dialog modal põe pointer-events: none no body e o clique atravessa o
+ * botão; auto interrompe a herança só nesses hosts.
  */
 #a11y-btn-wrapper,
 #a11y-panel,
 #a11y-vlibras-wrapper,
 #vlibras-access-wrapper,
+#vlibras-app-root,
 #a11y-tts-widget,
 #a11y-mobile-overlay {
   pointer-events: auto;
