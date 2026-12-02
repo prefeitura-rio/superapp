@@ -1,0 +1,749 @@
+/**
+ * Dados fixos da etapa "Como chegar de metrô" do Sapucaí Acessível (PREF-802,
+ * história PREF-801). Sem backend: a lista das estações do MetrôRio e os
+ * setores PAR e ÍMPAR saem daqui, para que os componentes só renderizem.
+ *
+ * Fonte única: a tabela do anexo do PREF-802, na versão confirmada pela
+ * responsável pelo produto (DEV-895). Nenhum recurso vem do site do MetrôRio.
+ * Exceção confirmada: a Praça Onze tem elevador no acesso A, embora o PDF do
+ * ticket não o liste.
+ */
+
+/**
+ * Linha da estação: "1", "2" ou "4"; "1/2" é estação das linhas 1 e 2
+ * (baldeação). O texto exibido sai de `rotuloLinhaMetro`.
+ */
+export type LinhaMetro = '1' | '2' | '4' | '1/2'
+
+/** Os 10 recursos de acessibilidade da tabela, cada um presente ou não. */
+export interface RecursosAcessibilidadeMetro {
+  rampa: boolean
+  elevador: boolean
+  plataformaVertical: boolean
+  plataformaInclinada: boolean
+  pisoTatil: boolean
+  braille: boolean
+  mapasBraille: boolean
+  cadeiraRodas: boolean
+  assentosPrioritarios: boolean
+  totemSos: boolean
+}
+
+export interface EstacaoMetro {
+  /**
+   * Nome como na tabela. Alguns trazem um complemento depois de " / "
+   * (ex.: "Uruguai / Tijuca"); não há campo de bairro.
+   */
+  nome: string
+  linha: LinhaMetro
+  recursos: RecursosAcessibilidadeMetro
+}
+
+/** Texto da linha como a tela mostra: "Linha 1" ou "Linhas 1 e 2". */
+export function rotuloLinhaMetro(linha: LinhaMetro): string {
+  return linha === '1/2' ? 'Linhas 1 e 2' : `Linha ${linha}`
+}
+
+/** As 41 estações do MetrôRio, na ordem da tabela de origem. */
+export const ESTACOES_METRO = [
+  {
+    nome: 'Uruguai / Tijuca',
+    linha: '1',
+    recursos: {
+      rampa: true,
+      elevador: false,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'Saens Peña / Tijuca',
+    linha: '1',
+    recursos: {
+      rampa: true,
+      elevador: false,
+      plataformaVertical: false,
+      plataformaInclinada: true,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'São Francisco Xavier / Tijuca',
+    linha: '1',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'Afonso Pena / Tijuca',
+    linha: '1',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'Estácio',
+    linha: '1/2',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: true,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Praça Onze',
+    linha: '1',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'Central do Brasil / Centro',
+    linha: '1/2',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: true,
+      plataformaInclinada: true,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Saara / Presidente Vargas',
+    linha: '1/2',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Uruguaiana / Engenheiro Fernando Mac Dowell',
+    linha: '1/2',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Carioca / Centro',
+    linha: '1/2',
+    recursos: {
+      rampa: true,
+      elevador: false,
+      plataformaVertical: false,
+      plataformaInclinada: true,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Cinelândia / Centro',
+    linha: '1/2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Glória',
+    linha: '1/2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Catete',
+    linha: '1/2',
+    recursos: {
+      rampa: false,
+      elevador: false,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Largo do Machado',
+    linha: '1/2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Flamengo',
+    linha: '1/2',
+    recursos: {
+      rampa: true,
+      elevador: false,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Botafogo',
+    linha: '1/2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: true,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Cardeal Arcoverde / Copacabana',
+    linha: '1',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: true,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'Siqueira Campos / Copacabana',
+    linha: '1',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'Cantagalo / Copacabana',
+    linha: '1',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'General Osório / Ipanema',
+    linha: '1',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'Pavuna',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: true,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Eng. Rubens Paiva',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Acari / Fazenda Botafogo',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Coelho Neto',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Colégio',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: false,
+      plataformaVertical: false,
+      plataformaInclinada: true,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Irajá',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: false,
+      plataformaVertical: false,
+      plataformaInclinada: true,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Vicente de Carvalho',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Thomaz Coelho',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: false,
+      plataformaVertical: false,
+      plataformaInclinada: true,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Engenho da Rainha',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Inhaúma',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: false,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Del Castilho',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: false,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Maria da Graça',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Triagem',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Rei Pelé / Maracanã',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'São Cristóvão',
+    linha: '2',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: true,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Cidade Nova',
+    linha: '2',
+    recursos: {
+      rampa: false,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: true,
+    },
+  },
+  {
+    nome: 'Jardim Oceânico / Barra da Tijuca',
+    linha: '4',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'São Conrado',
+    linha: '4',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'Antero de Quental / Leblon',
+    linha: '4',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'Jardim de Alah / Leblon',
+    linha: '4',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+  {
+    nome: 'Nossa Senhora da Paz / Ipanema',
+    linha: '4',
+    recursos: {
+      rampa: true,
+      elevador: true,
+      plataformaVertical: false,
+      plataformaInclinada: false,
+      pisoTatil: true,
+      braille: true,
+      mapasBraille: true,
+      cadeiraRodas: true,
+      assentosPrioritarios: true,
+      totemSos: false,
+    },
+  },
+] as const satisfies readonly EstacaoMetro[]
+
+/** Nome de uma estação de `ESTACOES_METRO`. */
+export type NomeEstacaoMetro = (typeof ESTACOES_METRO)[number]['nome']
+
+export type SetorSapucaiId = 'par' | 'impar'
+
+/** Estação recomendada para chegar a um setor da Sapucaí. */
+export interface SetorSapucaiMetro {
+  id: SetorSapucaiId
+  /** Nome do setor como a tela mostra. */
+  setor: string
+  /** Nome curto da estação, como a tela mostra. */
+  estacao: string
+  /** A estação em `ESTACOES_METRO`, de onde saem a linha e os recursos. */
+  nomeEstacao: NomeEstacaoMetro
+  saida: string
+  linha: LinhaMetro
+  /** Recursos de acessibilidade do caminho até o setor. */
+  destaques: readonly string[]
+}
+
+export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
+  {
+    id: 'par',
+    setor: 'PAR',
+    estacao: 'Praça Onze',
+    nomeEstacao: 'Praça Onze',
+    saida: 'Saída A',
+    linha: '1',
+    destaques: ['Elevador no acesso A', 'Sinalização tátil'],
+  },
+  {
+    id: 'impar',
+    setor: 'ÍMPAR',
+    estacao: 'Central do Brasil',
+    nomeEstacao: 'Central do Brasil / Centro',
+    saida: 'Saída A',
+    linha: '1/2',
+    destaques: [
+      'Plataformas verticais no acesso A e no mezanino',
+      'Sinalização tátil',
+    ],
+  },
+]

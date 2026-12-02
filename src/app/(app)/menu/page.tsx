@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Switch } from '@/components/ui/switch'
 import { buildGlobalMenu, type GlobalMenuLink } from '@/constants/global-menu'
 import { buildAuthUrl } from '@/constants/url'
+import { setGlobalMenuOpen } from '@/hooks/use-global-menu-open'
 import { useHeaderData } from '@/hooks/use-header-data'
 import { useLogout } from '@/hooks/use-logout'
 import { formatCpf } from '@/lib/format-cpf'
@@ -47,6 +48,13 @@ export default function MenuPage({
   useEffect(() => {
     searchParams.then(p => setFrom(p.from ?? '/'))
   }, [searchParams])
+
+  // O banner de cookies fica por cima do menu: some enquanto ele está na tela
+  // e volta quando a pessoa sai dele.
+  useEffect(() => {
+    setGlobalMenuOpen(true)
+    return () => setGlobalMenuOpen(false)
+  }, [])
 
   const close = () => router.back()
   const navigate = (href: string) => {
@@ -127,7 +135,10 @@ export default function MenuPage({
               ) : (
                 <AccordionItem key={entry.id} value={entry.id}>
                   <AccordionTrigger
-                    className={cn(rowClassName, 'rounded-none hover:no-underline')}
+                    className={cn(
+                      rowClassName,
+                      'rounded-none hover:no-underline'
+                    )}
                     chevronClassName="size-5 shrink-0 translate-y-0 text-primary"
                   >
                     <span className="flex items-center gap-3">
@@ -141,7 +152,10 @@ export default function MenuPage({
                       <Link
                         key={item.id}
                         href={item.href ?? '#'}
-                        className={cn(rowClassName, subRowClassName[item.level ?? 1])}
+                        className={cn(
+                          rowClassName,
+                          subRowClassName[item.level ?? 1]
+                        )}
                       >
                         {item.label}
                       </Link>
@@ -197,7 +211,10 @@ function LogoutRow() {
       type="button"
       onClick={logout}
       disabled={isLoading}
-      className={cn(rowClassName, 'cursor-pointer border-b-0 disabled:opacity-50')}
+      className={cn(
+        rowClassName,
+        'cursor-pointer border-b-0 disabled:opacity-50'
+      )}
     >
       <LogoutIcon className="h-6 w-6 shrink-0 text-foreground" />
       {isLoading ? 'Saindo...' : 'Sair'}
