@@ -554,11 +554,43 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
       expect(swiper.props?.speed).toBe(0)
     })
 
-    it('sem preferência, mantém a animação padrão do Swiper', () => {
+    it('sem preferência, mantém a animação padrão do Swiper (300 ms)', () => {
       preferenciaDeMovimento(false)
       render(<AntesDeIrCarrossel />)
 
-      expect(swiper.props?.speed).toBeUndefined()
+      expect(swiper.props?.speed).toBe(300)
+    })
+
+    it('preferência que muda depois da montagem chega ao Swiper (0 e volta a 300)', () => {
+      let reduzido = false
+      let avisar: (() => void) | null = null
+      vi.mocked(window.matchMedia).mockImplementation(
+        (query: string) =>
+          ({
+            get matches() {
+              return query === '(prefers-reduced-motion: reduce)' && reduzido
+            },
+            media: query,
+            onchange: null,
+            addListener: vi.fn(),
+            removeListener: vi.fn(),
+            addEventListener: vi.fn((_tipo: string, ouvinte: () => void) => {
+              avisar = ouvinte
+            }),
+            removeEventListener: vi.fn(),
+            dispatchEvent: vi.fn(),
+          }) as unknown as MediaQueryList
+      )
+      render(<AntesDeIrCarrossel />)
+      expect(swiper.props?.speed).toBe(300)
+
+      reduzido = true
+      act(() => avisar?.())
+      expect(swiper.props?.speed).toBe(0)
+
+      reduzido = false
+      act(() => avisar?.())
+      expect(swiper.props?.speed).toBe(300)
     })
   })
 

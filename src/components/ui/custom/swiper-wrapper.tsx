@@ -9,6 +9,14 @@ import { Swiper, SwiperSlide } from 'swiper/react'
 import type { Swiper as SwiperType } from 'swiper/types'
 import { Button } from '../button'
 
+/**
+ * Duração padrão da troca de slide no Swiper, em ms. Vai sempre explícita:
+ * o `swiper/react` só reaplica à instância montada um parâmetro que já foi
+ * passado na montagem, então uma `speed` que chega depois (por exemplo, 0 com
+ * `prefers-reduced-motion`, lido só no cliente) seria ignorada (DEV-920).
+ */
+const VELOCIDADE_PADRAO = 300
+
 interface SwiperWrapperProps {
   children: React.ReactNode[] | React.ReactNode
   showArrows?: boolean
@@ -106,7 +114,7 @@ export function SwiperWrapper({
         slidesPerView={slidesPerView}
         slidesPerGroup={slidesPerGroup}
         spaceBetween={spaceBetween}
-        speed={speed}
+        speed={speed ?? VELOCIDADE_PADRAO}
         breakpoints={breakpoints}
         pagination={showPagination ? { clickable: true } : false}
         modules={[Pagination]}
