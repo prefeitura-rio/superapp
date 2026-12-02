@@ -113,7 +113,7 @@ jobs:
       #    Faltando qualquer uma → falha o passo com ::error:: consolidado.
       - name: Prepare E2E credentials (mint token / detect fork)
         env:
-          KC_BASE: "https://auth-idriohom.apps.rio.gov.br/auth/realms/idrio_cidadao/protocol/openid-connect"
+          KC_BASE: "https://id-staging.rio.gov.br/realms/rio/protocol/openid-connect"
           KC_CLIENT_ID: "superapp"
           KC_CLIENT_SECRET: ${{ secrets.IDENTIDADE_CARIOCA_CLIENT_SECRET }}
           E2E_REFRESH_TOKEN: ${{ secrets.E2E_REFRESH_TOKEN }}
@@ -180,7 +180,7 @@ jobs:
       - name: Build Next.js app
         run: npm run build
         env:
-          NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL: "https://auth-idriohom.apps.rio.gov.br/auth/realms/idrio_cidadao/protocol/openid-connect"
+          NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL: "https://id-staging.rio.gov.br/realms/rio/protocol/openid-connect"
           NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID: "superapp"
           NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI: "https://staging.app.dados.rio/api/auth/callback/keycloak"
           NEXT_PUBLIC_HOME_URL: "https://staging.app.dados.rio/"
@@ -247,7 +247,7 @@ jobs:
         run: |
           docker buildx build \
             --platform linux/amd64 \
-            --build-arg NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL="https://auth-idriohom.apps.rio.gov.br/auth/realms/idrio_cidadao/protocol/openid-connect" \
+            --build-arg NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL="https://id-staging.rio.gov.br/realms/rio/protocol/openid-connect" \
             --build-arg NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID="superapp" \
             --build-arg NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI="https://staging.app.dados.rio/api/auth/callback/keycloak" \
             --build-arg NEXT_PUBLIC_HOME_URL="https://staging.app.dados.rio/" \
