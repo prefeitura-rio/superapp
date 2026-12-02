@@ -473,6 +473,9 @@ describe('middleware — menus por módulo absorvidos pelo menu global', () => {
   })
 
   test.each([
+    // DEV-932: a rota /menu virou diálogo de novo (PR #885); a URL antiga não
+    // pode cair no login do Keycloak.
+    ['/menu', '/'],
     ['/servicos/cursos/opcoes', '/servicos/cursos'],
     ['/servicos/trabalho/menu', '/servicos/trabalho'],
   ])('%s responde 308 para %s', async (from, to) => {
@@ -480,6 +483,16 @@ describe('middleware — menus por módulo absorvidos pelo menu global', () => {
 
     expect(response?.status).toBe(308)
     expect(new URL(redirectTarget(response) ?? '').pathname).toBe(to)
+  })
+
+  test('/menu redireciona para / também com login', async () => {
+    const request = requestFor('/menu')
+    request.cookies.set('access_token', 'token')
+
+    const response = await middleware(request)
+
+    expect(response?.status).toBe(308)
+    expect(new URL(redirectTarget(response) ?? '').pathname).toBe('/')
   })
 
   test('mantém a query string no redirect', async () => {
