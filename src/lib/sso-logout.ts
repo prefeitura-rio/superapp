@@ -62,8 +62,11 @@ export async function handleSsoLogout(
       govbrLogoutUrl ? 'govbr' : 'home'
     )
 
+    const idToken = request.cookies.get('id_token')?.value
+    span.setAttribute('auth.logout.had_id_token', !!idToken)
     const keycloakLogoutUrl = buildKeycloakLogoutUrl(
-      govbrLogoutUrl ?? undefined
+      govbrLogoutUrl ?? undefined,
+      idToken
     )
     span.setAttribute(
       'auth.logout.redirect_target',

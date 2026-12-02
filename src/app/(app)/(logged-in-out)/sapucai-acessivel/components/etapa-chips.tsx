@@ -14,8 +14,10 @@ const CHIP_BASE =
   'inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-2xl px-4 text-sm leading-5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
 
 /**
- * Chips de navegação entre as etapas do Sapucaí Acessível, abaixo do hero de
- * cada etapa (`antes-de-ir`, `como-chegar`, `na-sapucai`, `como-voltar`). O
+ * Chips de navegação entre as etapas do Sapucaí Acessível (`antes-de-ir`,
+ * `como-chegar`, `na-sapucai`, `como-voltar`), para ficar abaixo do hero de
+ * uma etapa. A página `antes-de-ir` não os usa: o handoff do Figma não tem
+ * chips nela (DEV-909). O
  * chip da etapa atual fica em azul-marinho (#13335a) com texto claro e
  * `aria-current="page"`; os demais, em #e4e4e7. Todos têm altura mínima de
  * 44px (alvo de toque). No mobile a linha rola na horizontal; até 1199px tem

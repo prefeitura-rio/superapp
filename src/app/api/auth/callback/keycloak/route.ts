@@ -9,6 +9,7 @@ import {
 } from '@/lib/analytics/login-marker'
 import {
   getAccessTokenCookieConfig,
+  getIdTokenCookieConfig,
   getRefreshTokenCookieConfig,
 } from '@/lib/auth-cookie-config'
 import {
@@ -93,6 +94,11 @@ export async function GET(req: NextRequest) {
       data.refresh_token,
       getRefreshTokenCookieConfig()
     )
+    // Só para o `id_token_hint` do logout do Keycloak (v2). Sem ele (v1 antigo
+    // ou resposta sem id_token) o logout segue como antes.
+    if (typeof data.id_token === 'string' && data.id_token) {
+      res.cookies.set('id_token', data.id_token, getIdTokenCookieConfig())
+    }
     // Depois de quebrar o loop, zera a contagem: o próximo login segue normal.
     res.cookies.set(LOGIN_LOOP_COOKIE, isLoginLoop ? '' : `${loginLoopCount}`, {
       path: '/api/auth/callback',

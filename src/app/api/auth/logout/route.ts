@@ -20,11 +20,14 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    // O `id_token` fica para o SSO logout que vem logo depois (ele é o
+    // `id_token_hint` do Keycloak); é apagado lá.
     return clearAuthCookies(
       new NextResponse(null, {
         status: 204,
         headers: { 'Cache-Control': 'no-store' },
-      })
+      }),
+      { keepIdToken: true }
     )
   })
 }
