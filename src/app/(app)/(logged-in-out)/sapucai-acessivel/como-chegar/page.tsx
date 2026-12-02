@@ -4,6 +4,7 @@ import {
   SAPUCAI_COMO_CHEGAR_METRO,
   SETORES_SAPUCAI_METRO,
 } from '@/constants/sapucai-como-chegar'
+import { EstacoesAcessibilidade } from './components/estacoes-acessibilidade'
 import { SetorCard } from './components/setor-card'
 import { TransporteChips } from './components/transporte-chips'
 
@@ -18,8 +19,10 @@ export const metadata: Metadata = {
  * e 14/20, 8px entre eles), os chips "Como você vai?" (Metrô e Trem) e "De
  * metrô: qual é o seu setor?" com os cards dos setores PAR e ÍMPAR, 20px entre
  * os blocos. Os cards ficam empilhados no mobile e lado a lado, com a mesma
- * altura, a partir de 768px (`md`). Como o hero, a seção perde o recuo lateral
- * de 16px a partir de 1200px e ocupa os 896px do layout.
+ * altura, a partir de 768px (`md`). Depois deles, "Acessibilidade nas estações
+ * do metrô": o seletor das 41 estações e os 3 cards de recursos (DEV-897).
+ * Como o hero, a seção perde o recuo lateral de 16px a partir de 1200px e
+ * ocupa os 896px do layout.
  *
  * A flag `FEATURE_SAPUCAI_ACESSIVEL` (404 quando desligada) e a rota pública
  * valem para todo `/sapucai-acessivel/*` em `src/middleware.ts`.
@@ -63,6 +66,7 @@ export default function SapucaiComoChegarPage() {
           ))}
         </ul>
       </section>
+      <EstacoesAcessibilidade />
     </section>
   )
 }
