@@ -25,7 +25,7 @@ describe('SAPUCAI_ACESSIVEL', () => {
   test('traz o título e a frase oficial da campanha', () => {
     expect(SAPUCAI_ACESSIVEL.titulo).toBe('Sapucaí Acessível')
     expect(SAPUCAI_ACESSIVEL.frase).toBe(
-      'Acessibilidade do início ao fim do Carnaval'
+      'A energia do Carnaval do Rio com recursos de acessibilidade.'
     )
     expect(SAPUCAI_ACESSIVEL.rotuloEmBreve.trim()).not.toBe('')
   })
