@@ -1,6 +1,7 @@
 import { FloatNavigationWrapper } from '@/app/components/float-navigation-wrapper'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { HomeBannerCarousel } from '@/app/components/home-banners/home-banner-carousel'
+import { getHomeBanners } from '@/app/components/home-banners/home-banners'
 import HomeCategoriesGrid from '@/app/components/home-categories-grid'
 import MostAccessedServiceCards from '@/app/components/most-accessed-services-cards'
 import { OportunidadesCariocas } from '@/app/components/oportunidades-cariocas'
@@ -21,6 +22,7 @@ import {
   isHomeBannersV3Enabled,
   isHomeSolicitacoesEnabled,
   isSalesforceServicesEnabled,
+  isSapucaiAcessivelEnabled,
 } from '@/lib/feature-flags'
 import { AuthStatusProvider } from '@/providers/auth-status-provider'
 
@@ -48,7 +50,9 @@ export default async function Home() {
 
         {/* Banners: carrossel v3 só com FEATURE_HOME_BANNERS_V3; sem a flag, os banners de sugestão anteriores */}
         {isHomeBannersV3Enabled() ? (
-          <HomeBannerCarousel />
+          <HomeBannerCarousel
+            banners={getHomeBanners(isSapucaiAcessivelEnabled())}
+          />
         ) : (
           <ResponsiveWrapper
             mobileComponent={<SuggestionCards />}
