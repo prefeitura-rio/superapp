@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -22,7 +23,6 @@ vi.mock('next/navigation', () => ({
 }))
 vi.mock('@/lib/analytics/send-ga-event', () => ({ sendGAEvent: vi.fn() }))
 
-import MenuPage from '@/app/(app)/menu/page'
 import TermosDeUsoPage from '../(main)/page'
 import TermosDeUsoPlataformaPage from '../[plataforma]/page'
 
@@ -128,10 +128,9 @@ describe.each(SCREENS)('Termos de uso ($name) com o Header Global', s => {
     expect(login.getAttribute('href')).toMatch(
       new RegExp(`^${AUTH_BASE.replace(/[.]/g, '\\.')}/auth\\?`)
     )
-    expect(within(banner).getByRole('link', { name: 'Menu' })).toHaveAttribute(
-      'href',
-      '/menu?from=%2Ftermos-de-uso'
-    )
+    expect(
+      within(banner).getByRole('button', { name: 'Menu' })
+    ).toHaveAttribute('aria-haspopup', 'dialog')
     expect(
       screen.queryByRole('navigation', { name: 'Oportunidades Cariocas' })
     ).not.toBeInTheDocument()
@@ -197,8 +196,8 @@ describe('Header Global igual nas duas telas', () => {
 
 /**
  * PREF-653: do menu global a pessoa chega à lista de Termos de uso. O Menu é
- * o mesmo nas duas telas (e em todas as outras), logado ou não: um link para
- * a página /menu com a tela atual em `from`.
+ * o mesmo nas duas telas (e em todas as outras), logado ou não: um botão que
+ * abre o diálogo por cima da tela atual.
  */
 describe.each(SCREENS)('Menu global na tela $name', s => {
   it.each([
@@ -208,34 +207,24 @@ describe.each(SCREENS)('Menu global na tela $name', s => {
     '%s: Menu → Termos de uso e política de privacidade leva à lista',
     async (_state, body) => {
       respondHeader(body)
-      const { unmount } = await renderScreen(s)
+      await renderScreen(s)
+      const user = userEvent.setup()
 
-      const menuLink = await within(screen.getByRole('banner')).findByRole(
-        'link',
+      const menuButton = await within(screen.getByRole('banner')).findByRole(
+        'button',
         { name: 'Menu' }
       )
-      const href = new URL(
-        menuLink.getAttribute('href') ?? '',
-        'http://localhost'
-      )
-      expect(href.pathname).toBe('/menu')
-      expect(href.searchParams.get('from')).toBe('/termos-de-uso')
-      unmount()
+      expect(menuButton).toHaveAttribute('aria-haspopup', 'dialog')
+      await user.click(menuButton)
 
-      // A navegação troca a tela pela página do menu.
-      const from = href.searchParams.get('from') ?? undefined
-      await renderScreen({
-        render: async () => (
-          <MenuPage searchParams={Promise.resolve({ from })} />
-        ),
-      })
-      const termos = await screen.findByRole('link', {
+      const dialog = await screen.findByRole('dialog', { name: 'Menu' })
+      const termos = within(dialog).getByRole('link', {
         name: 'Termos de uso e política de privacidade',
       })
       expect(termos).toHaveAttribute('href', '/termos-de-uso')
       // Termos e Política de Privacidade são um documento só: um item só.
       expect(
-        screen.queryByRole('link', { name: /^Política de Privacidade/ })
+        within(dialog).queryByRole('link', { name: /^Política de Privacidade/ })
       ).not.toBeInTheDocument()
     }
   )

@@ -7,7 +7,6 @@ import {
 import { secondaryStateRules } from './fixtures/button-states'
 import {
   globalMenu,
-  globalMenuHref,
   globalMenuTrigger,
   openGlobalMenu,
 } from './fixtures/global-menu'
@@ -565,10 +564,10 @@ test.describe('Termos de uso — Header Global (público)', () => {
       // Visitante: o Perfil leva ao login do Identidade Carioca...
       expect(new URL(href).pathname).toMatch(/\/auth$/)
       expect(new URL(href).origin).not.toBe(new URL(page.url()).origin)
-      // ...e o Menu leva ao menu global (rota /menu, com a tela de origem).
+      // ...e o Menu abre o diálogo do menu global, sem sair da tela.
       await expect(globalMenuTrigger(banner)).toHaveAttribute(
-        'href',
-        globalMenuHref(screen.path)
+        'aria-haspopup',
+        'dialog'
       )
       // Header próprio de módulo (ex.: faixa Oportunidades Cariocas) não aparece.
       await expect(
@@ -613,29 +612,12 @@ test.describe('Termos de uso — Header Global (público)', () => {
         )
     }
 
-    // O Menu leva a /menu com a tela de origem no `from`: confere o destino
-    // de cada tela e compara o resto.
-    const withoutMenuOrigin = (
-      controls: Awaited<ReturnType<typeof controlsOf>>,
-      path: string
-    ) =>
-      controls.map(control => {
-        if (control.name !== 'Menu') return control
-        expect(control.href).toBe(globalMenuHref(path))
-        return { ...control, href: '/menu' }
-      })
-
-    const list = withoutMenuOrigin(
-      await controlsOf(SCREENS[0].path),
-      SCREENS[0].path
-    )
-    const detail = withoutMenuOrigin(
-      await controlsOf(SCREENS[1].path),
-      SCREENS[1].path
-    )
+    // O Menu é o botão do diálogo, igual nas duas telas.
+    const list = await controlsOf(SCREENS[0].path)
+    const detail = await controlsOf(SCREENS[1].path)
     expect(list.length).toBe(3)
     expect(list.filter(control => control.name === 'Menu')).toEqual([
-      { tag: 'A', name: 'Menu', href: '/menu' },
+      { tag: 'BUTTON', name: 'Menu', href: null },
     ])
     expect(detail).toEqual(list)
   })

@@ -34,7 +34,7 @@ describe('HeaderUserLink — estados default/focused', () => {
       .getByRole('link', { name: 'Faça seu login' })
       .querySelector('div')
     expect(profileCircle).toHaveClass(...STATES)
-    expect(screen.getByRole('link', { name: 'Menu' })).toHaveClass(...STATES)
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveClass(...STATES)
   })
 
   it('logado: o Perfil e o Menu também têm hover e toque', () => {
@@ -51,7 +51,7 @@ describe('HeaderUserLink — estados default/focused', () => {
       name: 'Maria',
     }).parentElement
     expect(profileCircle).toHaveClass(...STATES)
-    expect(screen.getByRole('link', { name: 'Menu' })).toHaveClass(...STATES)
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveClass(...STATES)
   })
 })
 
@@ -59,18 +59,12 @@ describe('HeaderUserLink — Menu global', () => {
   it.each([
     ['visitante', false],
     ['logado', true],
-  ])('%s: o Menu é o link para a página do menu global', (_, logado) => {
+  ])('%s: o Menu abre o diálogo do menu global', (_, logado) => {
     render(<HeaderUserLink userName="Maria" isLoggedIn={logado} />)
 
-    const menu = screen.getByRole('link', { name: 'Menu' })
-    expect(
-      new URL(menu.getAttribute('href') ?? '', 'http://localhost').pathname
-    ).toBe('/menu')
-    // Não leva mais a menus por módulo nem ao login, nem abre um diálogo.
-    expect(menu.getAttribute('href')).not.toMatch(/auth|login/)
-    expect(menu).not.toHaveAttribute('aria-haspopup')
-    expect(
-      screen.queryByRole('button', { name: 'Menu' })
-    ).not.toBeInTheDocument()
+    const menu = screen.getByRole('button', { name: 'Menu' })
+    expect(menu).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('link', { name: 'Menu' })).not.toBeInTheDocument()
   })
 })

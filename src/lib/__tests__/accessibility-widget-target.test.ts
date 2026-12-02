@@ -28,17 +28,19 @@ describe('isAccessibilityWidgetTarget', () => {
     panel.remove()
   })
 
-  it('reconhece um clique dentro do shadow root do VLibras', () => {
-    const host = document.createElement('div')
-    host.id = 'vlibras-access-wrapper'
-    const shadow = host.attachShadow({ mode: 'open' })
-    const button = document.createElement('button')
-    shadow.append(button)
-    document.body.append(host)
+  it('reconhece um clique dentro do shadow root do botão e do player do VLibras', () => {
+    for (const id of ['vlibras-access-wrapper', 'vlibras-app-root']) {
+      const host = document.createElement('div')
+      host.id = id
+      const shadow = host.attachShadow({ mode: 'open' })
+      const button = document.createElement('button')
+      shadow.append(button)
+      document.body.append(host)
 
-    expect(isAccessibilityWidgetTarget(button)).toBe(true)
+      expect(isAccessibilityWidgetTarget(button)).toBe(true)
 
-    host.remove()
+      host.remove()
+    }
   })
 
   it('o CSS global devolve pointer-events a cada host', () => {
