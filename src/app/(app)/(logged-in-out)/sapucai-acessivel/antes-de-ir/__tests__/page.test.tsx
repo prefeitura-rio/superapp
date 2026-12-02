@@ -110,9 +110,12 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     expect(
       carrossel.querySelectorAll('[aria-roledescription="card"]')
     ).toHaveLength(6)
+    // Setas de anterior/próximo (DEV-910); sem pontos (DEV-908).
     expect(
-      within(carrossel).getByRole('button', { name: 'Próximo slide' })
-    ).toBeInTheDocument()
+      within(carrossel)
+        .getAllByRole('button', { hidden: true })
+        .map(botao => botao.getAttribute('aria-label'))
+    ).toEqual(['Slide anterior', 'Próximo slide'])
   })
 
   it('a partir de 1200px, chips e título ocupam os 896px, sem o recuo de 16px', () => {

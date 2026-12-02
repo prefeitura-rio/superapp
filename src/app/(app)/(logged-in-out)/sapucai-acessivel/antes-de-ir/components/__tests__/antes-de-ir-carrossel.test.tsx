@@ -122,6 +122,22 @@ function card(posicao: number) {
   return cards()[posicao - 1]
 }
 
+/** Região invisível que anuncia o card ativo ao leitor de tela (DEV-908). */
+function anuncio() {
+  const regiao = carrossel().querySelector<HTMLElement>('[aria-live]')
+  if (!regiao) throw new Error('carrossel sem região aria-live')
+  return regiao
+}
+
+function esperaAtivo(posicao: number) {
+  expect(anuncio()).toHaveTextContent(
+    `${posicao} de ${TOTAL}: ${SAPUCAI_ANTES_DE_IR.cards[posicao - 1].titulo}`
+  )
+  expect(
+    cards().filter(item => item.getAttribute('data-ativo') === 'true')
+  ).toEqual([card(posicao)])
+}
+
 function anterior() {
   return screen.getByRole('button', { name: 'Slide anterior' })
 }
@@ -357,18 +373,52 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910)', () => {
       expect(carrossel()).toHaveClass('[&_.swiper~button_svg]:size-7!')
     })
 
-    it('sem pontos nem contador "1 de 6"', () => {
+    it('sem pontos nem contador "1 de 6" visível (DEV-908)', () => {
       render(<AntesDeIrCarrossel />)
 
       expect(
-        screen.queryByRole('button', { name: /mostrar card/i })
-      ).not.toBeInTheDocument()
-      expect(
-        screen.queryByText(`de ${TOTAL}`, { exact: false, selector: 'p' })
+        screen.queryByRole('button', { name: /mostrar card/i, hidden: true })
       ).not.toBeInTheDocument()
       expect(
         carrossel().querySelector('.swiper-pagination')
       ).not.toBeInTheDocument()
+      // O único "N de 6" fora dos cards é o anúncio invisível.
+      const contadores = screen.queryAllByText(`de ${TOTAL}`, {
+        exact: false,
+        selector: 'p',
+      })
+      expect(contadores).toEqual([anuncio()])
+      expect(anuncio()).toHaveClass('sr-only')
+    })
+
+    it('nada do carrossel fica fixo ou flutuando na tela (DEV-908)', () => {
+      render(<AntesDeIrCarrossel />)
+
+      for (const elemento of [
+        carrossel(),
+        ...carrossel().querySelectorAll('*'),
+      ]) {
+        expect(elemento.getAttribute('class') ?? '').not.toMatch(
+          /(^|\s|:)(fixed|sticky)(\s|$)/
+        )
+      }
+    })
+  })
+
+  describe('card ativo', () => {
+    it('anuncia o card ativo só ao leitor de tela, e o anúncio segue as setas (DEV-908)', async () => {
+      const user = userEvent.setup()
+      render(<AntesDeIrCarrossel />)
+
+      expect(anuncio()).toHaveAttribute('aria-live', 'polite')
+      expect(anuncio()).toHaveAttribute('aria-atomic', 'true')
+      esperaAtivo(1)
+
+      await user.click(proximo())
+      esperaAtivo(2)
+
+      await user.click(anterior())
+      esperaAtivo(1)
     })
   })
 

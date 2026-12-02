@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
 import {
   SAPUCAI_ANTES_DE_IR,
@@ -20,11 +21,15 @@ interface AntesDeIrCarrosselProps {
  *
  * - Fica na largura do hero: 16px de margem até 1199px e os 896px do layout a
  *   partir de 1200px. Os cards têm 300px (`slidesPerView="auto"`) e são
- *   cortados nessa borda: 1 e meio em 360px, 2 e meio em 768px e 3 em 1200px.
+ *   cortados nessa borda, como no Figma: em 360px, 1 card e a borda do
+ *   próximo; em 768px, 2 e um pedaço do terceiro; em 1200px, 3, o último
+ *   cortado.
  * - Setas ‹ › do `SwiperWrapper`: só o ícone de 28px, sem círculo, 28px para
  *   fora do container e a 40% da altura; cinza e desabilitada no início e no
  *   fim, "Slide anterior" e "Próximo slide". Toque e arraste são do Swiper.
- * - Sem pontos nem contador: a paginação do `SwiperWrapper` fica desligada.
+ * - Sem pontos nem contador visíveis (DEV-908): a paginação do
+ *   `SwiperWrapper` fica desligada, e o card ativo é anunciado só ao leitor de
+ *   tela, numa região `aria-live` invisível.
  * - Cada card tem a própria altura (o `.swiper-slide` não estica).
  */
 export function AntesDeIrCarrossel({
@@ -32,8 +37,11 @@ export function AntesDeIrCarrossel({
 }: AntesDeIrCarrosselProps) {
   const { cards, rotuloCarrossel } = conteudo
   const total = cards.length
+  const [ativo, setAtivo] = useState(0)
 
   if (total === 0) return null
+
+  const indiceAtivo = Math.min(ativo, total - 1)
 
   return (
     // As setas ficam fora do swiper, sobre a margem de 16px: até 1199px a
@@ -51,6 +59,7 @@ export function AntesDeIrCarrossel({
         spaceBetween={ESPACO_ENTRE_CARDS}
         showArrows
         showPagination={false}
+        onSlideChange={swiper => setAtivo(swiper.activeIndex)}
         // Com `slidesPerView="auto"`, o Swiper mede a largura do slide, que o
         // CSS dele fixa em 100%; `w-auto` deixa o card de 300px ditar a
         // largura. O `!` é necessário: o CSS do Swiper não usa cascade layer e
@@ -64,12 +73,16 @@ export function AntesDeIrCarrossel({
             aria-roledescription="card"
             aria-label={`${index + 1} de ${total}: ${card.titulo}`}
             data-card={card.id}
+            data-ativo={index === indiceAtivo ? 'true' : undefined}
             className="flex w-75 flex-col gap-3 rounded-2xl bg-card p-4"
           >
             <AntesDeIrCard card={card} />
           </div>
         ))}
       </SwiperWrapper>
+      <p aria-live="polite" aria-atomic="true" className="sr-only">
+        {indiceAtivo + 1} de {total}: {cards[indiceAtivo].titulo}
+      </p>
     </section>
   )
 }
