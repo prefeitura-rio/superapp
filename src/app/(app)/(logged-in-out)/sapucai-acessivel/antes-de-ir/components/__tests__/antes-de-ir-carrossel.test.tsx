@@ -1,24 +1,93 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ReactNode } from 'react'
+import { describe, expect, it, vi } from 'vitest'
 import { SAPUCAI_ANTES_DE_IR } from '@/constants/sapucai-antes-de-ir'
 import { AntesDeIrCarrossel } from '../antes-de-ir-carrossel'
 
 const TOTAL = SAPUCAI_ANTES_DE_IR.cards.length
-const reducedMotion = { current: false }
-const scrollTo = vi.fn()
+/** Cards inteiros na vista no desktop (Figma 167:2, 1200px). */
+const NA_VISTA = 3
+
+interface InstanciaFalsa {
+  activeIndex: number
+  isBeginning: boolean
+  isEnd: boolean
+  slideNext: () => void
+  slidePrev: () => void
+}
+
+interface PropsDoSwiper {
+  children?: ReactNode
+  className?: string
+  slidesPerView?: number | 'auto'
+  spaceBetween?: number
+  pagination?: unknown
+  onSwiper?: (swiper: InstanciaFalsa) => void
+  onSlideChange?: (swiper: InstanciaFalsa) => void
+}
+
+const swiper = vi.hoisted(() => ({
+  props: null as PropsDoSwiper | null,
+}))
+
+/**
+ * jsdom não tem layout, e o Swiper real sem medidas trava a faixa. O falso
+ * guarda as props que o `SwiperWrapper` passa e anda de slide em slide como o
+ * Swiper com 3 cards na vista: no fim quando o último card chega à vista.
+ */
+vi.mock('swiper/react', async () => {
+  const { Children, useEffect, useRef } = await import('react')
+  function Swiper(props: PropsDoSwiper) {
+    swiper.props = props
+    const propsRef = useRef(props)
+    propsRef.current = props
+    const total = Children.count(props.children)
+    const instanciaRef = useRef<InstanciaFalsa | null>(null)
+    if (!instanciaRef.current) {
+      const ultimo = Math.max(0, total - NA_VISTA)
+      const instancia: InstanciaFalsa = {
+        activeIndex: 0,
+        isBeginning: true,
+        isEnd: ultimo === 0,
+        slideNext() {
+          irPara(instancia.activeIndex + 1)
+        },
+        slidePrev() {
+          irPara(instancia.activeIndex - 1)
+        },
+      }
+      const irPara = (indice: number) => {
+        instancia.activeIndex = Math.min(Math.max(indice, 0), ultimo)
+        instancia.isBeginning = instancia.activeIndex === 0
+        instancia.isEnd = instancia.activeIndex === ultimo
+        propsRef.current.onSlideChange?.(instancia)
+      }
+      instanciaRef.current = instancia
+    }
+    useEffect(() => {
+      if (instanciaRef.current)
+        propsRef.current.onSwiper?.(instanciaRef.current)
+    }, [])
+    return (
+      <div className={`swiper ${props.className ?? ''}`} data-testid="swiper">
+        <div className="swiper-wrapper">{props.children}</div>
+      </div>
+    )
+  }
+  function SwiperSlide({ children }: { children?: ReactNode }) {
+    return <div className="swiper-slide">{children}</div>
+  }
+  return { Swiper, SwiperSlide }
+})
+vi.mock('swiper/modules', () => ({ Pagination: {} }))
+vi.mock('swiper/css', () => ({}))
+vi.mock('swiper/css/pagination', () => ({}))
 
 function carrossel() {
   return screen.getByRole('region', { name: 'Informações antes de ir' })
 }
 
-function faixa() {
-  return screen.getByRole('group', {
-    name: 'Cards. Use as setas para trocar de card',
-  })
-}
-
-/** Os 6 cards, inclusive os escondidos do leitor de tela. */
 function cards() {
   return Array.from(
     carrossel().querySelectorAll<HTMLElement>('[aria-roledescription="card"]')
@@ -29,102 +98,32 @@ function card(posicao: number) {
   return cards()[posicao - 1]
 }
 
-function ponto(posicao: number) {
-  return screen.getByRole('button', {
-    name: `Mostrar card ${posicao} de ${TOTAL}`,
-  })
+function anterior() {
+  return screen.getByRole('button', { name: 'Slide anterior' })
 }
 
-function contador() {
-  return screen.getByText(`de ${TOTAL}`, { exact: false, selector: 'p' })
+function proximo() {
+  return screen.getByRole('button', { name: 'Próximo slide' })
 }
 
-function esperaAtivo(posicao: number) {
-  expect(contador()).toHaveTextContent(
-    `${posicao} de ${TOTAL}: ${SAPUCAI_ANTES_DE_IR.cards[posicao - 1].titulo}`
-  )
-  expect(ponto(posicao)).toHaveAttribute('aria-current', 'true')
-  expect(
-    screen
-      .getAllByRole('button')
-      .filter(botao => botao.hasAttribute('aria-current'))
-  ).toHaveLength(1)
-  expect(card(posicao)).not.toHaveAttribute('inert')
-  expect(card(posicao)).toHaveAttribute('aria-hidden', 'false')
-  expect(card(posicao)).toHaveAttribute('data-ativo', 'true')
+function iconeDa(seta: HTMLElement) {
+  const icone = seta.querySelector('svg')
+  if (!icone) throw new Error('seta sem ícone')
+  return icone
 }
 
-function definir(elemento: Element, valores: Record<string, number>) {
-  for (const [nome, valor] of Object.entries(valores)) {
-    Object.defineProperty(elemento, nome, {
-      configurable: true,
-      writable: true,
-      value: valor,
-    })
-  }
+function esperaHabilitada(seta: HTMLElement) {
+  expect(seta).toBeEnabled()
+  expect(iconeDa(seta)).toHaveClass('text-foreground')
+  expect(iconeDa(seta)).not.toHaveClass('text-muted-foreground')
 }
 
-/**
- * jsdom não tem layout: simula a faixa numa tela de `largura`px, com o recuo
- * do primeiro card, cards de 300px, 8px entre eles e as alturas dadas.
- */
-function simularLayout(largura: number, recuo: number, alturas: number[]) {
-  const elemento = faixa()
-  definir(elemento, {
-    clientWidth: largura,
-    scrollWidth: recuo * 2 + TOTAL * 300 + (TOTAL - 1) * 8,
-    scrollLeft: 0,
-  })
-  cards().forEach((item, index) => {
-    definir(item, {
-      offsetLeft: recuo + index * 308,
-      offsetWidth: 300,
-      offsetHeight: alturas[index],
-    })
-  })
+function esperaDesabilitada(seta: HTMLElement) {
+  expect(seta).toBeDisabled()
+  expect(iconeDa(seta)).toHaveClass('text-muted-foreground')
 }
 
-function rolarAte(scrollLeft: number) {
-  faixa().scrollLeft = scrollLeft
-  fireEvent.scroll(faixa())
-  act(() => vi.advanceTimersByTime(100))
-}
-
-function setupUser() {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-  return userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-}
-
-const ALTURAS = [300, 220, 200, 360, 520, 240]
-
-describe('AntesDeIrCarrossel (DEV-894)', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-    reducedMotion.current = false
-    scrollTo.mockReset()
-    HTMLElement.prototype.scrollTo =
-      scrollTo as typeof HTMLElement.prototype.scrollTo
-    vi.mocked(window.matchMedia).mockImplementation(
-      (query: string) =>
-        ({
-          matches:
-            query === '(prefers-reduced-motion: reduce)' &&
-            reducedMotion.current,
-          media: query,
-          onchange: null,
-          addListener: vi.fn(),
-          removeListener: vi.fn(),
-          addEventListener: vi.fn(),
-          removeEventListener: vi.fn(),
-          dispatchEvent: vi.fn(),
-        }) as unknown as MediaQueryList
-    )
-  })
-
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
+describe('AntesDeIrCarrossel (DEV-894, DEV-910)', () => {
   describe('renderização', () => {
     it('é um carrossel com o rótulo do Figma e os 6 cards na ordem', () => {
       render(<AntesDeIrCarrossel />)
@@ -140,28 +139,9 @@ describe('AntesDeIrCarrossel (DEV-894)', () => {
       ])
       for (const item of cards()) {
         expect(item).toHaveAttribute('role', 'group')
-        expect(item).toHaveClass('w-75', 'shrink-0', 'snap-start')
-        expect(item).toHaveClass('rounded-2xl', 'bg-card', 'p-4', 'gap-3')
+        expect(item).toHaveClass('w-75', 'rounded-2xl', 'bg-card', 'p-4')
+        expect(item).toHaveClass('flex', 'flex-col', 'gap-3')
       }
-    })
-
-    it('a faixa rola na horizontal, encaixa por card, esconde a barra e não tem setas', () => {
-      render(<AntesDeIrCarrossel />)
-
-      expect(faixa()).toHaveAttribute('tabindex', '0')
-      expect(faixa()).toHaveClass(
-        'overflow-x-auto',
-        'snap-x',
-        'snap-mandatory',
-        'scrollbar-hide',
-        'gap-2',
-        'items-start'
-      )
-      // Só os 6 pontos são botões: nenhuma seta de anterior/próximo.
-      expect(screen.getAllByRole('button')).toHaveLength(TOTAL)
-      expect(
-        screen.queryByRole('button', { name: /anterior|próxim/i })
-      ).not.toBeInTheDocument()
     })
 
     it('cada card tem ícone decorativo e título em h3', () => {
@@ -297,225 +277,119 @@ describe('AntesDeIrCarrossel (DEV-894)', () => {
       ])
       expect(carrossel()).not.toHaveTextContent('DEFINIR')
     })
+  })
 
-    it('indicador: 6 pontos com alvo de 44px e o contador "1 de 6"', () => {
+  describe('padrão do ui kit (SwiperWrapper)', () => {
+    it('cada card é um slide do Swiper, com 300px, 8px entre eles e sem paginação', () => {
       render(<AntesDeIrCarrossel />)
 
-      esperaAtivo(1)
-      expect(contador()).toHaveAttribute('aria-live', 'polite')
-      for (let posicao = 1; posicao <= TOTAL; posicao++) {
-        expect(ponto(posicao)).toHaveClass('size-11')
-        const marca = ponto(posicao).querySelector('span')
-        if (posicao === 1) {
-          expect(marca).toHaveClass('h-1.5', 'w-6', 'bg-sapucai-titulo')
-        } else {
-          expect(marca).toHaveClass('h-1.5', 'w-1.5', 'bg-sapucai-chip')
-        }
+      expect(swiper.props?.slidesPerView).toBe('auto')
+      expect(swiper.props?.spaceBetween).toBe(8)
+      expect(swiper.props?.pagination).toBe(false)
+      // O CSS do Swiper fixa o slide em 100%; o card de 300px dita a largura.
+      expect(screen.getByTestId('swiper')).toHaveClass(
+        '[&_.swiper-slide]:w-auto!'
+      )
+      for (const item of cards()) {
+        expect(item.parentElement).toHaveClass('swiper-slide')
       }
     })
 
-    it('só o card ativo fica acessível; os fora da vista ficam inert e aria-hidden', () => {
+    it('fica na largura do hero: 16px de margem até 1199px e os 896px a partir de 1200px, sem sangrar', () => {
+      const { container } = render(<AntesDeIrCarrossel />)
+
+      expect(carrossel()).toHaveClass(
+        'px-4',
+        'min-[1200px]:px-0',
+        'overflow-x-clip',
+        'min-[1200px]:overflow-x-visible',
+        'pt-4'
+      )
+      // Nada mais escapa do container até a borda da tela.
+      expect(container.innerHTML).not.toContain('50vw')
+      // O corte dos cards é o do `.swiper` (overflow hidden do Swiper).
+      expect(carrossel()).toContainElement(screen.getByTestId('swiper'))
+    })
+
+    it('setas só com o ícone de 28px, sem círculo, 28px para fora do container e a 40% da altura', () => {
       render(<AntesDeIrCarrossel />)
 
-      for (const item of cards().slice(1)) {
-        expect(item).toHaveAttribute('inert')
-        expect(item).toHaveAttribute('aria-hidden', 'true')
+      expect(screen.getAllByRole('button')).toHaveLength(2)
+      for (const seta of [anterior(), proximo()]) {
+        expect(seta).toHaveAttribute('type', 'button')
+        expect(seta).toHaveClass(
+          'absolute',
+          'top-[40%]',
+          '-translate-y-1/2',
+          'bg-transparent',
+          'border-0',
+          'shadow-none'
+        )
+        expect(iconeDa(seta)).toHaveClass('h-7', 'w-7')
       }
+      expect(anterior()).toHaveClass('-left-7')
+      expect(proximo()).toHaveClass('-right-7')
+    })
+
+    it('sem pontos nem contador "1 de 6"', () => {
+      render(<AntesDeIrCarrossel />)
+
       expect(
-        screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)
-      ).toEqual(['Horários'])
+        screen.queryByRole('button', { name: /mostrar card/i })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByText(`de ${TOTAL}`, { exact: false, selector: 'p' })
+      ).not.toBeInTheDocument()
+      expect(
+        carrossel().querySelector('.swiper-pagination')
+      ).not.toBeInTheDocument()
     })
   })
 
-  describe('navegação', () => {
-    it('com o foco na faixa (Tab), as setas, Home e End trocam de card', async () => {
-      const user = setupUser()
+  describe('navegação pelas setas', () => {
+    it('no início a seta anterior fica cinza e desabilitada, e a próxima escura', () => {
       render(<AntesDeIrCarrossel />)
 
-      await user.tab()
-      expect(faixa()).toHaveFocus()
-
-      await user.keyboard('{ArrowRight}')
-      esperaAtivo(2)
-      expect(card(1)).toHaveAttribute('inert')
-
-      await user.keyboard('{ArrowRight}{ArrowRight}')
-      esperaAtivo(4)
-
-      await user.keyboard('{ArrowLeft}')
-      esperaAtivo(3)
-
-      await user.keyboard('{End}')
-      esperaAtivo(6)
-      await user.keyboard('{ArrowRight}')
-      esperaAtivo(6)
-
-      await user.keyboard('{Home}')
-      esperaAtivo(1)
-      await user.keyboard('{ArrowLeft}')
-      esperaAtivo(1)
-      expect(faixa()).toHaveFocus()
+      esperaDesabilitada(anterior())
+      esperaHabilitada(proximo())
     })
 
-    it('Tab chega aos pontos; Enter num ponto e as setas sobre eles trocam de card e levam o foco', async () => {
-      const user = setupUser()
+    it('no meio as duas ficam escuras; no fim a próxima fica cinza e desabilitada', async () => {
+      const user = userEvent.setup()
       render(<AntesDeIrCarrossel />)
 
-      await user.tab()
-      await user.tab()
-      expect(ponto(1)).toHaveFocus()
+      await user.click(proximo())
+      esperaHabilitada(anterior())
+      esperaHabilitada(proximo())
 
-      await user.keyboard('{ArrowRight}')
-      esperaAtivo(2)
-      expect(ponto(2)).toHaveFocus()
+      for (let passo = 1; passo < TOTAL - NA_VISTA; passo++) {
+        await user.click(proximo())
+      }
+      esperaHabilitada(anterior())
+      esperaDesabilitada(proximo())
 
+      await user.click(anterior())
+      esperaHabilitada(anterior())
+      esperaHabilitada(proximo())
+    })
+
+    it('as setas são alcançadas pelo teclado e trocam de slide com Enter', async () => {
+      const user = userEvent.setup()
+      render(<AntesDeIrCarrossel />)
+
+      // A anterior começa desabilitada: o Tab vai direto à próxima.
       await user.tab()
-      await user.tab()
-      expect(ponto(4)).toHaveFocus()
+      expect(proximo()).toHaveFocus()
       await user.keyboard('{Enter}')
-      esperaAtivo(4)
-
-      await user.keyboard('{End}')
-      esperaAtivo(6)
-      expect(ponto(6)).toHaveFocus()
-    })
-
-    it('clicar num ponto rola até o card, com animação suave', () => {
-      render(<AntesDeIrCarrossel />)
-      simularLayout(360, 16, ALTURAS)
-
-      fireEvent.click(ponto(3))
-      esperaAtivo(3)
-      expect(scrollTo).toHaveBeenLastCalledWith({
-        left: 616,
-        behavior: 'smooth',
-      })
-    })
-
-    it('com movimento reduzido, a troca não anima', () => {
-      reducedMotion.current = true
-      render(<AntesDeIrCarrossel />)
-      simularLayout(360, 16, ALTURAS)
-
-      fireEvent.click(ponto(2))
-      expect(scrollTo).toHaveBeenLastCalledWith({ left: 308, behavior: 'auto' })
-      expect(faixa()).toHaveClass('motion-reduce:transition-none')
-    })
-
-    it('rolar a faixa (toque) atualiza o card ativo, o contador e os pontos', () => {
-      render(<AntesDeIrCarrossel />)
-      simularLayout(360, 16, ALTURAS)
-
-      rolarAte(300)
-      esperaAtivo(2)
-      expect(card(1)).toHaveAttribute('inert')
-
-      rolarAte(1540)
-      esperaAtivo(6)
-    })
-
-    it('arrastar com o mouse passa de card; toque fica com a rolagem nativa', () => {
-      render(<AntesDeIrCarrossel />)
-
-      fireEvent.pointerDown(faixa(), {
-        pointerType: 'mouse',
-        button: 0,
-        clientX: 300,
-      })
-      fireEvent.pointerMove(faixa(), { pointerType: 'mouse', clientX: 250 })
-      fireEvent.pointerMove(faixa(), { pointerType: 'mouse', clientX: 200 })
-      expect(faixa()).toHaveClass('snap-none', 'cursor-grabbing')
-      fireEvent.pointerUp(faixa(), { pointerType: 'mouse', clientX: 200 })
-      esperaAtivo(2)
-      expect(faixa()).toHaveClass('snap-x', 'snap-mandatory')
-
-      fireEvent.pointerDown(faixa(), {
-        pointerType: 'mouse',
-        button: 0,
-        clientX: 100,
-      })
-      fireEvent.pointerMove(faixa(), { pointerType: 'mouse', clientX: 200 })
-      fireEvent.pointerUp(faixa(), { pointerType: 'mouse', clientX: 200 })
-      esperaAtivo(1)
-
-      fireEvent.pointerDown(faixa(), { pointerType: 'touch', clientX: 300 })
-      fireEvent.pointerMove(faixa(), { pointerType: 'touch', clientX: 100 })
-      fireEvent.pointerUp(faixa(), { pointerType: 'touch', clientX: 100 })
-      esperaAtivo(1)
-    })
-
-    it('um clique no card, sem arrastar, não troca de card', () => {
-      render(<AntesDeIrCarrossel />)
-
-      fireEvent.pointerDown(faixa(), {
-        pointerType: 'mouse',
-        button: 0,
-        clientX: 300,
-      })
-      fireEvent.pointerUp(faixa(), { pointerType: 'mouse', clientX: 301 })
-      esperaAtivo(1)
-      expect(scrollTo).not.toHaveBeenCalled()
+      esperaHabilitada(anterior())
     })
   })
 
-  describe('altura e cards na vista', () => {
-    it('em 360px a altura da faixa é a do card ativo e só ele fica na vista', () => {
-      render(<AntesDeIrCarrossel />)
-      simularLayout(360, 16, ALTURAS)
+  it('sem cards, não mostra nada', () => {
+    const { container } = render(
+      <AntesDeIrCarrossel conteudo={{ ...SAPUCAI_ANTES_DE_IR, cards: [] }} />
+    )
 
-      rolarAte(0)
-      expect(faixa()).toHaveStyle({ height: '300px' })
-      expect(card(2)).toHaveAttribute('inert')
-
-      rolarAte(308)
-      esperaAtivo(2)
-      expect(faixa()).toHaveStyle({ height: '220px' })
-
-      rolarAte(1232)
-      esperaAtivo(5)
-      expect(faixa()).toHaveStyle({ height: '520px' })
-    })
-
-    it('em 1200px os 3 cards inteiros na vista ficam acessíveis e a faixa cabe o maior deles', () => {
-      render(<AntesDeIrCarrossel />)
-      simularLayout(1200, 152, ALTURAS)
-
-      rolarAte(0)
-      esperaAtivo(1)
-      for (const posicao of [1, 2, 3]) {
-        expect(card(posicao)).not.toHaveAttribute('inert')
-      }
-      for (const posicao of [4, 5, 6]) {
-        expect(card(posicao)).toHaveAttribute('inert')
-      }
-      expect(faixa()).toHaveStyle({ height: '300px' })
-    })
-
-    it('em 1200px, no fim da faixa, o ponto escolhido continua ativo', () => {
-      render(<AntesDeIrCarrossel />)
-      simularLayout(1200, 152, ALTURAS)
-      scrollTo.mockImplementation(({ left }: { left: number }) => {
-        faixa().scrollLeft = left
-        fireEvent.scroll(faixa())
-      })
-
-      fireEvent.click(ponto(6))
-      // O fim da faixa (944px) fica logo depois do encaixe do card 4: 5 e 6 nunca chegam
-      // ao início, mas ficam ativos quando escolhidos.
-      expect(scrollTo).toHaveBeenLastCalledWith({
-        left: 944,
-        behavior: 'smooth',
-      })
-      act(() => vi.advanceTimersByTime(100))
-      esperaAtivo(6)
-
-      fireEvent.click(ponto(5))
-      act(() => vi.advanceTimersByTime(100))
-      esperaAtivo(5)
-      expect(faixa()).toHaveStyle({ height: '520px' })
-
-      rolarAte(944)
-      esperaAtivo(5)
-    })
+    expect(container).toBeEmptyDOMElement()
   })
 })

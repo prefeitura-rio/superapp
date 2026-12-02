@@ -111,7 +111,7 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
       carrossel.querySelectorAll('[aria-roledescription="card"]')
     ).toHaveLength(6)
     expect(
-      within(carrossel).getByRole('button', { name: 'Mostrar card 2 de 6' })
+      within(carrossel).getByRole('button', { name: 'Próximo slide' })
     ).toBeInTheDocument()
   })
 
