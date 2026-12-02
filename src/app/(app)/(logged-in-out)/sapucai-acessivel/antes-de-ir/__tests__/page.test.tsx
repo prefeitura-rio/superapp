@@ -129,7 +129,7 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     }
   })
 
-  it('termina com "Anterior" (Página Inicial) e "Próxima" (Como chegar, em breve), depois do carrossel (PREF-782)', () => {
+  it('termina com "Anterior" (Página Inicial) e "Próxima" (Como chegar, azul-marinho sem "em breve"), depois do carrossel (PREF-782, DEV-941)', () => {
     const { container } = renderRoute()
 
     const navegacao = screen.getByRole('navigation', {
@@ -146,10 +146,12 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     })
     expect(anterior).toHaveAttribute('href', '/sapucai-acessivel')
     const proxima = within(navegacao).getByRole('link', {
-      name: 'Próxima: Como chegar, em breve',
+      name: 'Próxima: Como chegar',
     })
     expect(proxima).not.toHaveAttribute('href')
     expect(proxima).toHaveAttribute('aria-disabled', 'true')
+    expect(proxima).toHaveClass('bg-sapucai-titulo', 'text-sapucai-claro')
+    expect(within(proxima).queryByText(/em breve/i)).not.toBeInTheDocument()
   })
 
   it('a partir de 1200px, o título ocupa os 896px, sem o recuo de 16px', () => {

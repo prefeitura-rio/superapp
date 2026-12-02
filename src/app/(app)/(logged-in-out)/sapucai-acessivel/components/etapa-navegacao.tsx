@@ -61,26 +61,34 @@ type Direcao = 'anterior' | 'proxima'
 interface VisualDoBotao {
   /** Fundo, recuo e cor do botão com destino disponível. */
   ativo: string
+  hover: string
   rotulo: string
   icone: string
+  /** Sem página: cinza com "(em breve)"; senão, o visual de `ativo`. */
+  cinzaQuandoIndisponivel: boolean
 }
 
 /**
  * Anterior em #f1f1f4 e Próxima em azul-marinho (Figma 167:154 e 167:160).
  * O rótulo da Próxima é #f8fafc a 80% sobre o azul-marinho: o #cbd5e1 do
- * Figma.
+ * Figma. A Próxima segue azul-marinho também enquanto a etapa seguinte não
+ * tem página, sem o cinza "(em breve)" (Homologação 3, Figma 267:2,
+ * DEV-941); a Anterior não muda.
  */
 const VISUAL: Record<Direcao, VisualDoBotao> = {
   anterior: {
-    ativo: 'bg-card pr-3 pl-2 text-foreground hover:bg-card/80',
+    ativo: 'bg-card pr-3 pl-2 text-foreground',
+    hover: 'hover:bg-card/80',
     rotulo: 'text-foreground-light',
     icone: 'text-foreground',
+    cinzaQuandoIndisponivel: true,
   },
   proxima: {
-    ativo:
-      'justify-end bg-sapucai-titulo pr-2 pl-3 text-sapucai-claro hover:bg-sapucai-titulo/90',
+    ativo: 'justify-end bg-sapucai-titulo pr-2 pl-3 text-sapucai-claro',
+    hover: 'hover:bg-sapucai-titulo/90',
     rotulo: 'text-sapucai-claro/80',
     icone: 'text-sapucai-claro',
+    cinzaQuandoIndisponivel: false,
   },
 }
 
@@ -103,6 +111,7 @@ function BotaoEtapa({
   rotuloEmBreve,
 }: BotaoEtapaProps) {
   const visual = VISUAL[direcao]
+  const emCinza = !destino.disponivel && visual.cinzaQuandoIndisponivel
   const Icone = direcao === 'anterior' ? ChevronLeftIcon : ChevronRightIcon
   const icone = (
     <Icone
@@ -110,16 +119,14 @@ function BotaoEtapa({
       focusable="false"
       className={cn(
         'size-6 shrink-0',
-        destino.disponivel ? visual.icone : 'text-sapucai-texto'
+        emCinza ? 'text-sapucai-texto' : visual.icone
       )}
     />
   )
   const texto = (
     <span className="flex flex-col">
-      <span
-        className={cn('text-xs leading-4', destino.disponivel && visual.rotulo)}
-      >
-        {destino.disponivel ? rotulo : `${rotulo} (${rotuloEmBreve})`}
+      <span className={cn('text-xs leading-4', !emCinza && visual.rotulo)}>
+        {emCinza ? `${rotulo} (${rotuloEmBreve})` : rotulo}
       </span>
       <span className="text-sm leading-5 font-medium">{destino.titulo}</span>
     </span>
@@ -142,12 +149,20 @@ function BotaoEtapa({
       <span
         role="link"
         aria-disabled="true"
-        aria-label={`${rotulo}: ${destino.titulo}, ${rotuloEmBreve}`}
+        aria-label={
+          emCinza
+            ? `${rotulo}: ${destino.titulo}, ${rotuloEmBreve}`
+            : `${rotulo}: ${destino.titulo}`
+        }
         data-navegacao={direcao}
         className={cn(
           BOTAO_BASE,
-          RECUO_INDISPONIVEL[direcao],
-          'cursor-not-allowed bg-sapucai-chip text-sapucai-texto'
+          emCinza
+            ? [
+                RECUO_INDISPONIVEL[direcao],
+                'cursor-not-allowed bg-sapucai-chip text-sapucai-texto',
+              ]
+            : visual.ativo
         )}
       >
         {conteudo}
@@ -160,7 +175,7 @@ function BotaoEtapa({
       href={destino.href}
       aria-label={`${rotulo}: ${destino.titulo}`}
       data-navegacao={direcao}
-      className={cn(BOTAO_BASE, visual.ativo)}
+      className={cn(BOTAO_BASE, visual.ativo, visual.hover)}
     >
       {conteudo}
     </Link>
@@ -180,10 +195,11 @@ interface EtapaNavegacaoProps {
  * partir de 1200px, como o hero. Vão fixo de 16px acima, até o conteúdo da
  * etapa (Homologação 3, Figma 267:2, DEV-942).
  *
- * Destino sem página (`disponivel: false`) fica desabilitado, como os cards e
- * os chips das etapas (DEV-886): sem `href`, fora da ordem de tabulação,
- * `aria-disabled` e "em breve". Vira link sozinho quando a etapa passar a
- * `disponivel: true`, junto com a rota dela.
+ * Destino sem página (`disponivel: false`) não navega, como os cards e os
+ * chips das etapas (DEV-886): sem `href`, fora da ordem de tabulação e
+ * `aria-disabled`. A "Anterior" fica em cinza com "em breve"; a "Próxima"
+ * mantém o azul-marinho do Handoff 3 (DEV-941). Vira link sozinho quando a
+ * etapa passar a `disponivel: true`, junto com a rota dela.
  */
 export function EtapaNavegacao({ etapaAtual }: EtapaNavegacaoProps) {
   const { navegacaoEtapa, rotuloEmBreve } = SAPUCAI_ACESSIVEL
