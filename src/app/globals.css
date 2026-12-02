@@ -326,11 +326,6 @@ select:-webkit-autofill:focus {
   /* Marcas ✓ (tem) e – (não tem) dos cards de recursos das estações */
   --color-sapucai-tem: #007a55;
   --color-sapucai-nao-tem: #d4d4d8;
-  /* Ícones de Carnaval e círculos lilás do banner da home */
-  --color-sapucai-icone-rosa: #ec7fa8;
-  --color-sapucai-icone-lilas: #8b73d6;
-  --color-sapucai-icone-verde: #3fb894;
-  --color-sapucai-icone-amarelo: #f0b93a;
 }
 
 :root {

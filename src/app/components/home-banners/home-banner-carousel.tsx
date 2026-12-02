@@ -13,7 +13,6 @@ import { cn } from '@/lib/utils'
 import { useAuthStatus } from '@/providers/auth-status-provider'
 import { HomeBannerSlide } from './home-banner-slide'
 import {
-  defaultHomeBannerColors,
   HOME_BANNER_AUTOPLAY_MS,
   type HomeBanner,
   homeBanners,
@@ -139,9 +138,6 @@ export function HomeBannerCarousel({
 
   if (total === 0) return null
 
-  // Os indicadores ficam sobre o banner ativo e seguem as cores dele.
-  const dotColors = banners[active]?.colors ?? defaultHomeBannerColors
-
   return (
     <section
       aria-roledescription="carrossel"
@@ -231,9 +227,8 @@ export function HomeBannerCarousel({
                 >
                   <span
                     className={cn(
-                      'size-1.5 rounded-full transition-colors group-focus-visible:outline-2 group-focus-visible:outline-offset-2',
-                      dotColors.dotFocus,
-                      isActive ? dotColors.dotActive : dotColors.dotInactive
+                      'size-1.5 rounded-full transition-colors group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-white',
+                      isActive ? 'bg-white' : 'bg-white/60'
                     )}
                   />
                 </button>
