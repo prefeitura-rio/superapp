@@ -19,7 +19,7 @@ export function MostAccessedScrollContainer({
   return (
     <div
       ref={ref}
-      className="relative w-full overflow-x-auto pb-2 no-scrollbar select-none"
+      className="relative overflow-x-auto pb-2 no-scrollbar select-none -mx-4 sm:mx-0"
       onMouseDown={onMouseDown}
       onMouseMove={onMouseMove}
       onMouseUp={onMouseUp}
