@@ -84,6 +84,39 @@ export function isSpeculativeRequest(request: NextRequest): boolean {
   )
 }
 
+const OIDC_PATH_SUFFIX = '/protocol/openid-connect'
+
+function issuerFromBaseUrl(baseUrl: string): string {
+  const trimmed = baseUrl.replace(/\/+$/, '')
+  return trimmed.endsWith(OIDC_PATH_SUFFIX)
+    ? trimmed.slice(0, -OIDC_PATH_SUFFIX.length)
+    : trimmed
+}
+
+function readIssuer(idToken: string): string | null {
+  const payload = idToken.split('.')[1]
+  if (!payload) return null
+  try {
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const json = atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4))
+    const { iss } = JSON.parse(json) as { iss?: unknown }
+    return typeof iss === 'string' ? iss : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * `true` quando o `iss` do `id_token` é o emissor configurado em
+ * `NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL`. Só lê o payload, não valida a
+ * assinatura: quem valida é o Keycloak. Serve para não mandar um `id_token`
+ * de outro emissor (por exemplo, um cookie da v1 depois da troca para a v2),
+ * porque o Keycloak responde 400 a um `id_token_hint` que não reconhece.
+ */
+function isIdTokenFromIssuer(idToken: string, baseUrl: string): boolean {
+  return readIssuer(idToken) === issuerFromBaseUrl(baseUrl)
+}
+
 /**
  * URL do logout do Keycloak por navegação de topo. Ao contrário do
  * `logoutFromKeycloak`, encerra a sessão SSO pelo cookie do Keycloak, então
@@ -96,10 +129,13 @@ export function isSpeculativeRequest(request: NextRequest): boolean {
  *
  * Sem `id_token_hint`, o Keycloak 18+ (Identidade Carioca v2) mostra uma tela
  * de confirmação e só aceita URIs cadastradas em "Valid post logout redirect
- * URIs". Com o `id_token` da sessão como `idTokenHint` o logout é direto. O
- * Keycloak antigo (v1) ignora o parâmetro. Sem `idTokenHint` (sessões antigas),
- * a URL é a mesma de antes. O `id_token` só vai nesta URL de logout (ver
- * `docs/logout-sincronizado-1746.md`).
+ * URIs". Com o `id_token` da sessão como `idTokenHint` o logout é direto,
+ * mesmo com o token já expirado (testado na v2 de staging em 02/12/2026). Um
+ * `id_token_hint` que o Keycloak não reconhece derruba o logout com erro 400,
+ * na v1 e na v2; por isso o hint só vai quando o `iss` do token é o emissor
+ * configurado (um cookie da v1 não vai para a v2). Sem hint (sessões antigas
+ * ou emissor diferente), a URL é a mesma de antes. O `id_token` só vai nesta
+ * URL de logout (ver `docs/logout-sincronizado-1746.md`).
  */
 /**
  * URL http(s) absoluta, ou `null`. `localhost:3000` (sem esquema) o parser
@@ -131,7 +167,9 @@ export function buildKeycloakLogoutUrl(
   const params = new URLSearchParams()
   const clientId = process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID
   if (clientId) params.set('client_id', clientId)
-  if (idTokenHint) params.set('id_token_hint', idTokenHint)
+  if (idTokenHint && isIdTokenFromIssuer(idTokenHint, baseUrl)) {
+    params.set('id_token_hint', idTokenHint)
+  }
   params.set('post_logout_redirect_uri', redirectUri)
 
   return `${baseUrl}/logout?${params.toString()}`

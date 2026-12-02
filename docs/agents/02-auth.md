@@ -6,7 +6,7 @@ Auth **custom** OAuth2/OIDC contra Identidade Carioca (Keycloak). Cookies httpOn
 
 - `access_token`
 - `refresh_token`
-- `id_token` (só para o `id_token_hint` do logout do Keycloak; nunca em log, span ou URL fora do logout)
+- `id_token` (só para o `id_token_hint` do logout do Keycloak; nunca em log, span ou URL fora do logout). O login pede `scope=openid`; sem ele a v2 não devolve o `id_token`. O hint só vai se o `iss` do token for o emissor configurado.
 
 **Não use next-auth.** Auth é o fluxo Keycloak em cookies; não há camada Auth.js.
 
