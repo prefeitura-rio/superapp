@@ -1,0 +1,219 @@
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
+import SapucaiAcessivelLayout from '../../layout'
+import SapucaiComoChegarPage, { metadata } from '../page'
+
+vi.mock('@/app/components/header-wrapper-client', () => ({
+  default: () => <header data-testid="header" />,
+}))
+
+function renderRoute() {
+  return render(
+    <SapucaiAcessivelLayout>
+      <SapucaiComoChegarPage />
+    </SapucaiAcessivelLayout>
+  )
+}
+
+function getRegiaoEtapa() {
+  return screen.getByRole('region', { name: 'Como chegar à Sapucaí' })
+}
+
+function getChips() {
+  return screen.getByRole('navigation', { name: 'Como você vai?' })
+}
+
+function getCard(nome: string) {
+  return screen.getByRole('article', { name: nome })
+}
+
+describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () => {
+  it('define o título da página "Como chegar | Sapucaí Acessível"', () => {
+    expect(metadata.title).toBe('Como chegar | Sapucaí Acessível')
+  })
+
+  it('fica sob o hero compartilhado, com a ilustração oficial do repositório', () => {
+    const { container } = renderRoute()
+
+    const hero = screen
+      .getByRole('heading', { level: 1, name: 'Sapucaí Acessível' })
+      .closest('section')
+    if (!hero) throw new Error('hero sem <section>')
+    expect(
+      within(hero).getByText('Acessibilidade do início ao fim do Carnaval')
+    ).toBeInTheDocument()
+    // Hero de 896px a partir de 1200px (sem o recuo de 16px).
+    expect(hero).toHaveClass('mx-4', 'min-[1200px]:mx-0', 'md:h-40')
+
+    const imagens = container.querySelectorAll('img')
+    expect(imagens).toHaveLength(1)
+    expect(hero).toContainElement(imagens[0])
+    expect(decodeURIComponent(imagens[0].getAttribute('src') ?? '')).toContain(
+      '/banners/home/sapucai-acessivel.png'
+    )
+    expect(container.querySelectorAll('main')).toHaveLength(1)
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
+
+    // O conteúdo da etapa vem logo depois do hero, 24px abaixo.
+    expect(hero.nextElementSibling).toBe(getRegiaoEtapa())
+    expect(getRegiaoEtapa()).toHaveClass('pt-6', 'gap-5')
+  })
+
+  it('mostra o título "Como chegar à Sapucaí" e o texto de apoio, com a tipografia do Figma', () => {
+    renderRoute()
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Como chegar à Sapucaí' })
+    ).toHaveClass('text-xl', 'leading-6', 'font-medium', 'text-foreground')
+    expect(
+      within(getRegiaoEtapa()).getByText(
+        'Mostramos o caminho completo, da saída de casa até a entrada do seu setor. Escolha como você vai.'
+      )
+    ).toHaveClass('text-sm', 'leading-5', 'text-foreground-light')
+  })
+
+  it('não mostra os chips das etapas: a etapa só tem os chips de transporte', () => {
+    renderRoute()
+
+    expect(
+      screen.queryByRole('navigation', {
+        name: SAPUCAI_ACESSIVEL.rotuloNavegacaoEtapas,
+      })
+    ).not.toBeInTheDocument()
+    expect(screen.getAllByRole('navigation')).toHaveLength(1)
+  })
+
+  it('chips "Como você vai?": Metrô ativo e Trem "Em breve" sem link', () => {
+    renderRoute()
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Como você vai?' })
+    ).toBeInTheDocument()
+    const chips = within(getChips()).getAllByRole('link')
+    expect(chips.map(chip => chip.getAttribute('data-transporte'))).toEqual([
+      'metro',
+      'trem',
+    ])
+
+    const metro = within(getChips()).getByRole('link', { name: 'Metrô' })
+    expect(metro.tagName).toBe('A')
+    expect(metro).toHaveAttribute('aria-current', 'page')
+    expect(metro).toHaveAttribute('href', '/sapucai-acessivel/como-chegar')
+    expect(metro).toHaveClass('bg-sapucai-aba', 'text-sapucai-texto')
+
+    const trem = within(getChips()).getByRole('link', {
+      name: 'Trem, em breve',
+    })
+    expect(trem.tagName).not.toBe('A')
+    expect(trem).not.toHaveAttribute('href')
+    expect(trem).not.toHaveAttribute('tabindex')
+    expect(trem).not.toHaveAttribute('aria-current')
+    expect(trem).toHaveAttribute('aria-disabled', 'true')
+    expect(within(trem).getByText('Em breve')).toBeInTheDocument()
+  })
+
+  it('chips lado a lado, com metade da largura, raio 12px e alvo de 56px; ícones decorativos', () => {
+    renderRoute()
+
+    for (const item of within(getChips()).getAllByRole('listitem')) {
+      expect(item).toHaveClass('flex-1')
+    }
+    for (const chip of within(getChips()).getAllByRole('link')) {
+      expect(chip).toHaveClass('min-h-14', 'w-full', 'rounded-xl', 'border')
+      const icone = chip.querySelector('svg')
+      expect(icone).toHaveAttribute('aria-hidden', 'true')
+      expect(icone).toHaveClass('size-6')
+    }
+  })
+
+  it('"De metrô: qual é o seu setor?" com o texto de apoio e os dois cards, PAR e depois ÍMPAR', () => {
+    renderRoute()
+
+    const regiao = screen.getByRole('region', {
+      name: 'De metrô: qual é o seu setor?',
+    })
+    expect(
+      within(regiao).getByText(
+        'Veja o setor no seu ingresso e desça na estação certa. Use as linhas 1, 2 ou 4.'
+      )
+    ).toHaveClass('text-sm', 'leading-5', 'text-foreground')
+    const cards = within(regiao).getAllByRole('article')
+    expect(cards.map(card => card.getAttribute('data-setor'))).toEqual([
+      'par',
+      'impar',
+    ])
+  })
+
+  it('card do setor PAR: setores pares, Praça Onze, Saída A · Linha 1 e a acessibilidade', () => {
+    renderRoute()
+
+    const card = getCard('Setor PAR')
+    expect(
+      within(card).getByRole('heading', { level: 4, name: 'Setor PAR' })
+    ).toHaveClass('uppercase', 'text-xs', 'font-medium')
+    const numeros = within(card).getByRole('list', { name: 'Setores' })
+    expect(
+      within(numeros)
+        .getAllByRole('listitem')
+        .map(item => item.textContent)
+    ).toEqual(['2', '4', '6', '8', '10', '12'])
+    for (const item of within(numeros).getAllByRole('listitem')) {
+      expect(item).toHaveClass('size-8', 'rounded-full')
+    }
+    expect(within(card).getByText('Desça na estação')).toBeInTheDocument()
+    expect(within(card).getByText('Praça Onze')).toHaveClass(
+      'text-[22px]',
+      'leading-7',
+      'font-medium'
+    )
+    expect(within(card).getByText('Saída A · Linha 1')).toBeInTheDocument()
+    expect(card).toHaveTextContent(
+      'Acessibilidade da estação: elevador no acesso A e sinalização tátil.'
+    )
+    expect(card).toHaveClass('bg-sapucai-rosa/50', 'rounded-2xl', 'p-4')
+  })
+
+  it('card do setor ÍMPAR: setores ímpares, Central do Brasil, Saída A · Linhas 1 e 2 e a acessibilidade', () => {
+    renderRoute()
+
+    const card = getCard('Setor ÍMPAR')
+    expect(
+      within(within(card).getByRole('list', { name: 'Setores' }))
+        .getAllByRole('listitem')
+        .map(item => item.textContent)
+    ).toEqual(['1', '3', '5', '7', '9', '11', '13'])
+    expect(within(card).getByText('Central do Brasil')).toBeInTheDocument()
+    expect(within(card).getByText('Saída A · Linhas 1 e 2')).toBeInTheDocument()
+    expect(card).toHaveTextContent(
+      'Acessibilidade da estação: plataformas verticais no acesso A e no mezanino, e sinalização tátil.'
+    )
+    expect(card).toHaveClass('bg-sapucai-lilas/50')
+  })
+
+  it('cards empilhados no mobile e lado a lado, com a mesma altura, a partir de 768px', () => {
+    renderRoute()
+
+    const card = getCard('Setor PAR')
+    const lista = card.closest('ul')
+    expect(lista).toHaveClass('flex-col', 'gap-3', 'md:flex-row')
+    expect(card.parentElement).toHaveClass('md:flex-1')
+    expect(card).toHaveClass('h-full')
+  })
+
+  it('cards informativos: sem link nem botão', () => {
+    renderRoute()
+
+    for (const nome of ['Setor PAR', 'Setor ÍMPAR']) {
+      const card = getCard(nome)
+      expect(within(card).queryByRole('link')).not.toBeInTheDocument()
+      expect(within(card).queryByRole('button')).not.toBeInTheDocument()
+    }
+  })
+
+  it('a partir de 1200px, o conteúdo ocupa os 896px, sem o recuo de 16px', () => {
+    renderRoute()
+
+    expect(getRegiaoEtapa()).toHaveClass('px-4', 'min-[1200px]:px-0')
+  })
+})

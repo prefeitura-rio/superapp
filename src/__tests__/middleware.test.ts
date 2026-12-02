@@ -182,6 +182,7 @@ describe('middleware — gating do Sapucaí Acessível', () => {
     '/sapucai-acessivel',
     '/sapucai-acessivel/',
     '/sapucai-acessivel/antes-de-ir',
+    '/sapucai-acessivel/como-chegar',
     '/sapucai-acessivel/etapa',
     '/sapucai-acessivel/etapa/detalhe',
   ]
