@@ -707,6 +707,110 @@ export const ESTACOES_METRO = [
 /** Nome de uma estação de `ESTACOES_METRO`. */
 export type NomeEstacaoMetro = (typeof ESTACOES_METRO)[number]['nome']
 
+/**
+ * As estações como o seletor as lista: em ordem alfabética (pt-BR), cada nome
+ * uma vez só.
+ */
+export const ESTACOES_METRO_EM_ORDEM_ALFABETICA: readonly EstacaoMetro[] =
+  ESTACOES_METRO.filter(
+    (estacao, indice) =>
+      ESTACOES_METRO.findIndex(item => item.nome === estacao.nome) === indice
+  ).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+
+/** Estação que o seletor mostra ao abrir a página (Figma 167:1020). */
+export const ESTACAO_METRO_INICIAL: NomeEstacaoMetro = 'Praça Onze'
+
+/**
+ * Cabeçalho da estação escolhida: o nome antes de " / " em destaque e, no
+ * subtítulo, o complemento depois da barra e as linhas ("Tijuca · Linha 1");
+ * sem barra, só as linhas ("Linhas 1 e 2").
+ */
+export function cabecalhoEstacaoMetro(estacao: EstacaoMetro): {
+  nome: string
+  subtitulo: string
+} {
+  const separador = estacao.nome.indexOf(' / ')
+  const linha = rotuloLinhaMetro(estacao.linha)
+  if (separador === -1) return { nome: estacao.nome, subtitulo: linha }
+  return {
+    nome: estacao.nome.slice(0, separador),
+    subtitulo: `${estacao.nome.slice(separador + 3)} · ${linha}`,
+  }
+}
+
+export type RecursoAcessibilidadeMetro = keyof RecursosAcessibilidadeMetro
+
+export type CardRecursosMetroId =
+  | 'subir-e-descer'
+  | 'para-quem-nao-enxerga'
+  | 'na-plataforma'
+
+export interface CardRecursosMetro {
+  id: CardRecursosMetroId
+  titulo: string
+  apoio: string
+  recursos: readonly {
+    recurso: RecursoAcessibilidadeMetro
+    nome: string
+  }[]
+}
+
+/**
+ * Os 3 cards de recursos de cada estação (Figma 167:1020), com os 10 recursos
+ * da tabela distribuídos 4, 3 e 3, na ordem da tela.
+ */
+export const CARDS_RECURSOS_METRO: readonly CardRecursosMetro[] = [
+  {
+    id: 'subir-e-descer',
+    titulo: 'Subir e descer',
+    apoio: 'Como chegar até a plataforma',
+    recursos: [
+      { recurso: 'rampa', nome: 'Rampa' },
+      { recurso: 'elevador', nome: 'Elevador' },
+      { recurso: 'plataformaVertical', nome: 'Plataforma vertical' },
+      { recurso: 'plataformaInclinada', nome: 'Plataforma inclinada' },
+    ],
+  },
+  {
+    id: 'para-quem-nao-enxerga',
+    titulo: 'Para quem não enxerga',
+    apoio: 'Orientação com o tato',
+    recursos: [
+      { recurso: 'pisoTatil', nome: 'Piso tátil' },
+      { recurso: 'braille', nome: 'Marcação em Braille' },
+      { recurso: 'mapasBraille', nome: 'Mapas em Braille' },
+    ],
+  },
+  {
+    id: 'na-plataforma',
+    titulo: 'Na plataforma',
+    apoio: 'Conforto e ajuda no embarque',
+    recursos: [
+      { recurso: 'cadeiraRodas', nome: 'Marcação para cadeira de rodas' },
+      { recurso: 'assentosPrioritarios', nome: 'Assentos prioritários' },
+      { recurso: 'totemSos', nome: 'Totem SOS' },
+    ],
+  },
+]
+
+/** Textos da seção "Acessibilidade nas estações do metrô" (Figma 167:1020). */
+export const SAPUCAI_ESTACOES_METRO = {
+  titulo: 'Acessibilidade nas estações do metrô',
+  apoio: 'Escolha a estação para ver o que ela oferece.',
+  /** Label visível do seletor; a tela mostra em caixa alta. */
+  rotuloSeletor: 'Estação',
+  rotuloCarrossel: 'Recursos de acessibilidade da estação',
+  /** Texto para leitor de tela ao lado de cada recurso (a marca é visual). */
+  rotuloTem: 'tem',
+  rotuloNaoTem: 'não tem',
+  fonte: {
+    texto: 'Informações da página de acessibilidade do MetrôRio.',
+    link: 'Ver a página oficial',
+    href: 'https://www.metrorio.com.br/Facilidade/Acessibilidade',
+    rotuloNovaAba: '(abre em nova aba)',
+  },
+} as const
+
 export type SetorSapucaiId = 'par' | 'impar'
 
 /** Estação recomendada para chegar a um setor da Sapucaí. */

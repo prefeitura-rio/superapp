@@ -1,10 +1,16 @@
 import { describe, expect, test } from 'vitest'
 
 import {
+  CARDS_RECURSOS_METRO,
+  cabecalhoEstacaoMetro,
+  ESTACAO_METRO_INICIAL,
   ESTACOES_METRO,
+  ESTACOES_METRO_EM_ORDEM_ALFABETICA,
+  type EstacaoMetro,
   fraseDestaquesSetor,
   type LinhaMetro,
   rotuloLinhaMetro,
+  SAPUCAI_ESTACOES_METRO,
   SETORES_SAPUCAI_METRO,
 } from '../sapucai-como-chegar'
 
@@ -191,5 +197,170 @@ describe('fraseDestaquesSetor', () => {
       'rampa, elevador e piso tátil.'
     )
     expect(fraseDestaquesSetor([])).toBe('')
+  })
+})
+
+/** A lista do seletor, como no Figma 167:1020 (Estações do metrô, 41). */
+const ORDEM_DO_SELETOR = [
+  'Acari / Fazenda Botafogo',
+  'Afonso Pena / Tijuca',
+  'Antero de Quental / Leblon',
+  'Botafogo',
+  'Cantagalo / Copacabana',
+  'Cardeal Arcoverde / Copacabana',
+  'Carioca / Centro',
+  'Catete',
+  'Central do Brasil / Centro',
+  'Cidade Nova',
+  'Cinelândia / Centro',
+  'Coelho Neto',
+  'Colégio',
+  'Del Castilho',
+  'Eng. Rubens Paiva',
+  'Engenho da Rainha',
+  'Estácio',
+  'Flamengo',
+  'General Osório / Ipanema',
+  'Glória',
+  'Inhaúma',
+  'Irajá',
+  'Jardim de Alah / Leblon',
+  'Jardim Oceânico / Barra da Tijuca',
+  'Largo do Machado',
+  'Maria da Graça',
+  'Nossa Senhora da Paz / Ipanema',
+  'Pavuna',
+  'Praça Onze',
+  'Rei Pelé / Maracanã',
+  'Saara / Presidente Vargas',
+  'Saens Peña / Tijuca',
+  'São Conrado',
+  'São Cristóvão',
+  'São Francisco Xavier / Tijuca',
+  'Siqueira Campos / Copacabana',
+  'Thomaz Coelho',
+  'Triagem',
+  'Uruguai / Tijuca',
+  'Uruguaiana / Engenheiro Fernando Mac Dowell',
+  'Vicente de Carvalho',
+]
+
+describe('ESTACOES_METRO_EM_ORDEM_ALFABETICA (DEV-897)', () => {
+  test('as 41 estações em ordem alfabética, cada nome uma vez, como no Figma', () => {
+    expect(ESTACOES_METRO_EM_ORDEM_ALFABETICA.map(item => item.nome)).toEqual(
+      ORDEM_DO_SELETOR
+    )
+  })
+
+  test('são as mesmas estações da tabela, com os mesmos dados', () => {
+    for (const item of ESTACOES_METRO_EM_ORDEM_ALFABETICA) {
+      expect(item).toBe(estacao(item.nome))
+    }
+  })
+
+  test('a estação inicial do seletor é a Praça Onze, que está na lista', () => {
+    expect(ESTACAO_METRO_INICIAL).toBe('Praça Onze')
+    expect(estacao(ESTACAO_METRO_INICIAL)).toBeDefined()
+  })
+})
+
+describe('cabecalhoEstacaoMetro (DEV-897)', () => {
+  function cabecalho(nome: string) {
+    const item = estacao(nome)
+    if (!item) throw new Error(`estação ausente: ${nome}`)
+    return cabecalhoEstacaoMetro(item)
+  }
+
+  test('antes da barra em destaque; depois dela e as linhas no subtítulo', () => {
+    expect(cabecalho('Uruguai / Tijuca')).toEqual({
+      nome: 'Uruguai',
+      subtitulo: 'Tijuca · Linha 1',
+    })
+    expect(cabecalho('Central do Brasil / Centro')).toEqual({
+      nome: 'Central do Brasil',
+      subtitulo: 'Centro · Linhas 1 e 2',
+    })
+    expect(cabecalho('Uruguaiana / Engenheiro Fernando Mac Dowell')).toEqual({
+      nome: 'Uruguaiana',
+      subtitulo: 'Engenheiro Fernando Mac Dowell · Linhas 1 e 2',
+    })
+  })
+
+  test('sem barra, o nome inteiro e só as linhas', () => {
+    expect(cabecalho('Botafogo')).toEqual({
+      nome: 'Botafogo',
+      subtitulo: 'Linhas 1 e 2',
+    })
+    expect(cabecalho('Eng. Rubens Paiva')).toEqual({
+      nome: 'Eng. Rubens Paiva',
+      subtitulo: 'Linha 2',
+    })
+    expect(cabecalho('São Conrado')).toEqual({
+      nome: 'São Conrado',
+      subtitulo: 'Linha 4',
+    })
+  })
+
+  test('nome com barra sem espaços não é cortado', () => {
+    const item: EstacaoMetro = {
+      ...ESTACOES_METRO[0],
+      nome: 'A/B',
+    }
+    expect(cabecalhoEstacaoMetro(item)).toEqual({
+      nome: 'A/B',
+      subtitulo: 'Linha 1',
+    })
+  })
+})
+
+describe('CARDS_RECURSOS_METRO (DEV-897)', () => {
+  test('três cards, na ordem do Figma, com título e apoio', () => {
+    expect(
+      CARDS_RECURSOS_METRO.map(card => [card.id, card.titulo, card.apoio])
+    ).toEqual([
+      ['subir-e-descer', 'Subir e descer', 'Como chegar até a plataforma'],
+      [
+        'para-quem-nao-enxerga',
+        'Para quem não enxerga',
+        'Orientação com o tato',
+      ],
+      ['na-plataforma', 'Na plataforma', 'Conforto e ajuda no embarque'],
+    ])
+  })
+
+  test('os nomes dos recursos de cada card, como nos critérios', () => {
+    expect(
+      CARDS_RECURSOS_METRO.map(card => card.recursos.map(item => item.nome))
+    ).toEqual([
+      ['Rampa', 'Elevador', 'Plataforma vertical', 'Plataforma inclinada'],
+      ['Piso tátil', 'Marcação em Braille', 'Mapas em Braille'],
+      ['Marcação para cadeira de rodas', 'Assentos prioritários', 'Totem SOS'],
+    ])
+  })
+
+  test('os 10 recursos da tabela aparecem uma vez cada, na ordem das colunas', () => {
+    expect(
+      CARDS_RECURSOS_METRO.flatMap(card =>
+        card.recursos.map(item => item.recurso)
+      )
+    ).toEqual([...RECURSOS])
+  })
+})
+
+describe('SAPUCAI_ESTACOES_METRO (DEV-897)', () => {
+  test('textos da seção e a nota de fonte com o link oficial do MetrôRio', () => {
+    expect(SAPUCAI_ESTACOES_METRO.titulo).toBe(
+      'Acessibilidade nas estações do metrô'
+    )
+    expect(SAPUCAI_ESTACOES_METRO.apoio).toBe(
+      'Escolha a estação para ver o que ela oferece.'
+    )
+    expect(SAPUCAI_ESTACOES_METRO.rotuloSeletor).toBe('Estação')
+    const { fonte } = SAPUCAI_ESTACOES_METRO
+    expect(`${fonte.texto} ${fonte.link}`).toBe(
+      'Informações da página de acessibilidade do MetrôRio. Ver a página oficial'
+    )
+    expect(new URL(fonte.href).protocol).toBe('https:')
+    expect(new URL(fonte.href).hostname).toBe('www.metrorio.com.br')
   })
 })

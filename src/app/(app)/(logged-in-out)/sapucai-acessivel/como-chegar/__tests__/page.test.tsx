@@ -211,6 +211,27 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     }
   })
 
+  it('depois dos cards de setor, "Acessibilidade nas estações do metrô" com o seletor e os 3 cards (DEV-897)', () => {
+    renderRoute()
+
+    const setores = screen.getByRole('region', {
+      name: 'De metrô: qual é o seu setor?',
+    })
+    const estacoes = screen.getByRole('region', {
+      name: 'Acessibilidade nas estações do metrô',
+    })
+    expect(setores.nextElementSibling).toBe(estacoes)
+    expect(getRegiaoEtapa()).toContainElement(estacoes)
+    expect(
+      within(estacoes).getByRole('combobox', { name: 'Estação' })
+    ).toHaveValue('Praça Onze')
+    expect(
+      within(estacoes)
+        .getByRole('region', { name: 'Recursos de acessibilidade da estação' })
+        .querySelectorAll('[aria-roledescription="card"]')
+    ).toHaveLength(3)
+  })
+
   it('a partir de 1200px, o conteúdo ocupa os 896px, sem o recuo de 16px', () => {
     renderRoute()
 
