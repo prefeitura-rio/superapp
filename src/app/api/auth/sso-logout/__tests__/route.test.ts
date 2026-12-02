@@ -119,6 +119,16 @@ describe('GET /api/auth/sso-logout', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('com NEXT_PUBLIC_HOME_URL sem esquema, não manda isso ao Keycloak e vai para /', async () => {
+    vi.stubEnv('NEXT_PUBLIC_HOME_URL', 'localhost:3000')
+
+    const response = await GET(ssoLogoutRequest())
+
+    expect(response.status).toBe(303)
+    expect(response.headers.get('location')).toBe('http://localhost:3000/')
+    expect(response.headers.get('location')).not.toContain('localhost%3A3000')
+  })
+
   it('sem NEXT_PUBLIC_HOME_URL, redireciona para / e apaga os cookies', async () => {
     vi.stubEnv('NEXT_PUBLIC_HOME_URL', '')
 

@@ -101,13 +101,31 @@ export function isSpeculativeRequest(request: NextRequest): boolean {
  * a URL é a mesma de antes. O `id_token` só vai nesta URL de logout (ver
  * `docs/logout-sincronizado-1746.md`).
  */
+/**
+ * URL http(s) absoluta, ou `null`. `localhost:3000` (sem esquema) o parser
+ * trata como esquema `localhost:`; o Keycloak devolve isso no `Location` e o
+ * navegador não sai da página de logout.
+ */
+export function absoluteHttpUrl(value: string | undefined): string | null {
+  const trimmed = value?.trim()
+  if (!trimmed) return null
+  try {
+    const url = new URL(trimmed)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+    return url.toString()
+  } catch {
+    return null
+  }
+}
+
 export function buildKeycloakLogoutUrl(
   postLogoutRedirectUri?: string,
   idTokenHint?: string
 ): string | null {
   const baseUrl = process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL?.trim()
-  const redirectUri =
-    postLogoutRedirectUri ?? process.env.NEXT_PUBLIC_HOME_URL?.trim()
+  const redirectUri = absoluteHttpUrl(
+    postLogoutRedirectUri ?? process.env.NEXT_PUBLIC_HOME_URL
+  )
   if (!baseUrl || !redirectUri) return null
 
   const params = new URLSearchParams()
