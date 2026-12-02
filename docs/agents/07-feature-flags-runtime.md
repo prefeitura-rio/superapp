@@ -143,6 +143,7 @@ Ligada em dev (`.env.example`) e staging (`env` do Rollout em
 
 | Superfície | `false` (ou ausente) | `true` |
 |---|---|---|
+| Home — carrossel v3 (só com `FEATURE_HOME_BANNERS_V3=true`) | Só os 3 banners (boas-vindas, trabalho, cursos) | Banner do Sapucaí Acessível como 1º slide (`sapucaiAcessivelBanner`, `getHomeBanners()` em `home-banners.ts`) |
 | Middleware — `/sapucai-acessivel` e `/sapucai-acessivel/*` | Rewrite para `/not-found`, logado ou não | Libera |
 
 ### FEATURE_AVALIACAO_SERVICO
