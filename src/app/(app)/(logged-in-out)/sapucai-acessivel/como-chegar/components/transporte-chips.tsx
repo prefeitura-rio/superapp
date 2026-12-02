@@ -8,7 +8,7 @@ import { SAPUCAI_COMO_CHEGAR_METRO } from '@/constants/sapucai-como-chegar'
 import { cn } from '@/lib/utils'
 
 const CHIP_BASE =
-  'flex min-h-14 w-full items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-sm leading-4.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+  'flex h-full min-h-14 w-full items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-sm leading-4.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
 
 const TITULO_ID = 'sapucai-como-chegar-transporte'
 
@@ -21,7 +21,9 @@ const TITULO_ID = 'sapucai-como-chegar-transporte'
  * É navegação, e não `role="tablist"`: a aba Trem troca de página. Enquanto a
  * etapa do trem não existe, o chip não tem `href`, fica fora da ordem de
  * tabulação, é marcado `aria-disabled` e mostra "Em breve", como os chips e
- * cards das etapas (DEV-886).
+ * cards das etapas (DEV-886). Em telas estreitas, o selo "Em breve" desce para
+ * a linha de baixo, dentro do chip, em vez de vazar; os dois chips ficam
+ * sempre com a mesma altura.
  *
  * Os ícones vêm do Lucide: o design system (`src/assets/icons`) não tem metrô
  * nem trem.
@@ -70,7 +72,7 @@ export function TransporteChips() {
               data-transporte="trem"
               className={cn(
                 CHIP_BASE,
-                'border-border bg-background text-foreground'
+                'whitespace-normal border-border bg-background text-foreground'
               )}
             >
               <TrainFront
@@ -79,9 +81,11 @@ export function TransporteChips() {
                 strokeWidth={1.5}
                 className="size-6 shrink-0"
               />
-              {transportes.trem}
-              <span className="rounded-full bg-sapucai-chip px-2 py-0.5 text-xs leading-4 font-medium text-sapucai-texto">
-                {rotuloEmBreve}
+              <span className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
+                {transportes.trem}
+                <span className="whitespace-nowrap rounded-full bg-sapucai-chip px-1.5 py-0.5 text-xs leading-4 font-medium text-sapucai-texto">
+                  {rotuloEmBreve}
+                </span>
               </span>
             </span>
           </li>
