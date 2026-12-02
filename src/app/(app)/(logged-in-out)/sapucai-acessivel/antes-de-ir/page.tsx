@@ -15,8 +15,8 @@ export const metadata: Metadata = {
  * (PREF-781). Como o hero, perde o recuo lateral de 16px a partir de 1200px e
  * ocupa os 896px do layout. O título e o apoio são do `AntesDeIrCarrossel`,
  * porque as setas do carrossel ficam na linha deles (DEV-922). No fim,
- * "Anterior" (Página Inicial) e "Próxima" (Como chegar), desabilitada
- * enquanto a etapa não tem página (PREF-782).
+ * "Anterior" (Página Inicial) e "Próxima" (Como chegar), em azul-marinho e
+ * sem navegar enquanto a etapa não tem página (PREF-782, DEV-941).
  *
  * Sem os chips das etapas (`EtapaChips`): o handoff do Figma não os tem nesta
  * página (DEV-909); a navegação entre etapas é pelos cards da página inicial.
