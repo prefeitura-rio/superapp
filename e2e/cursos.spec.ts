@@ -4,6 +4,7 @@ import {
   applyE2ECookieConsent,
   hasE2EAuth,
 } from './fixtures/auth'
+import { globalMenuTrigger, openGlobalMenu } from './fixtures/global-menu'
 
 /**
  * Seletor de card de curso na home: qualquer link para /servicos/cursos/{id}
@@ -435,9 +436,7 @@ test.describe('Cursos — home (autenticado)', () => {
     page,
   }) => {
     await page.goto('/servicos/cursos')
-    await expect(
-      page.getByRole('button', { name: 'Menu', exact: true })
-    ).toBeVisible({
+    await expect(globalMenuTrigger(page)).toBeVisible({
       timeout: 15000,
     })
   })
@@ -470,17 +469,17 @@ test.describe('Cursos — menu global (autenticado)', () => {
   }) => {
     await page.goto('/servicos/cursos')
 
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await page.getByRole('button', { name: 'Oportunidades Cariocas' }).click()
+    const menu = await openGlobalMenu(page)
+    await menu.getByRole('button', { name: 'Oportunidades Cariocas' }).click()
 
     await expect(
-      page.getByRole('link', { name: 'Ver cursos' })
+      menu.getByRole('link', { name: 'Ver cursos' })
     ).toHaveAttribute('href', '/servicos/cursos')
     await expect(
-      page.getByRole('link', { name: 'Meus cursos' })
+      menu.getByRole('link', { name: 'Meus cursos' })
     ).toHaveAttribute('href', '/servicos/cursos/meus-cursos')
     await expect(
-      page.getByRole('link', { name: 'Meus certificados' })
+      menu.getByRole('link', { name: 'Meus certificados' })
     ).toHaveAttribute('href', '/servicos/cursos/certificados')
   })
 
@@ -489,9 +488,9 @@ test.describe('Cursos — menu global (autenticado)', () => {
   }) => {
     await page.goto('/servicos/cursos')
 
-    await page.getByRole('button', { name: 'Menu', exact: true }).click()
-    await page.getByRole('button', { name: 'Oportunidades Cariocas' }).click()
-    await page.getByRole('link', { name: 'Meus cursos' }).click()
+    const menu = await openGlobalMenu(page)
+    await menu.getByRole('button', { name: 'Oportunidades Cariocas' }).click()
+    await menu.getByRole('link', { name: 'Meus cursos' }).click()
 
     await page.waitForURL('**/servicos/cursos/meus-cursos', { timeout: 15000 })
     await expect(
