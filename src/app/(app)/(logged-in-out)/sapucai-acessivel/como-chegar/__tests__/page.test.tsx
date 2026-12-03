@@ -25,6 +25,21 @@ function getChips() {
   return screen.getByRole('navigation', { name: 'Como você vai?' })
 }
 
+function iconeDoChip(chip: HTMLElement) {
+  const icone = chip.querySelector<HTMLImageElement>(
+    'img[data-icone-transporte]'
+  )
+  if (!icone) throw new Error('chip sem selo de transporte')
+  return icone
+}
+
+/** O `src` do next/image traz o arquivo de `public/` codificado em `url=`. */
+function arquivoDoIcone(icone: HTMLImageElement) {
+  const src = icone.getAttribute('src') ?? ''
+  const url = new URL(src, 'http://localhost').searchParams.get('url')
+  return url ?? src
+}
+
 function getCard(nome: string) {
   return screen.getByRole('article', { name: nome })
 }
@@ -49,7 +64,10 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     // Hero de 896px a partir de 1200px (sem o recuo de 16px).
     expect(hero).toHaveClass('mx-4', 'min-[1200px]:mx-0', 'md:h-40')
 
-    const imagens = container.querySelectorAll('img')
+    // Além dos selos das abas (DEV-956), só a ilustração do hero.
+    const imagens = container.querySelectorAll<HTMLImageElement>(
+      'img:not([data-icone-transporte])'
+    )
     expect(imagens).toHaveLength(1)
     expect(hero).toContainElement(imagens[0])
     expect(decodeURIComponent(imagens[0].getAttribute('src') ?? '')).toContain(
@@ -135,10 +153,26 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     }
     for (const chip of within(getChips()).getAllByRole('link')) {
       expect(chip).toHaveClass('min-h-14', 'w-full', 'rounded-xl', 'border')
-      const icone = chip.querySelector('svg')
-      expect(icone).toHaveAttribute('aria-hidden', 'true')
-      expect(icone).toHaveClass('size-6')
+      const icone = iconeDoChip(chip)
+      expect(icone).toHaveAttribute('alt', '')
+      expect(icone).toHaveAttribute('width', '28')
+      expect(icone).toHaveAttribute('height', '28')
+      expect(icone).toHaveClass('size-7')
     }
+  })
+
+  it('selos da legenda do mapa nas abas: icone-metro.png no Metrô e icone-trem.png no Trem (DEV-956)', () => {
+    renderRoute()
+
+    const metro = within(getChips()).getByRole('link', { name: 'Metrô' })
+    const trem = within(getChips()).getByRole('link', { name: 'Trem' })
+    expect(arquivoDoIcone(iconeDoChip(metro))).toBe(
+      '/sapucai-acessivel/icone-metro.png'
+    )
+    expect(arquivoDoIcone(iconeDoChip(trem))).toBe(
+      '/sapucai-acessivel/icone-trem.png'
+    )
+    expect(getChips().querySelector('svg')).toBeNull()
   })
 
   it('"De metrô: qual é o seu setor?" com o texto de apoio e os dois cards, PAR e depois ÍMPAR', () => {
