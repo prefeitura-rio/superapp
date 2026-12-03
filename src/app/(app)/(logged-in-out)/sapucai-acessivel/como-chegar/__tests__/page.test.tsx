@@ -256,8 +256,9 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima de "Como chega
     const navegacao = getNavegacao()
     expect(getRegiaoEtapa().nextElementSibling).toBe(navegacao)
     expect(container.querySelector('main')?.lastElementChild).toBe(navegacao)
-    // 8px acima, 16px nas laterais até 1199px e 64px abaixo, como no Figma.
-    expect(navegacao).toHaveClass('pt-2', 'px-4', 'pb-16', 'min-[1200px]:px-0')
+    // 16px acima (vão fixo da Homologação 3, DEV-942), 16px nas laterais até
+    // 1199px e 64px abaixo.
+    expect(navegacao).toHaveClass('pt-4', 'px-4', 'pb-16', 'min-[1200px]:px-0')
   })
 
   it('"Anterior" leva a Antes de ir', () => {
