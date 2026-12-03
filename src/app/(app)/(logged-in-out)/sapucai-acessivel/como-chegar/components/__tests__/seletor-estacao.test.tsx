@@ -111,7 +111,7 @@ describe('SeletorEstacao (DEV-957)', () => {
     }
   })
 
-  it('folha de baixo no celular (canto 24 no alto, alça 40×4) e janela de 480×560 a partir de 768px, sobre fundo escuro de 50%', async () => {
+  it('folha de baixo no celular (canto 24 no alto, alça 40×4) e janela de 480×560 a partir de 768px, sobre fundo escuro de 50% e acima do aviso de cookies', async () => {
     const user = userEvent.setup()
     render(<Seletor />)
 
@@ -122,8 +122,10 @@ describe('SeletorEstacao (DEV-957)', () => {
       'bottom-0',
       'inset-x-0',
       'rounded-t-3xl',
+      'h-[85dvh]',
+      'z-60',
       'md:w-120',
-      'md:max-h-140',
+      'md:h-140',
       'md:rounded-3xl',
       'md:top-1/2',
       'md:left-1/2',
@@ -134,7 +136,7 @@ describe('SeletorEstacao (DEV-957)', () => {
     expect(alca).toHaveAttribute('aria-hidden', 'true')
     expect(
       document.querySelector('[data-slot="seletor-estacao-fundo"]')
-    ).toHaveClass('bg-black/50', 'motion-reduce:animate-none')
+    ).toHaveClass('bg-black/50', 'z-60', 'motion-reduce:animate-none')
   })
 
   it('a estação atual tem fundo, ✓ e aria-pressed; as outras não', async () => {

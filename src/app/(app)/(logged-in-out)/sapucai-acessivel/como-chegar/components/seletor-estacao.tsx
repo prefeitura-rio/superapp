@@ -22,6 +22,12 @@ interface SeletorEstacaoProps {
 }
 
 /**
+ * Acima do aviso de cookies (`z-51`), que o diálogo modal deixa sem clique:
+ * sem isso, o aviso cobre o fim da lista no celular.
+ */
+const CAMADA = 'z-60'
+
+/**
  * Seletor de estação no padrão de campo do PrefRio (DEV-957, documento de
  * homologação de "Como chegar", item 3). O campo fechado é um botão de 64px
  * com o rótulo acima; ele abre uma folha de baixo no celular e uma janela
@@ -129,7 +135,10 @@ export function SeletorEstacao({
       <Dialog.Portal>
         <Dialog.Overlay
           data-slot="seletor-estacao-fundo"
-          className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none"
+          className={cn(
+            'fixed inset-0 bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none',
+            CAMADA
+          )}
         />
         <Dialog.Content
           aria-modal="true"
@@ -141,9 +150,10 @@ export function SeletorEstacao({
           }}
           onKeyDown={percorrerLista}
           className={cn(
-            'fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-3xl bg-background pb-[env(safe-area-inset-bottom)] text-foreground shadow-lg outline-none',
-            'md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:max-h-140 md:w-120 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl md:pb-0',
-            'data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom md:data-[state=open]:fade-in-0 md:data-[state=open]:slide-in-from-bottom-0 motion-reduce:animate-none'
+            'fixed inset-x-0 bottom-0 flex h-[85dvh] flex-col rounded-t-3xl bg-background pb-[env(safe-area-inset-bottom)] text-foreground shadow-lg outline-none',
+            'md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:h-140 md:max-h-[calc(100dvh-2rem)] md:w-120 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl md:pb-0',
+            'data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom md:data-[state=open]:fade-in-0 md:data-[state=open]:slide-in-from-bottom-0 motion-reduce:animate-none',
+            CAMADA
           )}
         >
           <div
@@ -181,7 +191,7 @@ export function SeletorEstacao({
               autoComplete="off"
               enterKeyHint="search"
               className={cn(
-                'h-12 w-full rounded-xl border-[1.5px] border-sapucai-campo-borda bg-sapucai-campo pr-4 pl-11 text-base leading-6 text-sapucai-texto placeholder:text-foreground-light',
+                'h-12 w-full appearance-none rounded-xl border-[1.5px] border-sapucai-campo-borda bg-sapucai-campo pr-4 pl-11 text-base leading-6 text-sapucai-texto placeholder:text-foreground-light [&::-webkit-search-cancel-button]:appearance-none',
                 CLASSE_FOCO
               )}
             />
