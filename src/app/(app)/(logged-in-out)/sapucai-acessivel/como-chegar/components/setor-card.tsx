@@ -37,7 +37,7 @@ interface SetorCardProps {
  * estação de desembarque (22/28 Medium). No metrô, também a saída, a linha e
  * a acessibilidade da estação; no trem, só a estação (PREF-822). Padding 16px, 12px entre os
  * blocos e raio 16px. O `h-full` deixa os cards com a mesma altura quando
- * ficam lado a lado. O setor do metrô com `rota` (o ímpar, Handoff 6) mostra
+ * ficam lado a lado. O setor do metrô com `rota` (os dois, Handoff 6 e DEV-968) mostra
  * ainda a frase da rota e o mapa com a legenda, os únicos com toque: a partir
  * de 768px, o card vira duas colunas, informações à esquerda (mín. 260px) e
  * mapa à direita, 24px entre elas.

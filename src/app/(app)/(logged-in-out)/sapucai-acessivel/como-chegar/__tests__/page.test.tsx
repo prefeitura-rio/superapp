@@ -213,15 +213,20 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     renderRoute()
 
     const card = getCard('Setor PAR')
+    // A legenda e o botão do mapa (DEV-968) ficam fora da coluna de
+    // informações; nela, os números seguem sem bolinhas (DEV-955).
+    const informacoes = card.firstElementChild
+    if (!(informacoes instanceof HTMLElement)) {
+      throw new Error('card sem a coluna de informações')
+    }
     expect(
       within(card).getByRole('heading', { level: 4, name: 'Setor PAR' })
     ).toHaveClass('uppercase', 'text-xs', 'font-medium')
-    expect(within(card).getByText('Setores 2, 4, 6, 8, 10 e 12')).toHaveClass(
-      'text-base',
-      'text-sapucai-titulo'
-    )
-    expect(within(card).queryByRole('list')).not.toBeInTheDocument()
-    expect(card.querySelector('.rounded-full')).toBeNull()
+    expect(
+      within(informacoes).getByText('Setores 2, 4, 6, 8, 10 e 12')
+    ).toHaveClass('text-base', 'text-sapucai-titulo')
+    expect(within(informacoes).queryByRole('list')).not.toBeInTheDocument()
+    expect(informacoes.querySelector('.rounded-full')).toBeNull()
     expect(within(card).getByText('Desça na estação')).toBeInTheDocument()
     expect(within(card).getByText('Praça Onze')).toHaveClass(
       'text-[22px]',
@@ -267,15 +272,6 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     expect(lista).not.toHaveClass('md:flex-row')
     expect(card.parentElement).not.toHaveClass('md:flex-1')
     expect(card).toHaveClass('h-full')
-  })
-
-  it('card PAR informativo: sem link nem botão, sem mapa', () => {
-    renderRoute()
-
-    const card = getCard('Setor PAR')
-    expect(within(card).queryByRole('link')).not.toBeInTheDocument()
-    expect(within(card).queryByRole('button')).not.toBeInTheDocument()
-    expect(within(card).queryByRole('img')).not.toBeInTheDocument()
   })
 
   it('depois dos cards de setor, "Acessibilidade nas estações do metrô" com o seletor e os 3 cards (DEV-897)', () => {
@@ -483,6 +479,169 @@ describe('Sapucaí Acessível — mapa da rota no card "Setor ímpar" (DEV-965)'
     await user.tab()
     expect(
       within(getCardImpar()).getByRole('link', { name: 'Ampliar mapa' })
+    ).toHaveFocus()
+  })
+})
+
+describe('Sapucaí Acessível — mapa da rota no card "Setor par" (DEV-968)', () => {
+  const ALT_MAPA =
+    'Mapa da rota preferencial de 287 m entre a saída A da Praça Onze e a entrada acessível do Setor 2'
+  const HREF_AMPLIADO = '/sapucai-acessivel/mapa/metro-mapa-par-ampliado@2x.png'
+
+  function getCardPar() {
+    return getCard('Setor PAR')
+  }
+
+  function getMapa() {
+    return within(getCardPar()).getByRole('img', { name: ALT_MAPA })
+  }
+
+  function getLegenda() {
+    return within(getCardPar()).getByRole('list', { name: 'Legenda do mapa' })
+  }
+
+  it('mostra a frase da rota depois da acessibilidade e, logo depois dela, o mapa metro-mapa-par-card@2x.png', () => {
+    renderRoute()
+
+    const acessibilidade = within(getCardPar()).getByText(
+      'Acessibilidade da estação:'
+    )
+    const frase = within(getCardPar()).getByText(
+      'Da estação até o Setor 2: siga a rota preferencial de 287 m, saindo do acesso A.'
+    )
+    expect(frase).toHaveClass('text-[13px]', 'leading-4.5')
+    expect(
+      acessibilidade.compareDocumentPosition(frase) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+
+    const mapa = getMapa()
+    expect(arquivoDoIcone(mapa as HTMLImageElement)).toBe(
+      '/sapucai-acessivel/mapa/metro-mapa-par-card@2x.png'
+    )
+    expect(
+      frase.compareDocumentPosition(mapa) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+
+  it('mapa na largura total do bloco, proporção fixa 1050:750 e fundo #f4f4f4 enquanto carrega', () => {
+    renderRoute()
+
+    const mapa = getMapa()
+    expect(mapa).toHaveAttribute('width', '1050')
+    expect(mapa).toHaveAttribute('height', '750')
+    expect(mapa).toHaveClass('w-full', 'h-auto', 'block')
+    const bloco = mapa.closest('a')?.parentElement
+    expect(bloco).toHaveClass('relative', 'w-full', 'bg-sapucai-mapa')
+  })
+
+  it('o mapa inteiro é link para o mapa ampliado do par, com o nome "Ampliar o mapa da rota do lado par"', () => {
+    renderRoute()
+
+    const link = within(getCardPar()).getByRole('link', {
+      name: 'Ampliar o mapa da rota do lado par',
+    })
+    expect(link).toContainElement(getMapa())
+    expect(link).toHaveAttribute('href', HREF_AMPLIADO)
+  })
+
+  it('botão "Ampliar mapa" sobre o mapa, no mesmo padrão do ímpar', () => {
+    renderRoute()
+
+    const botao = within(getCardPar()).getByRole('link', {
+      name: 'Ampliar mapa',
+    })
+    expect(botao).toHaveAttribute('href', HREF_AMPLIADO)
+    const botaoImpar = within(getCard('Setor ÍMPAR')).getByRole('link', {
+      name: 'Ampliar mapa',
+    })
+    expect(botao.className).toBe(botaoImpar.className)
+    expect(botao).toHaveClass(
+      'absolute',
+      'right-2',
+      'bottom-2',
+      'h-11',
+      'bg-sapucai-titulo',
+      'text-sapucai-claro'
+    )
+    expect(botao.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(getMapa().closest('a')?.parentElement).toContainElement(botao)
+  })
+
+  it('legenda abaixo do mapa, com a estrutura do ímpar: entrada acessível, Praça Onze e rota de 287 m', () => {
+    renderRoute()
+
+    const legenda = getLegenda()
+    const legendaImpar = within(getCard('Setor ÍMPAR')).getByRole('list', {
+      name: 'Legenda do mapa',
+    })
+    expect(legenda.className).toBe(legendaImpar.className)
+    expect(
+      getMapa().compareDocumentPosition(legenda) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+
+    const itens = within(legenda).getAllByRole('listitem')
+    expect(itens.map(item => item.textContent)).toEqual([
+      'Entrada e saída acessível',
+      'Estação Praça Onze, acesso A',
+      'Rota preferencial · 287 m',
+    ])
+
+    const [acessivel, estacao, rota] = itens
+    const menina = acessivel.querySelector('img')
+    if (!menina) throw new Error('legenda sem a menina em cadeira de rodas')
+    expect(arquivoDoIcone(menina)).toBe(
+      '/sapucai-acessivel/mapa/menina-cadeira-de-rodas.png'
+    )
+    expect(menina).toHaveAttribute('alt', '')
+
+    const selo = estacao.querySelector('img')
+    if (!selo) throw new Error('legenda sem o selo do metrô')
+    expect(arquivoDoIcone(selo)).toBe('/sapucai-acessivel/mapa/icone-metro.png')
+    expect(selo).toHaveAttribute('alt', '')
+
+    expect(rota.querySelector('.bg-sapucai-rota')).toHaveClass('h-2', 'w-7')
+  })
+
+  it('a partir de 768px, o card vira duas colunas como o ímpar: informações (mín. 260px) à esquerda e mapa à direita', () => {
+    renderRoute()
+
+    const card = getCardPar()
+    expect(card).toHaveClass(
+      'md:grid',
+      'md:grid-cols-[minmax(260px,2fr)_minmax(0,3fr)]',
+      'md:gap-6',
+      'md:items-start'
+    )
+    expect(
+      card.className.replaceAll('bg-sapucai-rosa', 'bg-sapucai-lilas')
+    ).toBe(getCard('Setor ÍMPAR').className)
+    const [informacoes, colunaMapa] = Array.from(card.children)
+    expect(informacoes).toContainElement(
+      within(card).getByRole('heading', { level: 4, name: 'Setor PAR' })
+    )
+    expect(colunaMapa).toContainElement(getMapa())
+    expect(colunaMapa).toContainElement(getLegenda())
+  })
+
+  it('sem texto de crédito do mapa', () => {
+    renderRoute()
+
+    expect(getCardPar()).not.toHaveTextContent(/google|©|crédito|fonte/i)
+  })
+
+  it('pelo teclado, o Tab passa do mapa ao botão "Ampliar mapa"', async () => {
+    const user = userEvent.setup()
+    renderRoute()
+
+    const mapa = within(getCardPar()).getByRole('link', {
+      name: 'Ampliar o mapa da rota do lado par',
+    })
+    mapa.focus()
+    await user.tab()
+    expect(
+      within(getCardPar()).getByRole('link', { name: 'Ampliar mapa' })
     ).toHaveFocus()
   })
 })

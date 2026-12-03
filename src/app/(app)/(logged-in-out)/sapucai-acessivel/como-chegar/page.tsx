@@ -24,9 +24,9 @@ export const metadata: Metadata = {
  * e 14/20, 8px entre eles), os chips "Como você vai?" (Metrô, a página atual,
  * e Trem, que leva à aba Trem em `como-chegar/trem`) e "De metrô: qual é o seu
  * setor?" com os cards dos setores PAR e ÍMPAR, 20px entre os blocos. Os cards
- * ficam empilhados em todas as larguras: a partir de 768px o card ÍMPAR usa a
+ * ficam empilhados em todas as larguras: a partir de 768px cada card usa a
  * largura toda em duas colunas, com o mapa da rota à direita (Handoff 6,
- * DEV-965). Depois deles, "Acessibilidade nas estações
+ * DEV-965 e DEV-968). Depois deles, "Acessibilidade nas estações
  * do metrô": o seletor das 41 estações e os 3 cards de recursos (DEV-897).
  * Como o hero, a seção perde o recuo lateral de 16px a partir de 1200px e
  * ocupa os 896px do layout. No fim, logo depois da fonte do MetrôRio,

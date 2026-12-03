@@ -904,6 +904,12 @@ export interface SetorSapucaiMetro {
 export const HREF_MAPA_AMPLIADO_IMPAR =
   MAPAS_METRO_SAPUCAI.impar.ampliadoMobile.src
 
+/**
+ * Para onde o mapa do lado par leva enquanto o mapa ampliado (DEV-966) não
+ * existe: a imagem ampliada do par (a mesma no celular e no desktop).
+ */
+export const HREF_MAPA_AMPLIADO_PAR = MAPAS_METRO_SAPUCAI.par.ampliado.src
+
 export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
   {
     id: 'par',
@@ -914,6 +920,19 @@ export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
     linha: '1',
     numeros: [2, 4, 6, 8, 10, 12],
     destaques: ['Elevador no acesso A', 'Sinalização tátil'],
+    rota: {
+      texto:
+        'Da estação até o Setor 2: siga a rota preferencial de 287 m, saindo do acesso A.',
+      mapa: MAPAS_METRO_SAPUCAI.par.card,
+      alt: 'Mapa da rota preferencial de 287 m entre a saída A da Praça Onze e a entrada acessível do Setor 2',
+      rotuloLinkMapa: 'Ampliar o mapa da rota do lado par',
+      hrefAmpliado: HREF_MAPA_AMPLIADO_PAR,
+      legenda: {
+        acessivel: 'Entrada e saída acessível',
+        estacao: 'Estação Praça Onze, acesso A',
+        rota: 'Rota preferencial · 287 m',
+      },
+    },
   },
   {
     id: 'impar',
