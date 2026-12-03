@@ -97,10 +97,9 @@ describe('preview — o client monta o serviço', () => {
     const { title } = await renderPreview()
 
     expect(title).toHaveClass('text-2xl')
-    expect(title.nextElementSibling).toHaveTextContent(
-      /^Última atualização: 05\/10\/2026$/
-    )
-    expect(title.nextElementSibling).toHaveClass('text-primary')
+    const date = screen.getByText(/Última atualização: 05\/10\/2026/)
+    expect(date).toBeInTheDocument()
+    expect(date).toHaveClass('text-xs', 'text-foreground-light')
     expect(screen.getAllByText(/Última atualização/)).toHaveLength(1)
   })
 
