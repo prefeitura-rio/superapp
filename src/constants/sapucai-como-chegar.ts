@@ -895,3 +895,66 @@ export const SAPUCAI_COMO_CHEGAR_METRO = {
   rotuloDesembarque: 'Desça na estação',
   rotuloAcessibilidade: 'Acessibilidade da estação:',
 } as const
+
+/**
+ * Etapa "Como chegar de trem" (PREF-821, história PREF-820). Diferente do
+ * metrô, aqui não há tabela de recursos: só as estações com elevador
+ * informado. Ausência de uma estação na lista quer dizer "não informado",
+ * nunca que ela não tem elevador. Não há lista das demais estações nem totais.
+ */
+
+/**
+ * As 13 estações de trem com elevador informado, em ordem alfabética (pt-BR),
+ * como a lista da aba Trem mostra (Figma 167:2367).
+ */
+export const ESTACOES_TREM_COM_ELEVADOR = [
+  'Bonsucesso',
+  'Cascadura',
+  'Deodoro',
+  'Madureira',
+  'Magalhães Bastos',
+  'Manguinhos',
+  'Maracanã',
+  'Mocidade Padre Miguel',
+  'Olímpica de Engenho de Dentro',
+  'Quintino',
+  'Ricardo de Albuquerque',
+  'São Cristóvão',
+  'São Francisco Xavier',
+] as const satisfies readonly string[]
+
+/** Nome de uma estação de `ESTACOES_TREM_COM_ELEVADOR`. */
+export type EstacaoTremComElevador = (typeof ESTACOES_TREM_COM_ELEVADOR)[number]
+
+/**
+ * Setor da Sapucaí que se alcança de trem. Sem linha e sem saída: o card só
+ * diz em que estação descer.
+ */
+export interface SetorSapucaiTrem {
+  id: SetorSapucaiId
+  /** Nome do setor como a tela mostra. */
+  setor: string
+  /** Estação onde descer, como a tela mostra. */
+  estacao: string
+  /** Números dos setores da Sapucaí deste grupo (de 1 a 13). */
+  numeros: readonly number[]
+}
+
+/**
+ * O único setor da aba Trem: o trem leva à Central do Brasil, que atende os
+ * setores ímpares. Os setores pares não aparecem na aba Trem.
+ */
+export const SETOR_IMPAR_SAPUCAI_TREM: SetorSapucaiTrem = {
+  id: 'impar',
+  setor: 'ÍMPAR',
+  estacao: 'Central do Brasil',
+  numeros: [1, 3, 5, 7, 9, 11, 13],
+}
+
+/**
+ * Página da fonte da lista de estações com elevador (site dos Trens RJ), como
+ * no Figma 167:2517. A URL definitiva vem da responsável pelo produto
+ * (PREF-820): para trocar, mude só esta constante.
+ */
+export const FONTE_ESTACOES_TREM_HREF =
+  'https://trensrj.com.br/pt/conheca-as-estacoes'
