@@ -1,11 +1,21 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import SapucaiAcessivelLayout from '../../../layout'
 import SapucaiComoChegarTremPage, { metadata } from '../page'
 
 vi.mock('@/app/components/header-wrapper-client', () => ({
   default: () => <header data-testid="header" />,
+}))
+
+const { sendGAEvent, sendGAEventToDataLayer } = vi.hoisted(() => ({
+  sendGAEvent: vi.fn(),
+  sendGAEventToDataLayer: vi.fn(),
+}))
+
+vi.mock('@/lib/analytics/send-ga-event', () => ({ sendGAEvent }))
+vi.mock('@next/third-parties/google', () => ({
+  sendGAEvent: sendGAEventToDataLayer,
 }))
 
 function renderRoute() {
@@ -360,5 +370,154 @@ describe('Sapucaí Acessível — aba Trem, estações com elevador e nota (DEV-
     const { container } = renderRoute()
 
     expect(container.textContent).not.toMatch(/não há/i)
+  })
+})
+
+describe('Sapucaí Acessível — navegação Anterior / Próxima da aba Trem (DEV-948)', () => {
+  function getNavegacao() {
+    return screen.getByRole('navigation', { name: 'Navegação entre etapas' })
+  }
+
+  it('fecha a página, logo depois da seção da etapa, como na aba Metrô (Figma 167:2518)', () => {
+    const { container } = renderRoute()
+
+    const navegacao = getNavegacao()
+    expect(navegacao.tagName).toBe('NAV')
+    expect(getRegiaoEtapa().nextElementSibling).toBe(navegacao)
+    expect(container.querySelector('main')?.lastElementChild).toBe(navegacao)
+    expect(getRegiaoEstacoes().nextElementSibling).toBeNull()
+    // Mesmo componente da aba Metrô: 16px acima, 16px nas laterais até 1199px
+    // e 64px abaixo; os 896px do layout a partir de 1200px.
+    expect(navegacao).toHaveClass('pt-4', 'px-4', 'pb-16', 'min-[1200px]:px-0')
+    expect(
+      screen.getAllByRole('navigation', { name: 'Navegação entre etapas' })
+    ).toHaveLength(1)
+  })
+
+  it('"Anterior" leva a Antes de ir, em #f1f1f4', () => {
+    renderRoute()
+
+    const anterior = within(getNavegacao()).getByRole('link', {
+      name: 'Anterior: Antes de ir',
+    })
+    expect(anterior.tagName).toBe('A')
+    expect(anterior).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
+    expect(anterior).not.toHaveAttribute('aria-disabled')
+    expect(anterior).toHaveAttribute('data-navegacao', 'anterior')
+    expect(anterior).toHaveClass('bg-card', 'min-h-11', 'rounded-2xl')
+    expect(within(anterior).getByText('Anterior')).toBeInTheDocument()
+    expect(within(anterior).getByText('Antes de ir')).toHaveClass(
+      'text-sm',
+      'leading-5',
+      'font-medium'
+    )
+  })
+
+  it('"Próxima" mostra Na Sapucaí em azul-marinho, sem link enquanto a etapa não tem página', () => {
+    renderRoute()
+
+    const proxima = within(getNavegacao()).getByRole('link', {
+      name: 'Próxima: Na Sapucaí',
+    })
+    expect(within(proxima).getByText('Próxima')).toBeInTheDocument()
+    expect(within(proxima).getByText('Na Sapucaí')).toBeInTheDocument()
+    expect(proxima.tagName).not.toBe('A')
+    expect(proxima).not.toHaveAttribute('href')
+    expect(proxima).not.toHaveAttribute('tabindex')
+    expect(proxima).toHaveAttribute('aria-disabled', 'true')
+    expect(proxima).toHaveAttribute('data-navegacao', 'proxima')
+    expect(proxima).toHaveClass('bg-sapucai-titulo', 'text-sapucai-claro')
+  })
+
+  it('a navegação é a mesma da aba Metrô (mesmos destinos e rótulos)', async () => {
+    const { default: SapucaiComoChegarPage } = await import('../../page')
+    const { container: metro } = render(<SapucaiComoChegarPage />)
+    const navMetro = metro.querySelector(
+      'nav[aria-label="Navegação entre etapas"]'
+    )
+    if (!navMetro) throw new Error('aba Metrô sem a navegação entre etapas')
+    const htmlMetro = navMetro.outerHTML
+    metro.remove()
+
+    const { container: trem } = render(<SapucaiComoChegarTremPage />)
+    const navTrem = trem.querySelector(
+      'nav[aria-label="Navegação entre etapas"]'
+    )
+    expect(navTrem?.outerHTML).toBe(htmlMetro)
+  })
+
+  it('pelo teclado, o Tab vai do link da fonte à "Anterior" e sai sem parar na "Próxima" sem página', async () => {
+    const user = userEvent.setup()
+    renderRoute()
+
+    const navegacao = getNavegacao()
+    const anterior = within(navegacao).getByRole('link', {
+      name: 'Anterior: Antes de ir',
+    })
+    const linkFonte = screen.getByRole('link', {
+      name: 'site dos Trens RJ (abre em nova aba)',
+    })
+    linkFonte.focus()
+    await user.tab()
+    expect(anterior).toHaveFocus()
+    expect(anterior).toHaveClass(
+      'focus-visible:ring-2',
+      'focus-visible:ring-ring'
+    )
+    await user.tab()
+    expect(navegacao.contains(document.activeElement)).toBe(false)
+  })
+
+  it('ícones da navegação decorativos: o leitor de tela lê só "Anterior: Antes de ir" e "Próxima: Na Sapucaí"', () => {
+    renderRoute()
+
+    for (const icone of getNavegacao().querySelectorAll('svg')) {
+      expect(icone).toHaveAttribute('aria-hidden', 'true')
+      expect(icone).toHaveAttribute('focusable', 'false')
+    }
+    expect(
+      within(getNavegacao())
+        .getAllByRole('link')
+        .map(link => link.getAttribute('aria-label'))
+    ).toEqual(['Anterior: Antes de ir', 'Próxima: Na Sapucaí'])
+  })
+})
+
+describe('Sapucaí Acessível — aba Trem sem backend e sem GA (DEV-948)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    sendGAEvent.mockClear()
+    sendGAEventToDataLayer.mockClear()
+  })
+
+  it('não chama o backend nem envia evento de GA ao renderizar, navegar por Tab e clicar', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const user = userEvent.setup()
+    const { container } = renderRoute()
+
+    for (const link of screen.getAllByRole('link')) {
+      if (link.getAttribute('aria-disabled') === 'true') {
+        await user.click(link)
+      }
+    }
+    await user.click(screen.getByRole('article', { name: 'Setor ÍMPAR' }))
+    await user.click(screen.getByText('Bonsucesso'))
+    const metro = screen.getByRole('link', { name: 'Metrô' })
+    metro.focus()
+    for (let i = 0; i < 6; i++) await user.tab()
+
+    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(sendGAEvent).not.toHaveBeenCalled()
+    expect(sendGAEventToDataLayer).not.toHaveBeenCalled()
+    expect(container.querySelector('script')).toBeNull()
+  })
+
+  it('nunca escreve "Não há" em nenhum ponto da página, navegação incluída', () => {
+    const { container } = renderRoute()
+
+    expect(container.textContent).not.toMatch(/não há/i)
+    for (const el of container.querySelectorAll('[aria-label]')) {
+      expect(el.getAttribute('aria-label')).not.toMatch(/não há/i)
+    }
   })
 })
