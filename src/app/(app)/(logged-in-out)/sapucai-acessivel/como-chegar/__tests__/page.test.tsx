@@ -404,7 +404,14 @@ describe('Sapucaí Acessível — mapa da rota no card "Setor ímpar" (DEV-965)'
       'py-3',
       'gap-2.5'
     )
-    expect(legenda.parentElement).toHaveClass('flex-col', 'gap-4')
+    // 16px entre o mapa e a legenda e, no mobile, 16px entre a frase da rota
+    // e o mapa (12px do card mais 4px).
+    expect(legenda.parentElement).toHaveClass(
+      'flex-col',
+      'gap-4',
+      'mt-1',
+      'md:mt-0'
+    )
     expect(
       getMapa().compareDocumentPosition(legenda) &
         Node.DOCUMENT_POSITION_FOLLOWING

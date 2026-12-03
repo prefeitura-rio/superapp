@@ -14,7 +14,8 @@ interface MapaRotaSetorProps {
 
 /**
  * Mapa da rota a pé até o setor e a legenda dele (Handoff 6, Figma 206:7 e
- * 206:124). O mapa ocupa a largura do bloco na proporção do arquivo, com
+ * 206:124). No mobile, fica 16px abaixo da frase da rota (os 12px do card mais
+ * 4px). O mapa ocupa a largura do bloco na proporção do arquivo, com
  * fundo cinza enquanto carrega, e é todo link para o mapa ampliado; o botão
  * "Ampliar mapa" fica no canto inferior direito (8px no mobile, 12px a partir
  * de 768px). A legenda, numa caixa branca 16px abaixo do mapa, tem a menina em
@@ -24,7 +25,7 @@ export function MapaRotaSetor({ rota }: MapaRotaSetorProps) {
   const { ampliarMapa, rotuloLegenda } = SAPUCAI_COMO_CHEGAR_METRO
 
   return (
-    <div className="flex flex-col gap-4" data-mapa-rota>
+    <div className="mt-1 flex flex-col gap-4 md:mt-0" data-mapa-rota>
       <div className="relative w-full bg-sapucai-mapa">
         <a
           href={rota.hrefAmpliado}
