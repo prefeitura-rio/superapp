@@ -58,7 +58,7 @@ export interface SapucaiEtapaCabecalho {
 
 export const SAPUCAI_ACESSIVEL: SapucaiAcessivelConteudo = {
   titulo: 'Sapucaí Acessível',
-  frase: 'Acessibilidade do início ao fim do Carnaval',
+  frase: 'A energia do Carnaval do Rio com recursos de acessibilidade.',
   rotuloEmBreve: 'Em breve',
   tituloEtapas: 'Sua noite na Sapucaí, passo a passo',
   apoioEtapas:

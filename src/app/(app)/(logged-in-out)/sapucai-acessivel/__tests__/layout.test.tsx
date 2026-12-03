@@ -27,7 +27,9 @@ describe('Sapucaí Acessível — layout compartilhado (DEV-866)', () => {
       screen.getByRole('heading', { level: 1, name: 'Sapucaí Acessível' })
     ).toBeInTheDocument()
     expect(
-      screen.getByText('Acessibilidade do início ao fim do Carnaval')
+      screen.getByText(
+        'A energia do Carnaval do Rio com recursos de acessibilidade.'
+      )
     ).toBeInTheDocument()
   })
 
@@ -63,7 +65,7 @@ describe('Sapucaí Acessível — layout compartilhado (DEV-866)', () => {
   it('define título e descrição da página', () => {
     expect(metadata.title).toBe('Sapucaí Acessível')
     expect(metadata.description).toBe(
-      'Acessibilidade do início ao fim do Carnaval'
+      'A energia do Carnaval do Rio com recursos de acessibilidade.'
     )
   })
 })

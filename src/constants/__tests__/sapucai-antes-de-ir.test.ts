@@ -41,6 +41,12 @@ function textosDoCard(card: SapucaiAntesDeIrCard): string[] {
 describe('SAPUCAI_ANTES_DE_IR', () => {
   const { cards } = SAPUCAI_ANTES_DE_IR
 
+  function cardPorId(id: SapucaiAntesDeIrCard['id']) {
+    const encontrado = cards.find(card => card.id === id)
+    if (!encontrado) throw new Error(`card ${id} ausente`)
+    return encontrado
+  }
+
   test('tem 6 cards com ids únicos', () => {
     expect(cards).toHaveLength(6)
     expect(new Set(cards.map(card => card.id)).size).toBe(cards.length)
@@ -50,9 +56,10 @@ describe('SAPUCAI_ANTES_DE_IR', () => {
     expect(cards.map(card => [card.id, card.titulo])).toEqual([
       ['horarios', 'Horários'],
       ['o-que-levar-para-entrar', 'O que levar para entrar'],
+      // Homologação 3 (Figma 267:2, DEV-942): o card de deficiência é o 3º.
+      ['se-voce-tem-deficiencia', 'Se você tem deficiência'],
       ['pode-levar', 'Pode levar'],
       ['nao-pode-levar', 'Não pode levar'],
-      ['se-voce-tem-deficiencia', 'Se você tem deficiência'],
       ['planeje-sua-visita', 'Planeje sua visita'],
     ])
   })
@@ -73,7 +80,7 @@ describe('SAPUCAI_ANTES_DE_IR', () => {
   })
 
   test('traz os horários de abertura dos portões e dos desfiles', () => {
-    const [horarios] = cards[0].blocos
+    const [horarios] = cardPorId('horarios').blocos
     expect(horarios).toEqual({
       tipo: 'horarios',
       horarios: [
@@ -84,7 +91,7 @@ describe('SAPUCAI_ANTES_DE_IR', () => {
   })
 
   test('agrupa as etiquetas de quem tem deficiência nos 3 grupos do Figma', () => {
-    const grupos = cards[4].blocos.find(
+    const grupos = cardPorId('se-voce-tem-deficiencia').blocos.find(
       bloco => bloco.tipo === 'grupos-etiquetas'
     )
     expect(grupos?.tipo === 'grupos-etiquetas' && grupos.grupos).toEqual([
@@ -110,7 +117,7 @@ describe('SAPUCAI_ANTES_DE_IR', () => {
     const textos = cards.flatMap(textosDoCard)
     for (const texto of textos) expect(texto).not.toMatch(/DEFINIR/i)
 
-    const planeje = cards[5].blocos[0]
+    const planeje = cardPorId('planeje-sua-visita').blocos[0]
     expect(
       planeje.tipo === 'itens-rotulados' &&
         planeje.itens.map(item => item.rotulo)

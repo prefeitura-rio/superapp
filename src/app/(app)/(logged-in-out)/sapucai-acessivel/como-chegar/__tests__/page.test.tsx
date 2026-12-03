@@ -42,7 +42,9 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
       .closest('section')
     if (!hero) throw new Error('hero sem <section>')
     expect(
-      within(hero).getByText('Acessibilidade do início ao fim do Carnaval')
+      within(hero).getByText(
+        'A energia do Carnaval do Rio com recursos de acessibilidade.'
+      )
     ).toBeInTheDocument()
     // Hero de 896px a partir de 1200px (sem o recuo de 16px).
     expect(hero).toHaveClass('mx-4', 'min-[1200px]:mx-0', 'md:h-40')

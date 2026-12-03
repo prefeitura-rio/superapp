@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { type FocusEvent, useRef, useState, useSyncExternalStore } from 'react'
 import type { Swiper as SwiperType } from 'swiper/types'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/assets/icons'
 import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
@@ -48,6 +48,27 @@ const ID_CARROSSEL = 'sapucai-antes-de-ir-carrossel'
 const CLASSE_SETA =
   'relative flex size-6 cursor-pointer items-center justify-center rounded-sm outline-none after:absolute after:-inset-y-2.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-disabled:cursor-default'
 
+/**
+ * Foco num botão de dentro de um card (o acordeão do card de deficiência,
+ * DEV-942): o navegador rola o `.swiper` (overflow hidden) para mostrar o
+ * botão, o que desalinha a faixa do `translate` do Swiper e as setas. Desfaz
+ * essa rolagem e, quando o foco vem do teclado (`:focus-visible`) e o card
+ * não está inteiro na vista, leva a faixa até ele, pelo Swiper. O clique do
+ * mouse não move a faixa.
+ */
+function mostraCardFocado(swiper: SwiperType | null, alvo: EventTarget) {
+  if (!swiper?.el || !(alvo instanceof HTMLElement)) return
+  const slide = alvo.closest<HTMLElement>('.swiper-slide')
+  if (!slide) return
+  swiper.el.scrollLeft = 0
+  if (!alvo.matches(':focus-visible')) return
+  const indice = swiper.slides.indexOf(slide)
+  const faixa = swiper.el.getBoundingClientRect()
+  const card = slide.getBoundingClientRect()
+  if (indice >= 0 && (card.left < faixa.left || card.right > faixa.right))
+    swiper.slideTo(indice)
+}
+
 interface Bordas {
   inicio: boolean
   fim: boolean
@@ -81,6 +102,10 @@ interface AntesDeIrCarrosselProps {
  *   leitor de tela, numa região `aria-live` invisível.
  * - Movimento reduzido (PREF-782): com `prefers-reduced-motion`, a troca de
  *   card é instantânea (`speed` 0), sem a animação de deslize.
+ * - Altura (Homologação 3, Figma 267:2, DEV-942): todos os cards têm a mesma
+ *   altura, a do mais alto, e no mínimo 330px (a do card "Se você tem
+ *   deficiência" recolhido), com o conteúdo no topo. Quando um grupo do
+ *   acordeão abre, o card cresce e os outros e a faixa crescem junto.
  */
 export function AntesDeIrCarrossel({
   conteudo = SAPUCAI_ANTES_DE_IR,
@@ -146,6 +171,13 @@ export function AntesDeIrCarrossel({
           aria-roledescription="carrossel"
           aria-label={rotuloCarrossel}
           className="px-4 pt-4 min-[1200px]:px-0"
+          onFocus={(evento: FocusEvent<HTMLElement>) => {
+            const { target } = evento
+            // Depois da rolagem que o navegador faz ao focar.
+            requestAnimationFrame(() =>
+              mostraCardFocado(swiperRef.current, target)
+            )
+          }}
         >
           <SwiperWrapper
             slidesPerView="auto"
@@ -160,10 +192,12 @@ export function AntesDeIrCarrossel({
             onSlideChange={swiper => setAtivo(swiper.activeIndex)}
             // Com `slidesPerView="auto"`, o Swiper mede a largura do slide,
             // que o CSS dele fixa em 100%; `w-auto` deixa o card de 300px
-            // ditar a largura. O `!` é necessário: o CSS do Swiper não usa
-            // cascade layer e vence os utilitários do Tailwind (em
-            // `@layer utilities`).
-            className="[&_.swiper-slide]:w-auto!"
+            // ditar a largura. `h-auto` tira a altura de 100% do slide: a
+            // faixa (flex) estica todos até o mais alto, e os cards
+            // acompanham quando um grupo do acordeão abre (DEV-942). O `!` é
+            // necessário: o CSS do Swiper não usa cascade layer e vence os
+            // utilitários do Tailwind (em `@layer utilities`).
+            className="[&_.swiper-slide]:h-auto! [&_.swiper-slide]:w-auto!"
           >
             {cards.map((card, index) => (
               <div
@@ -173,7 +207,7 @@ export function AntesDeIrCarrossel({
                 aria-label={`${index + 1} de ${total}: ${card.titulo}`}
                 data-card={card.id}
                 data-ativo={index === indiceAtivo ? 'true' : undefined}
-                className="flex w-75 flex-col gap-3 rounded-2xl bg-card p-4"
+                className="flex h-full min-h-82.5 w-75 flex-col justify-start gap-3 rounded-2xl bg-card p-4"
               >
                 <AntesDeIrCard card={card} />
               </div>

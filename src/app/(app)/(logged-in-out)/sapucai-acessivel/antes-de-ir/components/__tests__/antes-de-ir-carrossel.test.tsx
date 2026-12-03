@@ -16,6 +16,10 @@ interface InstanciaFalsa {
   isEnd: boolean
   slideNext: () => void
   slidePrev: () => void
+  /** Contêiner `.swiper` e os slides, como na instância real. */
+  el: HTMLElement | null
+  slides: HTMLElement[]
+  slideTo: (indice: number) => void
   /** Como o Swiper com `watchOverflow` quando todos os cards cabem. */
   travar: () => void
   destravar: () => void
@@ -73,6 +77,11 @@ vi.mock('swiper/react', async () => {
         slidePrev() {
           irPara(encaixe - 1)
         },
+        el: null,
+        slides: [],
+        slideTo(indice: number) {
+          irPara(indice)
+        },
         travar() {
           encaixe = 0
           instancia.isBeginning = true
@@ -108,12 +117,22 @@ vi.mock('swiper/react', async () => {
       instanciaRef.current = instancia
       swiper.instancia = instancia
     }
+    const elRef = useRef<HTMLDivElement | null>(null)
     useEffect(() => {
-      if (instanciaRef.current)
-        propsRef.current.onSwiper?.(instanciaRef.current)
+      const instancia = instanciaRef.current
+      if (!instancia) return
+      instancia.el = elRef.current
+      instancia.slides = Array.from(
+        elRef.current?.querySelectorAll<HTMLElement>('.swiper-slide') ?? []
+      )
+      propsRef.current.onSwiper?.(instancia)
     }, [])
     return (
-      <div className={`swiper ${props.className ?? ''}`} data-testid="swiper">
+      <div
+        ref={elRef}
+        className={`swiper ${props.className ?? ''}`}
+        data-testid="swiper"
+      >
         <div className="swiper-wrapper">{props.children}</div>
       </div>
     )
@@ -175,6 +194,13 @@ function proximo() {
   return screen.getByRole('button', { name: 'Próximo card' })
 }
 
+/** Botões fora da faixa: só as setas, quando aparecem. */
+function setasDoCarrossel() {
+  return screen
+    .queryAllByRole('button')
+    .filter(botao => !carrossel().contains(botao))
+}
+
 function setas() {
   const grupo = anterior().parentElement
   if (!grupo) throw new Error('setas sem contêiner')
@@ -210,15 +236,32 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
       expect(cards().map(item => item.getAttribute('aria-label'))).toEqual([
         '1 de 6: Horários',
         '2 de 6: O que levar para entrar',
-        '3 de 6: Pode levar',
-        '4 de 6: Não pode levar',
-        '5 de 6: Se você tem deficiência',
+        // Homologação 3 (Figma 267:2, DEV-942): o card de deficiência é o 3º.
+        '3 de 6: Se você tem deficiência',
+        '4 de 6: Pode levar',
+        '5 de 6: Não pode levar',
         '6 de 6: Planeje sua visita',
       ])
       for (const item of cards()) {
         expect(item).toHaveAttribute('role', 'group')
         expect(item).toHaveClass('w-75', 'rounded-2xl', 'bg-card', 'p-4')
         expect(item).toHaveClass('flex', 'flex-col', 'gap-3')
+      }
+    })
+
+    it('todos os cards têm a mesma altura, no mínimo 330px, com o conteúdo no topo (DEV-942)', () => {
+      render(<AntesDeIrCarrossel />)
+
+      // O slide perde a altura de 100% do CSS do Swiper: a faixa (flex)
+      // estica todos até o mais alto, e o card ocupa o slide inteiro.
+      expect(screen.getByTestId('swiper')).toHaveClass(
+        '[&_.swiper-slide]:h-auto!'
+      )
+      for (const item of cards()) {
+        expect(item).toHaveClass('h-full', 'min-h-82.5', 'justify-start')
+        expect(item.className).not.toMatch(
+          /(^|\s)(justify-(center|between|end)|h-\[)/
+        )
       }
     })
 
@@ -294,51 +337,80 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
     it('Pode levar e Não pode levar: listas e o aviso; o estado está no texto, não na cor', () => {
       render(<AntesDeIrCarrossel />)
 
-      const pode = within(card(3)).getByRole('list', { hidden: true })
+      const pode = within(card(4)).getByRole('list', { hidden: true })
       expect(pode.tagName).toBe('UL')
       expect(
         within(pode).getAllByRole('listitem', { hidden: true })
       ).toHaveLength(3)
 
-      const naoPode = within(card(4)).getByRole('list', { hidden: true })
+      const naoPode = within(card(5)).getByRole('list', { hidden: true })
       expect(
         within(naoPode).getAllByRole('listitem', { hidden: true })
       ).toHaveLength(7)
       expect(
-        within(card(4)).getByText(/Menores de 16 anos só entram/)
+        within(card(5)).getByText(/Menores de 16 anos só entram/)
       ).toHaveClass('text-foreground-light')
 
       expect(
-        within(card(3)).getByRole('heading', { hidden: true })
+        within(card(4)).getByRole('heading', { hidden: true })
       ).toHaveTextContent('Pode levar')
       expect(
-        within(card(4)).getByRole('heading', { hidden: true })
+        within(card(5)).getByRole('heading', { hidden: true })
       ).toHaveTextContent('Não pode levar')
     })
 
-    it('Se você tem deficiência: 3 grupos de etiquetas, cada um em lista', () => {
+    it('Se você tem deficiência: 3 grupos de etiquetas, cada um em lista, com os mesmos chips', () => {
       render(<AntesDeIrCarrossel />)
 
-      const grupos = within(card(5)).getAllByRole('heading', {
+      expect(
+        within(card(3)).getByText(/Leve só o que ajuda no seu conforto/)
+      ).toBeInTheDocument()
+      const grupos = within(card(3)).getAllByRole('heading', {
         level: 4,
         hidden: true,
       })
       expect(grupos.map(grupo => grupo.textContent)).toEqual([
-        'Para se identificar',
-        'Para os sentidos',
-        'Para o conforto',
+        'Para se identificar3',
+        'Para os sentidos4',
+        'Para o conforto4',
       ])
-      expect(grupos[0]).toHaveClass('uppercase')
-      const listas = within(card(5)).getAllByRole('list', { hidden: true })
+      expect(grupos[0]).toHaveClass(
+        'text-[13px]',
+        'leading-[18px]',
+        'font-medium',
+        'text-sapucai-titulo'
+      )
+      // Recolhidos, os chips continuam no DOM: nada some (DEV-942).
+      const listas = within(card(3)).getAllByRole('list', { hidden: true })
       expect(
-        listas.map(
-          lista =>
-            within(lista).getAllByRole('listitem', { hidden: true }).length
+        listas.map(lista =>
+          within(lista)
+            .getAllByRole('listitem', { hidden: true })
+            .map(item => item.textContent)
         )
-      ).toEqual([3, 4, 4])
+      ).toEqual([
+        [
+          'Colar de girassol',
+          'Colar de quebra-cabeça (autismo)',
+          'Documento de pessoa com deficiência, com contato de família',
+        ],
+        [
+          'Objeto que acalma',
+          'Abafador de ruído',
+          'Óculos escuros',
+          'Prancha de comunicação no celular',
+        ],
+        [
+          'Roupa e sapato confortáveis',
+          'Mochila leve',
+          'Água e lanche',
+          'Capa de chuva ou leque',
+        ],
+      ])
       expect(within(listas[0]).getByText('Colar de girassol')).toHaveClass(
-        'rounded-full',
-        'bg-sapucai-chip'
+        'rounded-2xl',
+        'bg-sapucai-chip',
+        'text-xs'
       )
     })
 
@@ -386,11 +458,16 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
     it('sem as setas laterais do SwiperWrapper sobre os cards (DEV-922)', () => {
       render(<AntesDeIrCarrossel />)
 
-      expect(screen.getAllByRole('button')).toHaveLength(2)
+      expect(setasDoCarrossel()).toEqual([anterior(), proximo()])
       expect(
         screen.queryByRole('button', { name: /slide/i })
       ).not.toBeInTheDocument()
-      expect(carrossel().querySelector('button')).toBeNull()
+      // Dentro da faixa, só os botões do acordeão do card de deficiência.
+      expect(
+        Array.from(carrossel().querySelectorAll('button')).map(botao =>
+          botao.getAttribute('aria-expanded')
+        )
+      ).toEqual(['false', 'false', 'false'])
       for (const seta of [anterior(), proximo()]) {
         expect(seta.className).not.toMatch(/(^|\s)(absolute|-left-7|-right-7)/)
         expect(seta.className).not.toMatch(/top-\[40%\]/)
@@ -502,6 +579,71 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
       esperaHabilitada(anterior())
     })
 
+    /**
+     * Prepara o card 3 fora da vista (jsdom não tem layout) e imita o
+     * navegador, que rola o `.swiper` ao focar um botão de dentro dele.
+     */
+    function cardTresForaDaVista() {
+      const instancia = swiper.instancia
+      const el = instancia?.el
+      if (!instancia || !el) throw new Error('Swiper não iniciou')
+      const slide = card(3).parentElement as HTMLElement
+      vi.spyOn(slide, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(616, 0, 300, 400)
+      )
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(0, 0, 358, 400)
+      )
+      el.addEventListener('focusin', () => {
+        el.scrollLeft = 587
+      })
+      const gatilho = within(card(3)).getByRole('button', {
+        name: /^Para se identificar/,
+      })
+      return { instancia, el, gatilho, slideTo: vi.spyOn(instancia, 'slideTo') }
+    }
+
+    function proximoQuadro() {
+      return act(
+        () => new Promise(resolve => requestAnimationFrame(() => resolve(null)))
+      )
+    }
+
+    it('Tab num botão de um card fora da vista desfaz a rolagem do navegador e leva a faixa ao card (DEV-942)', async () => {
+      const user = userEvent.setup()
+      render(<AntesDeIrCarrossel />)
+      const { el, gatilho, slideTo } = cardTresForaDaVista()
+      // jsdom não marca `:focus-visible`; no navegador, o foco por Tab marca.
+      const matches = gatilho.matches.bind(gatilho)
+      vi.spyOn(gatilho, 'matches').mockImplementation(
+        seletor => seletor === ':focus-visible' || matches(seletor)
+      )
+
+      await user.tab()
+      await user.tab()
+      expect(proximo()).toHaveFocus()
+      await user.tab()
+      expect(gatilho).toHaveFocus()
+      await proximoQuadro()
+
+      expect(el.scrollLeft).toBe(0)
+      expect(slideTo).toHaveBeenCalledWith(2)
+      esperaAtivo(3)
+    })
+
+    it('clicar num botão de um card não move a faixa (DEV-942)', async () => {
+      const user = userEvent.setup()
+      render(<AntesDeIrCarrossel />)
+      const { el, gatilho, slideTo } = cardTresForaDaVista()
+
+      await user.click(gatilho)
+      await proximoQuadro()
+
+      expect(el.scrollLeft).toBe(0)
+      expect(slideTo).not.toHaveBeenCalled()
+      esperaAtivo(1)
+    })
+
     it('arrastar a faixa (eventos do Swiper) também atualiza as setas', () => {
       render(<AntesDeIrCarrossel />)
 
@@ -514,7 +656,7 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
       render(<AntesDeIrCarrossel />)
 
       act(() => swiper.instancia?.travar())
-      expect(screen.queryAllByRole('button')).toHaveLength(0)
+      expect(setasDoCarrossel()).toHaveLength(0)
       // Sem as setas, o apoio ocupa a largura toda.
       expect(apoio()).toHaveClass('col-span-2')
       expect(carrossel()).toBeInTheDocument()
