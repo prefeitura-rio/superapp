@@ -54,7 +54,7 @@ export function destinosDaEtapa(etapaAtual: SapucaiEtapaId): DestinosDaEtapa {
 }
 
 const BOTAO_BASE =
-  'flex min-h-11 flex-1 basis-0 items-center gap-1 rounded-2xl py-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+  'flex min-h-16 flex-1 basis-0 items-center gap-1 rounded-2xl py-2.5 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
 
 type Direcao = 'anterior' | 'proxima'
 
@@ -118,17 +118,17 @@ function BotaoEtapa({
       aria-hidden="true"
       focusable="false"
       className={cn(
-        'size-6 shrink-0',
+        'size-7 shrink-0',
         emCinza ? 'text-sapucai-texto' : visual.icone
       )}
     />
   )
   const texto = (
     <span className="flex flex-col">
-      <span className={cn('text-xs leading-4', !emCinza && visual.rotulo)}>
+      <span className={cn('text-sm leading-5', !emCinza && visual.rotulo)}>
         {emCinza ? `${rotulo} (${rotuloEmBreve})` : rotulo}
       </span>
-      <span className="text-sm leading-5 font-medium">{destino.titulo}</span>
+      <span className="text-lg leading-6 font-medium">{destino.titulo}</span>
     </span>
   )
   const conteudo =
@@ -188,10 +188,11 @@ interface EtapaNavegacaoProps {
 
 /**
  * Navegação entre etapas no fim da página de uma etapa (Figma 167:153): dois
- * botões de mesma largura, 8px entre eles, raio 16px e 52px de altura (alvo
- * de toque ≥ 44px), com o chevron do lado do destino. Cada um mostra o
- * rótulo (12/16) e o nome do destino (14/20 Medium), e é lido como
- * "Anterior: Página Inicial". Recuo de 16px até 1199px e os 896px do layout a
+ * botões de mesma largura, 8px entre eles, raio 16px e 64px de altura
+ * (175 × 64 no celular, 444 × 64 no desktop), com o chevron de 28px do lado
+ * do destino, na cor do título. Cada um mostra o rótulo (14/20) e o nome do
+ * destino (18/24 Medium), e é lido como "Anterior: Página Inicial"
+ * (Homologação 4, DEV-958). Recuo de 16px até 1199px e os 896px do layout a
  * partir de 1200px, como o hero. Vão fixo de 16px acima, até o conteúdo da
  * etapa (Homologação 3, Figma 267:2, DEV-942).
  *
