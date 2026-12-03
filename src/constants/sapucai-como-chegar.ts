@@ -9,6 +9,8 @@
  * ticket não o liste.
  */
 
+import { SAPUCAI_ACESSIVEL_BASE_PATH } from '@/constants/sapucai-acessivel'
+
 /**
  * Linha da estação: "1", "2" ou "4"; "1/2" é estação das linhas 1 e 2
  * (baldeação). O texto exibido sai de `rotuloLinhaMetro`.
@@ -813,19 +815,23 @@ export const SAPUCAI_ESTACOES_METRO = {
 
 export type SetorSapucaiId = 'par' | 'impar'
 
-/** Estação recomendada para chegar a um setor da Sapucaí. */
-export interface SetorSapucaiMetro {
+/** Grupo de setores da Sapucaí e a estação onde descer para chegar a ele. */
+export interface SetorSapucai {
   id: SetorSapucaiId
   /** Nome do setor como a tela mostra. */
   setor: string
   /** Nome curto da estação, como a tela mostra. */
   estacao: string
+  /** Números dos setores da Sapucaí deste grupo (de 1 a 13). */
+  numeros: readonly number[]
+}
+
+/** Estação de metrô recomendada para chegar a um setor da Sapucaí. */
+export interface SetorSapucaiMetro extends SetorSapucai {
   /** A estação em `ESTACOES_METRO`, de onde saem a linha e os recursos. */
   nomeEstacao: NomeEstacaoMetro
   saida: string
   linha: LinhaMetro
-  /** Números dos setores da Sapucaí deste grupo (de 1 a 13). */
-  numeros: readonly number[]
   /** Recursos de acessibilidade do caminho até o setor. */
   destaques: readonly string[]
 }
@@ -855,6 +861,36 @@ export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
     ],
   },
 ]
+
+/**
+ * O único setor da aba Trem (Figma 167:2639, PREF-822): o trem leva à Central
+ * do Brasil, que atende os setores ímpares. Os pares não aparecem, e o card
+ * não traz linha nem saída.
+ */
+export const SETOR_SAPUCAI_TREM: SetorSapucai = {
+  id: 'impar',
+  setor: 'ÍMPAR',
+  estacao: 'Central do Brasil',
+  numeros: [1, 3, 5, 7, 9, 11, 13],
+}
+
+/** Textos da etapa "Como chegar", aba Trem (Figma 167:2367, Handoff 5). */
+export const SAPUCAI_COMO_CHEGAR_TREM = {
+  tituloPagina: 'Como chegar de trem | Sapucaí Acessível',
+  tituloSetores: 'De trem: qual é o seu setor?',
+  apoioSetores: 'Veja o setor no seu ingresso e desça na estação certa.',
+} as const
+
+export type TransporteSapucaiId = 'metro' | 'trem'
+
+/**
+ * Página de cada aba de "Como você vai?": as abas trocam de página. O metrô
+ * fica na rota da etapa; o trem, numa rota própria abaixo dela.
+ */
+export const HREF_TRANSPORTE_SAPUCAI: Record<TransporteSapucaiId, string> = {
+  metro: `${SAPUCAI_ACESSIVEL_BASE_PATH}/como-chegar`,
+  trem: `${SAPUCAI_ACESSIVEL_BASE_PATH}/como-chegar/trem`,
+}
 
 /**
  * Destaques de um setor numa frase, como o card mostra: "elevador no acesso A

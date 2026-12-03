@@ -24,6 +24,7 @@ const sapucaiPaths = [
   '/sapucai-acessivel',
   '/sapucai-acessivel/antes-de-ir',
   '/sapucai-acessivel/como-chegar',
+  '/sapucai-acessivel/como-chegar/trem',
   '/sapucai-acessivel/na-sapucai',
   '/sapucai-acessivel/como-voltar',
 ]

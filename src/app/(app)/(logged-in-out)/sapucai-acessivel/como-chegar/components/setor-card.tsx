@@ -2,6 +2,7 @@ import {
   fraseDestaquesSetor,
   rotuloLinhaMetro,
   SAPUCAI_COMO_CHEGAR_METRO,
+  type SetorSapucai,
   type SetorSapucaiId,
   type SetorSapucaiMetro,
 } from '@/constants/sapucai-como-chegar'
@@ -16,17 +17,24 @@ const FUNDO_DO_SETOR: Record<SetorSapucaiId, string> = {
   impar: 'bg-sapucai-lilas/50 dark:bg-sapucai-lilas',
 }
 
+function ehSetorMetro(
+  setor: SetorSapucai | SetorSapucaiMetro
+): setor is SetorSapucaiMetro {
+  return 'linha' in setor
+}
+
 interface SetorCardProps {
-  setor: SetorSapucaiMetro
+  setor: SetorSapucai | SetorSapucaiMetro
 }
 
 /**
- * Card de setor da etapa "Como chegar" de metrô (Figma 167:1020, "Card setor"):
- * o grupo ("SETOR PAR", 12/16 Medium em caixa alta só no estilo) com os
- * números dos setores em círculos de 32px, a estação de desembarque (22/28
- * Medium), a saída e a linha, e a acessibilidade da estação. Padding 16px,
- * 12px entre os blocos e raio 16px. Informativo: não tem toque. O `h-full`
- * deixa os dois cards com a mesma altura quando ficam lado a lado.
+ * Card de setor da etapa "Como chegar" (Figma 167:1020 e 167:2639, "Card
+ * setor"): o grupo ("SETOR PAR", 12/16 Medium em caixa alta só no estilo) com
+ * os números dos setores em círculos de 32px e a estação de desembarque
+ * (22/28 Medium). No metrô, também a saída, a linha e a acessibilidade da
+ * estação; no trem, só a estação (PREF-822). Padding 16px, 12px entre os
+ * blocos e raio 16px. Informativo: não tem toque. O `h-full` deixa os cards
+ * com a mesma altura quando ficam lado a lado.
  */
 export function SetorCard({ setor }: SetorCardProps) {
   const {
@@ -69,14 +77,18 @@ export function SetorCard({ setor }: SetorCardProps) {
         <p className="text-[22px] leading-7 font-medium text-sapucai-titulo">
           {setor.estacao}
         </p>
-        <p className="text-[13px] leading-4.5">
-          {`${setor.saida} · ${rotuloLinhaMetro(setor.linha)}`}
-        </p>
+        {ehSetorMetro(setor) && (
+          <p className="text-[13px] leading-4.5">
+            {`${setor.saida} · ${rotuloLinhaMetro(setor.linha)}`}
+          </p>
+        )}
       </div>
-      <p className="text-[13px] leading-4.5">
-        <span className="font-medium">{rotuloAcessibilidade}</span>{' '}
-        {fraseDestaquesSetor(setor.destaques)}
-      </p>
+      {ehSetorMetro(setor) && (
+        <p className="text-[13px] leading-4.5">
+          <span className="font-medium">{rotuloAcessibilidade}</span>{' '}
+          {fraseDestaquesSetor(setor.destaques)}
+        </p>
+      )}
     </article>
   )
 }

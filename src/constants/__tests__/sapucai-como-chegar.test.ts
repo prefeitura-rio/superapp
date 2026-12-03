@@ -8,9 +8,12 @@ import {
   ESTACOES_METRO_EM_ORDEM_ALFABETICA,
   type EstacaoMetro,
   fraseDestaquesSetor,
+  HREF_TRANSPORTE_SAPUCAI,
   type LinhaMetro,
   rotuloLinhaMetro,
+  SAPUCAI_COMO_CHEGAR_TREM,
   SAPUCAI_ESTACOES_METRO,
+  SETOR_SAPUCAI_TREM,
   SETORES_SAPUCAI_METRO,
 } from '../sapucai-como-chegar'
 
@@ -159,6 +162,39 @@ describe('SETORES_SAPUCAI_METRO', () => {
       expect(item?.linha).toBe(setor.linha)
       expect(item?.nome.startsWith(setor.estacao)).toBe(true)
     }
+  })
+})
+
+describe('SETOR_SAPUCAI_TREM (DEV-946)', () => {
+  test('um único setor, o ÍMPAR, com desembarque na Central do Brasil', () => {
+    expect(SETOR_SAPUCAI_TREM).toEqual({
+      id: 'impar',
+      setor: 'ÍMPAR',
+      estacao: 'Central do Brasil',
+      numeros: [1, 3, 5, 7, 9, 11, 13],
+    })
+  })
+
+  test('os mesmos setores ímpares do metrô, sem linha nem saída', () => {
+    const impar = SETORES_SAPUCAI_METRO.find(setor => setor.id === 'impar')
+    expect(SETOR_SAPUCAI_TREM.numeros).toEqual(impar?.numeros)
+    expect(SETOR_SAPUCAI_TREM).not.toHaveProperty('linha')
+    expect(SETOR_SAPUCAI_TREM).not.toHaveProperty('saida')
+  })
+
+  test('textos da aba Trem', () => {
+    expect(SAPUCAI_COMO_CHEGAR_TREM).toEqual({
+      tituloPagina: 'Como chegar de trem | Sapucaí Acessível',
+      tituloSetores: 'De trem: qual é o seu setor?',
+      apoioSetores: 'Veja o setor no seu ingresso e desça na estação certa.',
+    })
+  })
+
+  test('cada aba de "Como você vai?" tem a própria página', () => {
+    expect(HREF_TRANSPORTE_SAPUCAI).toEqual({
+      metro: '/sapucai-acessivel/como-chegar',
+      trem: '/sapucai-acessivel/como-chegar/trem',
+    })
   })
 })
 

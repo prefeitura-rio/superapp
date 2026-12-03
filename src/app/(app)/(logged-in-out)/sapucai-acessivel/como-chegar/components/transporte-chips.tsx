@@ -1,10 +1,10 @@
-import { TrainFront, TrainFrontTunnel } from 'lucide-react'
+import { type LucideIcon, TrainFront, TrainFrontTunnel } from 'lucide-react'
 import Link from 'next/link'
 import {
-  SAPUCAI_ACESSIVEL,
-  SAPUCAI_ACESSIVEL_BASE_PATH,
-} from '@/constants/sapucai-acessivel'
-import { SAPUCAI_COMO_CHEGAR_METRO } from '@/constants/sapucai-como-chegar'
+  HREF_TRANSPORTE_SAPUCAI,
+  SAPUCAI_COMO_CHEGAR_METRO,
+  type TransporteSapucaiId,
+} from '@/constants/sapucai-como-chegar'
 import { cn } from '@/lib/utils'
 
 const CHIP_BASE =
@@ -12,28 +12,32 @@ const CHIP_BASE =
 
 const TITULO_ID = 'sapucai-como-chegar-transporte'
 
+const TRANSPORTES: readonly { id: TransporteSapucaiId; Icone: LucideIcon }[] = [
+  { id: 'metro', Icone: TrainFrontTunnel },
+  { id: 'trem', Icone: TrainFront },
+]
+
+interface TransporteChipsProps {
+  /** Aba da página atual. */
+  ativo: TransporteSapucaiId
+}
+
 /**
- * Chips "Como você vai?" da etapa "Como chegar" (Figma 167:1020, "Tablist"):
- * Metrô e Trem lado a lado, cada um com metade da largura, ícone de 24px e
- * texto 14/18, raio 12px e alvo de 56px de altura (nota de comportamento do
- * Figma). Metrô é a página atual: fundo #e9e8f3 e `aria-current="page"`.
+ * Chips "Como você vai?" da etapa "Como chegar" (Figma 167:1020 e 167:2623,
+ * "Tablist"): Metrô e Trem lado a lado, cada um com metade da largura, ícone
+ * de 24px e texto 14/18, raio 12px e alvo de 56px de altura (nota de
+ * comportamento do Figma). O chip da página atual (`ativo`) tem fundo #e9e8f3
+ * e `aria-current="page"`.
  *
- * É navegação, e não `role="tablist"`: a aba Trem troca de página. Enquanto a
- * etapa do trem não existe, o chip não tem `href`, fica fora da ordem de
- * tabulação, é marcado `aria-disabled` e mostra "Em breve", como os chips e
- * cards das etapas (DEV-886). Em telas estreitas, o selo "Em breve" desce para
- * a linha de baixo, dentro do chip, em vez de vazar; os dois chips ficam
- * sempre com a mesma altura.
+ * É navegação, e não `role="tablist"`: cada aba é uma página (o Metrô na rota
+ * da etapa e o Trem em `como-chegar/trem`, PREF-822), e as duas usam este
+ * mesmo componente. Os dois chips são links, na ordem de tabulação.
  *
  * Os ícones vêm do Lucide: o design system (`src/assets/icons`) não tem metrô
  * nem trem.
  */
-export function TransporteChips() {
+export function TransporteChips({ ativo }: TransporteChipsProps) {
   const { tituloTransporte, transportes } = SAPUCAI_COMO_CHEGAR_METRO
-  const { rotuloEmBreve } = SAPUCAI_ACESSIVEL
-  const hrefMetro =
-    SAPUCAI_ACESSIVEL.etapas.find(etapa => etapa.id === 'como-chegar')?.href ??
-    `${SAPUCAI_ACESSIVEL_BASE_PATH}/como-chegar`
 
   return (
     <div className="flex flex-col gap-2">
@@ -45,50 +49,32 @@ export function TransporteChips() {
       </h3>
       <nav aria-labelledby={TITULO_ID}>
         <ul className="flex gap-2">
-          <li className="min-w-0 flex-1">
-            <Link
-              href={hrefMetro}
-              aria-current="page"
-              data-transporte="metro"
-              className={cn(
-                CHIP_BASE,
-                'border-sapucai-aba bg-sapucai-aba text-sapucai-texto'
-              )}
-            >
-              <TrainFrontTunnel
-                aria-hidden="true"
-                focusable="false"
-                strokeWidth={1.5}
-                className="size-6 shrink-0"
-              />
-              {transportes.metro}
-            </Link>
-          </li>
-          <li className="min-w-0 flex-1">
-            <span
-              role="link"
-              aria-disabled="true"
-              aria-label={`${transportes.trem}, ${rotuloEmBreve.toLowerCase()}`}
-              data-transporte="trem"
-              className={cn(
-                CHIP_BASE,
-                'whitespace-normal border-border bg-background text-foreground'
-              )}
-            >
-              <TrainFront
-                aria-hidden="true"
-                focusable="false"
-                strokeWidth={1.5}
-                className="size-6 shrink-0"
-              />
-              <span className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
-                {transportes.trem}
-                <span className="whitespace-nowrap rounded-full bg-sapucai-chip px-1.5 py-0.5 text-xs leading-4 font-medium text-sapucai-texto">
-                  {rotuloEmBreve}
-                </span>
-              </span>
-            </span>
-          </li>
+          {TRANSPORTES.map(({ id, Icone }) => {
+            const atual = id === ativo
+            return (
+              <li key={id} className="min-w-0 flex-1">
+                <Link
+                  href={HREF_TRANSPORTE_SAPUCAI[id]}
+                  aria-current={atual ? 'page' : undefined}
+                  data-transporte={id}
+                  className={cn(
+                    CHIP_BASE,
+                    atual
+                      ? 'border-sapucai-aba bg-sapucai-aba text-sapucai-texto'
+                      : 'border-border bg-background text-foreground'
+                  )}
+                >
+                  <Icone
+                    aria-hidden="true"
+                    focusable="false"
+                    strokeWidth={1.5}
+                    className="size-6 shrink-0"
+                  />
+                  {transportes[id]}
+                </Link>
+              </li>
+            )
+          })}
         </ul>
       </nav>
     </div>
