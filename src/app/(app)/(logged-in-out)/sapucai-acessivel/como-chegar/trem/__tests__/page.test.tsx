@@ -211,6 +211,9 @@ describe('Sapucaí Acessível — etapa "Como chegar", aba Trem (DEV-946)', () =
     expect(getRegiaoEtapa().lastElementChild).toBe(getRegiaoEstacoes())
     // Sem o seletor de estação e os cards de recursos do metrô.
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /^Estação, / })
+    ).not.toBeInTheDocument()
   })
 })
 

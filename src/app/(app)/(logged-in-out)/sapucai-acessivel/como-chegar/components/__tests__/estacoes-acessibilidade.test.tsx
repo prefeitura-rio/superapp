@@ -103,7 +103,17 @@ beforeEach(() => {
 })
 
 function seletor() {
-  return screen.getByRole('combobox', { name: 'Estação' })
+  return screen.getByRole('button', { name: /^Estação, / })
+}
+
+/** Abre o seletor e toca na estação (DEV-957). */
+async function escolherEstacao(
+  user: ReturnType<typeof userEvent.setup>,
+  nome: string
+) {
+  await user.click(seletor())
+  const folha = screen.getByRole('dialog', { name: 'Escolha a estação' })
+  await user.click(within(folha).getByRole('button', { name: nome }))
 }
 
 function cards() {
@@ -153,17 +163,26 @@ describe('EstacoesAcessibilidade (DEV-897)', () => {
     ).toHaveClass('text-sm', 'leading-5', 'text-foreground-light')
   })
 
-  it('seletor nativo com label visível "Estação", 48px de altura e as 41 estações em ordem alfabética, só com o nome', () => {
+  it('seletor no padrão de campo do PrefRio (DEV-957): rótulo "Estação" acima e as 41 estações em ordem alfabética na folha, só com o nome', async () => {
+    const user = userEvent.setup()
     render(<EstacoesAcessibilidade />)
 
+    expect(
+      screen.queryByRole('combobox', { name: 'Estação' })
+    ).not.toBeInTheDocument()
     const campo = seletor()
-    expect(campo.tagName).toBe('SELECT')
-    expect(campo).toHaveClass('h-12', 'rounded-xl', 'border-[1.4px]', 'bg-card')
-    const label = screen.getByText('Estação', { selector: 'label' })
-    expect(label).toHaveClass('uppercase', 'text-xs')
-    expect(label).toHaveAttribute('for', campo.id)
+    expect(campo.tagName).toBe('BUTTON')
+    expect(campo).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(campo).toHaveClass('h-16', 'rounded-2xl', 'border-[1.5px]')
+    const rotulo = screen.getByText('Estação', { selector: 'span' })
+    expect(rotulo).not.toHaveClass('uppercase')
+    expect(rotulo).toHaveClass('text-sm', 'font-medium', 'text-sapucai-titulo')
 
-    const opcoes = within(campo).getAllByRole('option')
+    await user.click(campo)
+    const folha = screen.getByRole('dialog', { name: 'Escolha a estação' })
+    const opcoes = within(folha)
+      .getAllByRole('listitem')
+      .map(item => within(item).getByRole('button'))
     expect(opcoes).toHaveLength(41)
     expect(opcoes.map(opcao => opcao.textContent)).toEqual(
       ESTACOES_METRO_EM_ORDEM_ALFABETICA.map(item => item.nome)
@@ -177,7 +196,7 @@ describe('EstacoesAcessibilidade (DEV-897)', () => {
   it('abre na Praça Onze, com o nome e "Linha 1" no cabeçalho', () => {
     render(<EstacoesAcessibilidade />)
 
-    expect(seletor()).toHaveValue('Praça Onze')
+    expect(seletor()).toHaveAccessibleName('Estação, Praça Onze')
     expect(screen.getByText('Praça Onze', { selector: 'p' })).toHaveClass(
       'text-sapucai-titulo',
       'font-medium'
@@ -249,7 +268,7 @@ describe('EstacoesAcessibilidade (DEV-897)', () => {
     expect(screen.queryByText('Não há')).not.toBeInTheDocument()
   })
 
-  it('trocar de estação pelo teclado atualiza o cabeçalho e os cards e volta ao primeiro card', async () => {
+  it('trocar de estação pelo teclado (Enter abre, busca, ↓, Enter escolhe) atualiza o cabeçalho e os cards e volta ao primeiro card', async () => {
     const user = userEvent.setup()
     render(<EstacoesAcessibilidade />)
 
@@ -257,9 +276,16 @@ describe('EstacoesAcessibilidade (DEV-897)', () => {
     expect(swiper.instancia?.isBeginning).toBe(false)
 
     seletor().focus()
-    await user.selectOptions(seletor(), 'Uruguai / Tijuca')
+    await user.keyboard('{Enter}')
+    await user.keyboard('uruguai')
+    await user.keyboard('{ArrowDown}')
+    expect(
+      screen.getByRole('button', { name: 'Uruguai / Tijuca' })
+    ).toHaveFocus()
+    await user.keyboard('{Enter}')
 
-    expect(seletor()).toHaveValue('Uruguai / Tijuca')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(seletor()).toHaveAccessibleName('Estação, Uruguai / Tijuca')
     expect(screen.getByText('Uruguai', { selector: 'p' })).toBeInTheDocument()
     expect(screen.getByText('Tijuca · Linha 1')).toBeInTheDocument()
     expect(swiper.irPara).toHaveBeenLastCalledWith(0)
@@ -289,7 +315,7 @@ describe('EstacoesAcessibilidade (DEV-897)', () => {
     const user = userEvent.setup()
     render(<EstacoesAcessibilidade />)
 
-    await user.selectOptions(seletor(), 'Botafogo')
+    await escolherEstacao(user, 'Botafogo')
 
     expect(screen.getByText('Botafogo', { selector: 'p' })).toBeInTheDocument()
     expect(screen.getByText('Linhas 1 e 2')).toBeInTheDocument()

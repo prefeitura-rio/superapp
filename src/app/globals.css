@@ -342,6 +342,11 @@ select:-webkit-autofill:focus {
   /* Marcas ✓ (tem) e – (não tem) dos cards de recursos das estações */
   --color-sapucai-tem: #007a55;
   --color-sapucai-nao-tem: #d4d4d8;
+  /* Seletor de estação (DEV-957): campo, estação escolhida e anel de foco */
+  --color-sapucai-campo: #f9fafb;
+  --color-sapucai-campo-borda: #e1e4ee;
+  --color-sapucai-escolhida: #e9e8f3;
+  --color-sapucai-foco: #0b6cb8;
 }
 
 :root {
