@@ -1,5 +1,6 @@
 import {
   fraseDestaquesSetor,
+  fraseNumerosSetor,
   rotuloLinhaMetro,
   SAPUCAI_COMO_CHEGAR_METRO,
   type SetorSapucaiId,
@@ -30,19 +31,16 @@ interface SetorCardProps {
 /**
  * Card de setor da etapa "Como chegar" (Figma 167:1020 e 167:2639, "Card
  * setor"): o grupo ("SETOR PAR", 12/16 Medium em caixa alta só no estilo) com
- * os números dos setores em círculos de 32px e a estação de desembarque
- * (22/28 Medium). No metrô, também a saída, a linha e a acessibilidade da
+ * os números dos setores numa linha de texto corrido ("Setores 2, 4, 6, 8, 10
+ * e 12", 16/20, decisão de design da DEV-955 no lugar dos círculos) e a
+ * estação de desembarque (22/28 Medium). No metrô, também a saída, a linha e a acessibilidade da
  * estação; no trem, só a estação (PREF-822). Padding 16px, 12px entre os
  * blocos e raio 16px. Informativo: não tem toque. O `h-full` deixa os cards
  * com a mesma altura quando ficam lado a lado.
  */
 export function SetorCard({ setor }: SetorCardProps) {
-  const {
-    prefixoSetor,
-    rotuloNumerosSetor,
-    rotuloDesembarque,
-    rotuloAcessibilidade,
-  } = SAPUCAI_COMO_CHEGAR_METRO
+  const { prefixoSetor, rotuloDesembarque, rotuloAcessibilidade } =
+    SAPUCAI_COMO_CHEGAR_METRO
   const tituloId = `sapucai-setor-${setor.id}`
 
   return (
@@ -54,23 +52,16 @@ export function SetorCard({ setor }: SetorCardProps) {
         FUNDO_DO_SETOR[setor.id]
       )}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         <h4
           id={tituloId}
           className="text-xs leading-4 font-medium tracking-[0.04em] uppercase text-sapucai-titulo"
         >
           {`${prefixoSetor} ${setor.setor}`}
         </h4>
-        <ul aria-label={rotuloNumerosSetor} className="flex flex-wrap gap-1.5">
-          {setor.numeros.map(numero => (
-            <li
-              key={numero}
-              className="flex size-8 items-center justify-center rounded-full border-[1.4px] border-sapucai-titulo text-sm leading-4.5 text-sapucai-titulo"
-            >
-              {numero}
-            </li>
-          ))}
-        </ul>
+        <p className="text-base leading-5 text-sapucai-titulo">
+          {fraseNumerosSetor(setor.numeros)}
+        </p>
       </div>
       <div className="flex flex-col">
         <p className="text-[13px] leading-4.5">{rotuloDesembarque}</p>

@@ -159,22 +159,19 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     ])
   })
 
-  it('card do setor PAR: setores pares, Praça Onze, Saída A · Linha 1 e a acessibilidade', () => {
+  it('card do setor PAR: setores pares em texto corrido, sem bolinhas (DEV-955), Praça Onze, Saída A · Linha 1 e a acessibilidade', () => {
     renderRoute()
 
     const card = getCard('Setor PAR')
     expect(
       within(card).getByRole('heading', { level: 4, name: 'Setor PAR' })
     ).toHaveClass('uppercase', 'text-xs', 'font-medium')
-    const numeros = within(card).getByRole('list', { name: 'Setores' })
-    expect(
-      within(numeros)
-        .getAllByRole('listitem')
-        .map(item => item.textContent)
-    ).toEqual(['2', '4', '6', '8', '10', '12'])
-    for (const item of within(numeros).getAllByRole('listitem')) {
-      expect(item).toHaveClass('size-8', 'rounded-full')
-    }
+    expect(within(card).getByText('Setores 2, 4, 6, 8, 10 e 12')).toHaveClass(
+      'text-base',
+      'text-sapucai-titulo'
+    )
+    expect(within(card).queryByRole('list')).not.toBeInTheDocument()
+    expect(card.querySelector('.rounded-full')).toBeNull()
     expect(within(card).getByText('Desça na estação')).toBeInTheDocument()
     expect(within(card).getByText('Praça Onze')).toHaveClass(
       'text-[22px]',
@@ -188,15 +185,15 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     expect(card).toHaveClass('bg-sapucai-rosa/50', 'rounded-2xl', 'p-4')
   })
 
-  it('card do setor ÍMPAR: setores ímpares, Central do Brasil, Saída A · Linhas 1 e 2 e a acessibilidade', () => {
+  it('card do setor ÍMPAR: setores ímpares em texto corrido, Central do Brasil, Saída A · Linhas 1 e 2 e a acessibilidade', () => {
     renderRoute()
 
     const card = getCard('Setor ÍMPAR')
     expect(
-      within(within(card).getByRole('list', { name: 'Setores' }))
-        .getAllByRole('listitem')
-        .map(item => item.textContent)
-    ).toEqual(['1', '3', '5', '7', '9', '11', '13'])
+      within(card).getByText('Setores 1, 3, 5, 7, 9, 11 e 13')
+    ).toBeInTheDocument()
+    expect(within(card).queryByRole('list')).not.toBeInTheDocument()
+    expect(card.querySelector('.rounded-full')).toBeNull()
     expect(within(card).getByText('Central do Brasil')).toBeInTheDocument()
     expect(within(card).getByText('Saída A · Linhas 1 e 2')).toBeInTheDocument()
     expect(card).toHaveTextContent(

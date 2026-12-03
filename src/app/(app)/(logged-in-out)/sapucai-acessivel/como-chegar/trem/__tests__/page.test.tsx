@@ -154,22 +154,18 @@ describe('Sapucaí Acessível — etapa "Como chegar", aba Trem (DEV-946)', () =
     expect(regiao).toContainElement(cards[0])
   })
 
-  it('card do setor ÍMPAR: setores 1 a 13 e "Desça na estação Central do Brasil", sem linha nem saída', () => {
+  it('card do setor ÍMPAR: setores 1 a 13 em texto corrido, sem bolinhas (DEV-955), e "Desça na estação Central do Brasil", sem linha nem saída', () => {
     renderRoute()
 
     const card = screen.getByRole('article', { name: 'Setor ÍMPAR' })
     expect(
       within(card).getByRole('heading', { level: 4, name: 'Setor ÍMPAR' })
     ).toHaveClass('uppercase', 'text-xs', 'font-medium')
-    const numeros = within(card).getByRole('list', { name: 'Setores' })
     expect(
-      within(numeros)
-        .getAllByRole('listitem')
-        .map(item => item.textContent)
-    ).toEqual(['1', '3', '5', '7', '9', '11', '13'])
-    for (const item of within(numeros).getAllByRole('listitem')) {
-      expect(item).toHaveClass('size-8', 'rounded-full')
-    }
+      within(card).getByText('Setores 1, 3, 5, 7, 9, 11 e 13')
+    ).toHaveClass('text-base', 'text-sapucai-titulo')
+    expect(within(card).queryByRole('list')).not.toBeInTheDocument()
+    expect(card.querySelector('.rounded-full')).toBeNull()
     expect(within(card).getByText('Desça na estação')).toBeInTheDocument()
     expect(within(card).getByText('Central do Brasil')).toHaveClass(
       'text-[22px]',
@@ -199,6 +195,7 @@ describe('Sapucaí Acessível — etapa "Como chegar", aba Trem (DEV-946)', () =
     for (const par of ['2', '4', '6', '8', '10', '12']) {
       expect(screen.queryByText(par, { exact: true })).not.toBeInTheDocument()
     }
+    expect(screen.queryByText(/Setores 2, 4/)).not.toBeInTheDocument()
   })
 
   it('sem mapa nem espaço reservado: o card do setor é seguido só pelas estações com elevador', () => {
