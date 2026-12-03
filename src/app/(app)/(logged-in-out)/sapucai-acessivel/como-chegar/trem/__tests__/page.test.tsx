@@ -34,6 +34,21 @@ function getChips() {
   return screen.getByRole('navigation', { name: 'Como você vai?' })
 }
 
+function iconeDoChip(chip: HTMLElement) {
+  const icone = chip.querySelector<HTMLImageElement>(
+    'img[data-icone-transporte]'
+  )
+  if (!icone) throw new Error('chip sem selo de transporte')
+  return icone
+}
+
+/** O `src` do next/image traz o arquivo de `public/` codificado em `url=`. */
+function arquivoDoIcone(icone: HTMLImageElement) {
+  const src = icone.getAttribute('src') ?? ''
+  const url = new URL(src, 'http://localhost').searchParams.get('url')
+  return url ?? src
+}
+
 function getRegiaoSetores() {
   return screen.getByRole('region', { name: 'De trem: qual é o seu setor?' })
 }
@@ -114,10 +129,26 @@ describe('Sapucaí Acessível — etapa "Como chegar", aba Trem (DEV-946)', () =
         'focus-visible:ring-2',
         'focus-visible:ring-ring'
       )
-      const icone = chip.querySelector('svg')
-      expect(icone).toHaveAttribute('aria-hidden', 'true')
-      expect(icone).toHaveClass('size-6')
+      const icone = iconeDoChip(chip)
+      expect(icone).toHaveAttribute('alt', '')
+      expect(icone).toHaveAttribute('width', '28')
+      expect(icone).toHaveAttribute('height', '28')
+      expect(icone).toHaveClass('size-7')
     }
+  })
+
+  it('selos da legenda do mapa nas abas: icone-metro.png no Metrô e icone-trem.png no Trem (DEV-956)', () => {
+    renderRoute()
+
+    const metro = within(getChips()).getByRole('link', { name: 'Metrô' })
+    const trem = within(getChips()).getByRole('link', { name: 'Trem' })
+    expect(arquivoDoIcone(iconeDoChip(metro))).toBe(
+      '/sapucai-acessivel/icone-metro.png'
+    )
+    expect(arquivoDoIcone(iconeDoChip(trem))).toBe(
+      '/sapucai-acessivel/icone-trem.png'
+    )
+    expect(getChips().querySelector('svg')).toBeNull()
   })
 
   it('pelo teclado, o Tab passa pelos dois chips, Metrô e depois Trem', async () => {
@@ -201,7 +232,10 @@ describe('Sapucaí Acessível — etapa "Como chegar", aba Trem (DEV-946)', () =
   it('sem mapa nem espaço reservado: o card do setor é seguido só pelas estações com elevador', () => {
     const { container } = renderRoute()
 
-    expect(container.querySelectorAll('img')).toHaveLength(1)
+    // Além dos selos das abas (DEV-956), só a ilustração do hero.
+    expect(
+      container.querySelectorAll('img:not([data-icone-transporte])')
+    ).toHaveLength(1)
     expect(container.querySelector('iframe')).toBeNull()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(getRegiaoSetores().lastElementChild).toBe(

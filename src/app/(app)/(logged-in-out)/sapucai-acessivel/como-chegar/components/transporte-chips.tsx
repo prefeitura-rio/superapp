@@ -1,4 +1,4 @@
-import { type LucideIcon, TrainFront, TrainFrontTunnel } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 import {
   HREF_TRANSPORTE_SAPUCAI,
@@ -12,10 +12,17 @@ const CHIP_BASE =
 
 const TITULO_ID = 'sapucai-como-chegar-transporte'
 
-const TRANSPORTES: readonly { id: TransporteSapucaiId; Icone: LucideIcon }[] = [
-  { id: 'metro', Icone: TrainFrontTunnel },
-  { id: 'trem', Icone: TrainFront },
+/**
+ * Selos da legenda do mapa (PREF-806 e PREF-807): o mesmo arquivo serve a aba
+ * e a legenda, para a pessoa reconhecer o desenho da estação (DEV-956).
+ */
+const TRANSPORTES: readonly { id: TransporteSapucaiId; icone: string }[] = [
+  { id: 'metro', icone: '/sapucai-acessivel/icone-metro.png' },
+  { id: 'trem', icone: '/sapucai-acessivel/icone-trem.png' },
 ]
+
+/** Lado do selo na aba, em px (decisão de design do DEV-954, item 2). */
+const ICONE_PX = 28
 
 interface TransporteChipsProps {
   /** Aba da página atual. */
@@ -33,8 +40,9 @@ interface TransporteChipsProps {
  * da etapa e o Trem em `como-chegar/trem`, PREF-822), e as duas usam este
  * mesmo componente. Os dois chips são links, na ordem de tabulação.
  *
- * Os ícones vêm do Lucide: o design system (`src/assets/icons`) não tem metrô
- * nem trem.
+ * Os ícones são os selos da legenda do mapa (`icone-metro.png`, círculo verde,
+ * e `icone-trem.png`, círculo azul-marinho), arquivos originais da PREF-807.
+ * São decorativos (`alt=""`): o texto da aba já dá o nome do transporte.
  */
 export function TransporteChips({ ativo }: TransporteChipsProps) {
   const { tituloTransporte, transportes } = SAPUCAI_COMO_CHEGAR_METRO
@@ -49,7 +57,7 @@ export function TransporteChips({ ativo }: TransporteChipsProps) {
       </h3>
       <nav aria-labelledby={TITULO_ID}>
         <ul className="flex gap-2">
-          {TRANSPORTES.map(({ id, Icone }) => {
+          {TRANSPORTES.map(({ id, icone }) => {
             const atual = id === ativo
             return (
               <li key={id} className="min-w-0 flex-1">
@@ -64,11 +72,14 @@ export function TransporteChips({ ativo }: TransporteChipsProps) {
                       : 'border-border bg-background text-foreground'
                   )}
                 >
-                  <Icone
-                    aria-hidden="true"
-                    focusable="false"
-                    strokeWidth={1.5}
-                    className="size-6 shrink-0"
+                  <Image
+                    src={icone}
+                    alt=""
+                    width={ICONE_PX}
+                    height={ICONE_PX}
+                    draggable={false}
+                    data-icone-transporte={id}
+                    className="size-7 shrink-0"
                   />
                   {transportes[id]}
                 </Link>
