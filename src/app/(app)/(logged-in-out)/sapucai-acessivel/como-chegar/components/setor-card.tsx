@@ -8,6 +8,7 @@ import {
   type SetorSapucaiTrem,
 } from '@/constants/sapucai-como-chegar'
 import { cn } from '@/lib/utils'
+import { MapaRotaSetor } from './mapa-rota-setor'
 
 /**
  * Fundo de cada grupo, como no Figma: rosa (PAR) e lilás (ÍMPAR) a 50%
@@ -35,13 +36,18 @@ interface SetorCardProps {
  * e 12", 16/20, decisão de design da DEV-955 no lugar dos círculos) e a
  * estação de desembarque (22/28 Medium). No metrô, também a saída, a linha e
  * a acessibilidade da estação; no trem, só a estação (PREF-822). Padding 16px, 12px entre os
- * blocos e raio 16px. Informativo: não tem toque. O `h-full` deixa os cards
- * com a mesma altura quando ficam lado a lado.
+ * blocos e raio 16px. O `h-full` deixa os cards com a mesma altura quando
+ * ficam lado a lado. O setor do metrô com `rota` (o ímpar, Handoff 6) mostra
+ * ainda a frase da rota e o mapa com a legenda, os únicos com toque: a partir
+ * de 768px, o card vira duas colunas, informações à esquerda (mín. 260px) e
+ * mapa à direita, 24px entre elas.
  */
 export function SetorCard({ setor }: SetorCardProps) {
   const { prefixoSetor, rotuloDesembarque, rotuloAcessibilidade } =
     SAPUCAI_COMO_CHEGAR_METRO
   const tituloId = `sapucai-setor-${setor.id}`
+
+  const rota = ehSetorMetro(setor) ? setor.rota : undefined
 
   return (
     <article
@@ -49,37 +55,43 @@ export function SetorCard({ setor }: SetorCardProps) {
       data-setor={setor.id}
       className={cn(
         'flex h-full flex-col gap-3 rounded-2xl p-4 text-sapucai-texto',
-        FUNDO_DO_SETOR[setor.id]
+        FUNDO_DO_SETOR[setor.id],
+        rota &&
+          'md:grid md:grid-cols-[minmax(260px,2fr)_minmax(0,3fr)] md:items-start md:gap-6'
       )}
     >
-      <div className="flex flex-col gap-1">
-        <h4
-          id={tituloId}
-          className="text-xs leading-4 font-medium tracking-[0.04em] uppercase text-sapucai-titulo"
-        >
-          {`${prefixoSetor} ${setor.setor}`}
-        </h4>
-        <p className="text-base leading-5 text-sapucai-titulo">
-          {fraseNumerosSetor(setor.numeros)}
-        </p>
-      </div>
-      <div className="flex flex-col">
-        <p className="text-[13px] leading-4.5">{rotuloDesembarque}</p>
-        <p className="text-[22px] leading-7 font-medium text-sapucai-titulo">
-          {setor.estacao}
-        </p>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h4
+            id={tituloId}
+            className="text-xs leading-4 font-medium tracking-[0.04em] uppercase text-sapucai-titulo"
+          >
+            {`${prefixoSetor} ${setor.setor}`}
+          </h4>
+          <p className="text-base leading-5 text-sapucai-titulo">
+            {fraseNumerosSetor(setor.numeros)}
+          </p>
+        </div>
+        <div className="flex flex-col">
+          <p className="text-[13px] leading-4.5">{rotuloDesembarque}</p>
+          <p className="text-[22px] leading-7 font-medium text-sapucai-titulo">
+            {setor.estacao}
+          </p>
+          {ehSetorMetro(setor) && (
+            <p className="text-[13px] leading-4.5">
+              {`${setor.saida} · ${rotuloLinhaMetro(setor.linha)}`}
+            </p>
+          )}
+        </div>
         {ehSetorMetro(setor) && (
           <p className="text-[13px] leading-4.5">
-            {`${setor.saida} · ${rotuloLinhaMetro(setor.linha)}`}
+            <span className="font-medium">{rotuloAcessibilidade}</span>{' '}
+            {fraseDestaquesSetor(setor.destaques)}
           </p>
         )}
+        {rota && <p className="text-[13px] leading-4.5">{rota.texto}</p>}
       </div>
-      {ehSetorMetro(setor) && (
-        <p className="text-[13px] leading-4.5">
-          <span className="font-medium">{rotuloAcessibilidade}</span>{' '}
-          {fraseDestaquesSetor(setor.destaques)}
-        </p>
-      )}
+      {rota && <MapaRotaSetor rota={rota} />}
     </article>
   )
 }
