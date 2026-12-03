@@ -38,7 +38,9 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     const hero = titulo.closest('section')
     if (!hero) throw new Error('hero sem <section>')
     expect(
-      within(hero).getByText('Acessibilidade do início ao fim do Carnaval')
+      within(hero).getByText(
+        'A energia do Carnaval do Rio com recursos de acessibilidade.'
+      )
     ).toBeInTheDocument()
 
     const imagens = container.querySelectorAll('img')

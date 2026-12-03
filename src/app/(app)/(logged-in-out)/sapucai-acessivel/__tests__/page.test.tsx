@@ -12,6 +12,10 @@ vi.mock('@/app/components/header-wrapper-client', () => ({
 }))
 
 const GLOBALS_CSS = path.resolve(__dirname, '../../../../globals.css')
+const ILUSTRACAO_HERO = path.resolve(
+  __dirname,
+  '../../../../../../public/banners/home/sapucai-acessivel.png'
+)
 
 function renderRoute() {
   return render(
@@ -45,7 +49,9 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
 
     const { hero } = getHero()
     expect(
-      within(hero).getByText('Acessibilidade do início ao fim do Carnaval')
+      within(hero).getByText(
+        'A energia do Carnaval do Rio com recursos de acessibilidade.'
+      )
     ).toBeInTheDocument()
     expect(hero).toHaveClass('h-30', 'md:h-40')
   })
@@ -70,19 +76,27 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     expect(hero.querySelectorAll('.rounded-full')).toHaveLength(0)
     expect(hero.querySelectorAll('img')).toHaveLength(1)
 
-    // Ilustração oficial (DEV-878), decorativa: alt vazio, centrada em 83% no
-    // mobile e em 75% a partir de 768px, como no banner da home.
+    // Ilustração nova do Handoff 8 (DEV-944), decorativa: alt vazio, nas
+    // medidas do frame "Hero A" aprovado: 145×85 a 17px do topo e 3px da
+    // direita no mobile; 270×152 a 4px do topo e 16px da direita a partir de
+    // 768px (736 e 896).
     const ilustracao = hero.querySelector('img')
     expect(ilustracao).not.toBeNull()
     expect(ilustracao).toHaveAttribute('alt', '')
     expect(decodeURIComponent(ilustracao?.getAttribute('src') ?? '')).toContain(
       '/banners/home/sapucai-acessivel.png'
     )
+    expect(ilustracao).toHaveAttribute('width', '1920')
+    expect(ilustracao).toHaveAttribute('height', '1080')
     expect(ilustracao).toHaveClass(
-      'left-[83%]',
-      'md:left-[75%]',
-      'h-28',
-      'md:h-37.25',
+      'top-4.25',
+      'right-0.75',
+      'w-36.25',
+      'h-21.25',
+      'md:top-1',
+      'md:right-4',
+      'md:w-67.5',
+      'md:h-38',
       'object-contain'
     )
 
@@ -104,6 +118,15 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
       'md:leading-5',
       'md:font-light'
     )
+  })
+
+  it('usa a ilustração nova do Handoff 8: PNG 1920×1080 (16:9) com transparência (DEV-944)', () => {
+    const png = readFileSync(ILUSTRACAO_HERO)
+    expect(png.subarray(1, 4).toString('ascii')).toBe('PNG')
+    expect(png.readUInt32BE(16)).toBe(1920)
+    expect(png.readUInt32BE(20)).toBe(1080)
+    // Color type 6 do IHDR = RGBA.
+    expect(png.readUInt8(25)).toBe(6)
   })
 
   it('mostra o título das etapas e o texto de apoio, das constantes', () => {

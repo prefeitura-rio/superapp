@@ -23,8 +23,10 @@ interface SapucaiAcessivelLayoutProps {
  *
  * O hero segue o handoff do Figma (node 166:515, com o ajuste do Handoff 8,
  * node 249:2), sem botão e sem dots: gradiente 135° rosa → lilás → roxo suave
- * → verde-água, raio 16px e só a ilustração à direita, sem círculos nem ícones
- * de fundo, centrada em 83% no mobile e em 75% a partir de 768px.
+ * → verde-água, raio 16px e só a ilustração nova (16:9) à direita, sem círculos
+ * nem ícones de fundo, nas medidas do frame "Hero A" aprovado (249:169,
+ * 249:209, 249:265): 145×85 a 17px do topo e 3px da direita no mobile, e
+ * 270×152 a 4px do topo e 16px da direita a partir de 768px.
  *
  * A rota é pública para logado e deslogado (`publicRoutes` em
  * `src/middleware.ts`).
@@ -42,14 +44,14 @@ export default function SapucaiAcessivelLayout({
         >
           <Image
             src="/banners/home/sapucai-acessivel.png"
-            width={1080}
-            height={1350}
+            width={1920}
+            height={1080}
             alt=""
-            sizes="(min-width: 768px) 121px, 85px"
+            sizes="(min-width: 768px) 270px, 145px"
             loading="eager"
             fetchPriority="high"
             draggable={false}
-            className="pointer-events-none absolute top-2 left-[83%] h-28 w-[84.6px] max-w-none -translate-x-1/2 select-none object-contain md:top-1.5 md:left-[75%] md:h-37.25 md:w-30.25"
+            className="pointer-events-none absolute top-4.25 right-0.75 h-21.25 w-36.25 max-w-none select-none object-contain md:top-1 md:right-4 md:h-38 md:w-67.5"
           />
           <div className="absolute inset-y-0 right-[42%] left-6 flex flex-col justify-center gap-1 md:inset-y-auto md:top-5 md:right-auto md:w-82.5 md:justify-start md:gap-0.5">
             <h1
