@@ -347,6 +347,10 @@ select:-webkit-autofill:focus {
   --color-sapucai-campo-borda: #e1e4ee;
   --color-sapucai-escolhida: #e9e8f3;
   --color-sapucai-foco: #0b6cb8;
+  /* Mapa da rota no card de setor (DEV-965): fundo enquanto a imagem carrega
+     e traço da rota preferencial na legenda */
+  --color-sapucai-mapa: #f4f4f4;
+  --color-sapucai-rota: #402573;
 }
 
 :root {

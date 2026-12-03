@@ -10,6 +10,10 @@
  */
 
 import { SAPUCAI_ACESSIVEL_BASE_PATH } from '@/constants/sapucai-acessivel'
+import {
+  type ImagemMapaSapucai,
+  MAPAS_METRO_SAPUCAI,
+} from '@/constants/sapucai-mapas-metro'
 
 /**
  * Linha da estação: "1", "2" ou "4"; "1/2" é estação das linhas 1 e 2
@@ -847,6 +851,33 @@ export const SAPUCAI_ESTACOES_METRO = {
 
 export type SetorSapucaiId = 'par' | 'impar'
 
+/** Os três itens da legenda do mapa, na ordem da tela. */
+export interface LegendaRotaSetorMetro {
+  /** Ao lado da menina em cadeira de rodas. */
+  acessivel: string
+  /** Ao lado do selo do metrô. */
+  estacao: string
+  /** Ao lado do traço roxo da rota. */
+  rota: string
+}
+
+/**
+ * Caminho a pé da estação até a entrada acessível do setor, com o mapa da
+ * rota (Handoff 6, Figma 206:2).
+ */
+export interface RotaSetorMetro {
+  /** Frase antes do mapa ("Da estação até o Setor 1: …"). */
+  texto: string
+  mapa: ImagemMapaSapucai
+  /** Texto alternativo do mapa. */
+  alt: string
+  /** Nome acessível do mapa, que também é link para o mapa ampliado. */
+  rotuloLinkMapa: string
+  /** Para onde o mapa e o botão "Ampliar mapa" levam. */
+  hrefAmpliado: string
+  legenda: LegendaRotaSetorMetro
+}
+
 /** Estação recomendada para chegar a um setor da Sapucaí. */
 export interface SetorSapucaiMetro {
   id: SetorSapucaiId
@@ -862,7 +893,16 @@ export interface SetorSapucaiMetro {
   numeros: readonly number[]
   /** Recursos de acessibilidade do caminho até o setor. */
   destaques: readonly string[]
+  /** Rota a pé até o setor, com o mapa; sem ela, o card não mostra mapa. */
+  rota?: RotaSetorMetro
 }
+
+/**
+ * Para onde o mapa do lado ímpar leva enquanto o mapa ampliado (janela com
+ * zoom, DEV-966) não existe: a imagem ampliada, aberta pelo navegador.
+ */
+export const HREF_MAPA_AMPLIADO_IMPAR =
+  MAPAS_METRO_SAPUCAI.impar.ampliadoMobile.src
 
 export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
   {
@@ -887,6 +927,19 @@ export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
       'Plataformas verticais no acesso A e no mezanino',
       'Sinalização tátil',
     ],
+    rota: {
+      texto:
+        'Da estação até o Setor 1: siga a rota preferencial de 1 km, saindo do acesso A.',
+      mapa: MAPAS_METRO_SAPUCAI.impar.card,
+      alt: 'Mapa da rota preferencial de 1 km entre a saída A da Central do Brasil e a entrada acessível do Setor 1',
+      rotuloLinkMapa: 'Ampliar o mapa da rota do lado ímpar',
+      hrefAmpliado: HREF_MAPA_AMPLIADO_IMPAR,
+      legenda: {
+        acessivel: 'Entrada e saída acessível',
+        estacao: 'Estação Central do Brasil, acesso A',
+        rota: 'Rota preferencial · 1 km',
+      },
+    },
   },
 ]
 
@@ -940,6 +993,9 @@ export const SAPUCAI_COMO_CHEGAR_METRO = {
   prefixoSetor: 'Setor',
   rotuloDesembarque: 'Desça na estação',
   rotuloAcessibilidade: 'Acessibilidade da estação:',
+  /** Botão sobre o mapa da rota (Handoff 6). */
+  ampliarMapa: 'Ampliar mapa',
+  rotuloLegenda: 'Legenda do mapa',
 } as const
 
 /**
