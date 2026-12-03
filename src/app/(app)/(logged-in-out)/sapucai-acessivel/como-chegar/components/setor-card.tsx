@@ -2,9 +2,9 @@ import {
   fraseDestaquesSetor,
   rotuloLinhaMetro,
   SAPUCAI_COMO_CHEGAR_METRO,
-  type SetorSapucai,
   type SetorSapucaiId,
   type SetorSapucaiMetro,
+  type SetorSapucaiTrem,
 } from '@/constants/sapucai-como-chegar'
 import { cn } from '@/lib/utils'
 
@@ -18,13 +18,13 @@ const FUNDO_DO_SETOR: Record<SetorSapucaiId, string> = {
 }
 
 function ehSetorMetro(
-  setor: SetorSapucai | SetorSapucaiMetro
+  setor: SetorSapucaiTrem | SetorSapucaiMetro
 ): setor is SetorSapucaiMetro {
   return 'linha' in setor
 }
 
 interface SetorCardProps {
-  setor: SetorSapucai | SetorSapucaiMetro
+  setor: SetorSapucaiTrem | SetorSapucaiMetro
 }
 
 /**

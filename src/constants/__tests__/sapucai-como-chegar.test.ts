@@ -6,14 +6,16 @@ import {
   ESTACAO_METRO_INICIAL,
   ESTACOES_METRO,
   ESTACOES_METRO_EM_ORDEM_ALFABETICA,
+  ESTACOES_TREM_COM_ELEVADOR,
   type EstacaoMetro,
+  FONTE_ESTACOES_TREM_HREF,
   fraseDestaquesSetor,
   HREF_TRANSPORTE_SAPUCAI,
   type LinhaMetro,
   rotuloLinhaMetro,
   SAPUCAI_COMO_CHEGAR_TREM,
   SAPUCAI_ESTACOES_METRO,
-  SETOR_SAPUCAI_TREM,
+  SETOR_IMPAR_SAPUCAI_TREM,
   SETORES_SAPUCAI_METRO,
 } from '../sapucai-como-chegar'
 
@@ -165,23 +167,7 @@ describe('SETORES_SAPUCAI_METRO', () => {
   })
 })
 
-describe('SETOR_SAPUCAI_TREM (DEV-946)', () => {
-  test('um único setor, o ÍMPAR, com desembarque na Central do Brasil', () => {
-    expect(SETOR_SAPUCAI_TREM).toEqual({
-      id: 'impar',
-      setor: 'ÍMPAR',
-      estacao: 'Central do Brasil',
-      numeros: [1, 3, 5, 7, 9, 11, 13],
-    })
-  })
-
-  test('os mesmos setores ímpares do metrô, sem linha nem saída', () => {
-    const impar = SETORES_SAPUCAI_METRO.find(setor => setor.id === 'impar')
-    expect(SETOR_SAPUCAI_TREM.numeros).toEqual(impar?.numeros)
-    expect(SETOR_SAPUCAI_TREM).not.toHaveProperty('linha')
-    expect(SETOR_SAPUCAI_TREM).not.toHaveProperty('saida')
-  })
-
+describe('aba Trem de "Como você vai?" (DEV-946)', () => {
   test('textos da aba Trem', () => {
     expect(SAPUCAI_COMO_CHEGAR_TREM).toEqual({
       tituloPagina: 'Como chegar de trem | Sapucaí Acessível',
@@ -398,5 +384,69 @@ describe('SAPUCAI_ESTACOES_METRO (DEV-897)', () => {
     )
     expect(new URL(fonte.href).protocol).toBe('https:')
     expect(new URL(fonte.href).hostname).toBe('www.metrorio.com.br')
+  })
+})
+
+describe('ESTACOES_TREM_COM_ELEVADOR', () => {
+  test('lista exatamente as 13 estações com elevador informado (PREF-821)', () => {
+    expect(ESTACOES_TREM_COM_ELEVADOR).toEqual([
+      'Bonsucesso',
+      'Cascadura',
+      'Deodoro',
+      'Madureira',
+      'Magalhães Bastos',
+      'Manguinhos',
+      'Maracanã',
+      'Mocidade Padre Miguel',
+      'Olímpica de Engenho de Dentro',
+      'Quintino',
+      'Ricardo de Albuquerque',
+      'São Cristóvão',
+      'São Francisco Xavier',
+    ])
+  })
+
+  test('13 nomes, sem repetir', () => {
+    expect(ESTACOES_TREM_COM_ELEVADOR).toHaveLength(13)
+    expect(new Set(ESTACOES_TREM_COM_ELEVADOR).size).toBe(13)
+  })
+
+  test('está em ordem alfabética (pt-BR)', () => {
+    expect([...ESTACOES_TREM_COM_ELEVADOR]).toEqual(
+      [...ESTACOES_TREM_COM_ELEVADOR].sort((a, b) =>
+        a.localeCompare(b, 'pt-BR')
+      )
+    )
+  })
+})
+
+describe('SETOR_IMPAR_SAPUCAI_TREM', () => {
+  test('ÍMPAR, descendo na Central do Brasil', () => {
+    expect(SETOR_IMPAR_SAPUCAI_TREM.id).toBe('impar')
+    expect(SETOR_IMPAR_SAPUCAI_TREM.setor).toBe('ÍMPAR')
+    expect(SETOR_IMPAR_SAPUCAI_TREM.estacao).toBe('Central do Brasil')
+  })
+
+  test('tem os setores ímpares de 1 a 13, os mesmos do ÍMPAR do metrô', () => {
+    expect(SETOR_IMPAR_SAPUCAI_TREM.numeros).toEqual([1, 3, 5, 7, 9, 11, 13])
+    const imparMetro = SETORES_SAPUCAI_METRO.find(setor => setor.id === 'impar')
+    expect(SETOR_IMPAR_SAPUCAI_TREM.numeros).toEqual(imparMetro?.numeros)
+  })
+
+  test('não traz linha nem saída', () => {
+    expect(Object.keys(SETOR_IMPAR_SAPUCAI_TREM).sort()).toEqual([
+      'estacao',
+      'id',
+      'numeros',
+      'setor',
+    ])
+  })
+})
+
+describe('FONTE_ESTACOES_TREM_HREF', () => {
+  test('é uma URL https do site dos Trens RJ', () => {
+    const url = new URL(FONTE_ESTACOES_TREM_HREF)
+    expect(url.protocol).toBe('https:')
+    expect(url.hostname).toBe('trensrj.com.br')
   })
 })

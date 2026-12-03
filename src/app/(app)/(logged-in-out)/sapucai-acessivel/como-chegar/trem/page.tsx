@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import {
   SAPUCAI_COMO_CHEGAR_TREM,
-  SETOR_SAPUCAI_TREM,
+  SETOR_IMPAR_SAPUCAI_TREM,
 } from '@/constants/sapucai-como-chegar'
 import {
   COMO_CHEGAR_TITULO_ID,
@@ -49,7 +49,7 @@ export default function SapucaiComoChegarTremPage() {
           {tituloSetores}
         </h3>
         <p className="text-sm leading-5 text-foreground">{apoioSetores}</p>
-        <SetorCard setor={SETOR_SAPUCAI_TREM} />
+        <SetorCard setor={SETOR_IMPAR_SAPUCAI_TREM} />
       </section>
     </section>
   )
