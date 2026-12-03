@@ -42,14 +42,15 @@ describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
     expect(botao.tagName).toBe('A')
     expect(botao).toHaveAttribute('href', '/sapucai-acessivel')
     expect(botao).toHaveAccessibleName('Anterior: Página Inicial')
+    // Rótulo 14/20 e destino 18/24 Medium (Homologação 4, DEV-958).
     expect(within(botao).getByText('Anterior')).toHaveClass(
-      'text-xs',
-      'leading-4',
+      'text-sm',
+      'leading-5',
       'text-foreground-light'
     )
     expect(within(botao).getByText('Página Inicial')).toHaveClass(
-      'text-sm',
-      'leading-5',
+      'text-lg',
+      'leading-6',
       'font-medium'
     )
   })
@@ -73,11 +74,13 @@ describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
       'cursor-not-allowed'
     )
     expect(within(botao).getByText('Próxima')).toHaveClass(
-      'text-xs',
+      'text-sm',
+      'leading-5',
       'text-sapucai-claro/80'
     )
     expect(within(botao).getByText('Como chegar')).toHaveClass(
-      'text-sm',
+      'text-lg',
+      'leading-6',
       'font-medium'
     )
     expect(botao.querySelector('svg')).toHaveClass('text-sapucai-claro')
@@ -115,16 +118,18 @@ describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
       'text-sapucai-claro'
     )
     expect(within(botao).getByText('Próxima')).toHaveClass(
-      'text-xs',
+      'text-sm',
+      'leading-5',
       'text-sapucai-claro/80'
     )
     expect(within(botao).getByText('Como chegar')).toHaveClass(
-      'text-sm',
+      'text-lg',
+      'leading-6',
       'font-medium'
     )
   })
 
-  it('dois botões de mesma largura, raio 16px, alvo ≥ 44px e foco visível', () => {
+  it('dois botões de mesma largura, raio 16px, 64px de altura e foco visível (DEV-958)', () => {
     render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
 
     expect(navegacao()).toHaveClass(
@@ -144,9 +149,10 @@ describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
       expect(botao).toHaveClass(
         'flex-1',
         'basis-0',
-        'min-h-11',
+        // 10 + 20 (rótulo) + 24 (destino) + 10 = 64px (Homologação 4).
+        'min-h-16',
         'rounded-2xl',
-        'py-2',
+        'py-2.5',
         'focus-visible:ring-2',
         'focus-visible:ring-ring',
         'motion-reduce:transition-none'
@@ -156,15 +162,17 @@ describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
     expect(proxima()).toHaveClass('pl-3', 'pr-2')
   })
 
-  it('os chevrons são decorativos: o nome do botão vem do texto', () => {
+  it('os chevrons são decorativos, têm 28px e a cor do título do destino', () => {
     render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
 
     const icones = navegacao().querySelectorAll('svg')
     expect(icones).toHaveLength(2)
     for (const icone of icones) {
       expect(icone).toHaveAttribute('aria-hidden', 'true')
-      expect(icone).toHaveClass('size-6')
+      expect(icone).toHaveClass('size-7')
+      expect(icone).not.toHaveClass('size-6')
     }
+    expect(anterior().querySelector('svg')).toHaveClass('text-foreground')
     // Chevron à esquerda em "Anterior" e à direita em "Próxima".
     expect(anterior().firstElementChild?.tagName.toLowerCase()).toBe('svg')
     expect(proxima().lastElementChild?.tagName.toLowerCase()).toBe('svg')
