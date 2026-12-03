@@ -968,6 +968,24 @@ export const SAPUCAI_COMO_CHEGAR_TREM = {
   apoioSetores: 'Veja o setor no seu ingresso e desça na estação certa.',
 } as const
 
+/**
+ * Textos da seção "Estações de trem com elevador" da aba Trem (Figma 167:2460,
+ * PREF-823). A nota não tem números (o texto do PREF-823 vale sobre o "outras
+ * 91" do Figma) e nunca diz "Não há": estação fora da lista é "não informado".
+ * O link da nota vai a `FONTE_ESTACOES_TREM_HREF`.
+ */
+export const SAPUCAI_ESTACOES_TREM = {
+  titulo: 'Estações de trem com elevador',
+  apoio: 'Estas são as estações com elevador informado.',
+  nota: {
+    /** Texto antes do link; a frase termina no link e num ponto final. */
+    texto:
+      'Não encontramos informação divulgada sobre elevador nas outras estações. Antes de sair de casa, confira os detalhes de cada estação no',
+    link: 'site dos Trens RJ',
+    rotuloNovaAba: '(abre em nova aba)',
+  },
+} as const
+
 export type TransporteSapucaiId = 'metro' | 'trem'
 
 /**

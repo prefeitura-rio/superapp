@@ -7,6 +7,7 @@ import {
   COMO_CHEGAR_TITULO_ID,
   ComoChegarCabecalho,
 } from '../components/como-chegar-cabecalho'
+import { EstacoesTremElevador } from '../components/estacoes-trem-elevador'
 import { SetorCard } from '../components/setor-card'
 import { TransporteChips } from '../components/transporte-chips'
 
@@ -22,7 +23,8 @@ const SETORES_TITULO_ID = 'sapucai-como-chegar-trem-setores'
  * título e o texto de apoio da etapa, os chips "Como você vai?" com o Trem
  * selecionado (o Metrô volta à aba Metrô) e "De trem: qual é o seu setor?"
  * com um único card, o do setor ÍMPAR: o trem leva à Central do Brasil, que
- * atende os setores ímpares, e os pares não aparecem. Sem mapa e sem espaço
+ * atende os setores ímpares, e os pares não aparecem. Depois, as estações de
+ * trem com elevador e a nota da fonte (PREF-823). Sem mapa e sem espaço
  * reservado para ele (PREF-807).
  *
  * A flag `FEATURE_SAPUCAI_ACESSIVEL` (404 quando desligada) e a rota pública
@@ -51,6 +53,7 @@ export default function SapucaiComoChegarTremPage() {
         <p className="text-sm leading-5 text-foreground">{apoioSetores}</p>
         <SetorCard setor={SETOR_IMPAR_SAPUCAI_TREM} />
       </section>
+      <EstacoesTremElevador />
     </section>
   )
 }
