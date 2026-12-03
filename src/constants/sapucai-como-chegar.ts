@@ -911,6 +911,20 @@ export function fraseDestaquesSetor(destaques: readonly string[]): string {
   return `${anteriores.join(', ')}${separador}${ultimo}.`
 }
 
+/**
+ * Números dos setores de um grupo numa linha de texto corrido, como o card
+ * mostra (DEV-955, decisão de design no lugar das bolinhas): "Setores 2, 4, 6,
+ * 8, 10 e 12". Com um número só, "Setor 5".
+ */
+export function fraseNumerosSetor(numeros: readonly number[]): string {
+  if (numeros.length === 0) return ''
+  if (numeros.length === 1) return `Setor ${numeros[0]}`
+
+  const ultimo = numeros[numeros.length - 1]
+  const anteriores = numeros.slice(0, -1)
+  return `Setores ${anteriores.join(', ')} e ${ultimo}`
+}
+
 /** Textos da etapa "Como chegar", aba Metrô (Figma 167:1020). */
 export const SAPUCAI_COMO_CHEGAR_METRO = {
   /** Título do grupo dos chips de transporte. */
@@ -924,8 +938,6 @@ export const SAPUCAI_COMO_CHEGAR_METRO = {
     'Veja o setor no seu ingresso e desça na estação certa. Use as linhas 1, 2 ou 4.',
   /** Prefixo do nome do setor ("Setor PAR"); a tela mostra em caixa alta. */
   prefixoSetor: 'Setor',
-  /** Nome acessível da lista dos números dos setores ("Setores 2, 4…"). */
-  rotuloNumerosSetor: 'Setores',
   rotuloDesembarque: 'Desça na estação',
   rotuloAcessibilidade: 'Acessibilidade da estação:',
 } as const

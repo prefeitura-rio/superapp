@@ -11,6 +11,7 @@ import {
   FONTE_ESTACOES_TREM_HREF,
   filtrarEstacoesMetro,
   fraseDestaquesSetor,
+  fraseNumerosSetor,
   HREF_TRANSPORTE_SAPUCAI,
   type LinhaMetro,
   normalizarBuscaEstacao,
@@ -195,6 +196,23 @@ describe('rotuloLinhaMetro', () => {
     ['1/2', 'Linhas 1 e 2'],
   ])('%s → %s', (linha, rotulo) => {
     expect(rotuloLinhaMetro(linha)).toBe(rotulo)
+  })
+})
+
+describe('fraseNumerosSetor', () => {
+  test('junta os números numa linha de texto corrido, com "e" antes do último (DEV-955)', () => {
+    expect(fraseNumerosSetor([2, 4, 6, 8, 10, 12])).toBe(
+      'Setores 2, 4, 6, 8, 10 e 12'
+    )
+    expect(fraseNumerosSetor([1, 3, 5, 7, 9, 11, 13])).toBe(
+      'Setores 1, 3, 5, 7, 9, 11 e 13'
+    )
+  })
+
+  test('um número só fica no singular; dois, só com "e"; nenhum, vazio', () => {
+    expect(fraseNumerosSetor([5])).toBe('Setor 5')
+    expect(fraseNumerosSetor([1, 3])).toBe('Setores 1 e 3')
+    expect(fraseNumerosSetor([])).toBe('')
   })
 })
 
