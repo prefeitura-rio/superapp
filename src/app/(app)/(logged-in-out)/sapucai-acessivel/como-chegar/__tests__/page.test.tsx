@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -174,6 +176,17 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     )
     expect(getChips().querySelector('svg')).toBeNull()
   })
+
+  it.each(['icone-metro.png', 'icone-trem.png'])(
+    'o selo %s está em public/sapucai-acessivel e é um PNG (DEV-956)',
+    arquivo => {
+      const conteudo = readFileSync(
+        path.join(process.cwd(), 'public', 'sapucai-acessivel', arquivo)
+      )
+      // Assinatura PNG: 89 50 4E 47 0D 0A 1A 0A.
+      expect(conteudo.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+    }
+  )
 
   it('"De metrô: qual é o seu setor?" com o texto de apoio e os dois cards, PAR e depois ÍMPAR', () => {
     renderRoute()
