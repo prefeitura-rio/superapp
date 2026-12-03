@@ -1,27 +1,24 @@
 'use client'
 
+import { Check, Copy, ExternalLink } from 'lucide-react'
+import { useState } from 'react'
+import toast from 'react-hot-toast'
 import {
   DigitalChannels,
-  LegislationItem,
   MainInformation,
-  QuickInfo,
   QuickInfoAddress,
   QuickInfoCategory,
   QuickInfoCost,
   QuickInfoDepartment,
   QuickInfoTime,
 } from '@/app/components/service'
+import { MostAccessedScrollContainer } from '@/app/components/most-accessed-scroll-container'
 import { ServiceHtmlContent } from '@/app/components/service/service-html-content'
 import { ServiceRating } from '@/app/components/service/service-rating'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from '@/components/ui/card'
 import { TICKET_FORM_BASE_URL } from '@/constants/url'
 import { useAnalytics } from '@/hooks/useAnalytics'
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import type { ModelsButton } from '@/http-busca-search/models/modelsButton'
 import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPrefRioService'
 import type {
@@ -32,6 +29,78 @@ import type {
 import { formatTimestamp } from '@/lib/date'
 import { formatTitleCase } from '@/lib/utils'
 import { MarkdownRenderer } from './components/markdown-renderer'
+
+const MD_LINK_RE = /^\[([^\]]+)\]\(([^)]+)\)$/
+
+function parseLegislationText(raw: string): { label: string; url: string | null } {
+  const match = raw.trim().match(MD_LINK_RE)
+  if (match) return { label: match[1].trim(), url: match[2].trim() }
+  return { label: raw, url: null }
+}
+
+function LegislationCard({ text, wide }: { text: string; wide: boolean }) {
+  const { copy, isCopied } = useCopyToClipboard()
+  const { label, url } = parseLegislationText(text)
+  const cardClass = `flex shrink-0 p-4 flex-col justify-between items-end self-stretch rounded-2xl bg-card cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary hover:bg-card/80 transition-colors ${wide ? 'w-56' : 'w-37.5'}`
+
+  const handleCopy = async () => {
+    const success = await copy(text)
+    if (success) toast.success('Copiado!')
+    else toast.error('Erro ao copiar')
+  }
+
+  if (url) {
+    return (
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={label}
+        className={cardClass}
+      >
+        <p className="text-xs text-foreground font-normal leading-4 w-full uppercase text-left">
+          {label}
+        </p>
+        <span className="mt-3 p-1">
+          <ExternalLink className="w-5 h-5 text-foreground" />
+        </span>
+      </a>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      aria-label="Copiar legislação"
+      className={cardClass}
+    >
+      <p className="text-xs text-foreground font-normal leading-4 w-full uppercase">
+        {label}
+      </p>
+      <span className="mt-3 p-1">
+        {isCopied ? (
+          <Check className="w-5 h-5 text-green-600 animate-in zoom-in-50 duration-200" />
+        ) : (
+          <Copy className="w-5 h-5 text-foreground" />
+        )}
+      </span>
+    </button>
+  )
+}
+
+function LegislationCarousel({ items }: { items: string[] }) {
+  const wide = items.length > 4 || items.some(i => parseLegislationText(i).label.length > 140)
+  return (
+    <MostAccessedScrollContainer>
+      <div className="flex items-stretch gap-2 w-max">
+        {items.map((law, index) => (
+          <LegislationCard key={index} text={law} wide={wide} />
+        ))}
+      </div>
+    </MostAccessedScrollContainer>
+  )
+}
 
 interface PageClientProps {
   serviceData: ModelsPrefRioService
@@ -129,29 +198,33 @@ export function PageClient({
 
   return (
     <>
-      <div className="space-y-4 mb-8">
-        {/* Title, last update and summary */}
-        <div className="flex flex-col gap-3">
-          <h1 className="text-2xl text-foreground leading-8 font-medium tracking-normal">
-            {serviceData.nome_servico}
-          </h1>
-          {updatedAtFormatted && (
-            <p className="text-sm text-primary leading-5 font-normal">
-              Última atualização: {updatedAtFormatted}
-            </p>
-          )}
-          {renderContent(
-            serviceData.resumo,
-            'text-sm font-normal text-foreground-light leading-5'
-          )}
-        </div>
+      {/* Grey card wrapping header + quick info items */}
+      <div className="flex flex-col gap-2 bg-card rounded-2xl p-4 mb-8">
+        {/* Title, last update, summary and buttons — white card */}
+        <div className="flex flex-col gap-4 bg-background border border-border rounded-2xl p-6">
+          <div className="flex flex-col gap-4">
+            <h1 className="text-2xl text-foreground leading-8 font-medium tracking-normal">
+              {serviceData.nome_servico}
+            </h1>
+            <div className="flex flex-col gap-1">
+              {renderContent(
+                serviceData.resumo,
+                'text-sm font-normal text-foreground-light leading-5'
+              )}
+              {updatedAtFormatted && (
+                <p className="text-xs text-foreground-light leading-4 font-normal">
+                  Última atualização: {updatedAtFormatted}
+                </p>
+              )}
+            </div>
+          </div>
 
         {/* Ticket submission buttons (SF-linked services) take priority over generic buttons */}
         {canSubmitTicket ? (
-          <div className="flex flex-col gap-3">
+          <div className={ticketFlags?.allowsAnonymity ? 'flex flex-col md:flex-row gap-2' : 'flex'}>
             <Button
               asChild
-              className="w-full rounded-full text-background py-4 h-[52px]"
+              className={ticketFlags?.allowsAnonymity ? 'w-full md:flex-1 rounded-full text-background h-13' : 'w-40 rounded-full text-background h-13'}
               size="lg"
             >
               <a
@@ -167,8 +240,8 @@ export function PageClient({
             {ticketFlags?.allowsAnonymity && (
               <Button
                 asChild
-                variant="outline"
-                className="w-full rounded-full py-4 h-[52px] text-foreground hover:text-foreground hover:bg-foreground/10"
+                variant="ghost"
+                className="w-full md:flex-1 rounded-full h-13 bg-card text-foreground hover:bg-card/80 hover:text-foreground"
                 size="lg"
               >
                 <a
@@ -178,7 +251,7 @@ export function PageClient({
                   }
                   className="text-sm leading-5 font-normal"
                 >
-                  Solicitar sem login
+                  Acessar sem login
                 </a>
               </Button>
             )}
@@ -186,70 +259,88 @@ export function PageClient({
         ) : (
           /* Fallback: generic buttons from API */
           enabledButtons.length > 0 && (
-            <div>
-              {enabledButtons.length === 1 ? (
-                <Button
-                  asChild
-                  className="w-full rounded-full text-background py-4 h-[52px]"
-                  size="lg"
+            enabledButtons.length === 1 ? (
+              <Button
+                asChild
+                className="w-full md:w-40 rounded-full text-background h-13"
+                size="lg"
+              >
+                <a
+                  href={isPreview ? '#preview' : enabledButtons[0].url_service}
+                  onClick={e => handleButtonClick(e, enabledButtons[0], 0)}
+                  className="text-background text-sm leading-5 font-normal"
                 >
-                  <a
-                    href={
-                      isPreview ? '#preview' : enabledButtons[0].url_service
-                    }
-                    onClick={e => handleButtonClick(e, enabledButtons[0], 0)}
-                    className="text-background text-sm leading-5 font-normal"
-                  >
-                    {formatTitleCase(enabledButtons[0].titulo || '', 'first')}
-                  </a>
-                </Button>
-              ) : (
-                <div className="flex gap-4 overflow-x-auto md:flex-wrap pb-2 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide md:justify-left">
-                  {enabledButtons.map((button, index) => (
-                    <Card
-                      key={index}
-                      className="min-w-[268px] w-[268px] md:w-[268px] min-h-[128px] flex-shrink-0 border-0 shadow-none bg-card flex flex-col gap-2"
+                  {formatTitleCase(enabledButtons[0].titulo || '', 'first')}
+                </a>
+              </Button>
+            ) : enabledButtons.length <= 3 ? (
+              /* 2–3 botões: lado a lado */
+              <div className="flex flex-col md:flex-row gap-2">
+                {enabledButtons.map((button, index) => (
+                  <div key={index} className="flex flex-col gap-4 bg-card rounded-2xl p-6 flex-1">
+                    {button.descricao && (
+                      <p className="text-sm text-foreground leading-5 font-normal">
+                        {button.descricao}
+                      </p>
+                    )}
+                    <Button
+                      asChild
+                      className="w-full rounded-full h-13 text-background mt-auto"
+                      size="lg"
                     >
-                      <CardHeader className="p-6 py-0 min-w-0 overflow-hidden">
-                        {button.descricao && (
-                          <CardDescription className="text-sm text-foreground-light line-clamp-2">
-                            {button.descricao}
-                          </CardDescription>
-                        )}
-                      </CardHeader>
-                      <CardContent className="p-6 py-0 mt-auto">
-                        <Button
-                          asChild
-                          className="w-full rounded-full h-11 text-background"
-                        >
-                          <a
-                            href={isPreview ? '#preview' : button.url_service}
-                            onClick={e => handleButtonClick(e, button, index)}
-                            className="text-background"
-                          >
-                            {button.titulo}
-                          </a>
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
+                      <a
+                        href={isPreview ? '#preview' : button.url_service}
+                        onClick={e => handleButtonClick(e, button, index)}
+                        className="text-background text-sm leading-5 font-normal"
+                      >
+                        {button.titulo}
+                      </a>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              /* 4+ botões: grid 2 colunas */
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-x-2 md:gap-y-4">
+                {enabledButtons.map((button, index) => (
+                  <div key={index} className="flex flex-col gap-4 bg-card rounded-2xl p-6">
+                    {button.descricao && (
+                      <p className="text-sm text-foreground leading-5 font-normal">
+                        {button.descricao}
+                      </p>
+                    )}
+                    <Button
+                      asChild
+                      className="w-full rounded-full h-13 text-background mt-auto"
+                      size="lg"
+                    >
+                      <a
+                        href={isPreview ? '#preview' : button.url_service}
+                        onClick={e => handleButtonClick(e, button, index)}
+                        className="text-background text-sm leading-5 font-normal"
+                      >
+                        {button.titulo}
+                      </a>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )
           )
         )}
-      </div>
+        </div>{/* end white header card */}
 
-      {/* QuickInfo Items */}
-      <div className="mb-8">
-        <QuickInfo>
-          {serviceCost && <QuickInfoCost value={serviceCost} />}
-          {serviceTime && <QuickInfoTime value={serviceTime} />}
-          {category && <QuickInfoCategory value={category} />}
-          {addresses.length > 0 && <QuickInfoAddress addresses={addresses} />}
-          {orgaoGestorName && <QuickInfoDepartment value={orgaoGestorName} />}
-        </QuickInfo>
-      </div>
+        {/* QuickInfo items — inside the grey wrapper */}
+        {(serviceCost || serviceTime || category || addresses.length > 0 || orgaoGestorName) && (
+          <>
+            {serviceCost && <QuickInfoCost value={serviceCost} />}
+            {serviceTime && <QuickInfoTime value={serviceTime} />}
+            {category && <QuickInfoCategory value={category} />}
+            {addresses.length > 0 && <QuickInfoAddress addresses={addresses} />}
+            {orgaoGestorName && <QuickInfoDepartment value={orgaoGestorName} />}
+          </>
+        )}
+      </div>{/* end grey wrapper */}
 
       {/* Main Information */}
       <div className="mb-8">
@@ -267,13 +358,9 @@ export function PageClient({
 
       {/* Legislation */}
       {legislation.length > 0 && (
-        <div className="space-y-4">
+        <div className="space-y-4 mb-8">
           <h2 className="text-base font-medium text-foreground">Legislação</h2>
-          <div className="flex flex-col gap-3">
-            {legislation.map((law, index) => (
-              <LegislationItem key={index} text={law} />
-            ))}
-          </div>
+          <LegislationCarousel items={legislation} />
         </div>
       )}
 
