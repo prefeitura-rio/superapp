@@ -15,6 +15,7 @@ import {
   rotuloLinhaMetro,
   SAPUCAI_COMO_CHEGAR_TREM,
   SAPUCAI_ESTACOES_METRO,
+  SAPUCAI_ESTACOES_TREM,
   SETOR_IMPAR_SAPUCAI_TREM,
   SETORES_SAPUCAI_METRO,
 } from '../sapucai-como-chegar'
@@ -448,5 +449,23 @@ describe('FONTE_ESTACOES_TREM_HREF', () => {
     const url = new URL(FONTE_ESTACOES_TREM_HREF)
     expect(url.protocol).toBe('https:')
     expect(url.hostname).toBe('trensrj.com.br')
+  })
+})
+
+describe('SAPUCAI_ESTACOES_TREM', () => {
+  test('título e texto de apoio da seção (PREF-823)', () => {
+    expect(SAPUCAI_ESTACOES_TREM.titulo).toBe('Estações de trem com elevador')
+    expect(SAPUCAI_ESTACOES_TREM.apoio).toBe(
+      'Estas são as estações com elevador informado.'
+    )
+  })
+
+  test('nota sem números e sem "Não há", que termina no link do site dos Trens RJ', () => {
+    const { texto, link } = SAPUCAI_ESTACOES_TREM.nota
+    expect(`${texto} ${link}.`).toBe(
+      'Não encontramos informação divulgada sobre elevador nas outras estações. Antes de sair de casa, confira os detalhes de cada estação no site dos Trens RJ.'
+    )
+    expect(`${texto} ${link}`).not.toMatch(/\d/)
+    expect(`${texto} ${link}`).not.toMatch(/não há/i)
   })
 })

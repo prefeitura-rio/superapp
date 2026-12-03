@@ -191,7 +191,7 @@ describe('Sapucaí Acessível — etapa "Como chegar", aba Trem (DEV-946)', () =
     }
   })
 
-  it('sem mapa nem espaço reservado: a etapa termina no card do setor', () => {
+  it('sem mapa nem espaço reservado: o card do setor é seguido só pelas estações com elevador', () => {
     const { container } = renderRoute()
 
     expect(container.querySelectorAll('img')).toHaveLength(1)
@@ -200,8 +200,165 @@ describe('Sapucaí Acessível — etapa "Como chegar", aba Trem (DEV-946)', () =
     expect(getRegiaoSetores().lastElementChild).toBe(
       screen.getByRole('article', { name: 'Setor ÍMPAR' })
     )
-    expect(getRegiaoEtapa().lastElementChild).toBe(getRegiaoSetores())
+    expect(getRegiaoSetores().nextElementSibling).toBe(getRegiaoEstacoes())
+    expect(getRegiaoEtapa().lastElementChild).toBe(getRegiaoEstacoes())
     // Sem o seletor de estação e os cards de recursos do metrô.
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  })
+})
+
+function getRegiaoEstacoes() {
+  return screen.getByRole('region', { name: 'Estações de trem com elevador' })
+}
+
+function getListaEstacoes() {
+  return within(getRegiaoEstacoes()).getByRole('list', {
+    name: 'Estações de trem com elevador',
+  })
+}
+
+const ESTACOES_ESPERADAS = [
+  'Bonsucesso',
+  'Cascadura',
+  'Deodoro',
+  'Madureira',
+  'Magalhães Bastos',
+  'Manguinhos',
+  'Maracanã',
+  'Mocidade Padre Miguel',
+  'Olímpica de Engenho de Dentro',
+  'Quintino',
+  'Ricardo de Albuquerque',
+  'São Cristóvão',
+  'São Francisco Xavier',
+]
+
+describe('Sapucaí Acessível — aba Trem, estações com elevador e nota (DEV-947)', () => {
+  it('título "Estações de trem com elevador" e o texto de apoio', () => {
+    renderRoute()
+
+    const regiao = getRegiaoEstacoes()
+    expect(regiao.tagName).toBe('SECTION')
+    expect(regiao).toHaveClass('flex', 'flex-col', 'gap-2')
+    expect(
+      within(regiao).getByRole('heading', {
+        level: 3,
+        name: 'Estações de trem com elevador',
+      })
+    ).toHaveClass('text-base', 'leading-6', 'font-medium', 'text-foreground')
+    expect(
+      within(regiao).getByText('Estas são as estações com elevador informado.')
+    ).toHaveClass('text-sm', 'leading-5', 'text-foreground-light')
+  })
+
+  it('lista semântica (ul/li) com as 13 estações em ordem alfabética, o nome como conteúdo', () => {
+    renderRoute()
+
+    const lista = getListaEstacoes()
+    expect(lista.tagName).toBe('UL')
+    const itens = within(lista).getAllByRole('listitem')
+    expect(itens).toHaveLength(13)
+    for (const item of itens) expect(item.tagName).toBe('LI')
+    expect(itens.map(item => item.textContent)).toEqual(
+      ESTACOES_ESPERADAS.map(nome => `✓${nome}`)
+    )
+    // O leitor de tela lê só o nome: a marca ✓ fica fora da árvore acessível.
+    for (const [indice, item] of itens.entries()) {
+      expect(within(item).getByText(ESTACOES_ESPERADAS[indice])).toBeVisible()
+    }
+  })
+
+  it('um único card #f1f1f4 com divisores de 1px #d4d4d8 entre as linhas', () => {
+    renderRoute()
+
+    expect(within(getRegiaoEstacoes()).getAllByRole('list')).toHaveLength(1)
+    const lista = getListaEstacoes()
+    expect(lista).toHaveClass('bg-card', 'rounded-2xl', 'px-4', 'py-2')
+    for (const item of within(lista).getAllByRole('listitem')) {
+      expect(item).toHaveClass(
+        'border-t',
+        'border-terciary',
+        'first:border-t-0',
+        'py-2.5',
+        'gap-3'
+      )
+    }
+  })
+
+  it('cada linha tem a marca verde ✓ decorativa (aria-hidden) antes do nome', () => {
+    renderRoute()
+
+    for (const item of within(getListaEstacoes()).getAllByRole('listitem')) {
+      const marca = item.firstElementChild
+      expect(marca).toHaveTextContent('✓')
+      expect(marca).toHaveAttribute('aria-hidden', 'true')
+      expect(marca).toHaveClass(
+        'size-6',
+        'rounded-full',
+        'bg-sapucai-tem',
+        'text-sapucai-claro'
+      )
+    }
+  })
+
+  it('nomes longos quebram em vez de serem cortados', () => {
+    renderRoute()
+
+    const nome = within(getListaEstacoes()).getByText(
+      'Olímpica de Engenho de Dentro'
+    )
+    expect(nome).toHaveClass('min-w-0', 'break-words', 'text-sm', 'leading-5')
+    expect(nome.className).not.toMatch(/truncate|line-clamp|whitespace-nowrap/)
+    expect(getListaEstacoes()).toHaveClass('flex-col')
+  })
+
+  it('lista informativa: sem link, botão nem seletor de estação', () => {
+    renderRoute()
+
+    const lista = getListaEstacoes()
+    expect(within(lista).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(lista).queryByRole('button')).not.toBeInTheDocument()
+    expect(
+      within(getRegiaoEstacoes()).queryByRole('combobox')
+    ).not.toBeInTheDocument()
+    expect(
+      within(getRegiaoEstacoes()).queryByRole('group')
+    ).not.toBeInTheDocument()
+  })
+
+  it('nota abaixo da lista, sem números, com o link externo para o site dos Trens RJ', () => {
+    renderRoute()
+
+    const regiao = getRegiaoEstacoes()
+    const nota = regiao.lastElementChild
+    expect(getListaEstacoes().nextElementSibling).toBe(nota)
+    expect(nota?.tagName).toBe('P')
+    expect(nota).toHaveClass(
+      'text-[13px]',
+      'leading-4.5',
+      'text-foreground-light'
+    )
+    expect(nota).toHaveTextContent(
+      'Não encontramos informação divulgada sobre elevador nas outras estações. Antes de sair de casa, confira os detalhes de cada estação no site dos Trens RJ (abre em nova aba).'
+    )
+    expect(nota?.textContent).not.toMatch(/\d/)
+
+    const link = within(regiao).getByRole('link', {
+      name: 'site dos Trens RJ (abre em nova aba)',
+    })
+    expect(nota).toContainElement(link)
+    expect(link).toHaveAttribute(
+      'href',
+      'https://trensrj.com.br/pt/conheca-as-estacoes'
+    )
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(link).toHaveClass('underline', 'focus-visible:ring-2')
+  })
+
+  it('nunca escreve "Não há"', () => {
+    const { container } = renderRoute()
+
+    expect(container.textContent).not.toMatch(/não há/i)
   })
 })
