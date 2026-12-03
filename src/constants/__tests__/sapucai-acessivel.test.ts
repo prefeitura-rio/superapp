@@ -76,13 +76,13 @@ describe('SAPUCAI_ACESSIVEL', () => {
     ])
   })
 
-  test('só "Antes de ir" está disponível: as outras rotas ainda não existem (DEV-886, DEV-893)', () => {
+  test('"Antes de ir" e "Como chegar" estão disponíveis: as outras rotas ainda não existem (DEV-886, DEV-893, DEV-898)', () => {
     const disponibilidade = Object.fromEntries(
       etapas.map(etapa => [etapa.id, etapa.disponivel])
     )
     expect(disponibilidade).toEqual({
       'antes-de-ir': true,
-      'como-chegar': false,
+      'como-chegar': true,
       'na-sapucai': false,
       'como-voltar': false,
     })

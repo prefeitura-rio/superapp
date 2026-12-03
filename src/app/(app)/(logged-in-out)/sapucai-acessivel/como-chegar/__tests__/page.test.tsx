@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
 import SapucaiAcessivelLayout from '../../layout'
@@ -75,7 +76,7 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     ).toHaveClass('text-sm', 'leading-5', 'text-foreground-light')
   })
 
-  it('não mostra os chips das etapas: a etapa só tem os chips de transporte', () => {
+  it('não mostra os chips das etapas: só os chips de transporte e a navegação Anterior / Próxima', () => {
     renderRoute()
 
     expect(
@@ -83,7 +84,10 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
         name: SAPUCAI_ACESSIVEL.rotuloNavegacaoEtapas,
       })
     ).not.toBeInTheDocument()
-    expect(screen.getAllByRole('navigation')).toHaveLength(1)
+    expect(screen.getAllByRole('navigation')).toEqual([
+      getChips(),
+      screen.getByRole('navigation', { name: 'Navegação entre etapas' }),
+    ])
   })
 
   it('chips "Como você vai?": Metrô ativo e Trem "Em breve" sem link', () => {
@@ -238,5 +242,60 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     renderRoute()
 
     expect(getRegiaoEtapa()).toHaveClass('px-4', 'min-[1200px]:px-0')
+  })
+})
+
+describe('Sapucaí Acessível — navegação Anterior / Próxima de "Como chegar" (DEV-898)', () => {
+  function getNavegacao() {
+    return screen.getByRole('navigation', { name: 'Navegação entre etapas' })
+  }
+
+  it('fecha a página, logo depois da seção da etapa (Figma 167:1497)', () => {
+    const { container } = renderRoute()
+
+    const navegacao = getNavegacao()
+    expect(getRegiaoEtapa().nextElementSibling).toBe(navegacao)
+    expect(container.querySelector('main')?.lastElementChild).toBe(navegacao)
+    // 16px acima (vão fixo da Homologação 3, DEV-942), 16px nas laterais até
+    // 1199px e 64px abaixo.
+    expect(navegacao).toHaveClass('pt-4', 'px-4', 'pb-16', 'min-[1200px]:px-0')
+  })
+
+  it('"Anterior" leva a Antes de ir', () => {
+    renderRoute()
+
+    const anterior = within(getNavegacao()).getByRole('link', {
+      name: 'Anterior: Antes de ir',
+    })
+    expect(anterior.tagName).toBe('A')
+    expect(anterior).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
+    expect(anterior).not.toHaveAttribute('aria-disabled')
+  })
+
+  it('"Próxima" mostra Na Sapucaí, sem link enquanto a etapa não tem página', () => {
+    renderRoute()
+
+    const proxima = within(getNavegacao()).getByRole('link', {
+      name: /^Próxima: Na Sapucaí/,
+    })
+    expect(within(proxima).getByText('Na Sapucaí')).toBeInTheDocument()
+    expect(proxima.tagName).not.toBe('A')
+    expect(proxima).not.toHaveAttribute('href')
+    expect(proxima).not.toHaveAttribute('tabindex')
+    expect(proxima).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('pelo teclado, o Tab sai de "Anterior" sem parar na "Próxima" sem página', async () => {
+    const user = userEvent.setup()
+    renderRoute()
+
+    const navegacao = getNavegacao()
+    const anterior = within(navegacao).getByRole('link', {
+      name: 'Anterior: Antes de ir',
+    })
+    anterior.focus()
+    expect(anterior).toHaveFocus()
+    await user.tab()
+    expect(navegacao.contains(document.activeElement)).toBe(false)
   })
 })
