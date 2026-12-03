@@ -9,9 +9,11 @@ import {
   ESTACOES_TREM_COM_ELEVADOR,
   type EstacaoMetro,
   FONTE_ESTACOES_TREM_HREF,
+  filtrarEstacoesMetro,
   fraseDestaquesSetor,
   HREF_TRANSPORTE_SAPUCAI,
   type LinhaMetro,
+  normalizarBuscaEstacao,
   rotuloLinhaMetro,
   SAPUCAI_COMO_CHEGAR_TREM,
   SAPUCAI_ESTACOES_METRO,
@@ -385,6 +387,42 @@ describe('SAPUCAI_ESTACOES_METRO (DEV-897)', () => {
     )
     expect(new URL(fonte.href).protocol).toBe('https:')
     expect(new URL(fonte.href).hostname).toBe('www.metrorio.com.br')
+  })
+})
+
+describe('busca do seletor de estação (DEV-957)', () => {
+  test('textos da folha do seletor, como no documento de homologação', () => {
+    expect(SAPUCAI_ESTACOES_METRO.folha).toEqual({
+      titulo: 'Escolha a estação',
+      rotuloFechar: 'Fechar',
+      rotuloBusca: 'Buscar estação',
+      semResultado:
+        'Nenhuma estação encontrada. Confira a grafia ou tire uma letra.',
+    })
+  })
+
+  test('normalizarBuscaEstacao tira acento, caixa e espaços das pontas', () => {
+    expect(normalizarBuscaEstacao('  ESTÁCIO ')).toBe('estacio')
+    expect(normalizarBuscaEstacao('Praça Onze')).toBe('praca onze')
+    expect(normalizarBuscaEstacao('Saens Peña')).toBe('saens pena')
+  })
+
+  test('filtrarEstacoesMetro acha por parte do nome, sem acento nem caixa', () => {
+    const nomes = (busca: string) =>
+      filtrarEstacoesMetro(ESTACOES_METRO_EM_ORDEM_ALFABETICA, busca).map(
+        estacao => estacao.nome
+      )
+    expect(nomes('')).toHaveLength(41)
+    expect(nomes('   ')).toHaveLength(41)
+    expect(nomes('estacio')).toEqual(['Estácio'])
+    expect(nomes('PRAÇA')).toEqual(['Praça Onze'])
+    expect(nomes('tijuca')).toEqual(
+      ESTACOES_METRO_EM_ORDEM_ALFABETICA.filter(estacao =>
+        estacao.nome.includes('Tijuca')
+      ).map(estacao => estacao.nome)
+    )
+    expect(nomes('tijuca').length).toBeGreaterThan(1)
+    expect(nomes('xyz')).toEqual([])
   })
 })
 

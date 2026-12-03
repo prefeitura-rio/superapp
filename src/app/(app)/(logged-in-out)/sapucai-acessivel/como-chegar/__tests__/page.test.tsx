@@ -237,8 +237,8 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     expect(setores.nextElementSibling).toBe(estacoes)
     expect(getRegiaoEtapa()).toContainElement(estacoes)
     expect(
-      within(estacoes).getByRole('combobox', { name: 'Estação' })
-    ).toHaveValue('Praça Onze')
+      within(estacoes).getByRole('button', { name: 'Estação, Praça Onze' })
+    ).toHaveAttribute('aria-haspopup', 'dialog')
     expect(
       within(estacoes)
         .getByRole('region', { name: 'Recursos de acessibilidade da estação' })

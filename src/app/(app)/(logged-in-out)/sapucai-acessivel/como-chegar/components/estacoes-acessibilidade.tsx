@@ -9,12 +9,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { Swiper as SwiperType } from 'swiper/types'
-import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  EyeIcon,
-} from '@/assets/icons'
+import { ChevronLeftIcon, ChevronRightIcon, EyeIcon } from '@/assets/icons'
 import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
 import {
   CARDS_RECURSOS_METRO,
@@ -27,6 +22,7 @@ import {
   SAPUCAI_ESTACOES_METRO,
 } from '@/constants/sapucai-como-chegar'
 import { cn } from '@/lib/utils'
+import { SeletorEstacao } from './seletor-estacao'
 
 /**
  * Ícone de cada card (decorativo: o título diz o assunto). O olho vem do
@@ -82,8 +78,8 @@ function estacaoPorNome(nome: string): EstacaoMetro {
 
 /**
  * Seção "Acessibilidade nas estações do metrô" da etapa "Como chegar" (Figma
- * 167:1020, PREF-804): seletor nativo das 41 estações, cabeçalho da estação
- * escolhida com as setas, e a faixa com os 3 cards de recursos, todos com a
+ * 167:1020, PREF-804): seletor das 41 estações no padrão de campo do PrefRio
+ * (`SeletorEstacao`, DEV-957), cabeçalho da estação escolhida com as setas, e a faixa com os 3 cards de recursos, todos com a
  * altura do maior. A faixa segue o carrossel de "Antes de ir": `SwiperWrapper`
  * com cards de 300px, setas que rolam um card e somem quando tudo cabe, troca
  * instantânea com movimento reduzido. Trocar de estação volta ao primeiro
@@ -94,7 +90,6 @@ export function EstacoesAcessibilidade() {
     SAPUCAI_ESTACOES_METRO
   const idBase = useId()
   const idTitulo = `${idBase}-titulo`
-  const idSeletor = `${idBase}-seletor`
   const idCarrossel = `${idBase}-carrossel`
 
   const [nomeEstacao, setNomeEstacao] = useState<string>(ESTACAO_METRO_INICIAL)
@@ -124,36 +119,15 @@ export function EstacoesAcessibilidade() {
         </h3>
         <p className="text-sm leading-5 text-foreground-light">{apoio}</p>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <label
-          htmlFor={idSeletor}
-          className="text-xs leading-4 font-medium uppercase text-foreground-light"
-        >
-          {rotuloSeletor}
-        </label>
-        <div className="relative">
-          <select
-            id={idSeletor}
-            value={estacao.nome}
-            onChange={evento => {
-              setNomeEstacao(evento.target.value)
-              swiperRef.current?.slideTo(0, movimentoReduzido ? 0 : undefined)
-            }}
-            className="h-12 w-full cursor-pointer appearance-none rounded-xl border-[1.4px] border-terciary bg-card pr-11 pl-4 text-sm leading-5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            {ESTACOES_METRO_EM_ORDEM_ALFABETICA.map(item => (
-              <option key={item.nome} value={item.nome}>
-                {item.nome}
-              </option>
-            ))}
-          </select>
-          <ChevronDownIcon
-            aria-hidden="true"
-            focusable="false"
-            className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-foreground"
-          />
-        </div>
-      </div>
+      <SeletorEstacao
+        rotulo={rotuloSeletor}
+        estacoes={ESTACOES_METRO_EM_ORDEM_ALFABETICA}
+        valor={estacao.nome}
+        onEscolher={nome => {
+          setNomeEstacao(nome)
+          swiperRef.current?.slideTo(0, movimentoReduzido ? 0 : undefined)
+        }}
+      />
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 flex-col">
           <p className="text-base leading-6 font-medium text-sapucai-titulo">
