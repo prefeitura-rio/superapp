@@ -79,6 +79,33 @@ describe('RequestsInProgressBanner', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  // CLS: a home sai do CDN sem saber quem está logado. Um skeleton aqui sumia
+  // para quem está deslogado e empurrava a página inteira para cima.
+  it('sessão ainda carregando: não reserva espaço nem chama o BFF', () => {
+    AuthStatusContextForTest.current = { isLoggedIn: null, isLoading: true }
+    const { container } = montar()
+    expect(container).toBeEmptyDOMElement()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('logado com a contagem carregando: não reserva espaço', () => {
+    fetchMock.mockReturnValue(new Promise(() => {}))
+    const { container } = montar()
+    expect(container).toBeEmptyDOMElement()
+    expect(fetchMock).toHaveBeenCalled()
+  })
+
+  it('logado sem nada para acompanhar: não mostra nada', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ protocolos: [] }),
+    })
+    const { container } = montar()
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    await waitFor(() => expect(container).toBeEmptyDOMElement())
+  })
+
   it('erro no BFF: o banner some em silêncio', async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 401 })
     const { container } = montar()
