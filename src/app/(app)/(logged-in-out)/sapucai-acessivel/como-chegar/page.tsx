@@ -5,6 +5,10 @@ import {
   SETORES_SAPUCAI_METRO,
 } from '@/constants/sapucai-como-chegar'
 import { EtapaNavegacao } from '../components/etapa-navegacao'
+import {
+  COMO_CHEGAR_TITULO_ID,
+  ComoChegarCabecalho,
+} from './components/como-chegar-cabecalho'
 import { EstacoesAcessibilidade } from './components/estacoes-acessibilidade'
 import { SetorCard } from './components/setor-card'
 import { TransporteChips } from './components/transporte-chips'
@@ -17,9 +21,10 @@ export const metadata: Metadata = {
  * Etapa "Como chegar" do Sapucaí Acessível, aba Metrô (Figma 167:1020). O
  * hero, com a ilustração oficial, vem do layout compartilhado; esta página
  * mostra, 24px abaixo dele, o título e o texto de apoio da etapa (20/24 Medium
- * e 14/20, 8px entre eles), os chips "Como você vai?" (Metrô e Trem) e "De
- * metrô: qual é o seu setor?" com os cards dos setores PAR e ÍMPAR, 20px entre
- * os blocos. Os cards ficam empilhados no mobile e lado a lado, com a mesma
+ * e 14/20, 8px entre eles), os chips "Como você vai?" (Metrô, a página atual,
+ * e Trem, que leva à aba Trem em `como-chegar/trem`) e "De metrô: qual é o seu
+ * setor?" com os cards dos setores PAR e ÍMPAR, 20px entre os blocos. Os cards
+ * ficam empilhados no mobile e lado a lado, com a mesma
  * altura, a partir de 768px (`md`). Depois deles, "Acessibilidade nas estações
  * do metrô": o seletor das 41 estações e os 3 cards de recursos (DEV-897).
  * Como o hero, a seção perde o recuo lateral de 16px a partir de 1200px e
@@ -36,21 +41,11 @@ export default function SapucaiComoChegarPage() {
   return (
     <>
       <section
-        aria-labelledby="sapucai-como-chegar-titulo"
+        aria-labelledby={COMO_CHEGAR_TITULO_ID}
         className="flex flex-col gap-5 px-4 pt-6 min-[1200px]:px-0"
       >
-        <div className="flex flex-col gap-2">
-          <h2
-            id="sapucai-como-chegar-titulo"
-            className="text-xl leading-6 font-medium text-foreground"
-          >
-            {SAPUCAI_COMO_CHEGAR_CABECALHO.titulo}
-          </h2>
-          <p className="text-sm leading-5 text-foreground-light">
-            {SAPUCAI_COMO_CHEGAR_CABECALHO.apoio}
-          </p>
-        </div>
-        <TransporteChips />
+        <ComoChegarCabecalho />
+        <TransporteChips ativo="metro" />
         <section
           aria-labelledby="sapucai-como-chegar-setores"
           className="flex flex-col gap-2"

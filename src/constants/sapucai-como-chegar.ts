@@ -9,6 +9,8 @@
  * ticket não o liste.
  */
 
+import { SAPUCAI_ACESSIVEL_BASE_PATH } from '@/constants/sapucai-acessivel'
+
 /**
  * Linha da estação: "1", "2" ou "4"; "1/2" é estação das linhas 1 e 2
  * (baldeação). O texto exibido sai de `rotuloLinhaMetro`.
@@ -958,3 +960,21 @@ export const SETOR_IMPAR_SAPUCAI_TREM: SetorSapucaiTrem = {
  */
 export const FONTE_ESTACOES_TREM_HREF =
   'https://trensrj.com.br/pt/conheca-as-estacoes'
+
+/** Textos da etapa "Como chegar", aba Trem (Figma 167:2367, Handoff 5). */
+export const SAPUCAI_COMO_CHEGAR_TREM = {
+  tituloPagina: 'Como chegar de trem | Sapucaí Acessível',
+  tituloSetores: 'De trem: qual é o seu setor?',
+  apoioSetores: 'Veja o setor no seu ingresso e desça na estação certa.',
+} as const
+
+export type TransporteSapucaiId = 'metro' | 'trem'
+
+/**
+ * Página de cada aba de "Como você vai?": as abas trocam de página. O metrô
+ * fica na rota da etapa; o trem, numa rota própria abaixo dela (PREF-822).
+ */
+export const HREF_TRANSPORTE_SAPUCAI: Record<TransporteSapucaiId, string> = {
+  metro: `${SAPUCAI_ACESSIVEL_BASE_PATH}/como-chegar`,
+  trem: `${SAPUCAI_ACESSIVEL_BASE_PATH}/como-chegar/trem`,
+}

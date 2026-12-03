@@ -10,8 +10,10 @@ import {
   type EstacaoMetro,
   FONTE_ESTACOES_TREM_HREF,
   fraseDestaquesSetor,
+  HREF_TRANSPORTE_SAPUCAI,
   type LinhaMetro,
   rotuloLinhaMetro,
+  SAPUCAI_COMO_CHEGAR_TREM,
   SAPUCAI_ESTACOES_METRO,
   SETOR_IMPAR_SAPUCAI_TREM,
   SETORES_SAPUCAI_METRO,
@@ -162,6 +164,23 @@ describe('SETORES_SAPUCAI_METRO', () => {
       expect(item?.linha).toBe(setor.linha)
       expect(item?.nome.startsWith(setor.estacao)).toBe(true)
     }
+  })
+})
+
+describe('aba Trem de "Como você vai?" (DEV-946)', () => {
+  test('textos da aba Trem', () => {
+    expect(SAPUCAI_COMO_CHEGAR_TREM).toEqual({
+      tituloPagina: 'Como chegar de trem | Sapucaí Acessível',
+      tituloSetores: 'De trem: qual é o seu setor?',
+      apoioSetores: 'Veja o setor no seu ingresso e desça na estação certa.',
+    })
+  })
+
+  test('cada aba de "Como você vai?" tem a própria página', () => {
+    expect(HREF_TRANSPORTE_SAPUCAI).toEqual({
+      metro: '/sapucai-acessivel/como-chegar',
+      trem: '/sapucai-acessivel/como-chegar/trem',
+    })
   })
 })
 

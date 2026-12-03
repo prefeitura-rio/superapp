@@ -90,7 +90,7 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     ])
   })
 
-  it('chips "Como você vai?": Metrô ativo e Trem "Em breve" sem link', () => {
+  it('chips "Como você vai?": Metrô ativo e Trem como link para a aba Trem (DEV-946)', () => {
     renderRoute()
 
     expect(
@@ -108,15 +108,23 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     expect(metro).toHaveAttribute('href', '/sapucai-acessivel/como-chegar')
     expect(metro).toHaveClass('bg-sapucai-aba', 'text-sapucai-texto')
 
-    const trem = within(getChips()).getByRole('link', {
-      name: 'Trem, em breve',
-    })
-    expect(trem.tagName).not.toBe('A')
-    expect(trem).not.toHaveAttribute('href')
-    expect(trem).not.toHaveAttribute('tabindex')
+    const trem = within(getChips()).getByRole('link', { name: 'Trem' })
+    expect(trem.tagName).toBe('A')
+    expect(trem).toHaveAttribute('href', '/sapucai-acessivel/como-chegar/trem')
     expect(trem).not.toHaveAttribute('aria-current')
-    expect(trem).toHaveAttribute('aria-disabled', 'true')
-    expect(within(trem).getByText('Em breve')).toBeInTheDocument()
+    expect(trem).not.toHaveAttribute('aria-disabled')
+    expect(trem).toHaveClass('bg-background', 'border-border')
+    expect(within(getChips()).queryByText('Em breve')).not.toBeInTheDocument()
+  })
+
+  it('pelo teclado, o Tab passa do chip Metrô ao chip Trem', async () => {
+    const user = userEvent.setup()
+    renderRoute()
+
+    const metro = within(getChips()).getByRole('link', { name: 'Metrô' })
+    metro.focus()
+    await user.tab()
+    expect(within(getChips()).getByRole('link', { name: 'Trem' })).toHaveFocus()
   })
 
   it('chips lado a lado, com metade da largura, raio 12px e alvo de 56px; ícones decorativos', () => {
