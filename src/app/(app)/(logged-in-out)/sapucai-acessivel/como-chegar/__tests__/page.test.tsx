@@ -239,11 +239,17 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     renderRoute()
 
     const card = getCard('Setor ÍMPAR')
+    // A legenda e o botão do mapa (DEV-965) ficam fora da coluna de
+    // informações; nela, os números seguem sem bolinhas (DEV-955).
+    const informacoes = card.firstElementChild
+    if (!(informacoes instanceof HTMLElement)) {
+      throw new Error('card sem a coluna de informações')
+    }
     expect(
-      within(card).getByText('Setores 1, 3, 5, 7, 9, 11 e 13')
+      within(informacoes).getByText('Setores 1, 3, 5, 7, 9, 11 e 13')
     ).toBeInTheDocument()
-    expect(within(card).queryByRole('list')).not.toBeInTheDocument()
-    expect(card.querySelector('.rounded-full')).toBeNull()
+    expect(within(informacoes).queryByRole('list')).not.toBeInTheDocument()
+    expect(informacoes.querySelector('.rounded-full')).toBeNull()
     expect(within(card).getByText('Central do Brasil')).toBeInTheDocument()
     expect(within(card).getByText('Saída A · Linhas 1 e 2')).toBeInTheDocument()
     expect(card).toHaveTextContent(

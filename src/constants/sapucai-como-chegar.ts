@@ -901,7 +901,8 @@ export interface SetorSapucaiMetro {
  * Para onde o mapa do lado ímpar leva enquanto o mapa ampliado (janela com
  * zoom, DEV-966) não existe: a imagem ampliada, aberta pelo navegador.
  */
-export const HREF_MAPA_AMPLIADO_IMPAR = MAPAS_METRO_SAPUCAI.impar.ampliadoMobile.src
+export const HREF_MAPA_AMPLIADO_IMPAR =
+  MAPAS_METRO_SAPUCAI.impar.ampliadoMobile.src
 
 export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
   {
