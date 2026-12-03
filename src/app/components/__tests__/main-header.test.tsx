@@ -24,12 +24,12 @@ describe('MainHeader', () => {
     )
   })
 
-  it('o SVG do logo fica fora da árvore de acessibilidade', () => {
+  it('o logo fica fora da árvore de acessibilidade', () => {
     const { container } = render(
       <MainHeader userName="" isLoggedIn={false} logoHref="/" />
     )
 
-    expect(container.querySelector('header a svg')).toHaveAttribute(
+    expect(container.querySelector('header a .pref-logo-mask')).toHaveAttribute(
       'aria-hidden',
       'true'
     )

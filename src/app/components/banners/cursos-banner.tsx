@@ -9,6 +9,8 @@ interface CursosBannerProps {
   title: string
   subtitle: string
   route: string
+  /** Primeiro banner da faixa: é o LCP no celular, carrega sem lazy e com prioridade. */
+  eager?: boolean
 }
 
 export const CursosBanner = ({
@@ -16,6 +18,7 @@ export const CursosBanner = ({
   title,
   subtitle,
   route,
+  eager = false,
 }: CursosBannerProps) => {
   return (
     <BannerBase
@@ -46,8 +49,12 @@ export const CursosBanner = ({
         <Image
           src={cursosBannerIcon}
           alt="Pessoa sentada com livros estudando."
-          width={200}
-          height={200}
+          // Tamanho exibido (ciclo-3d-menino 863×480): o otimizador manda ~384px em vez de 640px.
+          width={216}
+          height={120}
+          sizes="216px"
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
           className="h-30 rounded-br-xl rounded-tr-xl w-auto absolute bottom-0 right-0 z-20  md:right-0"
         />
       }

@@ -1,0 +1,4 @@
+{
+  "//": "Os ícones são componentes puros: sem efeitos colaterais, o bundler descarta do barril (index.ts) os que a página não usa. Sem isto, importar um ícone de '@/assets/icons' levava os ~80 ícones para o JS da página (~45 KB comprimidos na home).",
+  "sideEffects": false
+}

@@ -9,6 +9,8 @@ interface EmpregabilidadeBannerProps {
   title: string
   subtitle: string
   route: string
+  /** Primeiro banner da faixa: é o LCP no celular, carrega sem lazy e com prioridade. */
+  eager?: boolean
 }
 
 export const EmpregabilidadeBanner = ({
@@ -16,6 +18,7 @@ export const EmpregabilidadeBanner = ({
   title,
   subtitle,
   route,
+  eager = false,
 }: EmpregabilidadeBannerProps) => {
   return (
     <BannerBase
@@ -46,8 +49,12 @@ export const EmpregabilidadeBanner = ({
         <Image
           src={empregabilidadeBannerIcon}
           alt="Encontre seu trabalho no Oportunidades Cariocas."
-          width={200}
-          height={200}
+          // Tamanho exibido (avatar-empregabilidade 372×236): o otimizador manda ~384px em vez de 640px.
+          width={189}
+          height={120}
+          sizes="189px"
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
           className="h-30 w-auto rounded-br-xl rounded-tr-xl absolute bottom-0 right-0 z-20 md:right-0"
         />
       }

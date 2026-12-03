@@ -78,24 +78,30 @@ vi.mock('@/app/components/pending-invite-section', () => ({
 vi.mock('@/app/components/wallet-section-client', () => ({
   default: () => null,
 }))
-// O ResponsiveWrapper escolhe a versão pela largura da janela; aqui as duas
+// HomeSuggestionBanners escolhe a versão pela largura da janela; aqui as duas
 // versões reais dos banners de sugestão (mobile e desktop) são renderizadas,
 // para que os headings delas entrem na conferência da hierarquia quando a
 // flag FEATURE_HOME_BANNERS_V3 está desligada.
-vi.mock('@/components/ui/custom/responsive-wrapper', () => ({
-  ResponsiveWrapper: ({
-    mobileComponent,
-    desktopComponent,
-  }: {
-    mobileComponent: ReactNode
-    desktopComponent: ReactNode
-  }) => (
-    <>
-      <div data-testid="responsive-mobile">{mobileComponent}</div>
-      <div data-testid="responsive-desktop">{desktopComponent}</div>
-    </>
-  ),
-}))
+vi.mock('@/app/components/home-suggestion-banners', async () => {
+  const { default: SuggestionCards } = await import(
+    '@/app/components/suggestion-cards'
+  )
+  const { SuggestionCardsSwipe } = await import(
+    '@/app/components/suggestion-cards-swipe'
+  )
+  return {
+    HomeSuggestionBanners: () => (
+      <>
+        <div data-testid="responsive-mobile">
+          <SuggestionCards />
+        </div>
+        <div data-testid="responsive-desktop">
+          <SuggestionCardsSwipe />
+        </div>
+      </>
+    ),
+  }
+})
 // Visitante sem login (as rotas públicas são verificadas sem sessão).
 vi.mock('@/providers/auth-status-provider', () => ({
   AuthStatusProvider: ({ children }: { children: ReactNode }) => children,

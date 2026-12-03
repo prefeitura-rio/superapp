@@ -135,6 +135,21 @@ html::-webkit-scrollbar {
   translate: 15px 0;
 }
 
+/* O HTML sai do CDN sempre com o banner de cookies. Quem já escolheu tem o
+   atributo no <html> (script inline de src/lib/cookie-consent/pre-paint.ts)
+   e não vê o banner nem antes da hidratação. */
+html[data-cookie-consent] [data-cookie-banner-pending] {
+  display: none;
+}
+
+/* Forma do logo "Pref RIO" (src/assets/icons/pref-logo.tsx); a cor vem do
+   background-color. O prefixo -webkit- cobre WebViews antigas (Instagram,
+   WhatsApp) sem mask-image sem prefixo. */
+.pref-logo-mask {
+  -webkit-mask: url("/pref-logo-mask.png") center / contain no-repeat;
+  mask: url("/pref-logo-mask.png") center / contain no-repeat;
+}
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;

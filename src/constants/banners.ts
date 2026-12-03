@@ -15,6 +15,7 @@ type BannerProps = {
     title: string
     subtitle: string
     route: string
+    eager?: boolean
   }>
   title: string
   subtitle: string
@@ -86,6 +87,13 @@ export const suggestedBanners: BannerProps[] = [
     (banner.id !== 'empregabilidade' || _empregosEnabled) &&
     (banner.id !== 'cadmicro' || _cadmicroEnabled)
 )
+
+/** Banners que só existem conforme o login (`login` para deslogado, `update` para logado). */
+export const AUTH_DEPENDENT_BANNER_IDS = ['login', 'update'] as const
+
+export function isAuthDependentBanner(banner: BannerProps): boolean {
+  return (AUTH_DEPENDENT_BANNER_IDS as readonly string[]).includes(banner.id)
+}
 
 export function resolveBannerRoute(
   banner: BannerProps,

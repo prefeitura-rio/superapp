@@ -7,6 +7,7 @@ import { Toaster } from 'react-hot-toast'
 import { AccessibilityPlugin } from '@/components/accessibility-plugin'
 import { ConsentGatedAnalytics } from '@/components/consent-gated-analytics'
 import { VLibrasPlugin } from '@/components/vlibras-plugin'
+import { cookieConsentPrePaintScript } from '@/lib/cookie-consent/pre-paint'
 import {
   isAccessibilityPluginEnabled,
   isSalesforceServicesEnabled,
@@ -30,6 +31,9 @@ const montserrat = Montserrat({
   variable: '--font-montserrat-face',
   subsets: ['latin'],
   weight: ['800'],
+  // Só o cartão de veículo da carteira usa (logado). Sem preload, a fonte
+  // deixa de ser baixada em toda página antes da primeira pintura.
+  preload: false,
 })
 
 export const metadata: Metadata = {
@@ -44,7 +48,9 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: '/icons/apple-icon.png',
+    // Mesmo ícone em 64px (1,8 KB): o de 512px (20 KB) era baixado com
+    // prioridade alta em toda visita, antes da primeira pintura.
+    icon: '/icons/superapp_png_icone_PWA_64x64.png',
     apple: '/icons/apple-icon.png',
   },
   other: {
@@ -75,6 +81,12 @@ export default async function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head suppressHydrationWarning>
+        {/* Antes de qualquer pintura: esconde o banner de cookies de quem já
+            escolheu (o HTML vem do cache público e sempre traz o banner). */}
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: cookieConsentPrePaintScript }}
+        />
         <link rel="manifest" href="/manifest.json" />
 
         <meta name="theme-color" content="#ffffff" />
