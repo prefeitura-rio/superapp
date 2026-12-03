@@ -27,7 +27,7 @@ export function CopyableItem({ text, truncate = false }: CopyableItemProps) {
     <button
       type="button"
       onClick={handleCopy}
-      className={`flex items-center justify-between bg-card rounded-2xl py-4 px-6 w-full text-left hover:bg-secondary cursor-pointer transition-colors group`}
+      className={`flex items-center justify-between bg-card rounded-2xl py-4 px-6 w-full text-left hover:bg-card/80 cursor-pointer transition-colors group`}
     >
       <span
         className={`text-foreground pr-4 leading-5 font-normal text-sm ${textClass}`}
@@ -38,7 +38,7 @@ export function CopyableItem({ text, truncate = false }: CopyableItemProps) {
         {isCopied ? (
           <Check className="w-5 h-5 text-green-600 animate-in zoom-in-50 duration-200" />
         ) : (
-          <Copy className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <Copy className="w-5 h-5 text-foreground transition-colors" />
         )}
       </div>
     </button>

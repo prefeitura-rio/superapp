@@ -161,6 +161,24 @@ html[data-cookie-consent] [data-cookie-banner-pending] {
 
 /* .grecaptcha-badge { visibility: hidden; } */
 
+@keyframes collapsible-down {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-collapsible-content-height); opacity: 1; }
+}
+
+@keyframes collapsible-up {
+  from { height: var(--radix-collapsible-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+
+[data-slot="collapsible-content"][data-state="open"] {
+  animation: collapsible-down 220ms ease-out;
+}
+
+[data-slot="collapsible-content"][data-state="closed"] {
+  animation: collapsible-up 220ms ease-out;
+}
+
 @keyframes shine-reverse {
   0% {
     left: 120%;
