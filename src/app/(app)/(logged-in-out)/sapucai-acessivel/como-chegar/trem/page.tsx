@@ -3,6 +3,7 @@ import {
   SAPUCAI_COMO_CHEGAR_TREM,
   SETOR_IMPAR_SAPUCAI_TREM,
 } from '@/constants/sapucai-como-chegar'
+import { EtapaNavegacao } from '../../components/etapa-navegacao'
 import {
   COMO_CHEGAR_TITULO_ID,
   ComoChegarCabecalho,
@@ -25,7 +26,9 @@ const SETORES_TITULO_ID = 'sapucai-como-chegar-trem-setores'
  * com um único card, o do setor ÍMPAR: o trem leva à Central do Brasil, que
  * atende os setores ímpares, e os pares não aparecem. Depois, as estações de
  * trem com elevador e a nota da fonte (PREF-823). Sem mapa e sem espaço
- * reservado para ele (PREF-807).
+ * reservado para ele (PREF-807). No fim, a mesma navegação da aba Metrô:
+ * "Anterior" (Antes de ir) e "Próxima" (Na Sapucaí), que não navega enquanto a
+ * etapa não tem página (Figma 167:2518, PREF-824).
  *
  * A flag `FEATURE_SAPUCAI_ACESSIVEL` (404 quando desligada) e a rota pública
  * valem para todo `/sapucai-acessivel/*` em `src/middleware.ts`.
@@ -34,26 +37,29 @@ export default function SapucaiComoChegarTremPage() {
   const { tituloSetores, apoioSetores } = SAPUCAI_COMO_CHEGAR_TREM
 
   return (
-    <section
-      aria-labelledby={COMO_CHEGAR_TITULO_ID}
-      className="flex flex-col gap-5 px-4 pt-6 min-[1200px]:px-0"
-    >
-      <ComoChegarCabecalho />
-      <TransporteChips ativo="trem" />
+    <>
       <section
-        aria-labelledby={SETORES_TITULO_ID}
-        className="flex flex-col gap-2"
+        aria-labelledby={COMO_CHEGAR_TITULO_ID}
+        className="flex flex-col gap-5 px-4 pt-6 min-[1200px]:px-0"
       >
-        <h3
-          id={SETORES_TITULO_ID}
-          className="text-base leading-6 font-medium text-foreground"
+        <ComoChegarCabecalho />
+        <TransporteChips ativo="trem" />
+        <section
+          aria-labelledby={SETORES_TITULO_ID}
+          className="flex flex-col gap-2"
         >
-          {tituloSetores}
-        </h3>
-        <p className="text-sm leading-5 text-foreground">{apoioSetores}</p>
-        <SetorCard setor={SETOR_IMPAR_SAPUCAI_TREM} />
+          <h3
+            id={SETORES_TITULO_ID}
+            className="text-base leading-6 font-medium text-foreground"
+          >
+            {tituloSetores}
+          </h3>
+          <p className="text-sm leading-5 text-foreground">{apoioSetores}</p>
+          <SetorCard setor={SETOR_IMPAR_SAPUCAI_TREM} />
+        </section>
+        <EstacoesTremElevador />
       </section>
-      <EstacoesTremElevador />
-    </section>
+      <EtapaNavegacao etapaAtual="como-chegar" />
+    </>
   )
 }
