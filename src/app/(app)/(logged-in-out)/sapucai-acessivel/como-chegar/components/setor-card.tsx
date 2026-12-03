@@ -33,8 +33,8 @@ interface SetorCardProps {
  * setor"): o grupo ("SETOR PAR", 12/16 Medium em caixa alta só no estilo) com
  * os números dos setores numa linha de texto corrido ("Setores 2, 4, 6, 8, 10
  * e 12", 16/20, decisão de design da DEV-955 no lugar dos círculos) e a
- * estação de desembarque (22/28 Medium). No metrô, também a saída, a linha e a acessibilidade da
- * estação; no trem, só a estação (PREF-822). Padding 16px, 12px entre os
+ * estação de desembarque (22/28 Medium). No metrô, também a saída, a linha e
+ * a acessibilidade da estação; no trem, só a estação (PREF-822). Padding 16px, 12px entre os
  * blocos e raio 16px. Informativo: não tem toque. O `h-full` deixa os cards
  * com a mesma altura quando ficam lado a lado.
  */
