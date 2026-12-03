@@ -119,7 +119,6 @@ function classesCard(selecionado: boolean) {
       : 'bg-card hover:bg-secondary'
   }`
 }
-
 /**
  * Seleção de quantas parcelas o cidadão quer pagar — etapa 2 da simulação, depois da data.
  *
