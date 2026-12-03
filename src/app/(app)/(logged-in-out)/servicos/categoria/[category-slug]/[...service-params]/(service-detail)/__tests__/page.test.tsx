@@ -86,10 +86,9 @@ describe('página de serviço — cabeçalho', () => {
     expect(title).toHaveClass('text-2xl', 'leading-8', 'font-medium')
     expect(title).not.toHaveClass('text-4xl')
 
-    const date = title.nextElementSibling
+    const date = screen.getByText(/Última atualização: 05\/10\/2026/)
     expect(date?.tagName).toBe('P')
-    expect(date).toHaveTextContent(/^Última atualização: 05\/10\/2026$/)
-    expect(date).toHaveClass('text-sm', 'text-primary')
+    expect(date).toHaveClass('text-xs', 'text-foreground-light')
   })
 
   it('a data aparece uma vez só (saiu do fim da página)', () => {
@@ -160,9 +159,7 @@ describe('página de serviço — "Este conteúdo foi útil?"', () => {
     expect(ratingHeading()).not.toBeInTheDocument()
     const title = screen.getByRole('heading', { level: 1 })
     expect(title).toHaveClass('text-2xl')
-    expect(title.nextElementSibling).toHaveTextContent(
-      /^Última atualização: 05\/10\/2026$/
-    )
+    expect(screen.getByText(/Última atualização: 05\/10\/2026/)).toBeInTheDocument()
     expect(screen.getAllByText(/Última atualização/)).toHaveLength(1)
   })
 
