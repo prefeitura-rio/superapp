@@ -17,7 +17,7 @@ type OpcaoParcela = SimulacaoOk['opcoes'][number]
  * vista, poucas parcelas e os múltiplos de 12 — e o resto vai pelo campo de "outra
  * quantidade". Decidido com produto em 06/10/2026; não está no Figma.
  */
-export const QUANTIDADES_PADRAO = [1, 2, 3, 6, 10, 12, 24, 36, 48, 60, 72, 84]
+export const QUANTIDADES_PADRAO = [2, 3, 6, 10, 12, 24, 36, 48, 60, 72, 84]
 
 interface SelecaoParcelasProps {
   /**
@@ -177,9 +177,11 @@ export function SelecaoParcelas({
   const erroDigitado =
     numeroDigitado === null || opcaoDigitada
       ? null
-      : numeroDigitado < minimo || numeroDigitado > maximo
-        ? `Escolha entre ${minimo} e ${maximo} parcelas.`
-        : 'Esta quantidade de parcelas não está disponível.'
+      : numeroDigitado === 1
+        ? 'O número mínimo de parcelas para parcelamento é 2.'
+        : numeroDigitado < minimo || numeroDigitado > maximo
+          ? `Escolha entre ${minimo} e ${maximo} parcelas.`
+          : 'Esta quantidade de parcelas não está disponível.'
 
   const opcaoSelecionada =
     opcoes.find(opcao => opcao.qtdeParcelas === parcelasSelecionadas) ?? null
@@ -315,33 +317,46 @@ export function SelecaoParcelas({
 
       {/* Rodapé fixo: a lista rola por baixo dele. O `mt-auto` o leva ao fim da tela quando a
           lista é curta; o `pb-6` da lista garante o respiro quando ela é longa. */}
-      <div className="sticky bottom-0 mt-auto flex items-center justify-between gap-4 border-t border-border bg-background p-4">
-        <div className="flex flex-col" aria-live="polite">
-          <span className="text-sm font-normal leading-5 text-foreground-light">
-            Total
-          </span>
-          <span className="text-xl font-medium leading-7 text-foreground">
-            {formatarValorBRL(total) ?? '—'}
-          </span>
-          {/* A GRERJ já está no total; a linha só explica por que ele passa da soma de
-              principal e honorários. Sem custas, não há o que explicar. */}
-          {valorGrerj !== null && valorGrerj > 0 && (
-            <span className="text-xs font-normal leading-4 text-foreground-light">
-              Inclui {formatarValorBRL(valorGrerj)} de custas judiciais (GRERJ)
+      <div className="sticky bottom-0 mt-auto flex flex-col gap-0 border-t border-border bg-background">
+        {parcelasSelecionadas === 1 && (
+          <p
+            role="alert"
+            className="px-4 pt-3 text-xs font-normal leading-4 text-destructive"
+          >
+            O número mínimo de parcelas para parcelamento é 2.
+          </p>
+        )}
+        <div className="flex items-center justify-between gap-4 p-4">
+          <div className="flex flex-col" aria-live="polite">
+            <span className="text-sm font-normal leading-5 text-foreground-light">
+              Total
             </span>
-          )}
-        </div>
+            <span className="text-xl font-medium leading-7 text-foreground">
+              {formatarValorBRL(total) ?? '—'}
+            </span>
+            {/* A GRERJ já está no total; a linha só explica por que ele passa da soma de
+              principal e honorários. Sem custas, não há o que explicar. */}
+            {valorGrerj !== null && valorGrerj > 0 && (
+              <span className="text-xs font-normal leading-4 text-foreground-light">
+                Inclui {formatarValorBRL(valorGrerj)} de custas judiciais
+                (GRERJ)
+              </span>
+            )}
+          </div>
 
-        <CustomButton
-          type="button"
-          variant="primary"
-          size="lg"
-          className="shrink-0 px-10"
-          disabled={parcelasSelecionadas === null}
-          onClick={continuar}
-        >
-          Continuar
-        </CustomButton>
+          <CustomButton
+            type="button"
+            variant="primary"
+            size="lg"
+            className="shrink-0 px-10"
+            disabled={
+              parcelasSelecionadas === null || parcelasSelecionadas === 1
+            }
+            onClick={continuar}
+          >
+            Continuar
+          </CustomButton>
+        </div>
       </div>
     </div>
   )
