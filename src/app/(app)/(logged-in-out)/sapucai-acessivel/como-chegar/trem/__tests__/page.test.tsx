@@ -401,11 +401,11 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima da aba Trem (D
     expect(anterior).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
     expect(anterior).not.toHaveAttribute('aria-disabled')
     expect(anterior).toHaveAttribute('data-navegacao', 'anterior')
-    expect(anterior).toHaveClass('bg-card', 'min-h-11', 'rounded-2xl')
+    expect(anterior).toHaveClass('bg-card', 'min-h-16', 'rounded-2xl')
     expect(within(anterior).getByText('Anterior')).toBeInTheDocument()
     expect(within(anterior).getByText('Antes de ir')).toHaveClass(
-      'text-sm',
-      'leading-5',
+      'text-lg',
+      'leading-6',
       'font-medium'
     )
   })
