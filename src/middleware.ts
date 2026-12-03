@@ -164,7 +164,7 @@ export async function middleware(request: NextRequest) {
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' blob: data: https://*.google-analytics.com https://*.googletagmanager.com https://www.googletagmanager.com https://flagcdn.com https://*.doubleclick.net https://*.apps.rio.gov.br https://storage.googleapis.com https://vlibras.gov.br https://cdn.jsdelivr.net;
   font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com https://vlibras.gov.br https://cdn.jsdelivr.net https://storage.googleapis.com;
-  connect-src 'self' blob: https://*.google.com/ https://www.google.com/* https://*.acesso.gov.br/ https://auth-idriohom.apps.rio.gov.br/ https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.googletagmanager.com https://*.doubleclick.net https://*.app.dados.rio https://storage.googleapis.com https://rio-queue.dados.rio https://cdn.jsdelivr.net https://vlibras.gov.br https://*.vlibras.gov.br${connectSrc1746};
+  connect-src 'self' blob: https://*.google.com/ https://www.google.com/* https://*.acesso.gov.br/ https://auth-idriohom.apps.rio.gov.br/ https://id-staging.rio.gov.br/ https://id.rio.gov.br/ https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.googletagmanager.com https://*.doubleclick.net https://*.app.dados.rio https://storage.googleapis.com https://rio-queue.dados.rio https://cdn.jsdelivr.net https://vlibras.gov.br https://*.vlibras.gov.br${connectSrc1746};
   frame-src 'self' https://*.google.com/ https://www.google.com/* https://*.acesso.gov.br/ https://*.doubleclick.net https://vlibras.gov.br;
   media-src 'self' https://storage.googleapis.com data: blob:;
 
