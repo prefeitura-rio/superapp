@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import acessoInformacao from '@/assets/acesso-informacao2.png'
-import brasaoPrefeitura from '@/assets/brasao-prefeitura.svg'
+import brasaoPrefeitura from '@/assets/brasao-prefeitura.png'
 import {
   FacebookIcon,
   InstagramIcon,
@@ -9,7 +9,7 @@ import {
   TwitterXIcon,
   YoutubeIcon,
 } from '@/assets/icons'
-import prefRioLogo from '@/assets/pref-rio-logo.svg'
+import prefRioLogo from '@/assets/pref-rio-logo.png'
 import { CARTA_DE_SERVICOS_FOOTER_LINK } from '@/constants/carta-de-servicos'
 import { TERMOS_DE_USO_ROUTE } from '@/constants/termos-de-uso/platforms'
 import { TICKET_FORM_BASE_URL } from '@/constants/url'
@@ -110,7 +110,6 @@ function Logos() {
           height={32}
           style={{ width: '77px', height: '31.233px', aspectRatio: '77/31.23' }}
           className="object-contain"
-          unoptimized
         />
       </a>
       <Link href="/" aria-label="PrefRio">
@@ -121,7 +120,6 @@ function Logos() {
           height={43}
           style={{ width: '105.3px', height: '42.9px' }}
           className="object-contain"
-          unoptimized
         />
       </Link>
     </div>
@@ -197,7 +195,6 @@ function QuickLinksSection({
             alt="Acesso à Informação"
             width={160}
             height={56}
-            unoptimized
           />
         </a>
       </div>

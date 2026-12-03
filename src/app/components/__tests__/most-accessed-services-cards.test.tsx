@@ -14,6 +14,20 @@ describe('MostAccessedServiceCards', () => {
     }
   })
 
+  it('serve o ícone pelo otimizador no tamanho exibido (40px), não o PNG original', () => {
+    // O PNG do bucket (128px, ~20 KB) era baixado antes da primeira pintura
+    // no celular e pesava no LCP.
+    const { container } = render(<MostAccessedServiceCards />)
+
+    const images = container.querySelectorAll('img')
+    expect(images.length).toBeGreaterThan(0)
+    for (const image of images) {
+      expect(image.getAttribute('src')).toMatch(/^\/_next\/image\?url=/)
+      expect(image).toHaveAttribute('width', '40')
+      expect(image).toHaveAttribute('height', '40')
+    }
+  })
+
   it('impede o drag nativo do ícone, que prenderia o cursor no arraste da faixa', () => {
     const { container } = render(<MostAccessedServiceCards />)
 

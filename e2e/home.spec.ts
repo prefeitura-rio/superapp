@@ -360,6 +360,9 @@ test.describe('Carrossel de banners × Figma', () => {
         name: /Carioca Digital e 1746/,
       })
       await expect(welcome).toBeVisible()
+      // O carrossel já vem pronto no HTML do servidor: visível não quer dizer
+      // hidratado. Um arrasto antes da hidratação não tem quem o trate.
+      await page.waitForLoadState('networkidle')
 
       const box = await welcome.boundingBox()
       if (!box) throw new Error('banner sem bounding box')
@@ -907,8 +910,10 @@ test.describe('Consentimento de cookies (visitante sem escolha)', () => {
     const banner = page.getByRole('region', {
       name: 'Consentimento de cookies',
     })
-    // O banner só aparece depois da hidratação, quando o GA já teria carregado.
+    // O banner já vem no HTML do servidor: espera a hidratação e a rede
+    // assentarem, quando o GA já teria carregado se fosse carregar.
     await expect(banner).toBeVisible()
+    await page.waitForLoadState('networkidle')
     expect(trackerRequests).toEqual([])
 
     await banner.getByRole('button', { name: 'Apenas essenciais' }).click()
@@ -941,10 +946,15 @@ test.describe('Consentimento de cookies (visitante sem escolha)', () => {
       page.getByRole('region', { name: 'Consentimento de cookies' })
     ).toBeVisible()
 
-    const trackerCookies = (await context.cookies())
-      .map(cookie => cookie.name)
-      .filter(name => name.startsWith('_ga') || name.startsWith('_hj'))
-    expect(trackerCookies).toEqual([])
+    // O banner já vem no HTML do servidor (antes da hidratação), então estar
+    // visível não garante que o cliente já rodou a limpeza: espera por ela.
+    await expect
+      .poll(async () =>
+        (await context.cookies())
+          .map(cookie => cookie.name)
+          .filter(name => name.startsWith('_ga') || name.startsWith('_hj'))
+      )
+      .toEqual([])
   })
 
   test('"Preferências de cookies" no rodapé reabre a escolha', async ({

@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import dynamic from 'next/dynamic'
 import { ResponsiveWrapper } from '@/components/ui/custom/responsive-wrapper'
 import { useCadmicroQueryErrorToast } from '@/hooks/cadmicro/use-cadmicro-query-error-toast'
 import { useCadmicroVehicles } from '@/hooks/cadmicro/use-cadmicro-vehicles'
@@ -14,10 +15,15 @@ import {
 import type { WalletApiResponse } from '@/lib/wallet-api-types'
 import { getWalletDataInfo } from '@/lib/wallet-utils'
 import { useAuthStatus } from '@/providers/auth-status-provider'
-import CarteiraSection from './wallet-section'
-import CarteiraSectionSwipe, {
-  CarteiraSectionSwipeSkeleton,
-} from './wallet-section-swipe'
+import { CarteiraSectionSwipeSkeleton } from './wallet-section-swipe-skeleton'
+
+// Sob demanda: a carteira só aparece para quem está logado. Estáticos, os
+// cartões (drawer vaul, ícones, cartão de pet etc.) iam no JS da home de todo
+// visitante, antes da primeira pintura.
+const CarteiraSection = dynamic(() => import('./wallet-section'))
+const CarteiraSectionSwipe = dynamic(() => import('./wallet-section-swipe'), {
+  loading: () => <CarteiraSectionSwipeSkeleton />,
+})
 
 async function fetchWalletData(): Promise<WalletApiResponse> {
   const res = await fetch('/api/user/wallet', { cache: 'no-store' })

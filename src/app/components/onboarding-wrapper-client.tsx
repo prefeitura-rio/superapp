@@ -1,8 +1,12 @@
 'use client'
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import dynamic from 'next/dynamic'
 import { setFirstLoginFalse } from '@/actions/first-login'
-import Onboarding from './on-boarding'
+
+// Sob demanda: só aparece no primeiro login. Estático, o carrossel (Swiper) e
+// os slides iam no JS de todas as páginas do app, antes da primeira pintura.
+const Onboarding = dynamic(() => import('./on-boarding'))
 
 type UserInfo = { cpf: string; name: string }
 type OnboardingStatusData = { firstLogin: boolean; userInfo: UserInfo | null }

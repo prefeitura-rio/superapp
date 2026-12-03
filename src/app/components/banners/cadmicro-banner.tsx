@@ -12,6 +12,8 @@ interface CadMicroBannerProps {
   title: string
   subtitle: string
   route: string
+  /** Primeiro banner da faixa: é o LCP no celular, carrega sem lazy e com prioridade. */
+  eager?: boolean
 }
 
 export const CadMicroBanner = ({
@@ -19,6 +21,7 @@ export const CadMicroBanner = ({
   title,
   subtitle,
   route,
+  eager = false,
 }: CadMicroBannerProps) => {
   return (
     <BannerBase
@@ -51,6 +54,8 @@ export const CadMicroBanner = ({
           alt="Cadastre seu veículo para habilitar o uso em toda a cidade."
           width={200}
           height={200}
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
           className="h-30 w-auto rounded-br-xl rounded-tr-xl absolute bottom-0 right-0 z-20 md:right-0"
         />
       }

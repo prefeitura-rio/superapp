@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { ThemeAwareVideo } from '@/components/ui/custom/theme-aware-video'
 import { MOST_ACCESSED_SERVICES } from '@/constants/most-accessed-services'
 import { VIDEO_SOURCES } from '@/constants/videos-sources'
@@ -59,9 +60,13 @@ export default function MostAccessedServiceCards({
                 {service.icon ? (
                   <div className="mb-0">
                     {/* Decorativo: o título visível no <h3> já nomeia o link. */}
-                    <img
+                    {/* Pelo otimizador: o PNG original (128px, ~20 KB) era baixado
+                        antes da primeira pintura e pesava no LCP do celular. */}
+                    <Image
                       src={service.icon}
                       alt=""
+                      width={40}
+                      height={40}
                       draggable={false}
                       className="w-10 h-10"
                     />

@@ -1,5 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   closeCookiePreferences,
@@ -7,6 +8,7 @@ import {
   openCookiePreferences,
   saveCookieConsent,
 } from '@/lib/cookie-consent/browser'
+import { COOKIE_BANNER_PENDING_ATTRIBUTE } from '@/lib/cookie-consent/pre-paint'
 import { reloadPage } from '@/lib/cookie-consent/reload'
 import { CookieConsent } from '../cookie-consent'
 import { CookiePreferencesButton } from '../cookie-preferences-button'
@@ -94,6 +96,24 @@ describe('CookieConsent — banner (primeiro nível)', () => {
     expect(
       screen.queryByRole('region', { name: 'Consentimento de cookies' })
     ).not.toBeInTheDocument()
+  })
+
+  it('vai no HTML do servidor marcado como pendente, para o script de pré-pintura esconder de quem já escolheu', () => {
+    // O HTML sai do cache público: mesmo com escolha salva, o servidor não a vê.
+    saveCookieConsent({ analytics: false })
+    const html = renderToString(<CookieConsent />)
+
+    expect(html).toContain('aria-label="Consentimento de cookies"')
+    expect(html).toContain(COOKIE_BANNER_PENDING_ATTRIBUTE)
+  })
+
+  it('no cliente, sem escolha, o banner deixa de ser pendente e fica visível', async () => {
+    render(<CookieConsent />)
+
+    const banner = await screen.findByRole('region', {
+      name: 'Consentimento de cookies',
+    })
+    expect(banner).not.toHaveAttribute(COOKIE_BANNER_PENDING_ATTRIBUTE)
   })
 })
 

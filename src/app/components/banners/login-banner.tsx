@@ -41,8 +41,10 @@ export const LoginBanner = ({
         <Image
           src={acessarCarteiraIcon}
           alt="Acesse sua carteira e os serviços municipais."
-          width={200}
-          height={200}
+          // Tamanho exibido (acessar-carteira 744×480): o otimizador manda ~384px em vez de 640px.
+          width={186}
+          height={120}
+          sizes="186px"
           className="h-30 rounded-br-xl rounded-tr-xl w-auto absolute bottom-0 right-0 z-20 md:right-0"
         />
       }

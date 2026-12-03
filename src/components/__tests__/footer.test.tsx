@@ -49,6 +49,17 @@ describe('Footer — conteúdo estático (independente de flags)', () => {
     expect(link).toHaveAttribute('href', '/servicos/trabalho')
   })
 
+  it('logos e selo passam pelo otimizador de imagens (sem `unoptimized`)', async () => {
+    // Servidos crus, os três somavam ~300 KB baixados antes da primeira
+    // pintura no celular (os logos eram SVGs com PNG embutido).
+    await renderFooter()
+    for (const alt of ['Prefeitura do Rio', 'PrefRio', 'Acesso à Informação']) {
+      expect(screen.getByAltText(alt).getAttribute('src')).toMatch(
+        /^\/_next\/image\?url=/
+      )
+    }
+  })
+
   it('tem link "Mapa do site" sempre presente', async () => {
     await renderFooter()
     const link = screen.getByRole('link', { name: 'Mapa do site' })

@@ -1,34 +1,31 @@
 'use client'
 
 import { Skeleton } from '@/components/ui/skeleton'
-import { resolveBannerRoute, suggestedBanners } from '@/constants/banners'
+import {
+  isAuthDependentBanner,
+  resolveBannerRoute,
+  suggestedBanners,
+} from '@/constants/banners'
 import { sendGAEvent } from '@/lib/analytics/send-ga-event'
 import { useAuthStatus } from '@/providers/auth-status-provider'
 
+/**
+ * Faixa de banners da home no celular.
+ *
+ * Os banners fixos não dependem do login e saem já no HTML do servidor: o
+ * primeiro é o LCP da home no celular. Esperar o `auth-status` para desenhar
+ * a faixa inteira deixava o LCP preso a JS + hidratação + uma chamada de API.
+ * Só a vaga do banner de login/atualização espera o login, com um skeleton do
+ * mesmo tamanho (sem layout shift).
+ */
 export default function SuggestionCards() {
   const { isLoggedIn, isLoading } = useAuthStatus()
+  const isAuthKnown = !isLoading && isLoggedIn !== null
 
-  // Show skeleton while loading to reserve space and avoid layout shift
-  if (isLoading || isLoggedIn === null) {
-    return (
-      <div className="relative w-full overflow-x-auto overflow-y-hidden pb-3 no-scrollbar">
-        <div className="overflow-x-auto no-scrollbar">
-          <div className="flex gap-2 pl-4 py-2 w-max">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={`mobile-skeleton-${i}`} className="flex flex-col">
-                <Skeleton className="w-full h-[120px] rounded-xl min-w-[328px]" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  // Filter out LoginBanner for logged-out users
-  const filteredBanners = !isLoggedIn
-    ? suggestedBanners.filter(banner => banner.id !== 'update')
-    : suggestedBanners.filter(banner => banner.id !== 'login')
+  // Sem o login resolvido, a vaga fica com o id `login` (vira skeleton abaixo).
+  const filteredBanners = suggestedBanners.filter(banner =>
+    isAuthKnown && isLoggedIn ? banner.id !== 'login' : banner.id !== 'update'
+  )
 
   const handleBannerClick = (
     banner: (typeof suggestedBanners)[0],
@@ -54,8 +51,17 @@ export default function SuggestionCards() {
       <div className="overflow-x-auto no-scrollbar">
         <div className="flex gap-2 pl-4 py-2 w-max">
           {filteredBanners.map((banner, index) => {
+            if (!isAuthKnown && isAuthDependentBanner(banner)) {
+              return (
+                <Skeleton
+                  key="auth-dependent-banner"
+                  className="h-[120px] min-w-[320px] rounded-xl"
+                />
+              )
+            }
+
             const BannerComponent = banner.component
-            const route = resolveBannerRoute(banner, isLoggedIn)
+            const route = resolveBannerRoute(banner, isLoggedIn === true)
 
             return (
               <BannerComponent
@@ -66,6 +72,7 @@ export default function SuggestionCards() {
                 title={banner.title}
                 subtitle={banner.subtitle}
                 route={route}
+                eager={index === 0}
               />
             )
           })}

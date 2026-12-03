@@ -46,8 +46,10 @@ export const ProfileUpdateBanner = ({
         <Image
           src={atualizarCadastroIcon}
           alt="Atualize seu cadastro"
-          width={200}
-          height={200}
+          // Tamanho exibido (atualize-seu-cadastro 546×393): o otimizador manda ~384px em vez de 640px.
+          width={178}
+          height={128}
+          sizes="178px"
           className="h-32 rounded-br-xl rounded-tr-xl w-auto absolute bottom-0 -right-8 z-20  md:right-0"
         />
       }
