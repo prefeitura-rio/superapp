@@ -370,9 +370,9 @@ describe('AntesDeIrCarrossel (DEV-894, DEV-910, DEV-922)', () => {
         hidden: true,
       })
       expect(grupos.map(grupo => grupo.textContent)).toEqual([
-        'Para se identificar3',
-        'Para os sentidos4',
-        'Para o conforto4',
+        'Para se identificar 3 itens',
+        'Para os sentidos 4 itens',
+        'Para o conforto 4 itens',
       ])
       expect(grupos[0]).toHaveClass(
         'text-[13px]',

@@ -881,7 +881,7 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima de "Como chega
     renderRoute()
 
     const anterior = within(getNavegacao()).getByRole('link', {
-      name: 'Anterior: Antes de ir',
+      name: 'Anterior Antes de ir',
     })
     expect(anterior.tagName).toBe('A')
     expect(anterior).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
@@ -892,7 +892,7 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima de "Como chega
     renderRoute()
 
     const proxima = within(getNavegacao()).getByRole('link', {
-      name: /^Próxima: Na Sapucaí/,
+      name: /^Próxima Na Sapucaí/,
     })
     expect(within(proxima).getByText('Na Sapucaí')).toBeInTheDocument()
     expect(proxima.tagName).not.toBe('A')
@@ -907,7 +907,7 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima de "Como chega
 
     const navegacao = getNavegacao()
     const anterior = within(navegacao).getByRole('link', {
-      name: 'Anterior: Antes de ir',
+      name: 'Anterior Antes de ir',
     })
     anterior.focus()
     expect(anterior).toHaveFocus()

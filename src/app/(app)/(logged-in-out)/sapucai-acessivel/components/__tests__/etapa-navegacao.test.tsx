@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
+import { textoVisivel } from '@/test/texto-visivel'
 import { destinosDaEtapa, EtapaNavegacao } from '../etapa-navegacao'
 
 function comoChegar() {
@@ -15,11 +16,11 @@ function navegacao() {
 }
 
 function anterior() {
-  return within(navegacao()).getByRole('link', { name: /^Anterior:/ })
+  return within(navegacao()).getByRole('link', { name: /^Anterior / })
 }
 
 function proxima() {
-  return within(navegacao()).getByRole('link', { name: /^Próxima:/ })
+  return within(navegacao()).getByRole('link', { name: /^Próxima / })
 }
 
 // Fixture: "Como chegar" sem página, para testar o destino indisponível com
@@ -41,7 +42,7 @@ describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
     const botao = anterior()
     expect(botao.tagName).toBe('A')
     expect(botao).toHaveAttribute('href', '/sapucai-acessivel')
-    expect(botao).toHaveAccessibleName('Anterior: Página Inicial')
+    expect(botao).toHaveAccessibleName('Anterior Página Inicial')
     // Rótulo 14/20 e destino 18/24 Medium (Homologação 4, DEV-958).
     expect(within(botao).getByText('Anterior')).toHaveClass(
       'text-sm',
@@ -55,12 +56,30 @@ describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
     )
   })
 
+  it('o nome acessível de "Anterior" e "Próxima" é o texto visível, sem aria-label (WCAG 2.5.3, DEV-973)', () => {
+    for (const etapaAtual of [
+      'antes-de-ir',
+      'como-chegar',
+      'na-sapucai',
+    ] as const) {
+      const { unmount } = render(<EtapaNavegacao etapaAtual={etapaAtual} />)
+
+      const botoes = within(navegacao()).getAllByRole('link')
+      expect(botoes).toHaveLength(2)
+      for (const botao of botoes) {
+        expect(botao).not.toHaveAttribute('aria-label')
+        expect(botao).toHaveAccessibleName(textoVisivel(botao))
+      }
+      unmount()
+    }
+  })
+
   it('"Próxima" sem página mantém o azul-marinho do Handoff 3, sem "(em breve)", e não navega (DEV-941)', () => {
     render(<EtapaNavegacao etapaAtual="antes-de-ir" />)
 
     const botao = proxima()
-    expect(botao).toHaveAccessibleName('Próxima: Como chegar')
-    expect(botao).toHaveTextContent(/^PróximaComo chegar$/)
+    expect(botao).toHaveAccessibleName('Próxima Como chegar')
+    expect(botao).toHaveTextContent(/^Próxima Como chegar$/)
     expect(botao).toHaveClass(
       'justify-end',
       'bg-sapucai-titulo',
@@ -110,7 +129,7 @@ describe('EtapaNavegacao — Anterior / Próxima (PREF-782)', () => {
     const botao = proxima()
     expect(botao.tagName).toBe('A')
     expect(botao).toHaveAttribute('href', '/sapucai-acessivel/como-chegar')
-    expect(botao).toHaveAccessibleName('Próxima: Como chegar')
+    expect(botao).toHaveAccessibleName('Próxima Como chegar')
     expect(botao).not.toHaveAttribute('aria-disabled')
     expect(botao).toHaveClass(
       'justify-end',
@@ -212,7 +231,7 @@ describe('destinosDaEtapa (PREF-782)', () => {
     render(<EtapaNavegacao etapaAtual="na-sapucai" />)
 
     const botao = anterior()
-    expect(botao).toHaveAccessibleName('Anterior: Como chegar, em breve')
+    expect(botao).toHaveAccessibleName('Anterior (em breve) Como chegar')
     expect(botao).not.toHaveAttribute('href')
     expect(botao).toHaveAttribute('aria-disabled', 'true')
     expect(botao).toHaveClass('cursor-not-allowed', 'bg-sapucai-chip')
@@ -224,7 +243,7 @@ describe('destinosDaEtapa (PREF-782)', () => {
     render(<EtapaNavegacao etapaAtual="na-sapucai" />)
 
     const botao = proxima()
-    expect(botao).toHaveAccessibleName('Próxima: Como voltar')
+    expect(botao).toHaveAccessibleName('Próxima Como voltar')
     expect(botao).not.toHaveAttribute('href')
     expect(botao).toHaveAttribute('aria-disabled', 'true')
     expect(botao).toHaveClass('bg-sapucai-titulo', 'text-sapucai-claro')
