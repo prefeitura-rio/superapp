@@ -351,6 +351,10 @@ select:-webkit-autofill:focus {
      e traço da rota preferencial na legenda */
   --color-sapucai-mapa: #f4f4f4;
   --color-sapucai-rota: #402573;
+  /* Bloco "Barreiras identificadas no caminho" (DEV-969): selo numerado de
+     cada barreira e texto de apoio e detalhe */
+  --color-sapucai-barreira: #b3261e;
+  --color-sapucai-apoio: #52525c;
 }
 
 :root {

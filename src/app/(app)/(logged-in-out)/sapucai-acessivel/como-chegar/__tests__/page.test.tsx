@@ -66,13 +66,17 @@ describe('Sapucaí Acessível — etapa "Como chegar" de metrô (DEV-896)', () =
     // Hero de 896px a partir de 1200px (sem o recuo de 16px).
     expect(hero).toHaveClass('mx-4', 'min-[1200px]:mx-0', 'md:h-40')
 
-    // Além dos selos das abas (DEV-956) e do mapa da rota (DEV-965), só a
-    // ilustração do hero.
+    // Além dos selos das abas (DEV-956), do mapa da rota (DEV-965) e dos
+    // mapas de barreiras (DEV-969), só a ilustração do hero.
     const imagens = Array.from(
       container.querySelectorAll<HTMLImageElement>(
         'img:not([data-icone-transporte])'
       )
-    ).filter(imagem => !imagem.closest('[data-mapa-rota]'))
+    ).filter(
+      imagem =>
+        !imagem.closest('[data-mapa-rota]') &&
+        !imagem.closest('[data-barreiras-caminho]')
+    )
     expect(imagens).toHaveLength(1)
     expect(hero).toContainElement(imagens[0])
     expect(decodeURIComponent(imagens[0].getAttribute('src') ?? '')).toContain(
@@ -643,6 +647,217 @@ describe('Sapucaí Acessível — mapa da rota no card "Setor par" (DEV-968)', (
     expect(
       within(getCardPar()).getByRole('link', { name: 'Ampliar mapa' })
     ).toHaveFocus()
+  })
+})
+
+describe('Sapucaí Acessível — bloco "Barreiras identificadas no caminho" (DEV-969)', () => {
+  const LADOS = [
+    {
+      lado: 'par',
+      card: 'Setor PAR',
+      apoio:
+        'Levantamento da SMPD. Pontos que podem exigir atenção no trajeto de 287 m.',
+      arquivo: '/sapucai-acessivel/mapa/metro-barreiras-par-card@2x.png',
+      largura: '1250',
+      altura: '800',
+      alt: 'Mapa da rota preferencial de 287 m entre a saída A da Praça Onze e a entrada acessível do Setor 2, com 6 barreiras numeradas',
+      rotuloLista: 'Barreiras do caminho, 6 no total',
+      titulos: [
+        'Ausência de sinalização informativa',
+        'Piso irregular e obstruções',
+        'Ausência de piso tátil',
+        'Piso danificado e buracos',
+        'Piso irregular',
+        'Piso tátil inadequado',
+      ],
+      primeiroDetalhe:
+        'Beco Pereira Pinto, nada indica a direção do Sambódromo.',
+    },
+    {
+      lado: 'ímpar',
+      card: 'Setor ÍMPAR',
+      apoio:
+        'Levantamento da SMPD. Pontos que podem exigir atenção no trajeto de 1 km.',
+      arquivo: '/sapucai-acessivel/mapa/metro-barreiras-impar-card@2x.png',
+      largura: '1290',
+      altura: '1440',
+      alt: 'Mapa da rota preferencial de 1 km entre a saída A da Central do Brasil e a entrada acessível do Setor 1, com 12 barreiras numeradas',
+      rotuloLista: 'Barreiras do caminho, 12 no total',
+      titulos: [
+        'Obstrução e ausência de rota tátil',
+        'Piso irregular',
+        'Obstrução na rota tátil',
+        'Rota tátil danificada',
+        'Rota tátil danificada e obstrução',
+        'Piso tátil interrompido',
+        'Obstrução na rota tátil',
+        'Sinalização insuficiente',
+        'Piso danificado e buracos',
+        'Inclinação excessiva',
+        'Asfalto irregular',
+        'Buracos na via',
+      ],
+      primeiroDetalhe:
+        'Calçada da Praça Procópio Ferreira (ambulantes, piso irregular, sem piso tátil).',
+    },
+  ] as const
+
+  function getBloco(card: string) {
+    return within(getCard(card)).getByRole('region', {
+      name: 'Barreiras identificadas no caminho',
+    })
+  }
+
+  describe.each(LADOS)('card "Setor $lado"', ladoAtual => {
+    const { card } = ladoAtual
+
+    it('mostra o bloco abaixo da legenda do mapa, na coluna do mapa', () => {
+      renderRoute()
+
+      const cartao = getCard(card)
+      const legenda = within(cartao).getByRole('list', {
+        name: 'Legenda do mapa',
+      })
+      const bloco = getBloco(card)
+      expect(
+        legenda.compareDocumentPosition(bloco) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      // No desktop, o card tem duas colunas: o bloco fica na do mapa, com a
+      // legenda, 12px depois dela.
+      const [informacoes, colunaMapa] = Array.from(cartao.children)
+      expect(informacoes).not.toContainElement(bloco)
+      expect(colunaMapa).toContainElement(legenda)
+      expect(colunaMapa).toContainElement(bloco)
+      expect(colunaMapa).toHaveClass('flex', 'flex-col', 'gap-3')
+    })
+
+    it('título 13/500 e apoio 13/400 #52525c com a distância do trajeto, 8px entre os itens', () => {
+      renderRoute()
+
+      const bloco = getBloco(card)
+      expect(bloco).toHaveClass('flex', 'flex-col', 'gap-2')
+      const titulo = within(bloco).getByRole('heading', {
+        name: 'Barreiras identificadas no caminho',
+      })
+      expect(titulo).toHaveClass('font-medium', 'text-sapucai-texto')
+      expect(titulo.parentElement).toHaveClass('text-[13px]', 'leading-4.5')
+      const apoio = within(bloco).getByText(ladoAtual.apoio)
+      expect(apoio).toHaveClass('text-sapucai-apoio')
+      expect(apoio.parentElement).toBe(titulo.parentElement)
+    })
+
+    it('mapa com os pinos na proporção do arquivo, fundo #f4f4f4 enquanto carrega e alt com a quantidade', () => {
+      renderRoute()
+
+      const bloco = getBloco(card)
+      const mapa = within(bloco).getByRole('img', { name: ladoAtual.alt })
+      expect(arquivoDoIcone(mapa as HTMLImageElement)).toBe(ladoAtual.arquivo)
+      expect(mapa).toHaveAttribute('width', ladoAtual.largura)
+      expect(mapa).toHaveAttribute('height', ladoAtual.altura)
+      expect(mapa).toHaveClass('block', 'w-full', 'h-auto')
+      expect(mapa.parentElement).toHaveClass('w-full', 'bg-sapucai-mapa')
+      // Depois do apoio e antes da lista.
+      const apoio = within(bloco).getByText(ladoAtual.apoio)
+      const lista = within(bloco).getByRole('list')
+      expect(
+        apoio.compareDocumentPosition(mapa) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      expect(
+        mapa.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    })
+
+    it('o mapa de barreiras é informativo: sem link, sem botão e sem "Ampliar mapa"', () => {
+      renderRoute()
+
+      const bloco = getBloco(card)
+      expect(within(bloco).queryAllByRole('link')).toHaveLength(0)
+      expect(within(bloco).queryAllByRole('button')).toHaveLength(0)
+      expect(bloco).not.toHaveTextContent('Ampliar')
+      expect(bloco.querySelector('[tabindex]')).toBeNull()
+    })
+
+    it('lista semântica com o total no nome e uma linha por barreira, na ordem 1 a N', () => {
+      renderRoute()
+
+      const lista = within(getBloco(card)).getByRole('list', {
+        name: ladoAtual.rotuloLista,
+      })
+      expect(lista).toHaveAttribute('role', 'list')
+      expect(lista).toHaveClass('bg-white', 'rounded-xl', 'px-3.5', 'py-1')
+
+      const itens = within(lista).getAllByRole('listitem')
+      expect(itens).toHaveLength(ladoAtual.titulos.length)
+      itens.forEach((item, indice) => {
+        expect(item).toHaveAttribute('role', 'listitem')
+        const selo = item.querySelector('[data-selo-barreira]')
+        expect(selo).toHaveTextContent(String(indice + 1))
+        expect(item).toHaveTextContent(ladoAtual.titulos[indice])
+      })
+      expect(itens[0]).toHaveTextContent(ladoAtual.primeiroDetalhe)
+    })
+
+    it('cada linha: selo de 24px #b3261e com número 13/700 branco, título 14/500, detalhe 13/400 e separador de 1px', () => {
+      renderRoute()
+
+      const lista = within(getBloco(card)).getByRole('list', {
+        name: ladoAtual.rotuloLista,
+      })
+      const [primeiro, segundo] = within(lista).getAllByRole('listitem')
+      for (const item of [primeiro, segundo]) {
+        expect(item).toHaveClass(
+          'flex',
+          'gap-3',
+          'py-3',
+          'not-first:border-t',
+          'border-sapucai-titulo/15'
+        )
+      }
+
+      const selo = primeiro.querySelector('[data-selo-barreira]')
+      expect(selo).toHaveClass(
+        'size-6',
+        'rounded-full',
+        'bg-sapucai-barreira',
+        'text-white',
+        'text-[13px]',
+        'font-bold'
+      )
+      const titulo = within(primeiro).getByText(ladoAtual.titulos[0])
+      expect(titulo).toHaveClass(
+        'text-sm',
+        'leading-5',
+        'font-medium',
+        'text-sapucai-texto'
+      )
+      const detalhe = within(primeiro).getByText(ladoAtual.primeiroDetalhe)
+      expect(detalhe).toHaveClass(
+        'text-[13px]',
+        'leading-4.5',
+        'text-sapucai-apoio'
+      )
+    })
+
+    it('sem fotos nem sugestões de melhoria do PDF: só o mapa de barreiras como imagem', () => {
+      renderRoute()
+
+      const bloco = getBloco(card)
+      expect(within(bloco).getAllByRole('img')).toHaveLength(1)
+      expect(bloco).not.toHaveTextContent(/sugest|melhoria|foto/i)
+    })
+  })
+
+  it('o mesmo bloco nos dois cards, cada um com o seu lado', () => {
+    renderRoute()
+
+    expect(
+      screen.getAllByRole('region', {
+        name: 'Barreiras identificadas no caminho',
+      })
+    ).toHaveLength(2)
+    expect(getBloco('Setor PAR')).not.toHaveTextContent('trajeto de 1 km')
+    expect(getBloco('Setor ÍMPAR')).not.toHaveTextContent('trajeto de 287 m')
   })
 })
 
