@@ -43,12 +43,10 @@ function AddressItem({ address }: AddressItemProps) {
 
   return (
     <div className="flex items-center gap-3 bg-card/50 rounded-xl p-3 w-full hover:bg-card/80 transition-colors group">
-      {/* Pin icon - decorativo */}
-      <div className="flex-shrink-0 -ml-2">
+      <div className="shrink-0 -ml-2">
         <MapPin className="w-4 h-4 text-muted-foreground" />
       </div>
 
-      {/* Endereço com link para Maps */}
       <AddressLink
         address={address}
         className="flex-1 pr-3 text-sm text-foreground hover:underline"
@@ -60,7 +58,7 @@ function AddressItem({ address }: AddressItemProps) {
         <button
           type="button"
           onClick={handleOpenMaps}
-          className="flex-shrink-0 p-1 hover:bg-card rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="shrink-0 p-1 hover:bg-card rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="Abrir no Google Maps"
         >
           <ExternalLink className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" />
@@ -70,7 +68,7 @@ function AddressItem({ address }: AddressItemProps) {
       <button
         type="button"
         onClick={handleCopy}
-        className="flex-shrink-0 p-1 hover:bg-card rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="shrink-0 p-1 hover:bg-card rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         aria-label="Copiar endereço"
       >
         {isCopied ? (
@@ -87,12 +85,10 @@ export function QuickInfoAddress({ addresses }: QuickInfoAddressProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const { copy, isCopied } = useCopyToClipboard()
 
-  // If no addresses, don't render anything
   if (!addresses || addresses.length === 0) {
     return null
   }
 
-  // Single address - show with copy functionality
   if (addresses.length === 1) {
     const mapsUrl = buildGoogleMapsUrl(addresses[0])
 
@@ -112,8 +108,8 @@ export function QuickInfoAddress({ addresses }: QuickInfoAddressProps) {
     }
 
     return (
-      <div className="flex items-center gap-4 bg-card rounded-2xl p-4 w-full hover:bg-card/80 transition-colors group">
-        <div className="flex-shrink-0 text-foreground">
+      <div className="flex items-center gap-4 bg-background border border-border rounded-2xl p-4 w-full hover:bg-card/80 transition-colors group">
+        <div className="shrink-0 flex w-10 h-10 items-center justify-center rounded-full bg-card aspect-square">
           <MapPin className="w-5 h-5 text-foreground-light" />
         </div>
 
@@ -121,8 +117,8 @@ export function QuickInfoAddress({ addresses }: QuickInfoAddressProps) {
           address={addresses[0]}
           className="flex flex-col flex-1 min-w-0 items-start"
         >
-          <span className="text-xs font-normal text-foreground-light">
-            Endereço
+          <span className="text-sm text-foreground-light leading-5">
+            Atendimento presencial
           </span>
           <span className="text-sm text-primary font-normal leading-5 tracking-normal text-left group-hover:underline">
             {addresses[0]}
@@ -133,18 +129,17 @@ export function QuickInfoAddress({ addresses }: QuickInfoAddressProps) {
           <button
             type="button"
             onClick={handleOpenMaps}
-            className="flex-shrink-0 p-2 hover:bg-background/50 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="shrink-0 p-2 hover:bg-background/50 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Abrir no Google Maps"
           >
             <ExternalLink className="w-5 h-5 text-muted-foreground hover:text-foreground transition-colors" />
           </button>
         )}
 
-        {/* Botão Copy isolado */}
         <button
           type="button"
           onClick={handleCopy}
-          className="flex-shrink-0 p-2 hover:bg-background/50 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="shrink-0 p-2 hover:bg-background/50 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="Copiar endereço"
         >
           {isCopied ? (
@@ -157,28 +152,29 @@ export function QuickInfoAddress({ addresses }: QuickInfoAddressProps) {
     )
   }
 
-  // Multiple addresses - show expandable list
   return (
-    <div className="bg-card rounded-2xl p-4 w-full">
+    <div className="bg-background border border-border rounded-2xl p-4 w-full">
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
         className="flex items-center gap-4 w-full focus:outline-none cursor-pointer"
       >
-        <div className="flex-shrink-0 text-foreground">
+        <div className="shrink-0 flex w-10 h-10 items-center justify-center rounded-full bg-card aspect-square">
           <MapPin className="w-5 h-5 text-foreground-light" />
         </div>
 
         <div className="flex flex-col flex-1 min-w-0 text-left">
-          <span className="text-xs text-foreground-light">Endereços</span>
+          <span className="text-sm text-foreground-light leading-5">
+            Atendimento presencial
+          </span>
           <span className="text-sm text-primary font-normal leading-5">
             {isExpanded
               ? 'Clique aqui para recolher'
-              : 'Clique aqui para visualizar'}
+              : 'Ver endereços'}
           </span>
         </div>
 
-        <div className="flex-shrink-0 text-foreground-light transition-transform duration-200">
+        <div className="shrink-0 text-foreground-light transition-transform duration-200">
           {isExpanded ? (
             <ChevronUp className="w-5 h-5" />
           ) : (
