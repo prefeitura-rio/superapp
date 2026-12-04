@@ -355,6 +355,8 @@ select:-webkit-autofill:focus {
      cada barreira e texto de apoio e detalhe */
   --color-sapucai-barreira: #b3261e;
   --color-sapucai-apoio: #52525c;
+  /* Fundo escuro atrás da janela do mapa ampliado no desktop (DEV-966) */
+  --color-sapucai-janela: #0c1a2c;
 }
 
 :root {

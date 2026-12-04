@@ -871,11 +871,26 @@ export interface RotaSetorMetro {
   mapa: ImagemMapaSapucai
   /** Texto alternativo do mapa. */
   alt: string
-  /** Nome acessível do mapa, que também é link para o mapa ampliado. */
+  /** Nome acessível do mapa, que também abre o mapa ampliado. */
   rotuloLinkMapa: string
-  /** Para onde o mapa e o botão "Ampliar mapa" levam. */
-  hrefAmpliado: string
+  /** O mapa ampliado que o mapa e o botão "Ampliar mapa" abrem (DEV-966). */
+  ampliado: MapaAmpliadoSetorMetro
   legenda: LegendaRotaSetorMetro
+}
+
+/**
+ * Mapa ampliado de um lado (Handoff 6, Figma 206:166 e 237:325): o mesmo
+ * componente nos dois lados, com título, subtítulo e imagens de cada um.
+ */
+export interface MapaAmpliadoSetorMetro {
+  /** Título do cabeçalho (e nome acessível da janela). */
+  titulo: string
+  /** Linha abaixo do título: de onde a rota sai e aonde chega. */
+  subtitulo: string
+  /** Imagem abaixo de 768px, arrastável na largura da tela. */
+  mapaMobile: ImagemMapaSapucai
+  /** Imagem a partir de 768px, na área de 840px (a mesma do mobile no par). */
+  mapaDesktop: ImagemMapaSapucai
 }
 
 /** Estação recomendada para chegar a um setor da Sapucaí. */
@@ -897,19 +912,6 @@ export interface SetorSapucaiMetro {
   rota?: RotaSetorMetro
 }
 
-/**
- * Para onde o mapa do lado ímpar leva enquanto o mapa ampliado (janela com
- * zoom, DEV-966) não existe: a imagem ampliada, aberta pelo navegador.
- */
-export const HREF_MAPA_AMPLIADO_IMPAR =
-  MAPAS_METRO_SAPUCAI.impar.ampliadoMobile.src
-
-/**
- * Para onde o mapa do lado par leva enquanto o mapa ampliado (DEV-966) não
- * existe: a imagem ampliada do par (a mesma no celular e no desktop).
- */
-export const HREF_MAPA_AMPLIADO_PAR = MAPAS_METRO_SAPUCAI.par.ampliado.src
-
 export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
   {
     id: 'par',
@@ -926,7 +928,12 @@ export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
       mapa: MAPAS_METRO_SAPUCAI.par.card,
       alt: 'Mapa da rota preferencial de 287 m entre a saída A da Praça Onze e a entrada acessível do Setor 2',
       rotuloLinkMapa: 'Ampliar o mapa da rota do lado par',
-      hrefAmpliado: HREF_MAPA_AMPLIADO_PAR,
+      ampliado: {
+        titulo: 'Mapa da rota do lado par',
+        subtitulo: 'Saída A da Praça Onze até o Setor 2 · 287 m',
+        mapaMobile: MAPAS_METRO_SAPUCAI.par.ampliado,
+        mapaDesktop: MAPAS_METRO_SAPUCAI.par.ampliado,
+      },
       legenda: {
         acessivel: 'Entrada e saída acessível',
         estacao: 'Estação Praça Onze, acesso A',
@@ -952,7 +959,12 @@ export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
       mapa: MAPAS_METRO_SAPUCAI.impar.card,
       alt: 'Mapa da rota preferencial de 1 km entre a saída A da Central do Brasil e a entrada acessível do Setor 1',
       rotuloLinkMapa: 'Ampliar o mapa da rota do lado ímpar',
-      hrefAmpliado: HREF_MAPA_AMPLIADO_IMPAR,
+      ampliado: {
+        titulo: 'Mapa da rota do lado ímpar',
+        subtitulo: 'Saída A da Central do Brasil até o Setor 1 · 1 km',
+        mapaMobile: MAPAS_METRO_SAPUCAI.impar.ampliadoMobile,
+        mapaDesktop: MAPAS_METRO_SAPUCAI.impar.ampliadoDesktop,
+      },
       legenda: {
         acessivel: 'Entrada e saída acessível',
         estacao: 'Estação Central do Brasil, acesso A',
@@ -1015,6 +1027,27 @@ export const SAPUCAI_COMO_CHEGAR_METRO = {
   /** Botão sobre o mapa da rota (Handoff 6). */
   ampliarMapa: 'Ampliar mapa',
   rotuloLegenda: 'Legenda do mapa',
+  /** Controles do mapa ampliado (DEV-966; nomes do Figma, "Observações"). */
+  mapaAmpliado: {
+    aproximar: 'Aproximar',
+    afastar: 'Afastar',
+    centralizar: 'Voltar ao enquadramento da rota',
+    fechar: 'Fechar mapa',
+    /** Botão que abre a folha da legenda no mobile e título dela. */
+    legenda: 'Legenda',
+    fecharLegenda: 'Fechar legenda',
+    rotuloControles: 'Controles do mapa',
+  },
+} as const
+
+/**
+ * Zoom do mapa ampliado: "+" multiplica por 1,6 e "−" divide, sempre entre 1×
+ * (o enquadramento) e 5× (Handoff 6, "Controles do mapa ampliado").
+ */
+export const ZOOM_MAPA_AMPLIADO = {
+  passo: 1.6,
+  minimo: 1,
+  maximo: 5,
 } as const
 
 /**
