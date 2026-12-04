@@ -33,6 +33,14 @@ function CategoryCard({
       </div>
       <span className="flex flex-col items-center justify-center pt-2 text-xs sm:text-sm text-foreground-light text-center leading-tight font-medium">
         {getCategoryDisplayName(category.name)}
+        {/* "Mais" sozinho não diz para onde o link leva: leitor de tela e
+            buscadores (auditoria link-text do Lighthouse) leem o texto inteiro. */}
+        {category.categorySlug === 'mais' && (
+          <>
+            {' '}
+            <span className="sr-only">categorias de serviços</span>
+          </>
+        )}
       </span>
     </CategoryLink>
   )

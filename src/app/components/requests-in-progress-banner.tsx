@@ -8,21 +8,18 @@ import { useAuthStatus } from '@/providers/auth-status-provider'
 
 const CARD_CLASS = 'mx-4 mt-2 h-14.5 shrink-0 rounded-2xl'
 
-export function RequestsInProgressBannerSkeleton() {
-  return <div className={`${CARD_CLASS} bg-card animate-pulse`} />
-}
-
 export default function RequestsInProgressBanner() {
-  const { isLoggedIn, isLoading: authLoading } = useAuthStatus()
+  const { isLoggedIn } = useAuthStatus()
   // Mesma query da lista de Minhas Solicitações: o cache é um só.
-  const { data: count, isPending } = useChamadosParaAcompanhar({
+  const { data: count } = useChamadosParaAcompanhar({
     enabled: isLoggedIn === true,
   })
 
-  if (authLoading || (isLoggedIn === true && isPending)) {
-    return <RequestsInProgressBannerSkeleton />
-  }
-  // Banner opcional: deslogado, sem nada para acompanhar ou com erro, some.
+  // Sem skeleton enquanto a sessão e a contagem carregam. A home sai do CDN
+  // sem saber quem está logado, e o banner só aparece para logado com algo a
+  // acompanhar: um skeleton aqui sumia para quase todo mundo e empurrava a
+  // página inteira para cima, o que estourava o CLS. Assim, só quem tem
+  // solicitações vê o banner entrar, uma vez.
   if (!isLoggedIn || !count) return null
 
   const label =

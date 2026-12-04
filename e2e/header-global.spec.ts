@@ -14,7 +14,7 @@ import { backgroundOf, secondaryStateRules } from './fixtures/button-states'
  */
 const PUBLIC_PAGES = [
   { path: '/', via: 'HeaderWrapperClient (home)' },
-  { path: '/ouvidoria', via: 'HeaderWrapperClient' },
+  { path: '/faq', via: 'HeaderWrapperClient' },
   { path: '/busca', via: 'MainHeader direto (busca)' },
   { path: '/servicos/trabalho', via: 'OportunidadesSubHeader' },
 ]

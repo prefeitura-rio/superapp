@@ -36,29 +36,27 @@ export function PageClientWrapper({
   const catHref = `/servicos/categoria/${encodeURIComponent(categorySlug)}`
 
   return (
-    <>
-      <div className="max-w-4xl mx-auto">
-        <HeaderWrapperClient />
-        <Breadcrumb
-          items={[
-            { label: 'Página inicial', href: '/' },
-            { label: 'Serviços', href: '/servicos' },
-            { label: catLabel, href: catHref },
-            { label: serviceTitle },
-          ]}
-        />
+    <div className="max-w-4xl mx-auto">
+      <HeaderWrapperClient />
+      <Breadcrumb
+        items={[
+          { label: 'Página inicial', href: '/' },
+          { label: 'Serviços', href: '/servicos' },
+          { label: catLabel, href: catHref },
+          { label: serviceTitle },
+        ]}
+      />
 
-        <main className="pb-20 px-4">
-          <PageClient
-            serviceData={serviceData}
-            orgaoGestorName={orgaoGestorName}
-            contentFormat={contentFormat}
-            ticketFlags={ticketFlags}
-            ratingTarget={isPreview ? undefined : ratingTarget}
-            isPreview={isPreview}
-          />
-        </main>
-      </div>
-    </>
+      <main className="pb-20 px-4">
+        <PageClient
+          serviceData={serviceData}
+          orgaoGestorName={orgaoGestorName}
+          contentFormat={contentFormat}
+          ticketFlags={ticketFlags}
+          ratingTarget={isPreview ? undefined : ratingTarget}
+          isPreview={isPreview}
+        />
+      </main>
+    </div>
   )
 }

@@ -144,11 +144,11 @@ describe('Sapucaí Acessível — etapa "Antes de ir" (DEV-893)', () => {
     expect(container.querySelector('main')?.lastElementChild).toBe(navegacao)
 
     const anterior = within(navegacao).getByRole('link', {
-      name: 'Anterior: Página Inicial',
+      name: 'Anterior Página Inicial',
     })
     expect(anterior).toHaveAttribute('href', '/sapucai-acessivel')
     const proxima = within(navegacao).getByRole('link', {
-      name: 'Próxima: Como chegar',
+      name: 'Próxima Como chegar',
     })
     expect(proxima.tagName).toBe('A')
     expect(proxima).toHaveAttribute('href', '/sapucai-acessivel/como-chegar')

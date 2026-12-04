@@ -8,7 +8,7 @@ interface LegislationItemProps {
 
 export function LegislationItem({ text }: LegislationItemProps) {
   return (
-    <div className="bg-card rounded-2xl py-4 px-6">
+    <div className="bg-background border border-border rounded-2xl py-4 px-6">
       <MarkdownRenderer
         content={text}
         className="text-sm leading-5 font-normal"

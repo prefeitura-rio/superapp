@@ -10,6 +10,10 @@
  */
 
 import { SAPUCAI_ACESSIVEL_BASE_PATH } from '@/constants/sapucai-acessivel'
+import {
+  type ImagemMapaSapucai,
+  MAPAS_METRO_SAPUCAI,
+} from '@/constants/sapucai-mapas-metro'
 
 /**
  * Linha da estação: "1", "2" ou "4"; "1/2" é estação das linhas 1 e 2
@@ -847,6 +851,48 @@ export const SAPUCAI_ESTACOES_METRO = {
 
 export type SetorSapucaiId = 'par' | 'impar'
 
+/** Os três itens da legenda do mapa, na ordem da tela. */
+export interface LegendaRotaSetorMetro {
+  /** Ao lado da menina em cadeira de rodas. */
+  acessivel: string
+  /** Ao lado do selo do metrô. */
+  estacao: string
+  /** Ao lado do traço roxo da rota. */
+  rota: string
+}
+
+/**
+ * Caminho a pé da estação até a entrada acessível do setor, com o mapa da
+ * rota (Handoff 6, Figma 206:2).
+ */
+export interface RotaSetorMetro {
+  /** Frase antes do mapa ("Da estação até o Setor 1: …"). */
+  texto: string
+  mapa: ImagemMapaSapucai
+  /** Texto alternativo do mapa. */
+  alt: string
+  /** Nome acessível do mapa, que também abre o mapa ampliado. */
+  rotuloLinkMapa: string
+  /** O mapa ampliado que o mapa e o botão "Ampliar mapa" abrem (DEV-966). */
+  ampliado: MapaAmpliadoSetorMetro
+  legenda: LegendaRotaSetorMetro
+}
+
+/**
+ * Mapa ampliado de um lado (Handoff 6, Figma 206:166 e 237:325): o mesmo
+ * componente nos dois lados, com título, subtítulo e imagens de cada um.
+ */
+export interface MapaAmpliadoSetorMetro {
+  /** Título do cabeçalho (e nome acessível da janela). */
+  titulo: string
+  /** Linha abaixo do título: de onde a rota sai e aonde chega. */
+  subtitulo: string
+  /** Imagem abaixo de 768px, arrastável na largura da tela. */
+  mapaMobile: ImagemMapaSapucai
+  /** Imagem a partir de 768px, na área de 840px (a mesma do mobile no par). */
+  mapaDesktop: ImagemMapaSapucai
+}
+
 /** Estação recomendada para chegar a um setor da Sapucaí. */
 export interface SetorSapucaiMetro {
   id: SetorSapucaiId
@@ -862,6 +908,8 @@ export interface SetorSapucaiMetro {
   numeros: readonly number[]
   /** Recursos de acessibilidade do caminho até o setor. */
   destaques: readonly string[]
+  /** Rota a pé até o setor, com o mapa; sem ela, o card não mostra mapa. */
+  rota?: RotaSetorMetro
 }
 
 export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
@@ -874,6 +922,24 @@ export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
     linha: '1',
     numeros: [2, 4, 6, 8, 10, 12],
     destaques: ['Elevador no acesso A', 'Sinalização tátil'],
+    rota: {
+      texto:
+        'Da estação até o Setor 2: siga a rota preferencial de 287 m, saindo do acesso A.',
+      mapa: MAPAS_METRO_SAPUCAI.par.card,
+      alt: 'Mapa da rota preferencial de 287 m entre a saída A da Praça Onze e a entrada acessível do Setor 2',
+      rotuloLinkMapa: 'Ampliar o mapa da rota do lado par',
+      ampliado: {
+        titulo: 'Mapa da rota do lado par',
+        subtitulo: 'Saída A da Praça Onze até o Setor 2 · 287 m',
+        mapaMobile: MAPAS_METRO_SAPUCAI.par.ampliado,
+        mapaDesktop: MAPAS_METRO_SAPUCAI.par.ampliado,
+      },
+      legenda: {
+        acessivel: 'Entrada e saída acessível',
+        estacao: 'Estação Praça Onze, acesso A',
+        rota: 'Rota preferencial · 287 m',
+      },
+    },
   },
   {
     id: 'impar',
@@ -887,6 +953,24 @@ export const SETORES_SAPUCAI_METRO: readonly SetorSapucaiMetro[] = [
       'Plataformas verticais no acesso A e no mezanino',
       'Sinalização tátil',
     ],
+    rota: {
+      texto:
+        'Da estação até o Setor 1: siga a rota preferencial de 1 km, saindo do acesso A.',
+      mapa: MAPAS_METRO_SAPUCAI.impar.card,
+      alt: 'Mapa da rota preferencial de 1 km entre a saída A da Central do Brasil e a entrada acessível do Setor 1',
+      rotuloLinkMapa: 'Ampliar o mapa da rota do lado ímpar',
+      ampliado: {
+        titulo: 'Mapa da rota do lado ímpar',
+        subtitulo: 'Saída A da Central do Brasil até o Setor 1 · 1 km',
+        mapaMobile: MAPAS_METRO_SAPUCAI.impar.ampliadoMobile,
+        mapaDesktop: MAPAS_METRO_SAPUCAI.impar.ampliadoDesktop,
+      },
+      legenda: {
+        acessivel: 'Entrada e saída acessível',
+        estacao: 'Estação Central do Brasil, acesso A',
+        rota: 'Rota preferencial · 1 km',
+      },
+    },
   },
 ]
 
@@ -940,6 +1024,40 @@ export const SAPUCAI_COMO_CHEGAR_METRO = {
   prefixoSetor: 'Setor',
   rotuloDesembarque: 'Desça na estação',
   rotuloAcessibilidade: 'Acessibilidade da estação:',
+  /** Botão sobre o mapa da rota (Handoff 6). */
+  ampliarMapa: 'Ampliar mapa',
+  rotuloLegenda: 'Legenda do mapa',
+  /** Controles do mapa ampliado (DEV-966; nomes do Figma, "Observações"). */
+  mapaAmpliado: {
+    aproximar: 'Aproximar',
+    afastar: 'Afastar',
+    centralizar: 'Voltar ao enquadramento da rota',
+    fechar: 'Fechar mapa',
+    /** Botão que abre a folha da legenda no mobile e título dela. */
+    legenda: 'Legenda',
+    fecharLegenda: 'Fechar legenda',
+    rotuloControles: 'Controles do mapa',
+    /** Área do mapa, focável para mover pelo teclado (DEV-967). */
+    rotuloArea: 'Área do mapa',
+    instrucaoTeclado:
+      'Use as setas do teclado para mover o mapa e as teclas + e − para aproximar e afastar.',
+  },
+} as const
+
+/**
+ * Quanto cada seta do teclado move o mapa ampliado, em px da área visível
+ * (DEV-967): a alternativa ao arrasto para quem usa teclado.
+ */
+export const PASSO_TECLADO_MAPA_AMPLIADO = 48
+
+/**
+ * Zoom do mapa ampliado: "+" multiplica por 1,6 e "−" divide, sempre entre 1×
+ * (o enquadramento) e 5× (Handoff 6, "Controles do mapa ampliado").
+ */
+export const ZOOM_MAPA_AMPLIADO = {
+  passo: 1.6,
+  minimo: 1,
+  maximo: 5,
 } as const
 
 /**

@@ -60,13 +60,20 @@ export default async function ServicePage({
   }
 
   const decodedCategorySlug = decodeURIComponent(categorySlug)
-  let categoryName =
-    decodedCategorySlug.charAt(0).toUpperCase() + decodedCategorySlug.slice(1)
-  try {
-    const fetched = await getCategoryNameBySlug(decodedCategorySlug)
-    if (fetched) categoryName = fetched
-  } catch {
-    // fallback ao slug decodificado
+
+  const isIptu = serviceSlug.startsWith('iptu')
+
+  let categoryName = isIptu
+    ? 'Tributos'
+    : decodedCategorySlug.charAt(0).toUpperCase() + decodedCategorySlug.slice(1)
+
+  if (!isIptu) {
+    try {
+      const fetched = await getCategoryNameBySlug(decodedCategorySlug)
+      if (fetched) categoryName = fetched
+    } catch {
+      // fallback ao slug decodificado
+    }
   }
 
   // Fetch orgao gestor name from Departments API

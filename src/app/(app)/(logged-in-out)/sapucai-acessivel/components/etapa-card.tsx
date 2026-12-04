@@ -54,24 +54,21 @@ interface EtapaCardProps {
 /**
  * Card de uma etapa do Sapucaí Acessível, como no handoff do Figma: ícone de
  * 24px à esquerda e chevron de 16px à direita, título 16/24 e descrição 13/18,
- * fundo pastel, raio 16px e padding 16px. O card inteiro é o link da etapa,
- * lido como "título + descrição"; os ícones são decorativos. A altura mínima
- * é 124px e o `h-full` faz os cards da mesma linha da grade terem a mesma
- * altura.
+ * fundo pastel, raio 16px e padding 16px. O card inteiro é o link da etapa;
+ * os ícones são decorativos. A altura mínima é 124px e o `h-full` faz os
+ * cards da mesma linha da grade terem a mesma altura.
+ *
+ * O nome acessível vem do próprio texto visível, sem `aria-label` (WCAG 2.5.3,
+ * DEV-973): quem usa comando de voz ativa o card dizendo o que vê. Os espaços
+ * entre os trechos separam as palavras no nome, que os spans lado a lado
+ * leriam grudadas; num contêiner flex eles não aparecem na tela.
  *
  * Etapa indisponível (a rota ainda não existe) não navega (DEV-886): o card
  * não tem `href` nem entra na ordem de tabulação, é marcado `aria-disabled` e
- * lido como "título, descrição, em breve".
+ * lido com o "Em breve" que mostra.
  */
 export function EtapaCard({ etapa, rotuloEmBreve }: EtapaCardProps) {
   const { Icone, fundo } = ETAPA_VISUAL[etapa.id]
-  const nomeAcessivel = [
-    etapa.titulo,
-    etapa.descricao,
-    etapa.disponivel ? null : rotuloEmBreve.toLowerCase(),
-  ]
-    .filter(Boolean)
-    .join(', ')
 
   const className = cn(
     'flex h-full min-h-31 min-w-11 flex-col gap-2 rounded-2xl p-4 text-sapucai-texto transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
@@ -99,11 +96,11 @@ export function EtapaCard({ etapa, rotuloEmBreve }: EtapaCardProps) {
             className="size-4 shrink-0 text-sapucai-titulo"
           />
         </span>
-      </span>
+      </span>{' '}
       <span className="flex flex-col gap-0.5">
         <span className="text-base leading-6 font-medium text-sapucai-titulo">
           {etapa.titulo}
-        </span>
+        </span>{' '}
         <span className="text-[13px] leading-4.5 text-sapucai-texto">
           {etapa.descricao}
         </span>
@@ -116,7 +113,6 @@ export function EtapaCard({ etapa, rotuloEmBreve }: EtapaCardProps) {
       <div
         role="link"
         aria-disabled="true"
-        aria-label={nomeAcessivel}
         data-etapa={etapa.id}
         className={className}
       >
@@ -126,12 +122,7 @@ export function EtapaCard({ etapa, rotuloEmBreve }: EtapaCardProps) {
   }
 
   return (
-    <Link
-      href={etapa.href}
-      aria-label={nomeAcessivel}
-      data-etapa={etapa.id}
-      className={className}
-    >
+    <Link href={etapa.href} data-etapa={etapa.id} className={className}>
       {conteudo}
     </Link>
   )

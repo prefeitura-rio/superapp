@@ -161,6 +161,36 @@ html[data-cookie-consent] [data-cookie-banner-pending] {
 
 /* .grecaptcha-badge { visibility: hidden; } */
 
+@keyframes collapsible-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+[data-slot="collapsible-content"][data-state="open"] {
+  animation: collapsible-down 220ms ease-out;
+}
+
+[data-slot="collapsible-content"][data-state="closed"] {
+  animation: collapsible-up 220ms ease-out;
+}
+
 @keyframes shine-reverse {
   0% {
     left: 120%;
@@ -347,6 +377,16 @@ select:-webkit-autofill:focus {
   --color-sapucai-campo-borda: #e1e4ee;
   --color-sapucai-escolhida: #e9e8f3;
   --color-sapucai-foco: #0b6cb8;
+  /* Mapa da rota no card de setor (DEV-965): fundo enquanto a imagem carrega
+     e traço da rota preferencial na legenda */
+  --color-sapucai-mapa: #f4f4f4;
+  --color-sapucai-rota: #402573;
+  /* Bloco "Barreiras identificadas no caminho" (DEV-969): selo numerado de
+     cada barreira e texto de apoio e detalhe */
+  --color-sapucai-barreira: #b3261e;
+  --color-sapucai-apoio: #52525c;
+  /* Fundo escuro atrás da janela do mapa ampliado no desktop (DEV-966) */
+  --color-sapucai-janela: #0c1a2c;
 }
 
 :root {

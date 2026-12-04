@@ -5,7 +5,7 @@ import {
   NextResponse,
 } from 'next/server'
 import { isPreviewCartaServicosEnabled } from '@/constants/venvs'
-import { buildAuthUrl } from './constants/url'
+import { buildAuthUrl, TICKET_FORM_BASE_URL } from './constants/url'
 import { applySecurityHeaders, handleExpiredToken, isJwtExpired } from './lib'
 import { get1746LogoutOrigin } from './lib/1746-logout'
 import {
@@ -289,6 +289,22 @@ export async function middleware(request: NextRequest) {
         url.pathname = '/not-found'
         const response = NextResponse.rewrite(url)
         applySecurityHeaders(response, contentSecurityPolicyHeaderValue)
+        return response
+      }
+
+      // Com a integração Salesforce ligada, a Ouvidoria vive no formulário do
+      // 1746. 307 + no-store: a flag pode ser desligada de novo, então nem o
+      // navegador nem o CDN podem guardar esse redirecionamento.
+      const isOuvidoriaRoute =
+        path === '/ouvidoria' || path.startsWith('/ouvidoria/')
+
+      if (isSalesforceEnabled && isOuvidoriaRoute) {
+        const response = NextResponse.redirect(
+          `${TICKET_FORM_BASE_URL}/ouvidoria`,
+          307
+        )
+        applySecurityHeaders(response, contentSecurityPolicyHeaderValue)
+        response.headers.set('Cache-Control', 'private, no-store')
         return response
       }
 
@@ -578,6 +594,9 @@ export const config: MiddlewareConfig = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico, manifest.json, sitemap.xml, robots.txt (metadata files)
+     * - llms.txt e /.well-known/* (arquivos lidos por agentes e robôs; sem o
+     *   middleware, `/.well-known/*` sem rota responde 404 em vez do 307 para
+     *   o login, que o Lighthouse lia como manifesto ARD inválido)
      * - static assets (images, fonts, pdf worker etc.)
      *
      * Asset estático não pode passar pelo middleware: ele redirecionaria
@@ -587,7 +606,7 @@ export const config: MiddlewareConfig = {
      */
     {
       source:
-        '/((?!api|_next/static|_next/image|favicon.ico|manifest.json|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|ttf|otf|woff|woff2|mjs)).*)',
+        '/((?!api|_next/static|_next/image|favicon.ico|manifest.json|sitemap.xml|robots.txt|llms.txt|\\.well-known/|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|ttf|otf|woff|woff2|mjs)).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

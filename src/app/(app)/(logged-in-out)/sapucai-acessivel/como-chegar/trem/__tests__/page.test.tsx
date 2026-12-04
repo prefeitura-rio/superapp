@@ -34,6 +34,21 @@ function getChips() {
   return screen.getByRole('navigation', { name: 'Como você vai?' })
 }
 
+function iconeDoChip(chip: HTMLElement) {
+  const icone = chip.querySelector<HTMLImageElement>(
+    'img[data-icone-transporte]'
+  )
+  if (!icone) throw new Error('chip sem selo de transporte')
+  return icone
+}
+
+/** O `src` do next/image traz o arquivo de `public/` codificado em `url=`. */
+function arquivoDoIcone(icone: HTMLImageElement) {
+  const src = icone.getAttribute('src') ?? ''
+  const url = new URL(src, 'http://localhost').searchParams.get('url')
+  return url ?? src
+}
+
 function getRegiaoSetores() {
   return screen.getByRole('region', { name: 'De trem: qual é o seu setor?' })
 }
@@ -114,10 +129,26 @@ describe('Sapucaí Acessível — etapa "Como chegar", aba Trem (DEV-946)', () =
         'focus-visible:ring-2',
         'focus-visible:ring-ring'
       )
-      const icone = chip.querySelector('svg')
-      expect(icone).toHaveAttribute('aria-hidden', 'true')
-      expect(icone).toHaveClass('size-6')
+      const icone = iconeDoChip(chip)
+      expect(icone).toHaveAttribute('alt', '')
+      expect(icone).toHaveAttribute('width', '28')
+      expect(icone).toHaveAttribute('height', '28')
+      expect(icone).toHaveClass('size-7')
     }
+  })
+
+  it('selos da legenda do mapa nas abas: icone-metro.png no Metrô e icone-trem.png no Trem (DEV-956)', () => {
+    renderRoute()
+
+    const metro = within(getChips()).getByRole('link', { name: 'Metrô' })
+    const trem = within(getChips()).getByRole('link', { name: 'Trem' })
+    expect(arquivoDoIcone(iconeDoChip(metro))).toBe(
+      '/sapucai-acessivel/icone-metro.png'
+    )
+    expect(arquivoDoIcone(iconeDoChip(trem))).toBe(
+      '/sapucai-acessivel/icone-trem.png'
+    )
+    expect(getChips().querySelector('svg')).toBeNull()
   })
 
   it('pelo teclado, o Tab passa pelos dois chips, Metrô e depois Trem', async () => {
@@ -201,7 +232,10 @@ describe('Sapucaí Acessível — etapa "Como chegar", aba Trem (DEV-946)', () =
   it('sem mapa nem espaço reservado: o card do setor é seguido só pelas estações com elevador', () => {
     const { container } = renderRoute()
 
-    expect(container.querySelectorAll('img')).toHaveLength(1)
+    // Além dos selos das abas (DEV-956), só a ilustração do hero.
+    expect(
+      container.querySelectorAll('img:not([data-icone-transporte])')
+    ).toHaveLength(1)
     expect(container.querySelector('iframe')).toBeNull()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(getRegiaoSetores().lastElementChild).toBe(
@@ -398,7 +432,7 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima da aba Trem (D
     renderRoute()
 
     const anterior = within(getNavegacao()).getByRole('link', {
-      name: 'Anterior: Antes de ir',
+      name: 'Anterior Antes de ir',
     })
     expect(anterior.tagName).toBe('A')
     expect(anterior).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
@@ -417,7 +451,7 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima da aba Trem (D
     renderRoute()
 
     const proxima = within(getNavegacao()).getByRole('link', {
-      name: 'Próxima: Na Sapucaí',
+      name: 'Próxima Na Sapucaí',
     })
     expect(within(proxima).getByText('Próxima')).toBeInTheDocument()
     expect(within(proxima).getByText('Na Sapucaí')).toBeInTheDocument()
@@ -452,7 +486,7 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima da aba Trem (D
 
     const navegacao = getNavegacao()
     const anterior = within(navegacao).getByRole('link', {
-      name: 'Anterior: Antes de ir',
+      name: 'Anterior Antes de ir',
     })
     const linkFonte = screen.getByRole('link', {
       name: 'site dos Trens RJ (abre em nova aba)',
@@ -468,18 +502,17 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima da aba Trem (D
     expect(navegacao.contains(document.activeElement)).toBe(false)
   })
 
-  it('ícones da navegação decorativos: o leitor de tela lê só "Anterior: Antes de ir" e "Próxima: Na Sapucaí"', () => {
+  it('ícones da navegação decorativos: o leitor de tela lê só "Anterior Antes de ir" e "Próxima Na Sapucaí"', () => {
     renderRoute()
 
     for (const icone of getNavegacao().querySelectorAll('svg')) {
       expect(icone).toHaveAttribute('aria-hidden', 'true')
       expect(icone).toHaveAttribute('focusable', 'false')
     }
-    expect(
-      within(getNavegacao())
-        .getAllByRole('link')
-        .map(link => link.getAttribute('aria-label'))
-    ).toEqual(['Anterior: Antes de ir', 'Próxima: Na Sapucaí'])
+    const links = within(getNavegacao()).getAllByRole('link')
+    expect(links).toHaveLength(2)
+    expect(links[0]).toHaveAccessibleName('Anterior Antes de ir')
+    expect(links[1]).toHaveAccessibleName('Próxima Na Sapucaí')
   })
 })
 

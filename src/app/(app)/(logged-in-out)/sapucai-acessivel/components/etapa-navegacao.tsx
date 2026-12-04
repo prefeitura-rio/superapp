@@ -127,7 +127,7 @@ function BotaoEtapa({
     <span className="flex flex-col">
       <span className={cn('text-sm leading-5', !emCinza && visual.rotulo)}>
         {emCinza ? `${rotulo} (${rotuloEmBreve})` : rotulo}
-      </span>
+      </span>{' '}
       <span className="text-lg leading-6 font-medium">{destino.titulo}</span>
     </span>
   )
@@ -149,11 +149,6 @@ function BotaoEtapa({
       <span
         role="link"
         aria-disabled="true"
-        aria-label={
-          emCinza
-            ? `${rotulo}: ${destino.titulo}, ${rotuloEmBreve}`
-            : `${rotulo}: ${destino.titulo}`
-        }
         data-navegacao={direcao}
         className={cn(
           BOTAO_BASE,
@@ -173,7 +168,6 @@ function BotaoEtapa({
   return (
     <Link
       href={destino.href}
-      aria-label={`${rotulo}: ${destino.titulo}`}
       data-navegacao={direcao}
       className={cn(BOTAO_BASE, visual.ativo, visual.hover)}
     >
@@ -191,8 +185,10 @@ interface EtapaNavegacaoProps {
  * botões de mesma largura, 8px entre eles, raio 16px e 64px de altura
  * (175 × 64 no celular, 444 × 64 no desktop), com o chevron de 28px do lado
  * do destino, na cor do título. Cada um mostra o rótulo (14/20) e o nome do
- * destino (18/24 Medium), e é lido como "Anterior: Página Inicial"
- * (Homologação 4, DEV-958). Recuo de 16px até 1199px e os 896px do layout a
+ * destino (18/24 Medium) (Homologação 4, DEV-958). O nome acessível é esse
+ * texto visível, "Anterior Página Inicial", sem `aria-label` que o reescreva
+ * (WCAG 2.5.3, DEV-973); o espaço entre os dois spans separa as palavras no
+ * nome e não aparece na tela (contêiner flex). Recuo de 16px até 1199px e os 896px do layout a
  * partir de 1200px, como o hero. Vão fixo de 16px acima, até o conteúdo da
  * etapa (Homologação 3, Figma 267:2, DEV-942).
  *
