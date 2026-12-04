@@ -59,6 +59,16 @@ describe('findCategoryInList', () => {
     })
   })
 
+  it('acha categoria de nome composto pelo slug com hífen sem slug de tema', () => {
+    const buscaCatalog = [category('Licenças e Alvarás')]
+    expect(
+      findCategoryInList(buscaCatalog, 'licencas-e-alvaras')
+    ).toMatchObject({
+      status: 'found',
+      category: { name: 'Licenças e Alvarás' },
+    })
+  })
+
   it('responde not_found para slug fora do catálogo', () => {
     expect(
       findCategoryInList(catalog, 'zzz-categoria-definitivamente-inexistente')

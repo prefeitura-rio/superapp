@@ -203,7 +203,10 @@ export function findCategoryInList(
       cat.categorySlug === decoded ||
       cat.categorySlug === normalized ||
       cat.themeSlug === decoded ||
-      normalizeCategoryName(cat.name) === normalized
+      normalizeCategoryName(cat.name) === normalized ||
+      // Mesmo formato do `themeSlug` derivado do nome (`mapThemeToCategory`):
+      // casa o slug com hífen quando o catálogo não traz `themeSlug`.
+      normalizeCategoryName(cat.name).replace(/\s+/g, '-') === normalized
   )
 
   if (category) return { status: 'found', category }
