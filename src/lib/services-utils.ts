@@ -16,7 +16,11 @@ import {
   getDalSubcategoriesSubcategoryServices,
 } from '@/lib/dal'
 import { isSalesforceServicesEnabled } from '@/lib/feature-flags'
-import { fetchCategories, getIconForCategory } from './categories'
+import {
+  fetchCategories,
+  findCategoryInList,
+  getIconForCategory,
+} from './categories'
 
 export async function getCategoryNameBySlug(
   categorySlug: string
@@ -25,9 +29,9 @@ export async function getCategoryNameBySlug(
     const decodedSlug = decodeURIComponent(categorySlug)
 
     const categories = await fetchCategories()
-    const category = categories.find(cat => cat.categorySlug === decodedSlug)
+    const lookup = findCategoryInList(categories, decodedSlug)
     return (
-      category?.name ||
+      (lookup.status === 'found' ? lookup.category.name : '') ||
       decodedSlug.charAt(0).toUpperCase() + decodedSlug.slice(1)
     )
   } catch (error) {
