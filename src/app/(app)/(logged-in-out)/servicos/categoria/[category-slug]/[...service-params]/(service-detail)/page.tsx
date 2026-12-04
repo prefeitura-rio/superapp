@@ -61,24 +61,17 @@ export default async function ServicePage({
 
   const decodedCategorySlug = decodeURIComponent(categorySlug)
 
-  // Slugs canônicos: a URL é fonte de verdade, a API pode retornar nomes
-  // divergentes (ex: "Imóveis" ou "Taxas" para o slug "tributos").
-  const CANONICAL_CATEGORY_NAMES: Record<string, string> = {
-    tributos: 'Tributos',
-    imoveis: 'Tributos',
-    taxas: 'Tributos',
-  }
-
+  // Use the service's own tema_geral as the category slug for the label
+  // so the breadcrumb reflects the service's actual category, not the URL slug
+  // (e.g. IPTU has tema_geral="tributos" but may live under /imoveis or /taxas).
+  const effectiveSlug = serviceData.tema_geral || decodedCategorySlug
   let categoryName =
-    CANONICAL_CATEGORY_NAMES[decodedCategorySlug] ??
-    decodedCategorySlug.charAt(0).toUpperCase() + decodedCategorySlug.slice(1)
-  if (!CANONICAL_CATEGORY_NAMES[decodedCategorySlug]) {
-    try {
-      const fetched = await getCategoryNameBySlug(decodedCategorySlug)
-      if (fetched) categoryName = fetched
-    } catch {
-      // fallback ao slug decodificado
-    }
+    effectiveSlug.charAt(0).toUpperCase() + effectiveSlug.slice(1)
+  try {
+    const fetched = await getCategoryNameBySlug(effectiveSlug)
+    if (fetched) categoryName = fetched
+  } catch {
+    // fallback ao slug do serviço
   }
 
   // Fetch orgao gestor name from Departments API
