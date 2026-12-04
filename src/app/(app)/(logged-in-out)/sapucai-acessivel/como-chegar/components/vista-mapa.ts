@@ -1,4 +1,7 @@
-import { ZOOM_MAPA_AMPLIADO } from '@/constants/sapucai-como-chegar'
+import {
+  PASSO_TECLADO_MAPA_AMPLIADO,
+  ZOOM_MAPA_AMPLIADO,
+} from '@/constants/sapucai-como-chegar'
 
 /** Tamanho em px (da área visível do mapa ou do mapa na escala 1×). */
 export interface TamanhoMapa {
@@ -96,6 +99,38 @@ export function aplicarZoom(
     area,
     base
   )
+}
+
+/**
+ * Vista depois de uma tecla na área do mapa (DEV-967), ou `null` se a tecla
+ * não mexe no mapa. As setas mostram o que está naquela direção (o mapa anda
+ * para o lado oposto, como ao arrastar); `+`/`=` aproximam e `-`/`−` afastam.
+ */
+export function vistaPelaTecla(
+  tecla: string,
+  vista: VistaMapa,
+  area: TamanhoMapa,
+  base: TamanhoMapa
+): VistaMapa | null {
+  const passo = PASSO_TECLADO_MAPA_AMPLIADO
+  switch (tecla) {
+    case 'ArrowLeft':
+      return arrastarVista(vista, passo, 0, area, base)
+    case 'ArrowRight':
+      return arrastarVista(vista, -passo, 0, area, base)
+    case 'ArrowUp':
+      return arrastarVista(vista, 0, passo, area, base)
+    case 'ArrowDown':
+      return arrastarVista(vista, 0, -passo, area, base)
+    case '+':
+    case '=':
+      return aplicarZoom(vista, 1, area, base)
+    case '-':
+    case '−':
+      return aplicarZoom(vista, -1, area, base)
+    default:
+      return null
+  }
 }
 
 /** Move a vista pelo arrasto, sem tirar o mapa da área. */

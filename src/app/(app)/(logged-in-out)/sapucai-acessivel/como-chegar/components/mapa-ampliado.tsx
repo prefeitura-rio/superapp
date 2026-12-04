@@ -4,6 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { LocateFixed, Minus } from 'lucide-react'
 import Image from 'next/image'
 import {
+  type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
   type RefObject,
@@ -36,6 +37,7 @@ import {
   type TamanhoMapa,
   tamanhoBaseMapa,
   type VistaMapa,
+  vistaPelaTecla,
 } from './vista-mapa'
 
 /** A partir desta largura, o ampliado abre em janela, com a imagem do desktop. */
@@ -68,7 +70,9 @@ interface MapaAmpliadoProps {
  * da legenda, de 224px, à direita, com 24px entre eles e nas bordas.
  *
  * Arrastar move o mapa sem tirá-lo da área; + aproxima 1,6× (até 5×), −
- * afasta (até 1×) e centralizar volta ao enquadramento da rota. Fechado, o
+ * afasta (até 1×) e centralizar volta ao enquadramento da rota. Pelo teclado,
+ * a área do mapa recebe o foco: as setas o movem e + e − aproximam e afastam
+ * (DEV-967). Fechado, o
  * conteúdo sai da página: ao reabrir, o mapa volta ao enquadramento.
  */
 export function MapaAmpliado({
@@ -213,6 +217,7 @@ function AreaMapa({ alt, imagem, children }: AreaMapaProps) {
   const textos = SAPUCAI_COMO_CHEGAR_METRO.mapaAmpliado
   const areaRef = useRef<HTMLDivElement>(null)
   const area = useTamanhoElemento(areaRef)
+  const instrucaoId = useId()
   const base = tamanhoBaseMapa(area, imagem)
   const [vistaSalva, setVistaSalva] = useState<VistaSalva | null>(null)
   const arrasto = useRef<{
@@ -266,16 +271,33 @@ function AreaMapa({ alt, imagem, children }: AreaMapaProps) {
     evento.currentTarget.releasePointerCapture?.(evento.pointerId)
   }
 
+  function aoTeclar(evento: KeyboardEvent<HTMLDivElement>) {
+    if (evento.altKey || evento.ctrlKey || evento.metaKey) return
+    const nova = vistaPelaTecla(evento.key, vista, area, base)
+    if (!nova) return
+    evento.preventDefault()
+    setVista(nova)
+  }
+
   return (
     <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-sapucai-mapa md:rounded-[20px]">
+      <p id={instrucaoId} className="sr-only">
+        {textos.instrucaoTeclado}
+      </p>
       <div
         ref={areaRef}
         data-area-mapa
+        role="region"
+        aria-label={textos.rotuloArea}
+        aria-describedby={instrucaoId}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a área precisa do foco para o mapa se mover pelas setas, a alternativa ao arrasto (DEV-967)
+        tabIndex={0}
+        onKeyDown={aoTeclar}
         onPointerDown={aoPressionar}
         onPointerMove={aoMover}
         onPointerUp={aoSoltar}
         onPointerCancel={aoSoltar}
-        className="absolute inset-0 cursor-grab touch-none select-none active:cursor-grabbing"
+        className="absolute inset-0 cursor-grab touch-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sapucai-foco active:cursor-grabbing md:rounded-[20px]"
       >
         <Image
           src={imagem.src}

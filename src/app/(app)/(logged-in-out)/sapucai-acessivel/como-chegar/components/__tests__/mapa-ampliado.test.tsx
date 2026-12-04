@@ -116,6 +116,12 @@ function transformacao(imagem: HTMLElement) {
   return imagem.style.transform
 }
 
+function posicao(imagem: HTMLElement) {
+  const [, x, y] =
+    /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(imagem.style.transform) ?? []
+  return { x: Number(x), y: Number(y) }
+}
+
 describe.each(LADOS)(
   'Sapucaí Acessível — mapa ampliado do lado $lado (DEV-966)',
   ({ rota, titulo, subtitulo, imagemMobile, imagemDesktop, legenda }) => {
@@ -318,6 +324,55 @@ describe.each(LADOS)(
       )
       expect(transformacao(mapa())).toBe(enquadramento)
       expect(escala(mapa())).toBe(1)
+    })
+
+    it('pelo teclado (DEV-967): a área do mapa recebe foco visível, as setas movem e + e − aproximam e afastam', async () => {
+      const user = await abrirPeloBotao()
+
+      const janela = getJanela()
+      const area = within(janela).getByRole('region', { name: 'Área do mapa' })
+      expect(area).toHaveAttribute('tabindex', '0')
+      expect(area).toHaveAccessibleDescription(
+        'Use as setas do teclado para mover o mapa e as teclas + e − para aproximar e afastar.'
+      )
+      expect(area).toHaveClass(
+        'focus-visible:outline-2',
+        'focus-visible:outline-sapucai-foco'
+      )
+      expect(area).toContainElement(getMapaAmpliado(rota.alt))
+
+      // A partir do X "Fechar mapa", o primeiro Tab chega à área do mapa.
+      expect(
+        within(janela).getByRole('button', { name: 'Fechar mapa' })
+      ).toHaveFocus()
+      await user.tab()
+      expect(area).toHaveFocus()
+
+      const mapa = () => getMapaAmpliado(rota.alt)
+      const enquadramento = posicao(mapa())
+      await user.keyboard('+')
+      expect(escala(mapa())).toBe(1.6)
+      const aproximado = posicao(mapa())
+
+      // As setas mostram o que está naquela direção: o mapa anda ao contrário.
+      await user.keyboard('{ArrowRight}')
+      expect(posicao(mapa()).x).toBeCloseTo(aproximado.x - 48)
+      await user.keyboard('{ArrowLeft}')
+      expect(posicao(mapa()).x).toBeCloseTo(aproximado.x)
+      await user.keyboard('{ArrowDown}')
+      expect(posicao(mapa()).y).toBeCloseTo(aproximado.y - 48)
+      await user.keyboard('{ArrowUp}')
+      expect(posicao(mapa()).y).toBeCloseTo(aproximado.y)
+
+      await user.keyboard('-')
+      expect(escala(mapa())).toBe(1)
+      expect(posicao(mapa()).x).toBeCloseTo(enquadramento.x)
+      expect(posicao(mapa()).y).toBeCloseTo(enquadramento.y)
+      // Outras teclas não mexem no mapa nem fecham a janela.
+      const antes = transformacao(mapa())
+      await user.keyboard('a')
+      expect(transformacao(mapa())).toBe(antes)
+      expect(getJanela()).toBeInTheDocument()
     })
 
     it('X fecha, devolve o foco a quem abriu e, ao reabrir, o mapa volta ao enquadramento', async () => {

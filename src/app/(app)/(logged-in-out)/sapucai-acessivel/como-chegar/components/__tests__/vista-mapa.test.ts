@@ -4,6 +4,7 @@ import {
   arrastarVista,
   enquadramentoMapa,
   tamanhoBaseMapa,
+  vistaPelaTecla,
 } from '../vista-mapa'
 
 // Área do mobile (390×788 abaixo do cabeçalho) e o ampliado ímpar do mobile.
@@ -79,4 +80,48 @@ describe('vista do mapa ampliado (DEV-966)', () => {
     )
     expect(vista.x).toBe(0)
   })
+})
+
+describe('teclado no mapa ampliado (DEV-967)', () => {
+  const aproximado = aplicarZoom(enquadramentoMapa(AREA, BASE), 1, AREA, BASE)
+
+  it.each([
+    ['ArrowRight', -48, 0],
+    ['ArrowLeft', 48, 0],
+    ['ArrowDown', 0, -48],
+    ['ArrowUp', 0, 48],
+  ] as const)('%s move o mapa 48px para o lado oposto', (tecla, dx, dy) => {
+    const vista = vistaPelaTecla(tecla, aproximado, AREA, BASE)
+    expect(vista?.escala).toBe(1.6)
+    expect(vista?.x).toBeCloseTo(aproximado.x + dx)
+    expect(vista?.y).toBeCloseTo(aproximado.y + dy)
+  })
+
+  it('as setas não tiram o mapa da área', () => {
+    let vista = aproximado
+    for (let i = 0; i < 50; i++) {
+      vista = vistaPelaTecla('ArrowRight', vista, AREA, BASE) ?? vista
+    }
+    expect(vista.x).toBeCloseTo(AREA.largura - BASE.largura * 1.6)
+  })
+
+  it.each(['+', '='])('%s aproxima como o botão +', tecla => {
+    const inicio = enquadramentoMapa(AREA, BASE)
+    expect(vistaPelaTecla(tecla, inicio, AREA, BASE)).toEqual(
+      aplicarZoom(inicio, 1, AREA, BASE)
+    )
+  })
+
+  it.each(['-', '−'])('%s afasta como o botão −, até 1×', tecla => {
+    expect(vistaPelaTecla(tecla, aproximado, AREA, BASE)?.escala).toBe(1)
+    const inicio = enquadramentoMapa(AREA, BASE)
+    expect(vistaPelaTecla(tecla, inicio, AREA, BASE)?.escala).toBe(1)
+  })
+
+  it.each(['Enter', ' ', 'Tab', 'Escape', 'a'])(
+    '"%s" não mexe no mapa',
+    tecla => {
+      expect(vistaPelaTecla(tecla, aproximado, AREA, BASE)).toBeNull()
+    }
+  )
 })
