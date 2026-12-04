@@ -61,17 +61,19 @@ export default async function ServicePage({
 
   const decodedCategorySlug = decodeURIComponent(categorySlug)
 
-  // Use the service's own tema_geral as the category slug for the label
-  // so the breadcrumb reflects the service's actual category, not the URL slug
-  // (e.g. IPTU has tema_geral="tributos" but may live under /imoveis or /taxas).
-  const effectiveSlug = serviceData.tema_geral || decodedCategorySlug
-  let categoryName =
-    effectiveSlug.charAt(0).toUpperCase() + effectiveSlug.slice(1)
-  try {
-    const fetched = await getCategoryNameBySlug(effectiveSlug)
-    if (fetched) categoryName = fetched
-  } catch {
-    // fallback ao slug do serviço
+  const isIptu = serviceSlug.startsWith('iptu')
+
+  let categoryName = isIptu
+    ? 'Tributos'
+    : decodedCategorySlug.charAt(0).toUpperCase() + decodedCategorySlug.slice(1)
+
+  if (!isIptu) {
+    try {
+      const fetched = await getCategoryNameBySlug(decodedCategorySlug)
+      if (fetched) categoryName = fetched
+    } catch {
+      // fallback ao slug decodificado
+    }
   }
 
   // Fetch orgao gestor name from Departments API
