@@ -133,7 +133,8 @@ function ConteudoMapaAmpliado({ rota }: { rota: RotaSetorMetro }) {
             ref={botaoLegendaRef}
             type="button"
             aria-expanded={legendaAberta}
-            aria-controls={folhaId}
+            // A folha só existe aberta: o botão só aponta para ela nessa hora.
+            aria-controls={legendaAberta ? folhaId : undefined}
             onClick={() => setLegendaAberta(aberta => !aberta)}
             className="absolute bottom-4 left-4 inline-flex h-12 items-center rounded-full bg-sapucai-titulo px-5 text-sm font-medium text-sapucai-claro shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sapucai-foco md:hidden"
           >

@@ -216,6 +216,7 @@ describe.each(LADOS)(
       const botao = within(getJanela()).getByRole('button', { name: 'Legenda' })
       expect(botao).toHaveClass('md:hidden')
       expect(botao).toHaveAttribute('aria-expanded', 'false')
+      expect(botao).not.toHaveAttribute('aria-controls')
       await user.click(botao)
       expect(botao).toHaveAttribute('aria-expanded', 'true')
 
