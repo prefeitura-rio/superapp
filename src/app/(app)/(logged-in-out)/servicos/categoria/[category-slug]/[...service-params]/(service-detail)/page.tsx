@@ -60,13 +60,23 @@ export default async function ServicePage({
   }
 
   const decodedCategorySlug = decodeURIComponent(categorySlug)
+
+  // Slugs canônicos: a URL é fonte de verdade, a API pode retornar nomes
+  // divergentes (ex: "Imóveis" ou "Taxas" para o slug "tributos").
+  const CANONICAL_CATEGORY_NAMES: Record<string, string> = {
+    tributos: 'Tributos',
+  }
+
   let categoryName =
+    CANONICAL_CATEGORY_NAMES[decodedCategorySlug] ??
     decodedCategorySlug.charAt(0).toUpperCase() + decodedCategorySlug.slice(1)
-  try {
-    const fetched = await getCategoryNameBySlug(decodedCategorySlug)
-    if (fetched) categoryName = fetched
-  } catch {
-    // fallback ao slug decodificado
+  if (!CANONICAL_CATEGORY_NAMES[decodedCategorySlug]) {
+    try {
+      const fetched = await getCategoryNameBySlug(decodedCategorySlug)
+      if (fetched) categoryName = fetched
+    } catch {
+      // fallback ao slug decodificado
+    }
   }
 
   // Fetch orgao gestor name from Departments API
