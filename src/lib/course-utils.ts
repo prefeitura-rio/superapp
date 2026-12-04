@@ -491,12 +491,14 @@ export function getCourseEnrollmentInfo(
   // POST /enrollments endpoint validates the turma window, so trusting the
   // course-level status here is what let citizens reach a guaranteed failure.
   const schedules = collectCourseSchedules(course as any)
+  let hasAvailableSchedule = false
   if (schedules.length > 0) {
     const availabilities = schedules.map(schedule =>
       getScheduleAvailability(schedule, now)
     )
+    hasAvailableSchedule = availabilities.includes('available')
 
-    if (!availabilities.includes('available')) {
+    if (!hasAvailableSchedule) {
       if (
         availabilities.every(availability => availability === 'class_ended')
       ) {
@@ -530,9 +532,10 @@ export function getCourseEnrollmentInfo(
 
   // Once the last class ended there is nothing left to enroll into, whatever
   // status the backend derived from the enrollment window (legacy payloads keep
-  // class_end_date on the location or remote_class instead of the turmas).
+  // class_end_date on the location or remote_class instead of the turmas). A
+  // selectable turma without class_end_date of its own still wins.
   const latestClassEndDate = getLatestClassEndDate(course)
-  if (latestClassEndDate && now > latestClassEndDate) {
+  if (!hasAvailableSchedule && latestClassEndDate && now > latestClassEndDate) {
     return {
       status: 'course_ended',
       buttonText: 'Curso encerrado',

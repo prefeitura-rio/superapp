@@ -980,6 +980,35 @@ describe('getCourseEnrollmentInfo — vigência por turma (JIRA bug vigência)',
     expect(result.canEnroll).toBe(true)
   })
 
+  test('turma inscritível sem class_end_date não é escondida pelo fim de outra turma', () => {
+    const course = createCourse({
+      status: 'accepting_enrollments',
+      modalidade: 'Presencial',
+      locations: [
+        {
+          id: 'a',
+          schedules: [
+            {
+              id: 'aula-encerrada',
+              class_end_date: '2026-08-01T00:00:00Z',
+              enrollment_end_date: '2027-01-01T00:00:00Z',
+              remaining_vacancies: 5,
+            },
+            {
+              id: 'sem-data-de-aula',
+              enrollment_end_date: '2026-09-30T00:00:00Z',
+              remaining_vacancies: 5,
+            },
+          ],
+        },
+      ],
+    } as any)
+
+    const result = getCourseEnrollmentInfo(course)
+    expect(result.status).toBe('available')
+    expect(result.canEnroll).toBe(true)
+  })
+
   test('cursos sem turmas continuam usando a janela do curso', () => {
     const course = createCourse({
       status: 'accepting_enrollments',
