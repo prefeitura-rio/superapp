@@ -1,12 +1,14 @@
+'use client'
+
 import Image from 'next/image'
+import { type MouseEvent, useRef, useState } from 'react'
 import { SearchIcon20 } from '@/assets/icons/search-icon'
 import {
   type RotaSetorMetro,
   SAPUCAI_COMO_CHEGAR_METRO,
 } from '@/constants/sapucai-como-chegar'
-import { MAPAS_METRO_SAPUCAI } from '@/constants/sapucai-mapas-metro'
-
-const { meninaCadeiraDeRodas, iconeMetro } = MAPAS_METRO_SAPUCAI.legenda
+import { ItensLegendaMapa } from './itens-legenda-mapa'
+import { MapaAmpliado } from './mapa-ampliado'
 
 interface MapaRotaSetorProps {
   rota: RotaSetorMetro
@@ -20,16 +22,34 @@ interface MapaRotaSetorProps {
  * "Ampliar mapa" fica no canto inferior direito (8px no mobile, 12px a partir
  * de 768px). A legenda, numa caixa branca 16px abaixo do mapa, tem a menina em
  * cadeira de rodas, o selo do metrô e o traço da rota, de 28px.
+ *
+ * O mapa e o botão abrem o mapa ampliado do lado (DEV-966). Os dois continuam
+ * links para a imagem ampliada: sem JavaScript, ou com Ctrl/⌘ e o botão do
+ * meio, o navegador abre o PNG. Ao fechar o ampliado, o foco volta a quem o
+ * abriu.
  */
 export function MapaRotaSetor({ rota }: MapaRotaSetorProps) {
   const { ampliarMapa, rotuloLegenda } = SAPUCAI_COMO_CHEGAR_METRO
+  const [aberto, setAberto] = useState(false)
+  const origemRef = useRef<HTMLAnchorElement | null>(null)
+  const hrefSemScript = rota.ampliado.mapaMobile.src
+
+  function abrir(evento: MouseEvent<HTMLAnchorElement>) {
+    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey)
+      return
+    evento.preventDefault()
+    origemRef.current = evento.currentTarget
+    setAberto(true)
+  }
 
   return (
     <div className="mt-1 flex flex-col gap-4 md:mt-0" data-mapa-rota>
       <div className="relative w-full bg-sapucai-mapa">
         <a
-          href={rota.hrefAmpliado}
+          href={hrefSemScript}
           aria-label={rota.rotuloLinkMapa}
+          aria-haspopup="dialog"
+          onClick={abrir}
           className="block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sapucai-foco"
         >
           <Image
@@ -42,7 +62,9 @@ export function MapaRotaSetor({ rota }: MapaRotaSetorProps) {
           />
         </a>
         <a
-          href={rota.hrefAmpliado}
+          href={hrefSemScript}
+          aria-haspopup="dialog"
+          onClick={abrir}
           className="absolute right-2 bottom-2 inline-flex h-11 items-center gap-1.5 rounded-full bg-sapucai-titulo px-4 text-sm font-medium text-sapucai-claro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sapucai-foco md:right-3 md:bottom-3"
         >
           <SearchIcon20 aria-hidden="true" className="size-4 shrink-0" />
@@ -53,40 +75,14 @@ export function MapaRotaSetor({ rota }: MapaRotaSetorProps) {
         aria-label={rotuloLegenda}
         className="flex flex-col gap-2.5 rounded-xl bg-white px-3.5 py-3 text-[13px] leading-4.5 text-sapucai-texto"
       >
-        <li className="flex items-center gap-3">
-          <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-sapucai-foco bg-white">
-            <Image
-              src={meninaCadeiraDeRodas.src}
-              alt=""
-              width={meninaCadeiraDeRodas.largura}
-              height={meninaCadeiraDeRodas.altura}
-              sizes="28px"
-              className="h-full w-auto object-contain"
-            />
-          </span>
-          {rota.legenda.acessivel}
-        </li>
-        <li className="flex items-center gap-3">
-          <Image
-            src={iconeMetro.src}
-            alt=""
-            width={iconeMetro.largura}
-            height={iconeMetro.altura}
-            sizes="28px"
-            className="size-7 shrink-0"
-          />
-          {rota.legenda.estacao}
-        </li>
-        <li className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="flex w-7 shrink-0 items-center justify-center"
-          >
-            <span className="h-2 w-7 rounded-sm bg-sapucai-rota" />
-          </span>
-          {rota.legenda.rota}
-        </li>
+        <ItensLegendaMapa legenda={rota.legenda} />
       </ul>
+      <MapaAmpliado
+        rota={rota}
+        aberto={aberto}
+        onAbertoChange={setAberto}
+        onFechado={() => origemRef.current?.focus()}
+      />
     </div>
   )
 }

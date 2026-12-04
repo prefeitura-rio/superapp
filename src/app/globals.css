@@ -351,6 +351,8 @@ select:-webkit-autofill:focus {
      e traço da rota preferencial na legenda */
   --color-sapucai-mapa: #f4f4f4;
   --color-sapucai-rota: #402573;
+  /* Fundo escuro atrás da janela do mapa ampliado no desktop (DEV-966) */
+  --color-sapucai-janela: #0c1a2c;
 }
 
 :root {
