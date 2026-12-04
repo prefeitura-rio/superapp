@@ -432,7 +432,7 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima da aba Trem (D
     renderRoute()
 
     const anterior = within(getNavegacao()).getByRole('link', {
-      name: 'Anterior: Antes de ir',
+      name: 'Anterior Antes de ir',
     })
     expect(anterior.tagName).toBe('A')
     expect(anterior).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
@@ -451,7 +451,7 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima da aba Trem (D
     renderRoute()
 
     const proxima = within(getNavegacao()).getByRole('link', {
-      name: 'Próxima: Na Sapucaí',
+      name: 'Próxima Na Sapucaí',
     })
     expect(within(proxima).getByText('Próxima')).toBeInTheDocument()
     expect(within(proxima).getByText('Na Sapucaí')).toBeInTheDocument()
@@ -486,7 +486,7 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima da aba Trem (D
 
     const navegacao = getNavegacao()
     const anterior = within(navegacao).getByRole('link', {
-      name: 'Anterior: Antes de ir',
+      name: 'Anterior Antes de ir',
     })
     const linkFonte = screen.getByRole('link', {
       name: 'site dos Trens RJ (abre em nova aba)',
@@ -502,18 +502,17 @@ describe('Sapucaí Acessível — navegação Anterior / Próxima da aba Trem (D
     expect(navegacao.contains(document.activeElement)).toBe(false)
   })
 
-  it('ícones da navegação decorativos: o leitor de tela lê só "Anterior: Antes de ir" e "Próxima: Na Sapucaí"', () => {
+  it('ícones da navegação decorativos: o leitor de tela lê só "Anterior Antes de ir" e "Próxima Na Sapucaí"', () => {
     renderRoute()
 
     for (const icone of getNavegacao().querySelectorAll('svg')) {
       expect(icone).toHaveAttribute('aria-hidden', 'true')
       expect(icone).toHaveAttribute('focusable', 'false')
     }
-    expect(
-      within(getNavegacao())
-        .getAllByRole('link')
-        .map(link => link.getAttribute('aria-label'))
-    ).toEqual(['Anterior: Antes de ir', 'Próxima: Na Sapucaí'])
+    const links = within(getNavegacao()).getAllByRole('link')
+    expect(links).toHaveLength(2)
+    expect(links[0]).toHaveAccessibleName('Anterior Antes de ir')
+    expect(links[1]).toHaveAccessibleName('Próxima Na Sapucaí')
   })
 })
 

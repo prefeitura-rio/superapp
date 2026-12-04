@@ -16,8 +16,10 @@ interface GruposDeEtiquetasProps {
  *
  * - Cada grupo é uma caixa branca de 12px de raio; a linha dele é um botão
  *   com o título 13/18 Medium em azul-marinho, a contagem de itens e a seta,
- *   com `aria-expanded`, lido como "Para se identificar, 3 itens", e 44px de
- *   altura de toque.
+ *   com `aria-expanded` e 44px de altura de toque. O nome vem do texto
+ *   visível, sem `aria-label` (WCAG 2.5.3, DEV-973): "Para se identificar 3
+ *   itens", com o espaço entre os spans (invisível no flex) e o "itens" só
+ *   para o leitor de tela depois da contagem.
  * - Um grupo aberto por vez: abrir outro fecha o anterior; clicar no aberto
  *   o fecha. Todos começam recolhidos.
  * - A abertura anima só a altura (`grid-template-rows` 0fr → 1fr, 280ms,
@@ -49,15 +51,15 @@ export function GruposDeEtiquetas({ grupos }: GruposDeEtiquetasProps) {
                 id={idBotao}
                 aria-expanded={expandido}
                 aria-controls={idPainel}
-                // O nome junta o título e a contagem com as palavras, que o
-                // texto visível (spans lado a lado) leria grudadas.
-                aria-label={`${grupo.titulo}, ${total} ${total === 1 ? 'item' : 'itens'}`}
                 onClick={() => setAberto(expandido ? null : indice)}
                 className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
-                <span className="flex-1">{grupo.titulo}</span>
+                <span className="flex-1">{grupo.titulo}</span>{' '}
                 <span className="text-xs leading-[17px] font-normal text-terciary-foreground">
                   {total}
+                </span>{' '}
+                <span className="sr-only">
+                  {total === 1 ? 'item' : 'itens'}
                 </span>
                 <ChevronDownIcon
                   aria-hidden="true"

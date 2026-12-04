@@ -5,6 +5,7 @@ import {
   SAPUCAI_ANTES_DE_IR,
   type SapucaiGrupoEtiquetas,
 } from '@/constants/sapucai-antes-de-ir'
+import { textoVisivel } from '@/test/texto-visivel'
 import { GruposDeEtiquetas } from '../antes-de-ir-grupos-etiquetas'
 
 function gruposDoCardDeDeficiencia(): readonly SapucaiGrupoEtiquetas[] {
@@ -71,9 +72,9 @@ describe('GruposDeEtiquetas: acordeão do card "Se você tem deficiência" (DEV-
       expect(gatilho).toHaveAttribute('type', 'button')
       esperaRecolhido(gatilho)
     })
-    expect(identificar()).toHaveAccessibleName('Para se identificar, 3 itens')
-    expect(sentidos()).toHaveAccessibleName('Para os sentidos, 4 itens')
-    expect(conforto()).toHaveAccessibleName('Para o conforto, 4 itens')
+    expect(identificar()).toHaveAccessibleName('Para se identificar 3 itens')
+    expect(sentidos()).toHaveAccessibleName('Para os sentidos 4 itens')
+    expect(conforto()).toHaveAccessibleName('Para o conforto 4 itens')
 
     // A contagem visível é só o número, à direita do título.
     const contagem = within(identificar()).getByText('3')
@@ -84,6 +85,21 @@ describe('GruposDeEtiquetas: acordeão do card "Se você tem deficiência" (DEV-
     const seta = identificar().querySelector('svg')
     expect(seta).toHaveAttribute('aria-hidden', 'true')
     expect(seta).toHaveClass('size-4')
+  })
+
+  it('o nome acessível de cada grupo contém o texto visível, sem aria-label (WCAG 2.5.3, DEV-973)', () => {
+    renderGrupos()
+
+    for (const gatilho of [identificar(), sentidos(), conforto()]) {
+      expect(gatilho).not.toHaveAttribute('aria-label')
+      expect(gatilho).toHaveAccessibleName(
+        expect.stringContaining(textoVisivel(gatilho))
+      )
+    }
+    expect(textoVisivel(identificar())).toBe('Para se identificar 3')
+    // "itens" fica só para o leitor de tela; na tela, só o número.
+    expect(within(identificar()).getByText('itens')).toHaveClass('sr-only')
+    expect(within(sentidos()).getByText('itens')).toHaveClass('sr-only')
   })
 
   it('alvo de toque de 44px na largura toda da caixa branca de 12px de raio', () => {

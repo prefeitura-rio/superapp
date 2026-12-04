@@ -3,6 +3,7 @@ import path from 'node:path'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { SAPUCAI_ACESSIVEL } from '@/constants/sapucai-acessivel'
+import { textoVisivel } from '@/test/texto-visivel'
 import { EtapaCard } from '../components/etapa-card'
 import SapucaiAcessivelLayout from '../layout'
 import SapucaiAcessivelPage from '../page'
@@ -182,7 +183,7 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
 
     for (const etapa of SAPUCAI_ACESSIVEL.etapas.filter(e => !e.disponivel)) {
       const card = within(lista).getByRole('link', {
-        name: `${etapa.titulo}, ${etapa.descricao}, em breve`,
+        name: `Em breve ${etapa.titulo} ${etapa.descricao}`,
       })
       expect(card.tagName).not.toBe('A')
       expect(card).not.toHaveAttribute('href')
@@ -198,7 +199,7 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
 
     const etapa = SAPUCAI_ACESSIVEL.etapas[0]
     const link = within(getEtapasList()).getByRole('link', {
-      name: `${etapa.titulo}, ${etapa.descricao}`,
+      name: `${etapa.titulo} ${etapa.descricao}`,
     })
     expect(link.tagName).toBe('A')
     expect(link).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
@@ -209,7 +210,7 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     renderRoute()
 
     const link = within(getEtapasList()).getByRole('link', {
-      name: 'Como chegar, Caminhos acessíveis de metrô, ônibus e a pé',
+      name: 'Como chegar Caminhos acessíveis de metrô, ônibus e a pé',
     })
     expect(link.tagName).toBe('A')
     expect(link).toHaveAttribute('href', '/sapucai-acessivel/como-chegar')
@@ -227,7 +228,7 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     )
 
     const link = screen.getByRole('link', {
-      name: `${etapa.titulo}, ${etapa.descricao}`,
+      name: `${etapa.titulo} ${etapa.descricao}`,
     })
     expect(link.tagName).toBe('A')
     expect(link).toHaveAttribute('href', '/sapucai-acessivel/antes-de-ir')
@@ -235,15 +236,26 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
     expect(within(link).queryByText('Em breve')).not.toBeInTheDocument()
   })
 
-  it('dá a cada card o nome acessível "título + descrição"', () => {
+  it('dá a cada card o nome acessível "título descrição"', () => {
     renderRoute()
 
     for (const etapa of SAPUCAI_ACESSIVEL.etapas.filter(e => e.disponivel)) {
       expect(
         screen.getByRole('link', {
-          name: `${etapa.titulo}, ${etapa.descricao}`,
+          name: `${etapa.titulo} ${etapa.descricao}`,
         })
       ).toHaveAttribute('href', etapa.href)
+    }
+  })
+
+  it('o nome acessível de cada card é o texto visível, sem aria-label (WCAG 2.5.3, DEV-973)', () => {
+    renderRoute()
+
+    const cards = within(getEtapasList()).getAllByRole('link')
+    expect(cards).toHaveLength(SAPUCAI_ACESSIVEL.etapas.length)
+    for (const card of cards) {
+      expect(card).not.toHaveAttribute('aria-label')
+      expect(card).toHaveAccessibleName(textoVisivel(card))
     }
   })
 
@@ -255,14 +267,14 @@ describe('Sapucaí Acessível — página inicial (DEV-867)', () => {
 
     for (const etapa of indisponiveis) {
       const link = screen.getByRole('link', {
-        name: `${etapa.titulo}, ${etapa.descricao}, em breve`,
+        name: `Em breve ${etapa.titulo} ${etapa.descricao}`,
       })
       expect(within(link).getByText('Em breve')).toBeInTheDocument()
     }
 
     for (const etapa of SAPUCAI_ACESSIVEL.etapas.filter(e => e.disponivel)) {
       const link = screen.getByRole('link', {
-        name: `${etapa.titulo}, ${etapa.descricao}`,
+        name: `${etapa.titulo} ${etapa.descricao}`,
       })
       expect(within(link).queryByText('Em breve')).not.toBeInTheDocument()
     }
