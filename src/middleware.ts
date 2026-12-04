@@ -5,7 +5,7 @@ import {
   NextResponse,
 } from 'next/server'
 import { isPreviewCartaServicosEnabled } from '@/constants/venvs'
-import { buildAuthUrl } from './constants/url'
+import { buildAuthUrl, TICKET_FORM_BASE_URL } from './constants/url'
 import { applySecurityHeaders, handleExpiredToken, isJwtExpired } from './lib'
 import { get1746LogoutOrigin } from './lib/1746-logout'
 import {
@@ -289,6 +289,22 @@ export async function middleware(request: NextRequest) {
         url.pathname = '/not-found'
         const response = NextResponse.rewrite(url)
         applySecurityHeaders(response, contentSecurityPolicyHeaderValue)
+        return response
+      }
+
+      // Com a integração Salesforce ligada, a Ouvidoria vive no formulário do
+      // 1746. 307 + no-store: a flag pode ser desligada de novo, então nem o
+      // navegador nem o CDN podem guardar esse redirecionamento.
+      const isOuvidoriaRoute =
+        path === '/ouvidoria' || path.startsWith('/ouvidoria/')
+
+      if (isSalesforceEnabled && isOuvidoriaRoute) {
+        const response = NextResponse.redirect(
+          `${TICKET_FORM_BASE_URL}/ouvidoria`,
+          307
+        )
+        applySecurityHeaders(response, contentSecurityPolicyHeaderValue)
+        response.headers.set('Cache-Control', 'private, no-store')
         return response
       }
 

@@ -71,6 +71,7 @@ Infisical → K8s secret update → rolling restart → reflete em segundos
 | Superfície | `false` | `true` |
 |---|---|---|
 | Middleware | Bloqueia `/minhas-solicitacoes`, `/consulta-protocolo`, `/carta-de-servicos`, `/termos-de-uso` | Libera |
+| `/ouvidoria` e `/ouvidoria/*` | Páginas locais (Elogio, Sugestão, Reclamação) | Redirect 307 (`no-store`) para `${NEXT_PUBLIC_TICKET_FORM_BASE_URL}/ouvidoria` (prod: `https://1746.pref.rio/protocolo/ouvidoria`; staging: `https://1746.staging.app.dados.rio/protocolo/ouvidoria`) |
 | `/api/chamados/*` e `/api/chamados-publico/*` | 404 | Ativo |
 | Busca (`/api/catalog-search`) | Typesense (app-busca-search) | MuleSoft (app-catalogo) |
 | Home — banner de solicitações em andamento | Oculto | Visível |

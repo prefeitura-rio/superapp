@@ -53,6 +53,7 @@ antigos.
 | `/minhas-solicitacoes`, `/consulta-protocolo`, `/solicitacoes/*` | Reescritas para `/not-found` (`src/middleware.ts:213`) | Ativas |
 | `/api/chamados`, `/api/chamados/[protocolo]`, `/api/chamados-publico/[protocolo]` | 404 | Ativas |
 | Banner "Você possui N solicitações" na home | Oculto | Visível (conta só Salesforce, ver [Limitações](#limitações-e-pendências)) |
+| `/ouvidoria`, `/ouvidoria/*` | Páginas locais de Ouvidoria | Redirect 307 para o formulário de Ouvidoria do 1746 (`TICKET_FORM_BASE_URL`), no middleware |
 | Menu global → Atendimentos | Sem links | Minhas solicitações, Consulta de protocolo, Ouvidoria, LAI |
 
 ### O que muda com `FEATURE_SGRC_HISTORICO` (com `FEATURE_SALESFORCE=true`)

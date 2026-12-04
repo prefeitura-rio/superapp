@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { TICKET_FORM_BASE_URL } from '../constants/url'
 import { CSS } from '../lib/accessibility-plugin/ui/styles'
 import { middleware } from '../middleware'
 
@@ -319,12 +320,58 @@ describe('middleware — Termos de uso', () => {
       expect(rewriteTarget(response)).toBeNull()
     })
 
-    test('as rotas Salesforce ficam acessíveis quando habilitada', async () => {
-      vi.stubEnv('FEATURE_SALESFORCE', 'true')
-
+    test('/ouvidoria continua acessível quando desabilitada', async () => {
       const response = await middleware(requestFor('/ouvidoria'))
 
       expect(rewriteTarget(response)).toBeNull()
+      expect(redirectTarget(response)).toBeNull()
+    })
+
+    test.each(['/ouvidoria', '/ouvidoria/', '/ouvidoria/reclamacao'])(
+      '%s redireciona para a Ouvidoria do 1746 quando habilitada',
+      async path => {
+        vi.stubEnv('FEATURE_SALESFORCE', 'true')
+
+        const response = await middleware(requestFor(path))
+
+        expect(response?.status).toBe(307)
+        expect(redirectTarget(response)).toBe(
+          `${TICKET_FORM_BASE_URL}/ouvidoria`
+        )
+        expect(response?.headers.get('cache-control')).toBe('private, no-store')
+      }
+    )
+
+    test('o redirect da Ouvidoria não repassa a query string', async () => {
+      vi.stubEnv('FEATURE_SALESFORCE', 'true')
+
+      const response = await middleware(requestFor('/ouvidoria?utm=x'))
+
+      expect(redirectTarget(response)).toBe(`${TICKET_FORM_BASE_URL}/ouvidoria`)
+    })
+
+    test('o redirect da Ouvidoria vale também para quem está logado', async () => {
+      vi.stubEnv('FEATURE_SALESFORCE', 'true')
+
+      const response = await middleware(
+        new NextRequest(new URL('/ouvidoria', 'http://localhost:3000'), {
+          headers: { cookie: 'access_token=qualquer' },
+        })
+      )
+
+      expect(redirectTarget(response)).toBe(`${TICKET_FORM_BASE_URL}/ouvidoria`)
+    })
+
+    test('/solicitacoes/[id]/ouvidoria não é afetada pelo redirect', async () => {
+      vi.stubEnv('FEATURE_SALESFORCE', 'true')
+
+      const response = await middleware(
+        requestFor('/solicitacoes/RIO-123/ouvidoria')
+      )
+
+      expect(redirectTarget(response)).not.toBe(
+        `${TICKET_FORM_BASE_URL}/ouvidoria`
+      )
     })
   })
 
