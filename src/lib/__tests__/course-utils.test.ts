@@ -1139,7 +1139,7 @@ describe('getSchedulesUnavailableLabel', () => {
     expect(getSchedulesUnavailableLabel([encerrada, encerrada], NOW)).toBe(
       'Inscrições encerradas'
     )
-    // inscrições encerradas + aula encerrada → a aula encerrada é a mais definitiva
+    // inscrições encerradas + aula encerrada → reporta a menos definitiva (inscrições)
     expect(getSchedulesUnavailableLabel([encerrada, aulaEncerrada], NOW)).toBe(
       'Inscrições encerradas'
     )
