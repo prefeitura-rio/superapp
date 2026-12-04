@@ -1037,8 +1037,18 @@ export const SAPUCAI_COMO_CHEGAR_METRO = {
     legenda: 'Legenda',
     fecharLegenda: 'Fechar legenda',
     rotuloControles: 'Controles do mapa',
+    /** Área do mapa, focável para mover pelo teclado (DEV-967). */
+    rotuloArea: 'Área do mapa',
+    instrucaoTeclado:
+      'Use as setas do teclado para mover o mapa e as teclas + e − para aproximar e afastar.',
   },
 } as const
+
+/**
+ * Quanto cada seta do teclado move o mapa ampliado, em px da área visível
+ * (DEV-967): a alternativa ao arrasto para quem usa teclado.
+ */
+export const PASSO_TECLADO_MAPA_AMPLIADO = 48
 
 /**
  * Zoom do mapa ampliado: "+" multiplica por 1,6 e "−" divide, sempre entre 1×
