@@ -181,6 +181,7 @@ export function shouldShowCourse({
 // so it stays "open" over gaps where no turma accepts enrollments — never use it
 // to decide whether a citizen can enroll.
 export interface ScheduleEnrollmentFields {
+  class_end_date?: string | null
   enrollment_start_date?: string | null
   enrollment_end_date?: string | null
   accepting_enrollments?: boolean | null
@@ -192,6 +193,7 @@ export type ScheduleAvailability =
   | 'enrollment_not_started'
   | 'enrollment_closed'
   | 'no_vacancies'
+  | 'class_ended'
 
 const SCHEDULE_UNAVAILABLE_LABELS: Record<
   Exclude<ScheduleAvailability, 'available'>,
@@ -200,6 +202,7 @@ const SCHEDULE_UNAVAILABLE_LABELS: Record<
   enrollment_not_started: 'Inscrições ainda não abertas',
   enrollment_closed: 'Inscrições encerradas',
   no_vacancies: 'Sem vagas disponíveis',
+  class_ended: 'Turma encerrada',
 }
 
 // Dates arrive as ISO strings with an explicit offset ("Z" or "-03:00"), so
@@ -212,8 +215,10 @@ function toTime(value?: string | null): number | null {
 
 /**
  * Why a turma cannot be picked right now, or 'available' when it can.
- * The enrollment window takes precedence over vacancies: a turma whose window
- * closed reads as "Inscrições encerradas" even when seats remain.
+ * A turma whose classes already ended is never selectable, whatever its
+ * enrollment window or seats say. The enrollment window takes precedence over
+ * vacancies: a turma whose window closed reads as "Inscrições encerradas" even
+ * when seats remain.
  */
 export function getScheduleAvailability(
   schedule: ScheduleEnrollmentFields | null | undefined,
@@ -221,9 +226,12 @@ export function getScheduleAvailability(
 ): ScheduleAvailability {
   if (!schedule) return 'no_vacancies'
 
+  const nowTime = now.getTime()
+  const classEnd = toTime(schedule.class_end_date)
+  if (classEnd !== null && nowTime > classEnd) return 'class_ended'
+
   if (schedule.accepting_enrollments === false) return 'enrollment_closed'
 
-  const nowTime = now.getTime()
   const start = toTime(schedule.enrollment_start_date)
   if (start !== null && nowTime < start) return 'enrollment_not_started'
 
@@ -278,6 +286,7 @@ export function getSchedulesUnavailableLabel(
     'enrollment_not_started',
     'no_vacancies',
     'enrollment_closed',
+    'class_ended',
   ] as const) {
     if (availabilities.includes(reason)) {
       return SCHEDULE_UNAVAILABLE_LABELS[reason]
@@ -482,12 +491,24 @@ export function getCourseEnrollmentInfo(
   // POST /enrollments endpoint validates the turma window, so trusting the
   // course-level status here is what let citizens reach a guaranteed failure.
   const schedules = collectCourseSchedules(course as any)
+  let hasAvailableSchedule = false
   if (schedules.length > 0) {
     const availabilities = schedules.map(schedule =>
       getScheduleAvailability(schedule, now)
     )
+    hasAvailableSchedule = availabilities.includes('available')
 
-    if (!availabilities.includes('available')) {
+    if (!hasAvailableSchedule) {
+      if (
+        availabilities.every(availability => availability === 'class_ended')
+      ) {
+        return {
+          status: 'course_ended',
+          buttonText: 'Curso encerrado',
+          isDisabled: true,
+          canEnroll: false,
+        }
+      }
       // A turma that has not opened yet will become enrollable later; one that
       // only ran out of seats is still within its window.
       if (availabilities.includes('enrollment_not_started')) {
@@ -506,6 +527,20 @@ export function getCourseEnrollmentInfo(
           canEnroll: false,
         }
       }
+    }
+  }
+
+  // Once the last class ended there is nothing left to enroll into, whatever
+  // status the backend derived from the enrollment window (legacy payloads keep
+  // class_end_date on the location or remote_class instead of the turmas). A
+  // selectable turma without class_end_date of its own still wins.
+  const latestClassEndDate = getLatestClassEndDate(course)
+  if (!hasAvailableSchedule && latestClassEndDate && now > latestClassEndDate) {
+    return {
+      status: 'course_ended',
+      buttonText: 'Curso encerrado',
+      isDisabled: true,
+      canEnroll: false,
     }
   }
 
@@ -528,18 +563,7 @@ export function getCourseEnrollmentInfo(
       }
     }
 
-    // Check if class has ended FIRST (this takes priority over enrollment status)
-    const latestClassEndDate = getLatestClassEndDate(course)
-    if (latestClassEndDate && now > latestClassEndDate) {
-      return {
-        status: 'course_ended',
-        buttonText: 'Curso encerrado',
-        isDisabled: true,
-        canEnroll: false,
-      }
-    }
-
-    // Check if enrollment end date has passed (only if class hasn't ended)
+    // Check if enrollment end date has passed (class end was checked above)
     if (course.enrollment_end_date) {
       const enrollmentEndDate = new Date(course.enrollment_end_date as string)
       if (now > enrollmentEndDate) {
