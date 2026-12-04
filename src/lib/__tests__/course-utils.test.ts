@@ -232,13 +232,14 @@ describe('getCourseEnrollmentInfo', () => {
     }
   })
 
-  test('returns available for accepting_enrollments even when class_end_date is in the past', () => {
+  test('returns available for accepting_enrollments when an old turma ended but a new one is open', () => {
     const course = createCourse({
       status: 'accepting_enrollments' as any,
       locations: [
         {
           schedules: [
             { class_end_date: '2026-01-01T00:00:00Z', remaining_vacancies: 1 },
+            { class_end_date: '2026-03-01T00:00:00Z', remaining_vacancies: 1 },
           ],
         },
       ],
@@ -248,6 +249,47 @@ describe('getCourseEnrollmentInfo', () => {
 
     expect(result.status).toBe('available')
     expect(result.canEnroll).toBe(true)
+  })
+
+  // DEV-981: a turma cuja aula já terminou nunca é inscritível, mesmo com o
+  // backend dizendo accepting_enrollments, janela aberta e vagas sobrando.
+  test('returns course_ended for accepting_enrollments when every turma already ended', () => {
+    const course = createCourse({
+      status: 'accepting_enrollments' as any,
+      locations: [
+        {
+          schedules: [
+            {
+              class_end_date: '2026-01-01T00:00:00Z',
+              enrollment_end_date: '2027-01-01T00:00:00Z',
+              accepting_enrollments: true,
+              remaining_vacancies: 5,
+            },
+          ],
+        },
+      ],
+    } as any)
+
+    const result = getCourseEnrollmentInfo(course)
+
+    expect(result.status).toBe('course_ended')
+    expect(result.buttonText).toBe('Curso encerrado')
+    expect(result.isDisabled).toBe(true)
+    expect(result.canEnroll).toBe(false)
+  })
+
+  test('returns course_ended for accepting_enrollments with legacy location class_end_date in the past', () => {
+    const course = createCourse({
+      status: 'accepting_enrollments' as any,
+      locations: [
+        { class_end_date: '2026-01-01T00:00:00Z', remaining_vacancies: 5 },
+      ],
+    } as any)
+
+    const result = getCourseEnrollmentInfo(course)
+
+    expect(result.status).toBe('course_ended')
+    expect(result.canEnroll).toBe(false)
   })
 
   test('returns coming_soon for scheduled status regardless of dates', () => {
@@ -627,6 +669,44 @@ describe('getScheduleAvailability', () => {
     ).toBe('no_vacancies')
   })
 
+  test('class_ended quando a aula já terminou, mesmo com janela aberta e vagas', () => {
+    expect(
+      getScheduleAvailability(
+        {
+          class_end_date: '2026-07-31T10:40:40-03:00',
+          enrollment_start_date: '2026-07-30T10:40:40-03:00',
+          enrollment_end_date: '2027-07-30T10:40:40-03:00',
+          accepting_enrollments: true,
+          remaining_vacancies: 5,
+        },
+        NOW
+      )
+    ).toBe('class_ended')
+  })
+
+  test('class_ended tem precedência sobre janela encerrada e falta de vagas', () => {
+    expect(
+      getScheduleAvailability(
+        {
+          class_end_date: '2026-08-01T00:00:00Z',
+          enrollment_end_date: '2026-07-01T00:00:00Z',
+          accepting_enrollments: false,
+          remaining_vacancies: 0,
+        },
+        NOW
+      )
+    ).toBe('class_ended')
+  })
+
+  test('aula que termina no futuro não bloqueia a turma', () => {
+    expect(
+      getScheduleAvailability(
+        { class_end_date: '2026-08-27T15:00:01Z', remaining_vacancies: 1 },
+        NOW
+      )
+    ).toBe('available')
+  })
+
   test('compara instantes, não o dia da string (offset -03:00 vs Z)', () => {
     // 2026-08-27T00:30:00-03:00 é 2026-08-27T03:30:00Z — ainda futuro às 03:00Z
     const schedule = { enrollment_start_date: '2026-08-27T00:30:00-03:00' }
@@ -781,6 +861,125 @@ describe('getCourseEnrollmentInfo — vigência por turma (JIRA bug vigência)',
     expect(result.canEnroll).toBe(true)
   })
 
+  test('accepting_enrollments com turma de aula encerrada (janela aberta, com vaga) → curso encerrado', () => {
+    const course = createCourse({
+      status: 'accepting_enrollments',
+      modalidade: 'Presencial',
+      enrollment_start_date: '2026-07-30T10:40:40-03:00',
+      enrollment_end_date: '2027-07-30T10:40:40-03:00',
+      locations: [
+        {
+          id: 'abolicao',
+          schedules: [
+            {
+              id: 'turma-abolicao',
+              class_start_date: '2026-07-31T08:00:00-03:00',
+              class_end_date: '2026-07-31T10:40:40-03:00',
+              enrollment_start_date: '2026-07-30T10:40:40-03:00',
+              enrollment_end_date: '2027-07-30T10:40:40-03:00',
+              accepting_enrollments: true,
+              remaining_vacancies: 5,
+            },
+          ],
+        },
+      ],
+    } as any)
+
+    const result = getCourseEnrollmentInfo(course)
+    expect(result.status).toBe('course_ended')
+    expect(result.buttonText).toBe('Curso encerrado')
+    expect(result.canEnroll).toBe(false)
+    expect(shouldGrayscaleCourseCover(course)).toBe(true)
+  })
+
+  test('online accepting_enrollments com a turma remota de aula encerrada → curso encerrado', () => {
+    const course = createCourse({
+      status: 'accepting_enrollments',
+      modalidade: 'Online',
+      remote_class: {
+        schedules: [
+          {
+            id: 'remota',
+            class_end_date: '2026-08-03T00:00:00-03:00',
+            enrollment_end_date: '2027-07-01T00:00:00-03:00',
+            accepting_enrollments: true,
+            remaining_vacancies: 10,
+          },
+        ],
+      },
+    } as any)
+
+    const result = getCourseEnrollmentInfo(course)
+    expect(result.status).toBe('course_ended')
+    expect(result.canEnroll).toBe(false)
+  })
+
+  test('aula encerrada numa turma + inscrições encerradas noutra (aula futura) → inscrições encerradas', () => {
+    const course = createCourse({
+      status: 'accepting_enrollments',
+      modalidade: 'Presencial',
+      locations: [
+        {
+          id: 'a',
+          schedules: [
+            {
+              id: 'aula-encerrada',
+              class_end_date: '2026-08-01T00:00:00Z',
+              enrollment_end_date: '2027-01-01T00:00:00Z',
+              remaining_vacancies: 5,
+            },
+            {
+              id: 'inscricao-encerrada',
+              class_end_date: '2026-12-01T00:00:00Z',
+              enrollment_end_date: '2026-08-10T00:00:00Z',
+              remaining_vacancies: 5,
+            },
+          ],
+        },
+      ],
+    } as any)
+
+    const result = getCourseEnrollmentInfo(course)
+    expect(result.status).toBe('enrollment_closed')
+    expect(result.buttonText).toBe('Inscrições encerradas')
+    expect(result.canEnroll).toBe(false)
+  })
+
+  test('aula encerrada numa turma + turma aberta noutra → disponível', () => {
+    const course = createCourse({
+      status: 'accepting_enrollments',
+      modalidade: 'Presencial',
+      locations: [
+        {
+          id: 'a',
+          schedules: [
+            {
+              id: 'aula-encerrada',
+              class_end_date: '2026-08-01T00:00:00Z',
+              enrollment_end_date: '2027-01-01T00:00:00Z',
+              remaining_vacancies: 5,
+            },
+          ],
+        },
+        {
+          id: 'b',
+          schedules: [
+            {
+              id: 'aberta',
+              class_end_date: '2026-12-01T00:00:00Z',
+              enrollment_end_date: '2026-09-30T00:00:00Z',
+              remaining_vacancies: 5,
+            },
+          ],
+        },
+      ],
+    } as any)
+
+    const result = getCourseEnrollmentInfo(course)
+    expect(result.status).toBe('available')
+    expect(result.canEnroll).toBe(true)
+  })
+
   test('cursos sem turmas continuam usando a janela do curso', () => {
     const course = createCourse({
       status: 'accepting_enrollments',
@@ -817,6 +1016,19 @@ describe('isScheduleSelectable', () => {
     expect(
       isScheduleSelectable(
         { enrollment_end_date: '2026-09-30T00:00:00Z', remaining_vacancies: 0 },
+        NOW
+      )
+    ).toBe(false)
+  })
+
+  test('false para turma cuja aula já terminou, mesmo dentro da janela e com vaga', () => {
+    expect(
+      isScheduleSelectable(
+        {
+          class_end_date: '2026-08-01T00:00:00Z',
+          enrollment_end_date: '2026-09-30T00:00:00Z',
+          remaining_vacancies: 5,
+        },
         NOW
       )
     ).toBe(false)
@@ -864,6 +1076,17 @@ describe('getScheduleUnavailableLabel', () => {
         NOW
       )
     ).toBe('Sem vagas disponíveis')
+
+    expect(
+      getScheduleUnavailableLabel(
+        {
+          class_end_date: '2026-08-01T00:00:00Z',
+          enrollment_end_date: '2026-09-30T00:00:00Z',
+          remaining_vacancies: 5,
+        },
+        NOW
+      )
+    ).toBe('Turma encerrada')
   })
 })
 
@@ -884,6 +1107,11 @@ describe('getSchedulesUnavailableLabel', () => {
   }
   const futura = {
     enrollment_start_date: '2026-09-15T00:00:00Z',
+    remaining_vacancies: 3,
+  }
+  const aulaEncerrada = {
+    class_end_date: '2026-08-01T00:00:00Z',
+    enrollment_end_date: '2026-09-30T00:00:00Z',
     remaining_vacancies: 3,
   }
 
@@ -910,6 +1138,19 @@ describe('getSchedulesUnavailableLabel', () => {
     // todas encerradas → não há o que esperar
     expect(getSchedulesUnavailableLabel([encerrada, encerrada], NOW)).toBe(
       'Inscrições encerradas'
+    )
+    // inscrições encerradas + aula encerrada → a aula encerrada é a mais definitiva
+    expect(getSchedulesUnavailableLabel([encerrada, aulaEncerrada], NOW)).toBe(
+      'Inscrições encerradas'
+    )
+    expect(
+      getSchedulesUnavailableLabel([aulaEncerrada, aulaEncerrada], NOW)
+    ).toBe('Turma encerrada')
+  })
+
+  test('turma com aula encerrada não conta como disponível na unidade', () => {
+    expect(getSchedulesUnavailableLabel([aulaEncerrada], NOW)).toBe(
+      'Turma encerrada'
     )
   })
 })

@@ -46,7 +46,7 @@ Adicionados retornos antecipados baseados no status do backend, que têm priorid
 
 2. **`scheduled`** → botão desabilitado com "Disponível em breve" (`status: 'coming_soon'`), sem checar datas.
 
-3. **`accepting_enrollments`** → pula completamente as verificações de datas (`class_end_date`, `enrollment_start_date`, `enrollment_end_date`) e vai direto para a checagem de vagas. Isso corrige o bug onde um curso com `class_end_date` no passado (turma já encerrada, mas novo período aberto) ficava com o botão desabilitado mesmo com o backend indicando inscrições abertas.
+3. **`accepting_enrollments`** → pula as verificações de datas de inscrição do curso (`enrollment_start_date`, `enrollment_end_date`) e vai direto para a checagem por turma e de vagas. Isso corrige o bug onde um curso com uma turma antiga já encerrada, mas com um novo período aberto noutra turma, ficava com o botão desabilitado mesmo com o backend indicando inscrições abertas. O fim das aulas (`class_end_date`) continua valendo em todo status (DEV-981): a turma cuja aula já terminou nunca é inscritível ("Turma encerrada"), e o curso cujas turmas já terminaram todas mostra "Curso encerrado".
 
 Para os demais status (`opened`, `published`, `in_progress`), as verificações de datas permanecem como fallback.
 
@@ -55,7 +55,7 @@ Para os demais status (`opened`, `published`, `in_progress`), as verificações 
 - Testes de `shouldShowCourse` reescritos para cobrir os novos conjuntos de status (sem dependência de datas).
 - Testes de `filterVisibleCourses` atualizados para validar os 5 status de listagem e a exclusão dos demais.
 - Novos testes em `getCourseEnrollmentInfo`:
-  - `accepting_enrollments` com `class_end_date` no passado → deve retornar `available`.
+  - `accepting_enrollments` com uma turma de `class_end_date` no passado e outra em andamento → deve retornar `available`; com todas as turmas encerradas → `course_ended`.
   - `scheduled` → deve retornar `coming_soon`.
   - `finished`/`closed`/`canceled` → deve retornar `not_available`.
   - Usuário que concluiu curso com status `finished` → ainda vê o certificado.

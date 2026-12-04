@@ -42,12 +42,14 @@ const mockChangeSchedule = vi.mocked(changeSchedule)
 const courseSlug = '123-curso-teste'
 const course = { id: 123 }
 
+// Aulas depois de toda janela de inscrição dos testes (até 2099): turma cuja
+// aula já terminou nunca é selecionável, e a data não pode expirar com o tempo.
 const onlineSchedule = {
   id: 'sch-new',
   vacancies: 10,
   remaining_vacancies: 5,
-  class_start_date: '2026-03-01',
-  class_end_date: '2026-06-01',
+  class_start_date: '2100-03-01',
+  class_end_date: '2100-06-01',
   class_time: '09:00-12:00',
   class_days: 'Seg, Qua, Sex',
 }
