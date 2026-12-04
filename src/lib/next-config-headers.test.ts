@@ -92,4 +92,19 @@ describe('next.config headers (cache de assets estáticos)', () => {
     expect(runsMiddleware('/')).toBe(true)
     expect(runsMiddleware('/servicos/cursos')).toBe(true)
   })
+
+  // Lidos por agentes e robôs. Com o middleware, iam para o 307 do login, e o
+  // Lighthouse (navegação agêntica) lia o HTML do Keycloak como llms.txt e
+  // como manifesto ARD inválido.
+  it('o middleware não roda em /llms.txt nem em /.well-known/*', () => {
+    const [matcher] = middlewareConfig.matcher as { source: string }[]
+    const runsMiddleware = (pathname: string) =>
+      getPathMatch(matcher.source)(pathname) !== false
+
+    expect(runsMiddleware('/llms.txt')).toBe(false)
+    expect(runsMiddleware('/.well-known/ard.json')).toBe(false)
+    expect(runsMiddleware('/.well-known/security.txt')).toBe(false)
+    expect(runsMiddleware('/well-known')).toBe(true)
+    expect(runsMiddleware('/servicos/llms')).toBe(true)
+  })
 })
