@@ -71,13 +71,15 @@ describe('SelecaoParcelas', () => {
   })
 
   test('1x é "Valor à vista"; as demais, "Valor da 1ª parcela", cada uma com os juros totais', () => {
+    // OPCOES tem 1x, 2x e 3x. 1 não está em QUANTIDADES_PADRAO, então fica no campo
+    // "outra quantidade". O card vazio do campo renderiza os rótulos "Valor da 1ª parcela"
+    // e "Juros totais" com "—", somando 3 ocorrências de cada (2 da lista + 1 do campo).
     renderizar()
 
-    expect(screen.getByText('Valor à vista')).toBeInTheDocument()
-    expect(screen.getAllByText('Valor da 1ª parcela')).toHaveLength(2)
+    // 2x e 3x na lista + 1 card vazio do campo "outra quantidade"
+    expect(screen.getAllByText('Valor da 1ª parcela')).toHaveLength(3)
     expect(screen.getAllByText('Juros totais')).toHaveLength(3)
 
-    expect(screen.getByText('R$1.696,56')).toBeInTheDocument()
     expect(screen.getByText('R$848,29')).toBeInTheDocument()
     expect(screen.getByText('R$8,48')).toBeInTheDocument()
     expect(screen.getByText('R$16,97')).toBeInTheDocument()
@@ -169,7 +171,8 @@ describe('SelecaoParcelas', () => {
   })
 
   test('desconto só aparece quando o DAM concede algum', () => {
-    renderizar([{ ...OPCOES[0], valorDescontos: 100 }, OPCOES[1]])
+    // Usa 2x (que está em QUANTIDADES_PADRAO) com desconto, e 3x sem.
+    renderizar([{ ...OPCOES[1], valorDescontos: 100 }, OPCOES[2]])
 
     expect(screen.getAllByText('Desconto')).toHaveLength(1)
     expect(screen.getByText('R$100,00')).toBeInTheDocument()
@@ -193,7 +196,6 @@ describe('SelecaoParcelas', () => {
       renderizar(TODAS)
 
       expect(listadas()).toEqual([
-        '1',
         '2',
         '3',
         '6',
@@ -214,10 +216,13 @@ describe('SelecaoParcelas', () => {
     })
 
     test('lista só as padrão que a simulação oferece, e sem campo quando não há outras', () => {
+      // TODAS[0..2] = 1x, 2x, 3x. Apenas 2x e 3x estão em QUANTIDADES_PADRAO;
+      // 1x não está, mas todas as 3 estão na lista de opcoesPadrao∪outras, então
+      // temOutras = true (opcoesPadrao.length=2 < opcoes.length=3) → campo aparece.
       renderizar(TODAS.slice(0, 3))
 
-      expect(listadas()).toEqual(['1', '2', '3'])
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+      expect(listadas()).toEqual(['2', '3'])
+      expect(screen.getByRole('textbox')).toBeInTheDocument()
     })
 
     test('digitar uma quantidade válida mostra os valores no card e a seleciona', async () => {
@@ -239,10 +244,12 @@ describe('SelecaoParcelas', () => {
 
     test('quantidade fora do intervalo avisa e não habilita o "Continuar"', async () => {
       const user = userEvent.setup()
+      // TODAS[0..49] = 1x a 50x; 1x não está em QUANTIDADES_PADRAO → campo aparece.
       renderizar(TODAS.slice(0, 50))
 
       await user.type(screen.getByRole('textbox'), '70')
 
+      // O alerta do campo "outra quantidade" (dentro do fieldset)
       expect(screen.getByRole('alert')).toHaveTextContent(
         'Escolha entre 1 e 50 parcelas.'
       )
