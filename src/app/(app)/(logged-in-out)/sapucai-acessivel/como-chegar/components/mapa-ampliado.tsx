@@ -28,6 +28,7 @@ import {
   SAPUCAI_COMO_CHEGAR_METRO,
   ZOOM_MAPA_AMPLIADO,
 } from '@/constants/sapucai-como-chegar'
+import { cn } from '@/lib/utils'
 import { ItensLegendaMapa } from './itens-legenda-mapa'
 import {
   aplicarZoom,
@@ -42,6 +43,12 @@ import {
 
 /** A partir desta largura, o ampliado abre em janela, com a imagem do desktop. */
 const MEDIA_DESKTOP = '(min-width: 768px)'
+
+/**
+ * Acima do aviso de cookies (`z-51`), como o seletor de estação: sem isso, o
+ * aviso cobre os controles e o botão "Legenda" até a pessoa responder a ele.
+ */
+const CAMADA = 'z-60'
 
 const CLASSE_CONTROLE =
   'flex size-12 items-center justify-center rounded-full bg-white text-sapucai-titulo shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sapucai-foco disabled:text-sapucai-nao-tem'
@@ -84,14 +91,17 @@ export function MapaAmpliado({
   return (
     <DialogPrimitive.Root open={aberto} onOpenChange={onAbertoChange}>
       <DialogPortal>
-        <DialogOverlay className="bg-sapucai-janela" />
+        <DialogOverlay className={cn('bg-sapucai-janela', CAMADA)} />
         <DialogPrimitive.Content
           onCloseAutoFocus={evento => {
             if (!onFechado) return
             evento.preventDefault()
             onFechado()
           }}
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-white text-sapucai-texto outline-none md:inset-auto md:top-1/2 md:left-1/2 md:h-185 md:max-h-[calc(100dvh-2rem)] md:w-284 md:max-w-[calc(100vw-2rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl"
+          className={cn(
+            'fixed inset-0 flex flex-col overflow-hidden bg-white text-sapucai-texto outline-none md:inset-auto md:top-1/2 md:left-1/2 md:h-185 md:max-h-[calc(100dvh-2rem)] md:w-284 md:max-w-[calc(100vw-2rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl',
+            CAMADA
+          )}
         >
           <ConteudoMapaAmpliado rota={rota} />
         </DialogPrimitive.Content>

@@ -216,6 +216,17 @@ describe.each(LADOS)(
       ).toEqual(legenda)
     })
 
+    it('janela e fundo ficam acima do aviso de cookies (z-51), que cobriria os controles (DEV-967)', async () => {
+      await abrirPeloBotao()
+
+      const janela = getJanela()
+      expect(janela).toHaveClass('z-60')
+      expect(janela).not.toHaveClass('z-50')
+      const fundo = janela.previousElementSibling
+      expect(fundo).toHaveClass('bg-sapucai-janela', 'z-60')
+      expect(fundo).not.toHaveClass('z-50')
+    })
+
     it('o botão "Legenda" abre a folha inferior com os 3 itens e a fecha', async () => {
       const user = await abrirPeloBotao()
 
