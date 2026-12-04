@@ -65,6 +65,8 @@ export default async function ServicePage({
   // divergentes (ex: "Imóveis" ou "Taxas" para o slug "tributos").
   const CANONICAL_CATEGORY_NAMES: Record<string, string> = {
     tributos: 'Tributos',
+    imoveis: 'Tributos',
+    taxas: 'Tributos',
   }
 
   let categoryName =
