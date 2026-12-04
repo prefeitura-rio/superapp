@@ -578,6 +578,9 @@ export const config: MiddlewareConfig = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico, manifest.json, sitemap.xml, robots.txt (metadata files)
+     * - llms.txt e /.well-known/* (arquivos lidos por agentes e robôs; sem o
+     *   middleware, `/.well-known/*` sem rota responde 404 em vez do 307 para
+     *   o login, que o Lighthouse lia como manifesto ARD inválido)
      * - static assets (images, fonts, pdf worker etc.)
      *
      * Asset estático não pode passar pelo middleware: ele redirecionaria
@@ -587,7 +590,7 @@ export const config: MiddlewareConfig = {
      */
     {
       source:
-        '/((?!api|_next/static|_next/image|favicon.ico|manifest.json|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|ttf|otf|woff|woff2|mjs)).*)',
+        '/((?!api|_next/static|_next/image|favicon.ico|manifest.json|sitemap.xml|robots.txt|llms.txt|\\.well-known/|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|ttf|otf|woff|woff2|mjs)).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

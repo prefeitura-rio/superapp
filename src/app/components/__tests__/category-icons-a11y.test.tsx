@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { aditionalCategoriesFull } from '@/constants/aditional-services'
 import { type Category, getIconForCategory } from '@/lib/categories'
 import { getCategoryDisplayName } from '@/lib/category-display-name'
 import { CategoryGrid } from '../category-grid'
@@ -81,6 +82,30 @@ describe('HomeCategoriesGrid (seção "Serviços" da home)', () => {
         expect(link).toHaveAccessibleName(label)
         expect(within(link).queryByRole('img')).toBeNull()
       }
+    }
+  })
+
+  // "Mais" sozinho reprovava a auditoria link-text do Lighthouse (SEO) e não
+  // dizia ao leitor de tela para onde o link leva.
+  it('o link "Mais" diz que leva às categorias de serviços', async () => {
+    render(
+      <HomeCategoriesGrid
+        categories={[...categories, ...aditionalCategoriesFull]}
+      />
+    )
+    await screen.findByRole('heading', { level: 2, name: 'Serviços' })
+
+    const links = screen.getAllByRole('link', {
+      name: 'Mais categorias de serviços',
+    })
+    expect(links).toHaveLength(2)
+    for (const link of links) {
+      expect(link).toHaveAttribute('href', '/servicos')
+      // O texto extra é só para leitor de tela e buscadores.
+      expect(within(link).getByText('Mais')).toBeVisible()
+      expect(within(link).getByText('categorias de serviços')).toHaveClass(
+        'sr-only'
+      )
     }
   })
 })
