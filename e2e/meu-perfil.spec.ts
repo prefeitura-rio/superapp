@@ -393,7 +393,9 @@ test.describe('Meu Perfil — autorizações (autenticado)', () => {
     ).toBeVisible({ timeout: 15000 })
 
     await expect(
-      page.getByText('Você autoriza receber comunicações', { exact: false })
+      page
+        .getByRole('heading', { name: /Você autoriza receber comunicações/ })
+        .first()
     ).toBeVisible()
 
     const switchEl = page.getByRole('switch')

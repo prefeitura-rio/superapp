@@ -18,7 +18,11 @@ import {
   getDalDividaAtivaConsultaAvulsa,
   getDalDividaAtivaSimulacao,
 } from '@/lib/dal'
-import { criterioDaUrl, somenteDigitos } from '@/lib/divida-ativa-utils'
+import {
+  criterioDaUrl,
+  MINIMO_PARCELAS,
+  somenteDigitos,
+} from '@/lib/divida-ativa-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
 const ETAPAS = [
@@ -102,8 +106,9 @@ export default async function RequerimentoPage({
   const data = params.data ?? ''
   const parcelas = Number(params.parcelas) || 0
 
-  // Sem CDAs selecionadas nem data/parcelas: volta para a simulação.
-  if (cdas.length === 0 || !data || parcelas === 0) {
+  // Sem CDAs selecionadas nem data/parcelas — ou com menos parcelas que o mínimo, que só
+  // chega aqui digitado na URL: volta para a simulação.
+  if (cdas.length === 0 || !data || parcelas < MINIMO_PARCELAS) {
     const searchParamsSimulacao = new URLSearchParams(
       Object.fromEntries(
         Object.entries(params).filter(

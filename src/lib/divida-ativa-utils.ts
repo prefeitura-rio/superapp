@@ -212,6 +212,13 @@ export function formatarValorBRL(valor: number | null): string | null {
   })}`
 }
 
+/**
+ * Menor quantidade de parcelas aceita no parcelamento. A simulação do DAM ainda devolve a
+ * opção 1x (pagamento à vista), mas parcelamento em 1 parcela não é permitido: a seleção
+ * a descarta e o requerimento recusa `?parcelas=` abaixo deste número.
+ */
+export const MINIMO_PARCELAS = 2
+
 /** Posições com que a API grava e devolve a inscrição imobiliária (premissa P21). */
 export const INSCRICAO_DIGITOS_API = 8
 
