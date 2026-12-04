@@ -1,3 +1,4 @@
+import { BARREIRAS_CAMINHO_METRO } from '@/constants/sapucai-barreiras-metro'
 import {
   fraseDestaquesSetor,
   fraseNumerosSetor,
@@ -8,6 +9,7 @@ import {
   type SetorSapucaiTrem,
 } from '@/constants/sapucai-como-chegar'
 import { cn } from '@/lib/utils'
+import { BarreirasCaminho } from './barreiras-caminho'
 import { MapaRotaSetor } from './mapa-rota-setor'
 
 /**
@@ -40,7 +42,9 @@ interface SetorCardProps {
  * ficam lado a lado. O setor do metrô com `rota` (os dois, Handoff 6 e DEV-968) mostra
  * ainda a frase da rota e o mapa com a legenda, os únicos com toque: a partir
  * de 768px, o card vira duas colunas, informações à esquerda (mín. 260px) e
- * mapa à direita, 24px entre elas.
+ * mapa à direita, 24px entre elas. Abaixo da legenda, na mesma coluna do
+ * mapa e 12px depois dela, o bloco "Barreiras identificadas no caminho" do
+ * lado (DEV-969).
  */
 export function SetorCard({ setor }: SetorCardProps) {
   const { prefixoSetor, rotuloDesembarque, rotuloAcessibilidade } =
@@ -91,7 +95,15 @@ export function SetorCard({ setor }: SetorCardProps) {
         )}
         {rota && <p className="text-[13px] leading-4.5">{rota.texto}</p>}
       </div>
-      {rota && <MapaRotaSetor rota={rota} />}
+      {rota && (
+        <div className="flex flex-col gap-3">
+          <MapaRotaSetor rota={rota} />
+          <BarreirasCaminho
+            id={setor.id}
+            barreiras={BARREIRAS_CAMINHO_METRO[setor.id]}
+          />
+        </div>
+      )}
     </article>
   )
 }
