@@ -31,7 +31,10 @@ export function ServiceDetailLoading() {
 
             {/* QuickInfo items */}
             {[1, 2, 3].map(i => (
-              <div key={i} className="flex items-center gap-4 bg-background border border-border rounded-2xl p-4">
+              <div
+                key={i}
+                className="flex items-center gap-4 bg-background border border-border rounded-2xl p-4"
+              >
                 <Skeleton className="h-10 w-10 rounded-full shrink-0" />
                 <div className="flex flex-col gap-1 flex-1">
                   <Skeleton className="h-3 w-24" />

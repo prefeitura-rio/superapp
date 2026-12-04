@@ -84,7 +84,6 @@ function HtmlTextBlock({
   )
 }
 
-
 function MarkdownTextBlock({
   title,
   content,
@@ -140,7 +139,9 @@ function MarkdownTextBlock({
           <div
             ref={contentRef}
             className="relative overflow-hidden transition-[max-height] duration-300 ease-in-out"
-            style={{ maxHeight: isExpanded ? (fullHeight ?? 9999) : collapsedHeight }}
+            style={{
+              maxHeight: isExpanded ? (fullHeight ?? 9999) : collapsedHeight,
+            }}
           >
             {renderContent(contentString)}
             {!isExpanded && (

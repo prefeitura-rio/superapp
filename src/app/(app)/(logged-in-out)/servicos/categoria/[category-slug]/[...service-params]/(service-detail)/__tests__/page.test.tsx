@@ -159,7 +159,9 @@ describe('página de serviço — "Este conteúdo foi útil?"', () => {
     expect(ratingHeading()).not.toBeInTheDocument()
     const title = screen.getByRole('heading', { level: 1 })
     expect(title).toHaveClass('text-2xl')
-    expect(screen.getByText(/Última atualização: 05\/10\/2026/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Última atualização: 05\/10\/2026/)
+    ).toBeInTheDocument()
     expect(screen.getAllByText(/Última atualização/)).toHaveLength(1)
   })
 

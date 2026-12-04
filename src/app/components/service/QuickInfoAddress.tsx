@@ -168,9 +168,7 @@ export function QuickInfoAddress({ addresses }: QuickInfoAddressProps) {
             Atendimento presencial
           </span>
           <span className="text-sm text-primary font-normal leading-5">
-            {isExpanded
-              ? 'Clique aqui para recolher'
-              : 'Ver endereços'}
+            {isExpanded ? 'Clique aqui para recolher' : 'Ver endereços'}
           </span>
         </div>
 
