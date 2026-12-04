@@ -84,18 +84,6 @@ function HtmlTextBlock({
   )
 }
 
-function truncateText(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text
-
-  let truncated = text.slice(0, maxLength)
-
-  const lastSpace = truncated.lastIndexOf(' ')
-  if (lastSpace > 0) {
-    truncated = truncated.slice(0, lastSpace)
-  }
-
-  return truncated
-}
 
 function MarkdownTextBlock({
   title,
@@ -139,7 +127,7 @@ function MarkdownTextBlock({
     if (!shouldTruncate) return
     const el = contentRef.current
     if (el) setFullHeight(el.scrollHeight)
-  }, [contentString, shouldTruncate])
+  }, [shouldTruncate])
 
   const collapsedHeight = 160 // px — equivalente a max-h-40
 

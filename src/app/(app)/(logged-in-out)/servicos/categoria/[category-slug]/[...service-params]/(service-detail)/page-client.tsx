@@ -1,8 +1,8 @@
 'use client'
 
 import { Check, Copy, ExternalLink } from 'lucide-react'
-import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { MostAccessedScrollContainer } from '@/app/components/most-accessed-scroll-container'
 import {
   DigitalChannels,
   MainInformation,
@@ -12,7 +12,6 @@ import {
   QuickInfoDepartment,
   QuickInfoTime,
 } from '@/app/components/service'
-import { MostAccessedScrollContainer } from '@/app/components/most-accessed-scroll-container'
 import { ServiceHtmlContent } from '@/app/components/service/service-html-content'
 import { ServiceRating } from '@/app/components/service/service-rating'
 import { Button } from '@/components/ui/button'
@@ -32,7 +31,10 @@ import { MarkdownRenderer } from './components/markdown-renderer'
 
 const MD_LINK_RE = /^\[([^\]]+)\]\(([^)]+)\)$/
 
-function parseLegislationText(raw: string): { label: string; url: string | null } {
+function parseLegislationText(raw: string): {
+  label: string
+  url: string | null
+} {
   const match = raw.trim().match(MD_LINK_RE)
   if (match) return { label: match[1].trim(), url: match[2].trim() }
   return { label: raw, url: null }
@@ -90,7 +92,9 @@ function LegislationCard({ text, wide }: { text: string; wide: boolean }) {
 }
 
 function LegislationCarousel({ items }: { items: string[] }) {
-  const wide = items.length > 4 || items.some(i => parseLegislationText(i).label.length > 140)
+  const wide =
+    items.length > 4 ||
+    items.some(i => parseLegislationText(i).label.length > 140)
   return (
     <MostAccessedScrollContainer>
       <div className="flex items-stretch gap-2 w-max">
@@ -219,47 +223,57 @@ export function PageClient({
             </div>
           </div>
 
-        {/* Ticket submission buttons (SF-linked services) take priority over generic buttons */}
-        {canSubmitTicket ? (
-          <div className={ticketFlags?.allowsAnonymity ? 'flex flex-col md:flex-row gap-2' : 'flex'}>
-            <Button
-              asChild
-              className={ticketFlags?.allowsAnonymity ? 'w-full md:flex-1 rounded-full text-background h-13' : 'w-40 rounded-full text-background h-13'}
-              size="lg"
+          {/* Ticket submission buttons (SF-linked services) take priority over generic buttons */}
+          {canSubmitTicket ? (
+            <div
+              className={
+                ticketFlags?.allowsAnonymity
+                  ? 'flex flex-col md:flex-row gap-2'
+                  : 'flex'
+              }
             >
-              <a
-                href={isPreview ? '#preview' : ticketUrl(0)}
-                onClick={
-                  isPreview ? event => event.preventDefault() : undefined
-                }
-                className="text-background text-sm leading-5 font-normal"
-              >
-                Solicitar serviço
-              </a>
-            </Button>
-            {ticketFlags?.allowsAnonymity && (
               <Button
                 asChild
-                variant="ghost"
-                className="w-full md:flex-1 rounded-full h-13 bg-card text-foreground hover:bg-card/80 hover:text-foreground"
+                className={
+                  ticketFlags?.allowsAnonymity
+                    ? 'w-full md:flex-1 rounded-full text-background h-13'
+                    : 'w-40 rounded-full text-background h-13'
+                }
                 size="lg"
               >
                 <a
-                  href={isPreview ? '#preview' : ticketUrl(1)}
+                  href={isPreview ? '#preview' : ticketUrl(0)}
                   onClick={
                     isPreview ? event => event.preventDefault() : undefined
                   }
-                  className="text-sm leading-5 font-normal"
+                  className="text-background text-sm leading-5 font-normal"
                 >
-                  Acessar sem login
+                  Solicitar serviço
                 </a>
               </Button>
-            )}
-          </div>
-        ) : (
-          /* Fallback: generic buttons from API */
-          enabledButtons.length > 0 && (
-            enabledButtons.length === 1 ? (
+              {ticketFlags?.allowsAnonymity && (
+                <Button
+                  asChild
+                  variant="ghost"
+                  className="w-full md:flex-1 rounded-full h-13 bg-card text-foreground hover:bg-card/80 hover:text-foreground"
+                  size="lg"
+                >
+                  <a
+                    href={isPreview ? '#preview' : ticketUrl(1)}
+                    onClick={
+                      isPreview ? event => event.preventDefault() : undefined
+                    }
+                    className="text-sm leading-5 font-normal"
+                  >
+                    Acessar sem login
+                  </a>
+                </Button>
+              )}
+            </div>
+          ) : (
+            /* Fallback: generic buttons from API */
+            enabledButtons.length > 0 &&
+            (enabledButtons.length === 1 ? (
               <Button
                 asChild
                 className="w-full md:w-40 rounded-full text-background h-13"
@@ -277,7 +291,10 @@ export function PageClient({
               /* 2–3 botões: lado a lado */
               <div className="flex flex-col md:flex-row gap-2">
                 {enabledButtons.map((button, index) => (
-                  <div key={index} className="flex flex-col gap-4 bg-card rounded-2xl p-6 flex-1">
+                  <div
+                    key={index}
+                    className="flex flex-col gap-4 bg-card rounded-2xl p-6 flex-1"
+                  >
                     {button.descricao && (
                       <p className="text-sm text-foreground leading-5 font-normal">
                         {button.descricao}
@@ -303,7 +320,10 @@ export function PageClient({
               /* 4+ botões: grid 2 colunas */
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-x-2 md:gap-y-4">
                 {enabledButtons.map((button, index) => (
-                  <div key={index} className="flex flex-col gap-4 bg-card rounded-2xl p-6">
+                  <div
+                    key={index}
+                    className="flex flex-col gap-4 bg-card rounded-2xl p-6"
+                  >
                     {button.descricao && (
                       <p className="text-sm text-foreground leading-5 font-normal">
                         {button.descricao}
@@ -325,13 +345,17 @@ export function PageClient({
                   </div>
                 ))}
               </div>
-            )
-          )
-        )}
-        </div>{/* end white header card */}
+            ))
+          )}
+        </div>
+        {/* end white header card */}
 
         {/* QuickInfo items — inside the grey wrapper */}
-        {(serviceCost || serviceTime || category || addresses.length > 0 || orgaoGestorName) && (
+        {(serviceCost ||
+          serviceTime ||
+          category ||
+          addresses.length > 0 ||
+          orgaoGestorName) && (
           <>
             {serviceCost && <QuickInfoCost value={serviceCost} />}
             {serviceTime && <QuickInfoTime value={serviceTime} />}
@@ -340,7 +364,8 @@ export function PageClient({
             {orgaoGestorName && <QuickInfoDepartment value={orgaoGestorName} />}
           </>
         )}
-      </div>{/* end grey wrapper */}
+      </div>
+      {/* end grey wrapper */}
 
       {/* Main Information */}
       <div className="mb-8">
