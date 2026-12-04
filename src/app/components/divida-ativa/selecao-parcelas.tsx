@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useId, useState } from 'react'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { Input } from '@/components/ui/input'
-import { formatarValorBRL } from '@/lib/divida-ativa-utils'
+import { formatarValorBRL, MINIMO_PARCELAS } from '@/lib/divida-ativa-utils'
 import type { ResultadoSimulacao } from '@/types/divida-ativa'
 
 type SimulacaoOk = Extract<ResultadoSimulacao, { situacao: 'ok' }>
@@ -37,10 +37,8 @@ interface SelecaoParcelasProps {
  * Total pago na opção escolhida: saldo à vista mais os juros daquela quantidade de parcelas.
  *
  * A API não devolve um total por opção — a soma é do front, sobre dois números da própria
- * simulação, e foi a forma escolhida com produto em 06/10/2026. ⚠️ Na opção 1x ela pode
- * diferir em centavos do "Valor à vista" do item, porque `valorTotalAvista` e
- * `valor1aParcela` saem de arredondamentos diferentes do DAM. Quando a API passar a mandar
- * o total por opção, ele substitui esta conta.
+ * simulação, e foi a forma escolhida com produto em 06/10/2026. Quando a API passar a
+ * mandar o total por opção, ele substitui esta conta.
  */
 function calcularTotal(
   valorTotalAvista: number | null,
@@ -53,7 +51,6 @@ function calcularTotal(
 
 /** Rótulos e valores de uma opção — o miolo comum aos cards da lista e ao de outra quantidade. */
 function ValoresOpcao({ opcao }: { opcao: OpcaoParcela | null }) {
-  const aVista = opcao?.qtdeParcelas === 1
   // Desconto em reais absolutos (decisão D4). O Figma não tem a linha; ela só aparece
   // quando o DAM concede algum, para o cidadão não perder a informação.
   const desconto =
@@ -65,7 +62,7 @@ function ValoresOpcao({ opcao }: { opcao: OpcaoParcela | null }) {
     <span className="flex min-w-0 flex-1 items-start justify-between gap-2">
       <span className="flex flex-col">
         <span className="text-sm font-normal leading-5 text-foreground">
-          {aVista ? 'Valor à vista' : 'Valor da 1ª parcela'}
+          Valor da 1ª parcela
         </span>
         <span className="text-xs font-normal leading-4 text-foreground-light">
           Juros totais
@@ -119,6 +116,7 @@ function classesCard(selecionado: boolean) {
       : 'bg-card hover:bg-secondary'
   }`
 }
+
 /**
  * Seleção de quantas parcelas o cidadão quer pagar — etapa 2 da simulação, depois da data.
  *
@@ -126,6 +124,10 @@ function classesCard(selecionado: boolean) {
  * digitada no último card, que tem o mesmo formato dos demais com um campo no lugar do
  * "Nx". Todas as opções já vêm na mesma resposta da simulação, então digitar não chama a
  * API: os valores aparecem assim que o número bate com uma opção.
+ *
+ * A opção 1x que a simulação devolve é descartada logo na entrada (`MINIMO_PARCELAS`):
+ * ela não aparece na lista, digitar "1" mostra o aviso de mínimo e `?parcelas=1` na URL
+ * é ignorado — nenhum caminho chega ao "Continuar" com 1 parcela.
  *
  * O rodapé fica fixo com o total da opção escolhida e o "Continuar", como no Figma.
  *
@@ -136,7 +138,7 @@ function classesCard(selecionado: boolean) {
  * Client Component: a interatividade do radio e do campo não roda no servidor.
  */
 export function SelecaoParcelas({
-  opcoes,
+  opcoes: opcoesSimulacao,
   valorTotalAvista,
   valorGrerj,
   searchParamsAtual,
@@ -146,6 +148,9 @@ export function SelecaoParcelas({
   const campoId = useId()
   const erroId = useId()
 
+  const opcoes = opcoesSimulacao.filter(
+    opcao => opcao.qtdeParcelas >= MINIMO_PARCELAS
+  )
   const opcoesPadrao = opcoes.filter(opcao =>
     QUANTIDADES_PADRAO.includes(opcao.qtdeParcelas)
   )
@@ -176,8 +181,8 @@ export function SelecaoParcelas({
   const erroDigitado =
     numeroDigitado === null || opcaoDigitada
       ? null
-      : numeroDigitado === 1
-        ? 'O número mínimo de parcelas para parcelamento é 2.'
+      : numeroDigitado < MINIMO_PARCELAS
+        ? `O número mínimo de parcelas para parcelamento é ${MINIMO_PARCELAS}.`
         : numeroDigitado < minimo || numeroDigitado > maximo
           ? `Escolha entre ${minimo} e ${maximo} parcelas.`
           : 'Esta quantidade de parcelas não está disponível.'
@@ -316,46 +321,33 @@ export function SelecaoParcelas({
 
       {/* Rodapé fixo: a lista rola por baixo dele. O `mt-auto` o leva ao fim da tela quando a
           lista é curta; o `pb-6` da lista garante o respiro quando ela é longa. */}
-      <div className="sticky bottom-0 mt-auto flex flex-col gap-0 border-t border-border bg-background">
-        {parcelasSelecionadas === 1 && (
-          <p
-            role="alert"
-            className="px-4 pt-3 text-xs font-normal leading-4 text-destructive"
-          >
-            O número mínimo de parcelas para parcelamento é 2.
-          </p>
-        )}
-        <div className="flex items-center justify-between gap-4 p-4">
-          <div className="flex flex-col" aria-live="polite">
-            <span className="text-sm font-normal leading-5 text-foreground-light">
-              Total
-            </span>
-            <span className="text-xl font-medium leading-7 text-foreground">
-              {formatarValorBRL(total) ?? '—'}
-            </span>
-            {/* A GRERJ já está no total; a linha só explica por que ele passa da soma de
+      <div className="sticky bottom-0 mt-auto flex items-center justify-between gap-4 border-t border-border bg-background p-4">
+        <div className="flex flex-col" aria-live="polite">
+          <span className="text-sm font-normal leading-5 text-foreground-light">
+            Total
+          </span>
+          <span className="text-xl font-medium leading-7 text-foreground">
+            {formatarValorBRL(total) ?? '—'}
+          </span>
+          {/* A GRERJ já está no total; a linha só explica por que ele passa da soma de
               principal e honorários. Sem custas, não há o que explicar. */}
-            {valorGrerj !== null && valorGrerj > 0 && (
-              <span className="text-xs font-normal leading-4 text-foreground-light">
-                Inclui {formatarValorBRL(valorGrerj)} de custas judiciais
-                (GRERJ)
-              </span>
-            )}
-          </div>
-
-          <CustomButton
-            type="button"
-            variant="primary"
-            size="lg"
-            className="shrink-0 px-10"
-            disabled={
-              parcelasSelecionadas === null || parcelasSelecionadas === 1
-            }
-            onClick={continuar}
-          >
-            Continuar
-          </CustomButton>
+          {valorGrerj !== null && valorGrerj > 0 && (
+            <span className="text-xs font-normal leading-4 text-foreground-light">
+              Inclui {formatarValorBRL(valorGrerj)} de custas judiciais (GRERJ)
+            </span>
+          )}
         </div>
+
+        <CustomButton
+          type="button"
+          variant="primary"
+          size="lg"
+          className="shrink-0 px-10"
+          disabled={parcelasSelecionadas === null}
+          onClick={continuar}
+        >
+          Continuar
+        </CustomButton>
       </div>
     </div>
   )

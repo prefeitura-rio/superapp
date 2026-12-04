@@ -70,15 +70,12 @@ describe('SelecaoParcelas', () => {
     expect(screen.queryByText(/custas judiciais/)).not.toBeInTheDocument()
   })
 
-  test('1x é "Valor à vista"; as demais, "Valor da 1ª parcela", cada uma com os juros totais', () => {
-    // OPCOES tem 1x, 2x e 3x. 1 não está em QUANTIDADES_PADRAO, então fica no campo
-    // "outra quantidade". O card vazio do campo renderiza os rótulos "Valor da 1ª parcela"
-    // e "Juros totais" com "—", somando 3 ocorrências de cada (2 da lista + 1 do campo).
+  test('cada opção mostra o valor da 1ª parcela e os juros totais', () => {
+    // OPCOES tem 1x, 2x e 3x; a 1x é descartada, e 2x e 3x estão na lista padrão.
     renderizar()
 
-    // 2x e 3x na lista + 1 card vazio do campo "outra quantidade"
-    expect(screen.getAllByText('Valor da 1ª parcela')).toHaveLength(3)
-    expect(screen.getAllByText('Juros totais')).toHaveLength(3)
+    expect(screen.getAllByText('Valor da 1ª parcela')).toHaveLength(2)
+    expect(screen.getAllByText('Juros totais')).toHaveLength(2)
 
     expect(screen.getByText('R$848,29')).toBeInTheDocument()
     expect(screen.getByText('R$8,48')).toBeInTheDocument()
@@ -170,6 +167,27 @@ describe('SelecaoParcelas', () => {
     expect(destino.searchParams.get('tipo')).toBe('CONTRIBUINTE')
   })
 
+  describe('mínimo de 2 parcelas', () => {
+    test('a opção 1x da simulação não aparece na lista nem abre o campo', () => {
+      // OPCOES tem 1x, 2x e 3x: sem a 1x, não sobra nada fora da lista padrão.
+      renderizar()
+
+      expect(
+        screen.getAllByRole('radio').map(r => (r as HTMLInputElement).value)
+      ).toEqual(['2', '3'])
+      expect(screen.queryByText('Valor à vista')).not.toBeInTheDocument()
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    })
+
+    test('?parcelas=1 na URL não marca nada e não habilita o "Continuar"', () => {
+      searchParams = new URLSearchParams('parcelas=1')
+      renderizar()
+
+      expect(screen.queryByRole('radio', { checked: true })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
+    })
+  })
+
   test('desconto só aparece quando o DAM concede algum', () => {
     // Usa 2x (que está em QUANTIDADES_PADRAO) com desconto, e 3x sem.
     renderizar([{ ...OPCOES[1], valorDescontos: 100 }, OPCOES[2]])
@@ -210,19 +228,24 @@ describe('SelecaoParcelas', () => {
       ])
       expect(
         screen.getByRole('textbox', {
-          name: /Outra quantidade de parcelas, de 1 a 84/,
+          name: /Outra quantidade de parcelas, de 2 a 84/,
         })
       ).toBeInTheDocument()
     })
 
     test('lista só as padrão que a simulação oferece, e sem campo quando não há outras', () => {
-      // TODAS[0..2] = 1x, 2x, 3x. Apenas 2x e 3x estão em QUANTIDADES_PADRAO;
-      // 1x não está, mas todas as 3 estão na lista de opcoesPadrao∪outras, então
-      // temOutras = true (opcoesPadrao.length=2 < opcoes.length=3) → campo aparece.
+      // TODAS[0..3] = 1x a 4x: 1x é descartada, 2x e 3x vão para a lista, 4x para o campo.
+      renderizar(TODAS.slice(0, 4))
+      expect(listadas()).toEqual(['2', '3'])
+      expect(screen.getByRole('textbox')).toBeInTheDocument()
+    })
+
+    test('sem campo quando tudo o que sobra está na lista padrão', () => {
+      // TODAS[0..2] = 1x, 2x, 3x: sem a 1x, não há o que digitar.
       renderizar(TODAS.slice(0, 3))
 
       expect(listadas()).toEqual(['2', '3'])
-      expect(screen.getByRole('textbox')).toBeInTheDocument()
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     })
 
     test('digitar uma quantidade válida mostra os valores no card e a seleciona', async () => {
@@ -244,15 +267,55 @@ describe('SelecaoParcelas', () => {
 
     test('quantidade fora do intervalo avisa e não habilita o "Continuar"', async () => {
       const user = userEvent.setup()
-      // TODAS[0..49] = 1x a 50x; 1x não está em QUANTIDADES_PADRAO → campo aparece.
+      // TODAS[0..49] = 1x a 50x; a 1x é descartada, então o intervalo começa em 2.
       renderizar(TODAS.slice(0, 50))
 
       await user.type(screen.getByRole('textbox'), '70')
 
-      // O alerta do campo "outra quantidade" (dentro do fieldset)
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'Escolha entre 1 e 50 parcelas.'
+        'Escolha entre 2 e 50 parcelas.'
       )
+      expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
+    })
+
+    // A simulação oferece 1x, mas parcelamento em 1 parcela não é permitido.
+    test('digitar "1" avisa do mínimo de 2 parcelas e não habilita o "Continuar"', async () => {
+      const user = userEvent.setup()
+      renderizar(TODAS)
+
+      const campo = screen.getByRole('textbox')
+      await user.type(campo, '1')
+
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'O número mínimo de parcelas para parcelamento é 2.'
+      )
+      expect(campo).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.queryByRole('radio', { checked: true })).toBeNull()
+      expect(
+        screen.getByText('R$0,00', { selector: '.text-xl' })
+      ).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
+    })
+
+    test('digitar "1" depois de escolher na lista mantém a escolha da lista', async () => {
+      const user = userEvent.setup()
+      renderizar(TODAS)
+
+      await user.click(screen.getByRole('radio', { name: /12x/ }))
+      await user.type(screen.getByRole('textbox'), '1')
+
+      expect(screen.getByRole('radio', { name: /12x/ })).toBeChecked()
+      await user.click(screen.getByRole('button', { name: 'Continuar' }))
+      const destino = new URL(push.mock.calls[0][0], 'http://x')
+      expect(destino.searchParams.get('parcelas')).toBe('12')
+    })
+
+    test('?parcelas=1 na URL deixa o campo vazio e o "Continuar" desabilitado', () => {
+      searchParams = new URLSearchParams('parcelas=1')
+      renderizar(TODAS)
+
+      expect(screen.getByRole('textbox')).toHaveValue('')
+      expect(screen.queryByRole('radio', { checked: true })).toBeNull()
       expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
     })
 
