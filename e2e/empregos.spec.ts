@@ -1976,12 +1976,18 @@ test.describe('Empregos — FAQ (público)', () => {
     })
 
     await expect(
-      page.getByText('Como posso acompanhar a minha candidatura', {
-        exact: false,
-      })
+      page
+        .getByRole('heading', {
+          name: /Como posso acompanhar a minha candidatura/,
+        })
+        .first()
     ).toBeVisible()
     await expect(
-      page.getByText('O que significa os status que aparecem', { exact: false })
+      page
+        .getByRole('heading', {
+          name: /O que significa os status que aparecem/,
+        })
+        .first()
     ).toBeVisible()
   })
 })

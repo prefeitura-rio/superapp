@@ -7,6 +7,7 @@ import {
   getDalDividaAtivaDatasVencimento,
   getDalDividaAtivaSimulacao,
 } from '@/lib/dal'
+import { MINIMO_PARCELAS } from '@/lib/divida-ativa-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
 /**
@@ -190,7 +191,8 @@ async function EtapaParcelas({
     )
   }
 
-  if (simulacao.opcoes.length === 0) {
+  // Só a opção 1x (à vista) não conta: parcelamento exige ao menos MINIMO_PARCELAS.
+  if (!simulacao.opcoes.some(o => o.qtdeParcelas >= MINIMO_PARCELAS)) {
     return (
       <SimulacaoAviso
         titulo="Não há opções de parcelamento para esta seleção"
