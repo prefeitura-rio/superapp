@@ -11,7 +11,11 @@ function holdResponse() {
   return { ready, release }
 }
 
-async function openSearch(page: Page, responseReady?: Promise<void>) {
+async function openSearch(
+  page: Page,
+  responseReady?: Promise<void>,
+  path = '/busca'
+) {
   const requests: string[] = []
   page.on('request', request => {
     const url = new URL(request.url())
@@ -32,7 +36,7 @@ async function openSearch(page: Page, responseReady?: Promise<void>) {
 
   const startTime = Date.now()
   await page.clock.install({ time: startTime })
-  await page.goto('/busca')
+  await page.goto(path)
   const input = page.getByPlaceholder('Do que você precisa?')
   await expect(input).toBeFocused()
   await page.clock.pauseAt(startTime + 60_000)
@@ -164,6 +168,39 @@ for (const { viewport, hasTouch } of [
       ).toBeVisible()
       await expect(input).toHaveValue('')
       await expect(page).toHaveURL(/\/busca$/)
+    })
+
+    test('confirmar e limpar atualiza a URL mesmo com a navegação bloqueada', async ({
+      page,
+    }) => {
+      const navigation = holdResponse()
+      await page.route(
+        url => url.pathname === '/busca' && url.searchParams.has('q'),
+        async route => {
+          await navigation.ready
+          await route.continue()
+        }
+      )
+      const { input, requests } = await openSearch(
+        page,
+        undefined,
+        '/busca?tipo=servicos'
+      )
+      try {
+        await input.fill('iptu')
+        await input.press('Enter')
+        await expect(
+          page.getByRole('button', { name: /IPTU demonstração/ })
+        ).toBeVisible()
+        await expect(page).toHaveURL(/\/busca\?tipo=servicos&q=iptu$/)
+
+        await page.getByRole('button', { name: 'Clear search' }).click()
+        await expect(page).toHaveURL(/\/busca\?tipo=servicos$/)
+        await expect(input).toHaveValue('')
+        expect(requests).toEqual(['iptu'])
+      } finally {
+        navigation.release?.()
+      }
     })
   })
 }

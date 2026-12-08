@@ -1,4 +1,4 @@
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { saveSearchToHistory as saveSearchToHistoryHelper } from '@/helpers/search-helpers'
 import type { ModelsSearchItem } from '@/http-app-catalogo/models'
@@ -61,33 +61,24 @@ function splitResults(
 function updateSearchUrl(
   query: string,
   pathname: string,
-  router: ReturnType<typeof useRouter>,
-  isUpdatingUrlRef: React.MutableRefObject<boolean>
+  lastUrlQuery: React.RefObject<string | null>
 ) {
-  if (typeof window === 'undefined') return
+  const url = new URL(window.location.href)
+  if (url.pathname !== pathname) return
 
-  const params = new URLSearchParams(window.location.search)
+  const previousParams = url.searchParams.toString()
+  if (query) url.searchParams.set('q', query)
+  else url.searchParams.delete('q')
 
-  if (query && query.trim().length > 2) {
-    params.set('q', query.trim())
-  } else {
-    params.delete('q')
+  lastUrlQuery.current = query
+  if (url.searchParams.toString() !== previousParams) {
+    window.history.replaceState(null, '', url)
   }
-
-  const newUrl = params.toString()
-    ? `${pathname}?${params.toString()}`
-    : pathname
-
-  if (newUrl === `${pathname}${window.location.search}`) return
-
-  isUpdatingUrlRef.current = true
-  router.replace(newUrl, { scroll: false })
 }
 
 export function useCatalogSearch(
   context: CatalogSearchContext | null
 ): UseCatalogSearchReturn {
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -107,9 +98,7 @@ export function useCatalogSearch(
   } | null>(null)
   const inFlightRequests = useRef(new Map<string, PendingSearch>())
   const searchInputRef = useRef<HTMLInputElement>(null)
-  const isInitialMount = useRef(true)
-  const isUpdatingUrl = useRef(false)
-  const currentQueryRef = useRef('')
+  const lastUrlQuery = useRef<string | null>(null)
 
   const cancelPendingSearch = useCallback(() => {
     if (debounceTimeout.current === null) return
@@ -121,13 +110,10 @@ export function useCatalogSearch(
     () => () => {
       cancelPendingSearch()
       activeSearch.current = null
+      lastUrlQuery.current = null
     },
     [cancelPendingSearch]
   )
-
-  useEffect(() => {
-    currentQueryRef.current = query
-  }, [query])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -182,7 +168,7 @@ export function useCatalogSearch(
           setSearchHistory(saved)
         }
         if (isCurrent && source === 'input') {
-          updateSearchUrl(term, pathname, router, isUpdatingUrl)
+          updateSearchUrl(term, pathname, lastUrlQuery)
         }
       } catch (error) {
         console.error('Error in catalog search:', error)
@@ -194,7 +180,7 @@ export function useCatalogSearch(
         }
       }
     },
-    [cancelPendingSearch, context, pathname, router]
+    [cancelPendingSearch, context, pathname]
   )
 
   const resetResults = useCallback(() => {
@@ -207,15 +193,13 @@ export function useCatalogSearch(
   }, [cancelPendingSearch])
 
   useEffect(() => {
-    if (isUpdatingUrl.current) {
-      isUpdatingUrl.current = false
-      return
-    }
+    const urlQuery = searchParams.get('q') ?? ''
+    const browserQuery =
+      new URLSearchParams(window.location.search).get('q') ?? ''
+    if (urlQuery !== browserQuery || urlQuery === lastUrlQuery.current) return
 
-    const urlQuery = searchParams.get('q') || ''
-    const source = isInitialMount.current ? 'initial-url' : 'url'
-    isInitialMount.current = false
-    if (urlQuery === currentQueryRef.current) return
+    const source = lastUrlQuery.current === null ? 'initial-url' : 'url'
+    lastUrlQuery.current = urlQuery
 
     setQuery(urlQuery)
     if (urlQuery.trim().length > 2) {
@@ -253,8 +237,8 @@ export function useCatalogSearch(
   const clearSearch = useCallback(() => {
     setQuery('')
     resetResults()
-    updateSearchUrl('', pathname, router, isUpdatingUrl)
-  }, [router, pathname, resetResults])
+    updateSearchUrl('', pathname, lastUrlQuery)
+  }, [pathname, resetResults])
 
   const removeFromHistory = useCallback((itemToRemove: string) => {
     if (typeof window === 'undefined') return
