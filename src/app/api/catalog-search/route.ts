@@ -81,6 +81,16 @@ export async function GET(request: Request) {
       return NextResponse.json({ ...data, items, total: items.length })
     }
 
+    if (response.status === 400) {
+      return NextResponse.json(
+        {
+          error:
+            "Parâmetros de busca inválidos. Revise os filtros; para buscar sem filtro de tipo, omita 'types'.",
+        },
+        { status: 400 }
+      )
+    }
+
     return NextResponse.json({ error: 'Search failed' }, { status: 500 })
   } catch (error) {
     console.error('Error fetching catalog search results:', error)
