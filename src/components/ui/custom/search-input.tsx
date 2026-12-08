@@ -8,6 +8,7 @@ interface SearchInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   onClear?: () => void
   onBack?: () => void
   showIcons?: boolean // NEW PROP
+  searchButtonType?: 'button' | 'submit'
 }
 
 const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
@@ -17,6 +18,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
       onClear,
       onBack,
       showIcons = true,
+      searchButtonType = 'button',
       value: controlledValue,
       onChange,
       ...props
@@ -104,7 +106,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           )}
           {showIcons && (
             <button
-              type="button"
+              type={searchButtonType}
               className="shrink-0 text-card-foreground hover:text-card-foreground"
               aria-label="Search"
             >
