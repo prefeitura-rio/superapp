@@ -219,7 +219,7 @@ function SearchContent({ cartaServicosEnabled }: SearchPageProps) {
   }
 
   const isLoading = loading || isSearching
-  const hasQuery = query.length > 2
+  const hasQuery = query.trim().length > 2
   const hasPrimary = primaryResults.length > 0
   const hasSecondary = secondaryResults.length > 0
 
@@ -245,14 +245,25 @@ function SearchContent({ cartaServicosEnabled }: SearchPageProps) {
       <main>
         <h1 className="sr-only">Busca</h1>
         <div className="max-w-4xl px-4 mx-auto pt-6 flex flex-col pb-4">
-          <SearchInput
-            ref={searchInputRef}
-            placeholder="Do que você precisa?"
-            value={query}
-            onChange={e => onQueryChange(e.target.value)}
-            onBack={handleBack}
-            onClear={clearSearch}
-          />
+          <form
+            role="search"
+            onSubmit={event => {
+              event.preventDefault()
+              void handleSearch(query)
+            }}
+          >
+            <SearchInput
+              ref={searchInputRef}
+              aria-label="Buscar no catálogo"
+              enterKeyHint="search"
+              searchButtonType="submit"
+              placeholder="Do que você precisa?"
+              value={query}
+              onChange={e => onQueryChange(e.target.value)}
+              onBack={handleBack}
+              onClear={clearSearch}
+            />
+          </form>
 
           <div className="text-white space-y-3 mt-6">
             {isLoading ? (
@@ -395,7 +406,7 @@ function SearchContent({ cartaServicosEnabled }: SearchPageProps) {
           </div>
 
           {/* Search history */}
-          {query.length <= 2 && searchHistory.length > 0 && (
+          {!hasQuery && searchHistory.length > 0 && (
             <div className="pt-6 flex flex-col">
               <h2 className="text-base font-medium text-foreground">
                 Pesquisados por você

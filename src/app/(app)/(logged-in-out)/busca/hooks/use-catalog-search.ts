@@ -1,4 +1,4 @@
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { saveSearchToHistory as saveSearchToHistoryHelper } from '@/helpers/search-helpers'
 import type { ModelsSearchItem } from '@/http-app-catalogo/models'
@@ -13,6 +13,13 @@ const CONTEXT_TO_TYPE: Record<CatalogSearchContext, string> = {
 }
 
 const HISTORY_STORAGE_KEY = 'catalog-search-history'
+
+type SearchSource = 'input' | 'initial-url' | 'url'
+
+interface PendingSearch {
+  readonly results: Promise<ModelsSearchItem[]>
+  historySaved: boolean
+}
 
 interface UseCatalogSearchReturn {
   query: string
@@ -54,31 +61,24 @@ function splitResults(
 function updateSearchUrl(
   query: string,
   pathname: string,
-  router: ReturnType<typeof useRouter>,
-  isUpdatingUrlRef: React.MutableRefObject<boolean>
+  lastUrlQuery: React.RefObject<string | null>
 ) {
-  if (typeof window === 'undefined') return
+  const url = new URL(window.location.href)
+  if (url.pathname !== pathname) return
 
-  const params = new URLSearchParams(window.location.search)
+  const previousParams = url.searchParams.toString()
+  if (query) url.searchParams.set('q', query)
+  else url.searchParams.delete('q')
 
-  if (query && query.trim().length > 2) {
-    params.set('q', query.trim())
-  } else {
-    params.delete('q')
+  lastUrlQuery.current = query
+  if (url.searchParams.toString() !== previousParams) {
+    window.history.replaceState(null, '', url)
   }
-
-  const newUrl = params.toString()
-    ? `${pathname}?${params.toString()}`
-    : pathname
-
-  isUpdatingUrlRef.current = true
-  router.replace(newUrl, { scroll: false })
 }
 
 export function useCatalogSearch(
   context: CatalogSearchContext | null
 ): UseCatalogSearchReturn {
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -92,14 +92,28 @@ export function useCatalogSearch(
   const [searchHistory, setSearchHistory] = useState<string[]>([])
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null)
+  const activeSearch = useRef<{
+    readonly term: string
+    readonly source: SearchSource
+  } | null>(null)
+  const inFlightRequests = useRef(new Map<string, PendingSearch>())
   const searchInputRef = useRef<HTMLInputElement>(null)
-  const isInitialMount = useRef(true)
-  const isUpdatingUrl = useRef(false)
-  const currentQueryRef = useRef('')
+  const lastUrlQuery = useRef<string | null>(null)
 
-  useEffect(() => {
-    currentQueryRef.current = query
-  }, [query])
+  const cancelPendingSearch = useCallback(() => {
+    if (debounceTimeout.current === null) return
+    clearTimeout(debounceTimeout.current)
+    debounceTimeout.current = null
+  }, [])
+
+  useEffect(
+    () => () => {
+      cancelPendingSearch()
+      activeSearch.current = null
+      lastUrlQuery.current = null
+    },
+    [cancelPendingSearch]
+  )
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -112,124 +126,119 @@ export function useCatalogSearch(
     }
   }, [])
 
-  const performAndSetResults = useCallback(
-    async (searchQuery: string) => {
-      const items = await fetchCatalogSearch(searchQuery)
-      const { primary, secondary } = splitResults(items, context)
-      setPrimaryResults(primary)
-      setSecondaryResults(secondary)
-    },
-    [context]
-  )
+  const runSearch = useCallback(
+    async (searchQuery: string, source: SearchSource = 'input') => {
+      cancelPendingSearch()
+      const term = searchQuery.trim()
+      if (term.length <= 2) return
+      const active = activeSearch.current
+      if (active?.term === term && active.source === source) return
 
-  useEffect(() => {
-    if (isUpdatingUrl.current) {
-      isUpdatingUrl.current = false
-      return
-    }
+      const search = { term, source }
+      activeSearch.current = search
+      setLoading(true)
 
-    const urlQuery = searchParams.get('q') || ''
-
-    if (isInitialMount.current) {
-      if (urlQuery) {
-        setQuery(urlQuery)
-        if (urlQuery.trim().length > 2) {
-          const doSearch = async () => {
-            try {
-              setLoading(true)
-              await performAndSetResults(urlQuery)
-              saveCatalogHistory(urlQuery)
-            } catch (error) {
-              console.error('Error in initial catalog search:', error)
-            } finally {
-              setLoading(false)
-            }
-          }
-          doSearch()
+      const pending = inFlightRequests.current
+      let request = pending.get(term)
+      if (!request) {
+        request = {
+          results: fetchCatalogSearch(term).finally(() => {
+            pending.delete(term)
+          }),
+          historySaved: false,
         }
+        pending.set(term, request)
       }
-      isInitialMount.current = false
-    } else {
-      if (urlQuery !== currentQueryRef.current) {
-        setQuery(urlQuery)
-        if (urlQuery.trim().length > 2) {
-          const doSearch = async () => {
-            try {
-              setLoading(true)
-              await performAndSetResults(urlQuery)
-            } catch (error) {
-              console.error('Error in URL catalog search:', error)
-            } finally {
-              setLoading(false)
-            }
-          }
-          doSearch()
-        } else {
-          setPrimaryResults([])
-          setSecondaryResults([])
-        }
-      }
-    }
-  }, [searchParams, performAndSetResults])
 
-  useEffect(() => {
-    if (searchInputRef.current) {
-      searchInputRef.current.focus()
-    }
-  }, [])
-
-  const handleSearch = useCallback(
-    async (searchQuery: string) => {
       try {
-        setLoading(true)
-        await performAndSetResults(searchQuery)
-        saveCatalogHistory(searchQuery)
-        const saved =
-          typeof window !== 'undefined'
-            ? (JSON.parse(
-                localStorage.getItem(HISTORY_STORAGE_KEY) || '[]'
-              ) as string[])
-            : []
-        setSearchHistory(saved)
-        updateSearchUrl(searchQuery, pathname, router, isUpdatingUrl)
+        const items = await request.results
+        const isCurrent = activeSearch.current === search
+        if (isCurrent) {
+          const { primary, secondary } = splitResults(items, context)
+          setPrimaryResults(primary)
+          setSecondaryResults(secondary)
+        }
+
+        if (source !== 'url' && !request.historySaved) {
+          saveCatalogHistory(term)
+          request.historySaved = true
+          const saved = JSON.parse(
+            localStorage.getItem(HISTORY_STORAGE_KEY) || '[]'
+          ) as string[]
+          setSearchHistory(saved)
+        }
+        if (isCurrent && source === 'input') {
+          updateSearchUrl(term, pathname, lastUrlQuery)
+        }
       } catch (error) {
         console.error('Error in catalog search:', error)
       } finally {
-        setLoading(false)
-        setIsSearching(false)
+        if (activeSearch.current === search) {
+          activeSearch.current = null
+          setLoading(false)
+          setIsSearching(false)
+        }
       }
     },
-    [router, pathname, performAndSetResults]
+    [cancelPendingSearch, context, pathname]
   )
+
+  const resetResults = useCallback(() => {
+    cancelPendingSearch()
+    activeSearch.current = null
+    setLoading(false)
+    setIsSearching(false)
+    setPrimaryResults([])
+    setSecondaryResults([])
+  }, [cancelPendingSearch])
+
+  useEffect(() => {
+    const urlQuery = searchParams.get('q') ?? ''
+    const browserQuery =
+      new URLSearchParams(window.location.search).get('q') ?? ''
+    if (urlQuery !== browserQuery || urlQuery === lastUrlQuery.current) return
+
+    const source = lastUrlQuery.current === null ? 'initial-url' : 'url'
+    lastUrlQuery.current = urlQuery
+
+    setQuery(urlQuery)
+    if (urlQuery.trim().length > 2) {
+      void runSearch(urlQuery, source)
+    } else {
+      resetResults()
+    }
+  }, [searchParams, runSearch, resetResults])
+
+  useEffect(() => {
+    searchInputRef.current?.focus()
+  }, [])
 
   const onQueryChange = useCallback(
     (newQuery: string) => {
       setQuery(newQuery)
-
-      if (debounceTimeout.current) {
-        clearTimeout(debounceTimeout.current)
+      const term = newQuery.trim()
+      if (term.length <= 2) {
+        resetResults()
+        return
       }
 
-      if (newQuery.length > 2) {
-        setIsSearching(true)
-        debounceTimeout.current = setTimeout(() => {
-          handleSearch(newQuery)
-        }, 500)
-      } else {
-        setPrimaryResults([])
-        setSecondaryResults([])
-        setIsSearching(false)
-      }
+      cancelPendingSearch()
+      if (activeSearch.current?.term === term) return
+      activeSearch.current = null
+      setLoading(false)
+      setIsSearching(true)
+      debounceTimeout.current = setTimeout(() => {
+        void runSearch(term)
+      }, 500)
     },
-    [handleSearch]
+    [cancelPendingSearch, resetResults, runSearch]
   )
 
   const clearSearch = useCallback(() => {
     setQuery('')
-    setPrimaryResults([])
-    setSecondaryResults([])
-    updateSearchUrl('', pathname, router, isUpdatingUrl)
-  }, [router, pathname])
+    resetResults()
+    updateSearchUrl('', pathname, lastUrlQuery)
+  }, [pathname, resetResults])
 
   const removeFromHistory = useCallback((itemToRemove: string) => {
     if (typeof window === 'undefined') return
@@ -250,7 +259,7 @@ export function useCatalogSearch(
     searchHistory,
     setQuery,
     onQueryChange,
-    handleSearch,
+    handleSearch: runSearch,
     clearSearch,
     removeFromHistory,
     searchInputRef,
