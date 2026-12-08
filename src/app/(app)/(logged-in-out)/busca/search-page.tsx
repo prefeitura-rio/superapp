@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { ExternalLinkDrawer } from '@/app/components/drawer-contents/external-link-drawer'
@@ -60,6 +61,10 @@ const DYNAMIC_CONTEXT_TYPE: Record<string, string> = {
   cursos: 'course',
 }
 
+const ROW_FOCUS =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+const SUGGESTION_CONTROL = `flex w-full cursor-pointer items-center justify-between py-4 text-left ${ROW_FOCUS}`
+
 async function fetchSuggestions(type: string): Promise<ModelsSearchItem[]> {
   const params = new URLSearchParams({ per_page: '4' })
   params.append('types', type)
@@ -86,18 +91,16 @@ function ResultItem({
     (item.tags && item.tags.length > 0 ? item.tags[0] : '')
 
   return (
-    <li
-      className="text-sm text-gray-300 flex justify-between items-center p-4 bg-card hover:bg-card/70 rounded-lg cursor-pointer"
-      onClick={onClick}
-      onKeyDown={e => {
-        if (e.key === 'Enter' || e.key === ' ') onClick()
-      }}
-    >
-      <div className="flex-1">
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="text-card-foreground line-clamp-2 text-sm font-normal leading-5">
+    <li>
+      <button
+        type="button"
+        className={`block w-full cursor-pointer rounded-lg bg-card p-4 text-left text-sm text-gray-300 hover:bg-card/70 ${ROW_FOCUS}`}
+        onClick={onClick}
+      >
+        <span className="flex items-center gap-2 flex-wrap">
+          <span className="text-card-foreground line-clamp-2 text-sm font-normal leading-5">
             {item.title || '—'}
-          </div>
+          </span>
           {badge && (
             <span
               className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${badge.className}`}
@@ -105,13 +108,13 @@ function ResultItem({
               {badge.label}
             </span>
           )}
-        </div>
+        </span>
         {description && (
-          <div className="pt-1 line-clamp-2 text-muted-foreground text-xs font-normal leading-4">
+          <span className="pt-1 line-clamp-2 text-muted-foreground text-xs font-normal leading-4">
             {description}
-          </div>
+          </span>
         )}
-      </div>
+      </button>
     </li>
   )
 }
@@ -301,28 +304,26 @@ export function SearchPage({
                       return (
                         <li
                           key={href}
-                          className="text-sm text-muted-foreground flex justify-between items-center py-4 border-b border-border cursor-pointer"
-                          onClick={() => {
-                            sendGAEvent('event', 'mais_pesquisados_click', {
-                              search_query: title,
-                              event_timestamp: new Date().toISOString(),
-                            })
-                            saveCatalogHistory(title)
-                            router.push(href)
-                          }}
-                          onKeyDown={e => {
-                            if (e.key === 'Enter' || e.key === ' ') {
+                          className="border-b border-border text-sm text-muted-foreground"
+                        >
+                          <Link
+                            href={href}
+                            prefetch={false}
+                            className={SUGGESTION_CONTROL}
+                            onClick={() => {
                               sendGAEvent('event', 'mais_pesquisados_click', {
                                 search_query: title,
                                 event_timestamp: new Date().toISOString(),
                               })
                               saveCatalogHistory(title)
-                              router.push(href)
-                            }
-                          }}
-                        >
-                          <span>{title}</span>
-                          <ChevronRightIcon className="text-primary h-6 w-6" />
+                            }}
+                          >
+                            <span>{title}</span>
+                            <ChevronRightIcon
+                              aria-hidden="true"
+                              className="text-primary h-6 w-6"
+                            />
+                          </Link>
                         </li>
                       )
                     })}
@@ -348,20 +349,22 @@ export function SearchPage({
                       {dynamicSuggestions.slice(0, 4).map((item, index) => (
                         <li
                           key={item.id ?? index}
-                          className="text-sm text-muted-foreground flex justify-between items-center py-4 border-b border-border cursor-pointer"
-                          onClick={() => {
-                            if (item.title) saveCatalogHistory(item.title)
-                            handleResultClick(item)
-                          }}
-                          onKeyDown={e => {
-                            if (e.key === 'Enter' || e.key === ' ') {
+                          className="border-b border-border text-sm text-muted-foreground"
+                        >
+                          <button
+                            type="button"
+                            className={SUGGESTION_CONTROL}
+                            onClick={() => {
                               if (item.title) saveCatalogHistory(item.title)
                               handleResultClick(item)
-                            }
-                          }}
-                        >
-                          <span>{item.title || '—'}</span>
-                          <ChevronRightIcon className="text-primary h-6 w-6" />
+                            }}
+                          >
+                            <span>{item.title || '—'}</span>
+                            <ChevronRightIcon
+                              aria-hidden="true"
+                              className="text-primary h-6 w-6"
+                            />
+                          </button>
                         </li>
                       ))}
                     </ul>
@@ -380,30 +383,23 @@ export function SearchPage({
                 {searchHistory.map((text, index) => (
                   <li
                     key={index}
-                    className="text-sm text-muted-foreground flex justify-between items-center py-4 border-b border-border cursor-pointer group"
+                    className="flex items-center border-b border-border text-sm text-muted-foreground"
                   >
-                    <span
-                      className="flex-1"
+                    <button
+                      type="button"
+                      className={`min-w-0 flex-1 cursor-pointer py-4 text-left ${ROW_FOCUS}`}
                       onClick={() => {
                         setQuery(text)
+                        searchInputRef.current?.focus()
                         handleSearch(text)
-                      }}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          setQuery(text)
-                          handleSearch(text)
-                        }
                       }}
                     >
                       {text}
-                    </span>
+                    </button>
                     <button
                       type="button"
-                      onClick={e => {
-                        e.stopPropagation()
-                        removeFromHistory(text)
-                      }}
-                      className="text-primary h-5 w-5 hover:text-destructive transition-colors"
+                      onClick={() => removeFromHistory(text)}
+                      className={`h-5 w-5 shrink-0 cursor-pointer text-primary hover:text-destructive transition-colors ${ROW_FOCUS}`}
                       aria-label={`Remove "${text}" from search history`}
                     >
                       <XIcon className="h-5 w-5" />
