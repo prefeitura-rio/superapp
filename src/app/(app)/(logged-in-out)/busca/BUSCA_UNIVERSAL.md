@@ -186,7 +186,7 @@ Exibido abaixo de "Mais pesquisados / Mais recentes" quando há itens e a query 
 - **Chave localStorage:** `catalog-search-history`
 - **Limite:** 10 itens (mais recente primeiro)
 - **Gravado em:**
-- Toda busca confirmada (digitação + debounce, Enter ou lupa)
+  - Toda busca confirmada (digitação + debounce, Enter ou lupa)
   - Clique em item da lista "Mais pesquisados" (estática)
   - Clique em item da lista "Mais recentes" (dinâmica)
 - **Remoção:** botão ✕ ao lado de cada item
