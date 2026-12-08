@@ -16,6 +16,11 @@ const HISTORY_STORAGE_KEY = 'catalog-search-history'
 
 type SearchSource = 'input' | 'initial-url' | 'url'
 
+interface PendingSearch {
+  readonly results: Promise<ModelsSearchItem[]>
+  historySaved: boolean
+}
+
 interface UseCatalogSearchReturn {
   query: string
   primaryResults: ModelsSearchItem[]
@@ -96,7 +101,11 @@ export function useCatalogSearch(
   const [searchHistory, setSearchHistory] = useState<string[]>([])
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null)
-  const activeSearch = useRef<{ readonly term: string } | null>(null)
+  const activeSearch = useRef<{
+    readonly term: string
+    readonly source: SearchSource
+  } | null>(null)
+  const inFlightRequests = useRef(new Map<string, PendingSearch>())
   const searchInputRef = useRef<HTMLInputElement>(null)
   const isInitialMount = useRef(true)
   const isUpdatingUrl = useRef(false)
@@ -108,7 +117,13 @@ export function useCatalogSearch(
     debounceTimeout.current = null
   }, [])
 
-  useEffect(() => cancelPendingSearch, [cancelPendingSearch])
+  useEffect(
+    () => () => {
+      cancelPendingSearch()
+      activeSearch.current = null
+    },
+    [cancelPendingSearch]
+  )
 
   useEffect(() => {
     currentQueryRef.current = query
@@ -129,24 +144,44 @@ export function useCatalogSearch(
     async (searchQuery: string, source: SearchSource = 'input') => {
       cancelPendingSearch()
       const term = searchQuery.trim()
-      if (term.length <= 2 || activeSearch.current?.term === term) return
+      if (term.length <= 2) return
+      const active = activeSearch.current
+      if (active?.term === term && active.source === source) return
 
-      const search = { term }
+      const search = { term, source }
       activeSearch.current = search
       setLoading(true)
-      try {
-        const items = await fetchCatalogSearch(term)
-        if (activeSearch.current !== search) return
 
-        const { primary, secondary } = splitResults(items, context)
-        setPrimaryResults(primary)
-        setSecondaryResults(secondary)
-        if (source !== 'url') saveCatalogHistory(term)
-        if (source === 'input') {
+      const pending = inFlightRequests.current
+      let request = pending.get(term)
+      if (!request) {
+        request = {
+          results: fetchCatalogSearch(term).finally(() => {
+            pending.delete(term)
+          }),
+          historySaved: false,
+        }
+        pending.set(term, request)
+      }
+
+      try {
+        const items = await request.results
+        const isCurrent = activeSearch.current === search
+        if (isCurrent) {
+          const { primary, secondary } = splitResults(items, context)
+          setPrimaryResults(primary)
+          setSecondaryResults(secondary)
+        }
+
+        if (source !== 'url' && !request.historySaved) {
+          saveCatalogHistory(term)
+          request.historySaved = true
           const saved = JSON.parse(
             localStorage.getItem(HISTORY_STORAGE_KEY) || '[]'
           ) as string[]
           setSearchHistory(saved)
+        }
+        if (isCurrent && source === 'input') {
           updateSearchUrl(term, pathname, router, isUpdatingUrl)
         }
       } catch (error) {

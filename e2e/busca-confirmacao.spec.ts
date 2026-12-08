@@ -3,6 +3,14 @@ import { applyE2ECookieConsent } from './fixtures/auth'
 
 const debounceMs = 500
 
+function holdResponse() {
+  let release: (() => void) | undefined
+  const ready = new Promise<void>(resolve => {
+    release = resolve
+  })
+  return { ready, release }
+}
+
 async function openSearch(page: Page, responseReady?: Promise<void>) {
   const requests: string[] = []
   page.on('request', request => {
@@ -114,26 +122,48 @@ for (const { viewport, hasTouch } of [
       expect(requests).toEqual([])
     })
 
-    test('Enter reaproveita a consulta automática em andamento', async ({
+    test('Enter reaproveita a consulta automática em andamento após redigitar o termo', async ({
       page,
     }) => {
-      let releaseResponse: (() => void) | undefined
-      const responseReady = new Promise<void>(resolve => {
-        releaseResponse = resolve
-      })
-      const { input, requests } = await openSearch(page, responseReady)
+      const response = holdResponse()
+      const { input, requests } = await openSearch(page, response.ready)
       try {
         await input.fill('iptu')
         await page.clock.runFor(debounceMs)
         await expect.poll(() => requests).toEqual(['iptu'])
 
+        await input.press('End')
+        await input.press('Backspace')
+        await input.press('u')
         await input.press('Enter')
       } finally {
-        releaseResponse?.()
+        response.release?.()
       }
 
       await expect(page).toHaveURL(/\/busca\?q=iptu$/)
       expect(requests).toEqual(['iptu'])
+    })
+
+    test('limpar uma consulta em andamento preserva o histórico sem restaurar a URL', async ({
+      page,
+    }) => {
+      const response = holdResponse()
+      const { input, requests } = await openSearch(page, response.ready)
+      try {
+        await input.fill('iptu')
+        await input.press('Enter')
+        await expect.poll(() => requests).toEqual(['iptu'])
+
+        await page.getByRole('button', { name: 'Clear search' }).click()
+      } finally {
+        response.release?.()
+      }
+
+      await expect(
+        page.getByRole('button', { name: 'iptu', exact: true })
+      ).toBeVisible()
+      await expect(input).toHaveValue('')
+      await expect(page).toHaveURL(/\/busca$/)
     })
   })
 }
