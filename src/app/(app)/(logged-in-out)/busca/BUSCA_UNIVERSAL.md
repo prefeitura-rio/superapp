@@ -40,7 +40,7 @@ A busca universal substitui as buscas isoladas por verticais (serviços, emprego
 | Parâmetro | Obrigatório | Valores possíveis                       | Descrição                                                                                          |
 | --------- | ----------- | --------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `tipo`    | Não         | `servicos`, `empregos`, `cursos`, `mei` | Define o contexto da busca. Ausência equivale a sem contexto (todos os tipos com igual prioridade) |
-| `q`       | Não         | texto livre                             | Termo de busca. Sincronizado com o campo de input via `router.replace`                             |
+| `q`       | Não         | texto livre                             | Termo de busca. Atualizado na própria página, sem iniciar outra navegação                          |
 
 
 **Exemplos:**
@@ -186,7 +186,7 @@ Exibido abaixo de "Mais pesquisados / Mais recentes" quando há itens e a query 
 - **Chave localStorage:** `catalog-search-history`
 - **Limite:** 10 itens (mais recente primeiro)
 - **Gravado em:**
-  - Toda busca confirmada (digitação + debounce ou enter)
+- Toda busca confirmada (digitação + debounce, Enter ou lupa)
   - Clique em item da lista "Mais pesquisados" (estática)
   - Clique em item da lista "Mais recentes" (dinâmica)
 - **Remoção:** botão ✕ ao lado de cada item
