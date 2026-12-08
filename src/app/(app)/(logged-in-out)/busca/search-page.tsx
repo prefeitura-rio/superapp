@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { ExternalLinkDrawer } from '@/app/components/drawer-contents/external-link-drawer'
 import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
@@ -22,6 +22,7 @@ import {
   saveCatalogHistory,
   useCatalogSearch,
 } from './hooks/use-catalog-search'
+import SearchLoading from './loading'
 import {
   handleBackNavigation,
   handleCatalogItemClick as handleItemClick,
@@ -119,11 +120,31 @@ function ResultItem({
   )
 }
 
-export function SearchPage({
-  cartaServicosEnabled,
-}: {
-  cartaServicosEnabled: boolean
-}) {
+interface SearchPageProps {
+  readonly cartaServicosEnabled: boolean
+}
+
+const subscribeToHydration = () => () => undefined
+
+export function SearchPage(props: SearchPageProps) {
+  // O HTML de /busca pode ser compartilhado pelo CDN entre valores de tipo.
+  // Hidrate o mesmo esqueleto antes de renderizar a busca com a URL do navegador.
+  const isHydrated = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false
+  )
+  if (isHydrated) return <SearchContent {...props} />
+
+  return (
+    <div role="status">
+      <span className="sr-only">Carregando busca</span>
+      <SearchLoading />
+    </div>
+  )
+}
+
+function SearchContent({ cartaServicosEnabled }: SearchPageProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [externalLinkDrawerOpen, setExternalLinkDrawerOpen] = useState(false)
