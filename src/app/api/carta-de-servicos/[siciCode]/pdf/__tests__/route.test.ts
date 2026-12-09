@@ -12,7 +12,16 @@ vi.mock('@/http-app-catalogo/carta/carta', async importOriginal => ({
     getApiPublicOrgUnitsSiciCodeServices(...args),
 }))
 
+// O worker_thread só roda no bundle do Next; aqui a geração real roda na thread
+// do teste, e `renderInWorker` deixa simular o pool lotado.
+const renderInWorker = vi.fn()
+vi.mock('@/lib/carta-servicos/pdf/render-in-worker', () => ({
+  renderCartaPdfInWorker: (...args: unknown[]) => renderInWorker(...args),
+}))
+
+import { CartaPdfBusyError } from '@/lib/carta-servicos/pdf/carta-pdf-worker-pool'
 import { clearCartaPdfCache } from '@/lib/carta-servicos/pdf/render-carta-pdf'
+import { renderCartaPdfInThread } from '@/lib/carta-servicos/pdf/render-carta-pdf-core'
 import { GET } from '../route'
 
 const ORG = {
@@ -40,10 +49,13 @@ const paged = (data: unknown[], page = 1, totalPages = 1) => ({
   },
 })
 
-function call(siciCode: string) {
+function call(siciCode: string, query = '') {
   return GET(
     new NextRequest(
-      new URL(`/api/carta-de-servicos/${siciCode}/pdf`, 'http://localhost:3000')
+      new URL(
+        `/api/carta-de-servicos/${siciCode}/pdf${query}`,
+        'http://localhost:3000'
+      )
     ),
     { params: Promise.resolve({ siciCode }) }
   )
@@ -52,6 +64,8 @@ function call(siciCode: string) {
 describe('GET /api/carta-de-servicos/[siciCode]/pdf', () => {
   beforeEach(() => {
     clearCartaPdfCache()
+    renderInWorker.mockReset()
+    renderInWorker.mockImplementation(renderCartaPdfInThread)
     getApiPublicOrgUnits.mockReset()
     getApiPublicOrgUnitsSiciCodeServices.mockReset()
     getApiPublicOrgUnits.mockResolvedValue(paged([ORG]))
@@ -135,4 +149,34 @@ describe('GET /api/carta-de-servicos/[siciCode]/pdf', () => {
     const response = await call('2951')
     expect(response.status).toBe(502)
   })
+
+  it('503 com Retry-After, sem cache, quando a geração de PDF está lotada', async () => {
+    getApiPublicOrgUnitsSiciCodeServices.mockResolvedValue(
+      paged([service('a')])
+    )
+    renderInWorker.mockRejectedValueOnce(new CartaPdfBusyError('lotado'))
+
+    const response = await call('2951')
+
+    expect(response.status).toBe(503)
+    expect(response.headers.get('retry-after')).toBe('30')
+    expect(response.headers.get('cache-control')).toBe('no-store')
+
+    // Passada a rajada, o mesmo pedido volta a gerar (a falha não ficou em cache).
+    const retry = await call('2951')
+    expect(retry.status).toBe(200)
+  }, 30_000)
+
+  it('query na URL não contorna o cache do pod: a segunda geração não acontece', async () => {
+    getApiPublicOrgUnitsSiciCodeServices.mockResolvedValue(
+      paged([service('a')])
+    )
+
+    const first = await call('2951', '?qa=1')
+    const second = await call('2951', '?qa=2')
+
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+    expect(renderInWorker).toHaveBeenCalledTimes(1)
+  }, 30_000)
 })

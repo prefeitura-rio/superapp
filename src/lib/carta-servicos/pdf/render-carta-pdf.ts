@@ -1,43 +1,20 @@
-import { renderToBuffer } from '@react-pdf/renderer'
 import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
 import type { CartaOrgUnit } from '@/lib/carta-servicos/org-units'
-import { CartaPdfDocument } from './carta-pdf-document'
-import { registerCartaPdfFonts } from './styles'
+import { renderCartaPdfInWorker } from './render-in-worker'
 
-// biome-ignore lint/suspicious/noControlCharactersInRegex: é exatamente o que removemos
-const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g
+// Não importar `render-carta-pdf-core` aqui: ele puxa react-pdf e jsdom, que só
+// o worker deve carregar (na thread do servidor custam centenas de ms de CPU).
 
 /**
- * O CMS às vezes manda caracteres de controle (\x0B, \x15…) colados no texto. A
- * fonte não tem glifo para eles e o react-pdf cai no Helvetica, imprimindo lixo.
+ * Monta o PDF da Carta de um órgão num `worker_thread`, nunca na thread do
+ * servidor: o react-pdf ocupa a CPU por 10 a 13 s nos órgãos grandes e, na thread
+ * principal, o pod para de responder até `/api/health` (DEV-1040).
  */
-export function stripControlChars<T>(value: T): T {
-  if (typeof value === 'string') {
-    return value.replace(CONTROL_CHARS, '') as T
-  }
-  if (Array.isArray(value)) {
-    return value.map(item => stripControlChars(item)) as T
-  }
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, stripControlChars(item)])
-    ) as T
-  }
-  return value
-}
-
-/** Monta o PDF da Carta de um órgão. Só roda no servidor (fs + jsdom). */
-export async function renderCartaPdf(
+export function renderCartaPdf(
   org: CartaOrgUnit,
   services: ClientsCartaServiceDetail[]
 ): Promise<Buffer> {
-  registerCartaPdfFonts()
-  return renderToBuffer(
-    <CartaPdfDocument
-      org={stripControlChars(org)}
-      services={stripControlChars(services)}
-    />
-  )
+  return renderCartaPdfInWorker(org, services)
 }
 
 /**

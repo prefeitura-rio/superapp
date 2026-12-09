@@ -39,7 +39,7 @@ Código: `src/lib/carta-servicos/org-units.ts`.
 | Peso para o cidadão | Zero JS extra | react-pdf + yoga + fontkit no bundle (centenas de KB gzip) e CPU de celular de entrada por vários segundos |
 | Consistência | Mesmo arquivo para todo mundo, testável no CI | Depende de navegador/memória do aparelho |
 | Cache | Cache em memória de 10 min por órgão, então o segundo pedido sai em ~0,2 s | Cada cidadão gera de novo |
-| Custo | CPU do pod enquanto gera (ver limites abaixo) | Nenhum no servidor |
+| Custo | CPU de um `worker_thread` do pod enquanto gera (ver "Geração fora do event loop") | Nenhum no servidor |
 
 Descartados:
 
@@ -80,9 +80,38 @@ completa. Endereços presenciais são link para o Maps, sem imprimir a URL.
 - **`render` dinâmico em elemento `fixed` quebra a partir da 10ª página** ("unsupported
   number" no pdfkit). Por isso o rodapé não tem número de página e o índice não tem
   número de página.
-- A geração ainda ocupa a thread do Node por alguns segundos nos órgãos grandes (SMFP ~8 s,
-  SMTR ~7 s, mediana < 2 s). O cache em memória amortiza. Se virar problema, o próximo passo
-  é gerar num `worker_thread` ou pré-gerar por cron.
+- A geração leva de 10 a 13 s de CPU nos órgãos grandes em staging (SMFP, SMTR; mediana
+  < 2 s). Por isso ela roda num `worker_thread` (próxima seção), nunca na thread do servidor.
+
+## Geração fora do event loop (DEV-1040)
+
+Gerar o PDF na thread do servidor parava o pod inteiro: durante 10 a 13 s nenhuma requisição
+era atendida, nem `/api/health` (sonda de prontidão e de vida, `timeoutSeconds: 5`).
+Agora a rota só busca os dados e manda a geração para um `worker_thread`:
+
+| Peça | Papel |
+|------|-------|
+| `render-carta-pdf.ts` | `getCachedCartaPdf`: cache em memória por órgão (10 min, mesma geração para pedidos simultâneos) e `renderCartaPdf`, que entrega o trabalho ao worker. Não pode importar o `core`: ele carrega react-pdf e jsdom, que só o worker deve carregar |
+| `render-in-worker.ts` | Cria o pool do pod com `new Worker(new URL('./carta-pdf.worker.tsx', import.meta.url))`, o formato que o Turbopack reconhece: o worker vira um chunk do build e entra no `output: 'standalone'` (a Dockerfile não muda) |
+| `carta-pdf-worker-pool.ts` | Pool: 1 worker por pod (a geração usa 1 núcleo e deixa o outro, dos 2 do limite, para a thread principal), fila de espera de 4, prazo de 90 s por geração e worker ocioso encerrado depois de 5 min |
+| `carta-pdf.worker.tsx` | Entrada do worker: recebe `{ id, org, services }`, gera com `render-carta-pdf-core.tsx` (`stripControlChars` + `renderToBuffer`) e devolve os bytes por transferência |
+| `carta-pdf-worker-protocol.ts` | Mensagens e a cópia do buffer do PDF (o `Buffer` do react-pdf pode ser fatia do pool interno do Node) |
+
+Comportamento:
+
+- O conteúdo, o nome do arquivo e os cabeçalhos do PDF não mudam; o cache e o `max-age=600` também não.
+- O cache do pod é por órgão e **ignora a query**: `?qa=1` e `?qa=2` reaproveitam a mesma geração. O que uma
+  query nova contorna é só o cache do CDN, e isso custa uma leitura do cache do pod.
+- Com o worker ocupado, até 4 pedidos de outros órgãos esperam a vez; acima disso a rota responde
+  `503` com `Retry-After: 30` e `Cache-Control: no-store`, sem gerar nada. O pedido recusado não fica em cache.
+- Worker que cai, estoura o prazo ou fica sem memória derruba só aquele pedido (`500`); o seguinte sobe um worker novo.
+- O primeiro pedido depois de um período ocioso paga a partida do worker (~2 s para carregar react-pdf e jsdom).
+- Não relaxe nem desligue a sonda de `/api/health`: a correção é a geração sair da thread, não a sonda tolerar o travamento.
+
+Como conferir (staging ou local, `BASE_API_URL_APP_CATALOGO` apontando para um catálogo com um órgão
+grande): dispare `GET /api/health?p=<único>` a cada 250 ms, peça `GET /api/carta-de-servicos/{siciCode}/pdf?qa=<único>`
+depois de alguns segundos e compare a latência do health antes, durante e depois. Nenhuma chamada de health
+deve passar de 1 s e o PDF deve voltar `200 application/pdf`.
 
 ## Pendências
 

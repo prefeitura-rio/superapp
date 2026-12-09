@@ -4,7 +4,7 @@ import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import type { ClientsCartaServiceDetail } from '@/http-app-catalogo/models/clientsCartaServiceDetail'
 import { htmlToPdf, htmlToPlainText } from '../html-to-pdf'
-import { renderCartaPdf } from '../render-carta-pdf'
+import { renderCartaPdfInThread } from '../render-carta-pdf-core'
 
 const service = (i: number): ClientsCartaServiceDetail => ({
   name: `Serviço número ${i}`,
@@ -42,10 +42,10 @@ const service = (i: number): ClientsCartaServiceDetail => ({
   legislation: [{ order: 1, titulo: 'Decreto nº 41.827/2016' }],
 })
 
-describe('renderCartaPdf', () => {
+describe('renderCartaPdfInThread', () => {
   it('gera um PDF A4 com capa, índice, apresentação e catálogo', async () => {
     const services = Array.from({ length: 40 }, (_, i) => service(i + 1))
-    const pdf = await renderCartaPdf(
+    const pdf = await renderCartaPdfInThread(
       {
         siciCode: '1200',
         name: 'Controladoria Geral do Município do Rio de Janeiro',
