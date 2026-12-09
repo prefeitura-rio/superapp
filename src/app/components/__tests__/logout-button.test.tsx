@@ -310,4 +310,36 @@ describe('LogoutButton', () => {
       ).toHaveLength(1)
     })
   })
+
+  describe('com logout pelo broker (NEXT_PUBLIC_IDENTIDADE_CARIOCA_BROKER_LOGOUT=true)', () => {
+    beforeEach(() => {
+      vi.stubEnv('NEXT_PUBLIC_IDENTIDADE_CARIOCA_BROKER_LOGOUT', 'true')
+    })
+
+    it.each<[string, BrowserWithBrands | null]>([
+      ['Google Chrome', 'chrome'],
+      ['Safari, Firefox ou Chrome no iOS (sem userAgentData)', null],
+      ['Edge', 'edge'],
+    ])(
+      '%s: encerra o 1746 e vai para o sso-logout, sem logout local antes e sem iframe do Gov.br',
+      async (_nome, brand) => {
+        if (brand) stubBrowser(brand)
+        else restoreBrowser()
+        render(<LogoutButton />)
+
+        fireEvent.click(screen.getByText('Sair'))
+
+        await waitFor(() =>
+          expect(assign).toHaveBeenCalledWith('/api/auth/sso-logout')
+        )
+        expect(assign).toHaveBeenCalledTimes(1)
+        expect(fetchMock).toHaveBeenCalledWith(
+          SF_LOGOUT_URL,
+          expect.any(Object)
+        )
+        expect(fetchMock).not.toHaveBeenCalledWith('/api/auth/logout')
+        expect(document.querySelector('iframe')).toBeNull()
+      }
+    )
+  })
 })

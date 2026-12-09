@@ -91,7 +91,14 @@ test.describe('Meu Perfil — hub (autenticado)', () => {
     // outros navegadores), para não depender de rede externa. O caminho
     // depende das marcas que o Chromium do Playwright expõe, então o teste
     // cobre os dois. 204 numa navegação mantém a página atual.
+    //
+    // Com o logout pelo broker do Keycloak
+    // (`NEXT_PUBLIC_IDENTIDADE_CARIOCA_BROKER_LOGOUT`), não há logout local
+    // antes nem Gov.br direto: o navegador vai só ao `/api/auth/sso-logout`.
+    const brokerLogout =
+      process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_BROKER_LOGOUT === 'true'
     const logoutRequests: URL[] = []
+    const ssoLogoutRequests: URL[] = []
     await page.route(
       url => url.pathname === '/api/auth/logout',
       route => {
@@ -105,7 +112,10 @@ test.describe('Meu Perfil — hub (autenticado)', () => {
     )
     await page.route(
       url => url.pathname.startsWith('/api/auth/sso-logout'),
-      route => route.fulfill({ status: 204 })
+      route => {
+        ssoLogoutRequests.push(new URL(route.request().url()))
+        return route.fulfill({ status: 204 })
+      }
     )
 
     const sairBtn = menu.getByRole('button', { name: 'Sair' })
@@ -115,6 +125,12 @@ test.describe('Meu Perfil — hub (autenticado)', () => {
     // setIsLoading(true) roda de forma síncrona: label muda para "Saindo..."
     await expect(page.getByText('Saindo...')).toBeVisible({ timeout: 5000 })
 
+    if (brokerLogout) {
+      await expect.poll(() => ssoLogoutRequests.length).toBe(1)
+      expect(ssoLogoutRequests[0].pathname).toBe('/api/auth/sso-logout')
+      expect(logoutRequests).toHaveLength(0)
+      return
+    }
     await expect.poll(() => logoutRequests.length).toBe(1)
     expect(logoutRequests[0].search).toBe('')
   })

@@ -184,4 +184,25 @@ describe('GET /api/auth/sso-logout/govbr', () => {
       expect(fetchMock).not.toHaveBeenCalled()
     }
   )
+
+  describe('com logout pelo broker (NEXT_PUBLIC_IDENTIDADE_CARIOCA_BROKER_LOGOUT=true)', () => {
+    beforeEach(() => {
+      vi.stubEnv('NEXT_PUBLIC_IDENTIDADE_CARIOCA_BROKER_LOGOUT', 'true')
+    })
+
+    it('vai para a home pelo Keycloak, sem logout direto do Gov.br: o Keycloak passa por ele', async () => {
+      const response = await GET(ssoLogoutGovbrRequest('', sessionCookies))
+
+      expectKeycloakLogoutTo(response, HOME_URL)
+      expect(response.headers.get('location')).not.toContain(
+        encodeURIComponent(GOVBR_BASE)
+      )
+    })
+
+    it('não revoga a sessão no servidor', async () => {
+      await GET(ssoLogoutGovbrRequest('', sessionCookies))
+
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+  })
 })
