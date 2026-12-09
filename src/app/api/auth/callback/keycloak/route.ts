@@ -1,7 +1,6 @@
 // src/app/api/auth/callback/keycloak/route.ts
 
 import { type NextRequest, NextResponse } from 'next/server'
-import { REDIRECT_WHEN_NOT_AUTHENTICATED_ROUTE } from '@/constants/url'
 import {
   LOGIN_MARKER_COOKIE,
   LOGIN_MARKER_MAX_AGE,
@@ -24,13 +23,70 @@ import {
   nextLoginLoopCount,
 } from '@/lib/login-loop-guard'
 
+/**
+ * Para onde o callback manda quando o login não se completa: a home, que é
+ * pública. Antes ia para a tela de login do Keycloak, o que criava um laço
+ * infinito ("too many redirects"): o Keycloak ainda tem a sessão e devolve na
+ * hora um código novo, que falha de novo. Precisa ser URL absoluta, porque o
+ * `NextResponse.redirect` não aceita caminho relativo.
+ */
+function loginFailedUrl(req: NextRequest): string {
+  const redirectUri = process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI
+  if (redirectUri) {
+    try {
+      return new URL('/', redirectUri).toString()
+    } catch {
+      // valor inválido: cai na origem da requisição
+    }
+  }
+  return new URL('/', req.url).toString()
+}
+
+/** Até 200 caracteres de um campo de texto, para o log. */
+function shortText(value: unknown): string | undefined {
+  return typeof value === 'string' ? value.slice(0, 200) : undefined
+}
+
+/**
+ * `error` e `error_description` da resposta de erro do token endpoint (OAuth
+ * 2.0, RFC 6749 §5.2). Só esses dois campos vão para o log: nunca o código,
+ * o segredo do client nem o corpo inteiro.
+ */
+async function readOAuthError(response: Response) {
+  try {
+    const body = await response.json()
+    return {
+      error: shortText(body?.error),
+      errorDescription: shortText(body?.error_description),
+    }
+  } catch {
+    return { error: undefined, errorDescription: undefined }
+  }
+}
+
+function hostOf(url: string): string | undefined {
+  try {
+    return new URL(url).host
+  } catch {
+    return undefined
+  }
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url)
     const code = searchParams.get('code')
     const state = searchParams.get('state') // Contains the return URL
 
-    if (!code) return NextResponse.redirect('/')
+    if (!code) {
+      // O Keycloak devolve `error` em vez de `code` quando o login é
+      // cancelado ou recusado.
+      console.warn('[AUTH_CALLBACK] Retorno do login sem código', {
+        error: shortText(searchParams.get('error')),
+        errorDescription: shortText(searchParams.get('error_description')),
+      })
+      return NextResponse.redirect(loginFailedUrl(req))
+    }
 
     const tokenUrl = `${process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL}/token`
     const params = new URLSearchParams({
@@ -47,7 +103,18 @@ export async function GET(req: NextRequest) {
       body: params,
     })
 
-    if (!response.ok) return NextResponse.redirect('/')
+    if (!response.ok) {
+      // Causa comum: segredo ou client diferente entre o deploy e o Keycloak
+      // (ex.: troca da Identidade Carioca v1 → v2). O host mostra qual
+      // Keycloak foi chamado.
+      console.error('[AUTH_CALLBACK] Troca do código pelo token falhou', {
+        status: response.status,
+        tokenHost: hostOf(tokenUrl),
+        clientId: process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID,
+        ...(await readOAuthError(response)),
+      })
+      return NextResponse.redirect(loginFailedUrl(req))
+    }
 
     const data = await response.json()
 
@@ -128,7 +195,11 @@ export async function GET(req: NextRequest) {
 
     return res
   } catch (error) {
-    // Em caso de erro (incluindo 500), redireciona para o Google
-    return NextResponse.redirect(REDIRECT_WHEN_NOT_AUTHENTICATED_ROUTE)
+    console.error('[AUTH_CALLBACK] Erro inesperado no retorno do login', {
+      message: shortText(
+        error instanceof Error ? error.message : String(error)
+      ),
+    })
+    return NextResponse.redirect(loginFailedUrl(req))
   }
 }

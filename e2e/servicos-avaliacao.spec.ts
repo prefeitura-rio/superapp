@@ -2,8 +2,9 @@ import { expect, type Page, type Request, test } from '@playwright/test'
 import { applyE2ECookieConsent } from './fixtures/auth'
 
 /**
- * Página de serviço atualizada: título de 24px com "Última atualização" logo
- * abaixo, em primary, e "Este conteúdo foi útil?" no fim.
+ * Página de serviço atualizada: título de 24px, "Última atualização" abaixo do
+ * resumo em foreground-light 12px (redesign JR-819) e "Este conteúdo foi útil?"
+ * no fim.
  *
  * O voto do navegador é interceptado (`page.route`): a CI não tem as credenciais
  * do Salesforce e não pode gravar votos de verdade. A rota do portal é chamada
@@ -20,8 +21,8 @@ const ratingEnabled =
 const CATEGORY_PATH = '/servicos/categoria/animais'
 const VOTE_ROUTE = '**/api/servicos/*/avaliacao'
 const ARTICLE_ID = /^[a-zA-Z0-9]{15,18}$/
-// --primary (#13335a) no tema claro.
-const PRIMARY = 'rgb(19, 51, 90)'
+// --foreground-light (#67676f) no tema claro.
+const FOREGROUND_LIGHT = 'rgb(103, 103, 111)'
 const THANKS = 'Obrigado pela avaliação!'
 const ERROR =
   'Não foi possível registrar sua avaliação agora. Tente mais tarde.'
@@ -95,7 +96,7 @@ test.describe('Página de serviço — cabeçalho', () => {
     await applyE2ECookieConsent(context)
   })
 
-  test('título de 24px e data de atualização logo abaixo, em primary', async ({
+  test('título de 24px e data de atualização abaixo do resumo, em foreground-light', async ({
     page,
   }) => {
     await openFirstService(page)
@@ -109,15 +110,19 @@ test.describe('Página de serviço — cabeçalho', () => {
     if ((await updated.count()) === 0) return
 
     await expect(updated).toHaveCount(1)
-    await expect(updated).toHaveCSS('color', PRIMARY)
-    await expect(updated).toHaveCSS('font-size', '14px')
-    const followsTitle = await title.evaluate(
-      element =>
-        element.nextElementSibling?.textContent?.startsWith(
+    await expect(updated).toHaveCSS('color', FOREGROUND_LIGHT)
+    await expect(updated).toHaveCSS('font-size', '12px')
+    await expect(updated).toHaveCSS('line-height', '16px')
+    // Fecha o bloco que vem logo depois do título, abaixo do resumo.
+    const closesBlockAfterTitle = await title.evaluate(element => {
+      const block = element.nextElementSibling
+      return (
+        block?.lastElementChild?.textContent?.startsWith(
           'Última atualização:'
         ) ?? false
-    )
-    expect(followsTitle).toBe(true)
+      )
+    })
+    expect(closesBlockAfterTitle).toBe(true)
   })
 })
 

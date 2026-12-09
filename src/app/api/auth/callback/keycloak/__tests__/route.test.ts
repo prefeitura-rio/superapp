@@ -168,3 +168,151 @@ describe('callback do Keycloak — trava de loop de login (PREF-768)', () => {
     expect(res.cookies.get(LOGIN_LOOP_COOKIE)?.value).toBe('1')
   })
 })
+
+describe('callback do Keycloak — login que falha não vira laço de redirecionamentos', () => {
+  // Antes, a falha mandava de volta à tela de login do Keycloak. Com a sessão
+  // ainda viva lá, o Keycloak devolvia na hora um código novo, que falhava de
+  // novo, até o navegador desistir ("too many redirects"). Foi o que aconteceu
+  // em staging na troca para a Identidade Carioca v2.
+  const KEYCLOAK_HOST = 'auth.example.gov.br'
+
+  function expectHomeSemLogin(
+    res: Response & { cookies: { get(name: string): unknown } }
+  ) {
+    const location = res.headers.get('location') ?? ''
+    expect(location).toBe('http://localhost:3000/')
+    expect(location).not.toContain(KEYCLOAK_HOST)
+    expect(res.cookies.get('access_token')).toBeUndefined()
+    expect(res.cookies.get('refresh_token')).toBeUndefined()
+  }
+
+  function logsDe(spy: { mock: { calls: unknown[][] } }) {
+    return JSON.stringify(spy.mock.calls)
+  }
+
+  it('troca do código recusada pelo Keycloak: vai para a home e registra o motivo', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json(
+          {
+            error: 'unauthorized_client',
+            error_description: 'Invalid client or Invalid client credentials',
+          },
+          { status: 401 }
+        )
+      )
+    )
+
+    const res = await GET(callbackRequest())
+
+    expectHomeSemLogin(res)
+    expect(error).toHaveBeenCalledWith(
+      '[AUTH_CALLBACK] Troca do código pelo token falhou',
+      expect.objectContaining({
+        status: 401,
+        tokenHost: KEYCLOAK_HOST,
+        clientId: 'superapp',
+        error: 'unauthorized_client',
+        errorDescription: 'Invalid client or Invalid client credentials',
+      })
+    )
+    // Nem o código de autorização nem o segredo do client vão para o log.
+    expect(logsDe(error)).not.toContain('segredo')
+    expect(logsDe(error)).not.toContain('"abc"')
+  })
+
+  it('resposta de erro sem JSON: vai para a home e registra só o status', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () => new Response('<html>Bad Gateway</html>', { status: 502 })
+      )
+    )
+
+    const res = await GET(callbackRequest())
+
+    expectHomeSemLogin(res)
+    expect(error).toHaveBeenCalledWith(
+      '[AUTH_CALLBACK] Troca do código pelo token falhou',
+      expect.objectContaining({ status: 502, error: undefined })
+    )
+    expect(logsDe(error)).not.toContain('Bad Gateway')
+  })
+
+  it('Keycloak fora do ar (fetch lança): vai para a home, não para o login', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('fetch failed')
+      })
+    )
+
+    const res = await GET(callbackRequest())
+
+    expectHomeSemLogin(res)
+    expect(error).toHaveBeenCalledWith(
+      '[AUTH_CALLBACK] Erro inesperado no retorno do login',
+      { message: 'fetch failed' }
+    )
+  })
+
+  it('login cancelado (retorno com error e sem code): vai para a home sem chamar o Keycloak', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await GET(
+      new NextRequest(
+        'http://localhost:3000/api/auth/callback/keycloak?error=access_denied&error_description=User%20cancelled'
+      )
+    )
+
+    expectHomeSemLogin(res)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(warn).toHaveBeenCalledWith(
+      '[AUTH_CALLBACK] Retorno do login sem código',
+      { error: 'access_denied', errorDescription: 'User cancelled' }
+    )
+  })
+
+  it('usa a origem do redirect_uri configurado, não a da requisição interna', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubEnv(
+      'NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI',
+      'https://staging.app.dados.rio/api/auth/callback/keycloak'
+    )
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({ error: 'invalid_grant' }, { status: 400 })
+      )
+    )
+
+    const res = await GET(
+      new NextRequest(
+        'http://10.0.0.12:3000/api/auth/callback/keycloak?code=abc'
+      )
+    )
+
+    expect(res.headers.get('location')).toBe('https://staging.app.dados.rio/')
+  })
+
+  it('sem redirect_uri configurado, usa a origem da requisição', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubEnv('NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI', '')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({ error: 'invalid_grant' }, { status: 400 })
+      )
+    )
+
+    const res = await GET(callbackRequest())
+
+    expect(res.headers.get('location')).toBe('http://localhost:3000/')
+  })
+})
