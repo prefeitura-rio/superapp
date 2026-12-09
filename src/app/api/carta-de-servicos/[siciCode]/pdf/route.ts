@@ -6,10 +6,14 @@ import {
   fetchCartaOrgUnitServices,
   isValidSiciCode,
 } from '@/lib/carta-servicos/org-units'
+import { CartaPdfBusyError } from '@/lib/carta-servicos/pdf/carta-pdf-worker-pool'
 import { getCachedCartaPdf } from '@/lib/carta-servicos/pdf/render-carta-pdf'
 
 // react-pdf, jsdom e fs precisam do runtime Node.
 export const runtime = 'nodejs'
+
+/** Quanto o cliente espera antes de tentar de novo quando a geração está lotada. */
+const BUSY_RETRY_AFTER_SECONDS = 30
 
 /**
  * GET /api/carta-de-servicos/{siciCode}/pdf
@@ -18,7 +22,9 @@ export const runtime = 'nodejs'
  * app-catalogo e devolve a Carta de Serviços do órgão em PDF (A4). Vai `inline`
  * para abrir no visualizador do navegador (a tela do órgão abre em aba nova); o
  * `filename` continua valendo para quem salvar de lá.
- * Decisão de gerar no servidor: `docs/carta-de-servicos-pdf.md`.
+ * Decisão de gerar no servidor: `docs/carta-de-servicos-pdf.md`. A geração roda num
+ * `worker_thread` (a de um órgão grande leva 10 a 13 s), então esta thread segue
+ * atendendo as outras rotas e `/api/health`.
  */
 export async function GET(
   _request: NextRequest,
@@ -58,6 +64,19 @@ export async function GET(
       },
     })
   } catch (error) {
+    if (error instanceof CartaPdfBusyError) {
+      console.warn('[carta-de-servicos] geração de PDF lotada', { siciCode })
+      return Response.json(
+        { error: 'Geração de PDF ocupada. Tente novamente em instantes.' },
+        {
+          status: 503,
+          headers: {
+            'Retry-After': String(BUSY_RETRY_AFTER_SECONDS),
+            'Cache-Control': 'no-store',
+          },
+        }
+      )
+    }
     console.error('[carta-de-servicos] falha ao gerar PDF', { siciCode, error })
     const status = error instanceof CartaFetchError ? 502 : 500
     return Response.json(
