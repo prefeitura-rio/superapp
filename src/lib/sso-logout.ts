@@ -6,6 +6,7 @@ import {
   isSpeculativeRequest,
   logoutFromKeycloak,
 } from './auth-logout'
+import { isBrokerLogoutEnabled } from './broker-logout'
 import { buildGovbrLogoutUrl } from './govbr-logout'
 import { withSpan } from './telemetry'
 
@@ -47,9 +48,14 @@ export async function handleSsoLogout(
       })
     }
 
+    // Logout pelo broker: a sessão do Keycloak precisa chegar viva ao logout
+    // no navegador, que passa pelo Gov.br (ver `@/lib/broker-logout`).
+    const brokerLogout = isBrokerLogoutEnabled()
+    span.setAttribute('auth.logout.broker', brokerLogout)
+
     const refreshToken = request.cookies.get('refresh_token')?.value
     span.setAttribute('auth.logout.had_refresh_token', !!refreshToken)
-    if (refreshToken) {
+    if (refreshToken && !brokerLogout) {
       span.setAttribute(
         'auth.logout.keycloak_revoke',
         await logoutFromKeycloak(refreshToken)
@@ -57,7 +63,7 @@ export async function handleSsoLogout(
     }
 
     const govbrLogoutUrl =
-      finalTarget === 'govbr' ? buildGovbrLogoutUrl() : null
+      finalTarget === 'govbr' && !brokerLogout ? buildGovbrLogoutUrl() : null
     span.setAttribute(
       'auth.logout.final_target',
       govbrLogoutUrl ? 'govbr' : 'home'

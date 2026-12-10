@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react'
 import { build1746LogoutUrl } from '@/lib/1746-logout'
+import { isBrokerLogoutEnabled } from '@/lib/broker-logout'
 import { buildGovbrLogoutUrl } from '@/lib/govbr-logout'
 import { isGoogleChrome } from '@/lib/is-google-chrome'
 import { getQueryClient } from '@/lib/query/query-client'
@@ -101,6 +102,16 @@ function logoutFromGovbr(): Promise<void> {
 export async function runSynchronizedLogout(
   options: { continueOnLocalFailure?: boolean } = {}
 ): Promise<boolean> {
+  if (isBrokerLogoutEnabled()) {
+    // Sem o logout local antes: ele revoga a sessão do Keycloak, e o logout
+    // pelo broker precisa dela viva (ver `@/lib/broker-logout`). Os cookies
+    // são apagados pelo `/api/auth/sso-logout`, na navegação de topo.
+    getQueryClient().clear()
+    await logoutFrom1746()
+    window.location.assign(SSO_LOGOUT_ROUTE)
+    return true
+  }
+
   try {
     await fetch('/api/auth/logout')
   } catch (error) {

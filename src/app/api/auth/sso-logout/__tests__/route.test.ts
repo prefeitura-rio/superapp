@@ -220,4 +220,40 @@ describe('GET /api/auth/sso-logout', () => {
       expect(fetchMock).not.toHaveBeenCalled()
     }
   )
+
+  describe('com logout pelo broker (NEXT_PUBLIC_IDENTIDADE_CARIOCA_BROKER_LOGOUT=true)', () => {
+    beforeEach(() => {
+      vi.stubEnv('NEXT_PUBLIC_IDENTIDADE_CARIOCA_BROKER_LOGOUT', 'true')
+    })
+
+    it('não revoga a sessão no servidor, para o Keycloak passar pelo Gov.br no logout do navegador', async () => {
+      await GET(ssoLogoutRequest('', sessionCookies))
+
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('redireciona 303 ao logout do Keycloak com id_token_hint e a home como destino', async () => {
+      const idToken = syntheticIdToken(ISSUER)
+
+      const response = await GET(
+        ssoLogoutRequest('', { ...sessionCookies, id_token: idToken })
+      )
+
+      expect(response.status).toBe(303)
+      const location = new URL(response.headers.get('location') ?? '')
+      expect(`${location.origin}${location.pathname}`).toBe(
+        `${KEYCLOAK_BASE}/logout`
+      )
+      expect(location.searchParams.get('id_token_hint')).toBe(idToken)
+      expect(location.searchParams.get('post_logout_redirect_uri')).toBe(
+        HOME_URL
+      )
+    })
+
+    it('apaga os cookies da aplicação', async () => {
+      const response = await GET(ssoLogoutRequest('', sessionCookies))
+
+      expectCookiesCleared(response)
+    })
+  })
 })
