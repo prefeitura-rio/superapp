@@ -5,6 +5,7 @@ import type {
   EmpregabilidadeModeloTrabalho,
   EmpregabilidadeRegimeContratacao,
 } from '@/http-courses/models'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 
 interface ListResponse<T> {
   data: T[]
@@ -37,6 +38,10 @@ export async function GET() {
 
     return NextResponse.json({ regimes, modelos })
   } catch (error) {
+    if (isTimeoutError(error)) {
+      console.error('Timeout ao buscar lookup de empregos')
+      return upstreamTimeoutResponse({ regimes: [], modelos: [] })
+    }
     console.error('Erro ao buscar lookup de empregos:', error)
     return NextResponse.json({ regimes: [], modelos: [] }, { status: 500 })
   }

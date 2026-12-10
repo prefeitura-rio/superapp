@@ -121,12 +121,14 @@ export default async function MeiPage() {
   const userInfo = await getUserInfoFromToken()
   const isLoggedIn = !!(userInfo.cpf && userInfo.name)
 
-  const opportunities = await getMeiOpportunities()
-
-  let userProposals: MeiProposal[] = []
-  if (isLoggedIn && userInfo.cpf) {
-    userProposals = await getUserProposals(userInfo.cpf)
-  }
+  // As duas leituras não dependem uma da outra: em sequência, o Go API sem
+  // responder somaria os tempos limites antes de a página cair na lista vazia.
+  const [opportunities, userProposals] = await Promise.all([
+    getMeiOpportunities(),
+    isLoggedIn && userInfo.cpf
+      ? getUserProposals(userInfo.cpf)
+      : Promise.resolve<MeiProposal[]>([]),
+  ])
 
   // Filtrar oportunidades que já têm proposta do usuário
   const userProposalOpportunityIds = new Set(

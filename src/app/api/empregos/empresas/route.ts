@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 import { getApiV1EmpregabilidadeEmpresas } from '@/http-courses/empregabilidade-empresas/empregabilidade-empresas'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl
@@ -26,6 +27,10 @@ export async function GET(request: NextRequest) {
       { status: response.status }
     )
   } catch (error) {
+    if (isTimeoutError(error)) {
+      console.error('Timeout ao buscar empresas')
+      return upstreamTimeoutResponse({ data: [], meta: {} })
+    }
     console.error('Erro ao buscar empresas:', error)
     return NextResponse.json({ data: [], meta: {} }, { status: 500 })
   }
