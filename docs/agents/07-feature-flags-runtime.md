@@ -162,8 +162,11 @@ A rota exige as variáveis `SALESFORCE_VOTACAO_API_URL`, `SALESFORCE_VOTACAO_TOK
 `Votacao_API_Pref_Rio`, um por ambiente). Antes de ligar em produção: rate limit na borda
 (nginx/Cloudflare) e IP de saída fixo cadastrado no Salesforce. O limitador da rota é por
 processo (20/h por visitante, 60/h por IP) e só segura uso repetido; ele responde 429
-com `Retry-After`. Na borda, o CRM sugere ~20/h por visitante, ~60/h por IP, ~120/min
-por artigo e ~1.000/min no total, os dois últimos só em observação no começo.
+com `Retry-After`. O IP é o que o balanceador do Google registrou (`clientIp`, em
+`src/lib/client-ip.ts`, lê o `X-Forwarded-For` da direita: pula o Google Front End e o
+forwarding rule); o que o cliente escreve no cabeçalho não escolhe a chave. Sem esse IP,
+todos dividem o balde `unknown`. Na borda, o CRM sugere ~20/h por visitante, ~60/h por
+IP, ~120/min por artigo e ~1.000/min no total, os dois últimos só em observação no começo.
 
 **Credencial:** a rotação troca a consumer key **e** o secret, e o par antigo para de
 funcionar na hora do rotate. O CRM primeiro cria o par novo (os dois autenticam), manda
