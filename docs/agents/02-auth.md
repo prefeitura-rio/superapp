@@ -30,7 +30,7 @@ Heimdall **não** entra no fluxo do cidadão neste portal.
 | Helpers de logout no servidor | `src/lib/auth-logout.ts`, `src/lib/sso-logout.ts` (corpo das duas rotas de SSO logout) |
 | "Sair" no client (Chrome: 1746 + iframe gov.br → `sso-logout`; outros: 1746 → `sso-logout/govbr`) | `src/hooks/use-logout.ts`, `src/lib/is-google-chrome.ts`, `src/lib/1746-logout.ts`, `src/lib/govbr-logout.ts` |
 | Entrada do "Sair" do Liferay (página pública `/encerrar-sessao`) | `src/app/(app)/(logged-out)/encerrar-sessao/page.tsx` |
-| Ler usuário do JWT | `src/lib/user-info.ts` |
+| Ler usuário do JWT (só vale com a assinatura RS256 conferida no JWKS do realm) | `src/lib/user-info.ts`, `src/lib/keycloak-token.ts` |
 | Refresh no client | `src/components/token-refresh-provider.tsx`, `src/hooks/useTokenRefresh.ts` |
 
 ## Rotas públicas (resumo)

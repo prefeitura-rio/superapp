@@ -1,32 +1,23 @@
 import { cookies } from 'next/headers'
 import { type NextRequest, NextResponse } from 'next/server'
+import { authenticateCadmicroCitizen } from '@/lib/cadmicro/authenticate-citizen'
 import {
   buildCadmicroObjectPath,
   buildObjectUrl,
   CADMICRO_ALLOWED_CONTENT_TYPES,
   CADMICRO_SIGNED_URL_TTL_MS,
   createGcsStorage,
-  getCpfDigitsFromAccessToken,
   getGcsCredentials,
   isCadmicroFileKind,
 } from '@/lib/cadmicro/gcs'
-import { isJwtExpired } from '@/lib/jwt-utils'
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies()
-  const accessToken = cookieStore.get('access_token')
-
-  if (!accessToken || isJwtExpired(accessToken.value)) {
-    return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
-  }
-
-  const cpfDigits = getCpfDigitsFromAccessToken(accessToken.value)
-  if (!cpfDigits) {
-    return NextResponse.json(
-      { error: 'Não foi possível identificar o cidadão' },
-      { status: 401 }
-    )
-  }
+  const citizen = await authenticateCadmicroCitizen(
+    cookieStore.get('access_token')?.value
+  )
+  if (!citizen.ok) return citizen.response
+  const { cpfDigits } = citizen
 
   const credentials = getGcsCredentials()
   if (!credentials) {

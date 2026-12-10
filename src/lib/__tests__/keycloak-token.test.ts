@@ -154,6 +154,67 @@ describe('verifyAccessToken', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('devolve as claims do payload assinado', async () => {
+    const { verifyAccessToken } = await loadModule()
+
+    const result = await verifyAccessToken(
+      signAccessToken(realmKey, { cpf: '11111111111', name: 'Fulana' })
+    )
+
+    expect(result?.claims).toMatchObject({
+      sub: 'sub-sintetico',
+      cpf: '11111111111',
+      name: 'Fulana',
+    })
+  })
+
+  it('allowExpired aceita token expirado do realm, mas nunca um forjado', async () => {
+    const { verifyAccessToken } = await loadModule()
+    const options = { allowExpired: true }
+    const expired = signAccessToken(realmKey, {}, { expiresIn: -60 })
+
+    expect(await verifyAccessToken(expired)).toBeNull()
+    expect((await verifyAccessToken(expired, Date.now(), options))?.sub).toBe(
+      'sub-sintetico'
+    )
+
+    const forgedExpired = signAccessToken(
+      otherKey,
+      {},
+      { kid: realmKey.kid, expiresIn: -60 }
+    )
+    expect(
+      await verifyAccessToken(forgedExpired, Date.now(), options)
+    ).toBeNull()
+    expect(
+      await verifyAccessToken(unsignedAccessToken(), Date.now(), options)
+    ).toBeNull()
+    expect(await verifyAccessToken('nao-e-jwt', Date.now(), options)).toBeNull()
+  })
+
+  it('sem chaves em memória, não repete a consulta por 10 s depois de uma falha', async () => {
+    const { verifyAccessToken, JwksUnavailableError } = await loadModule()
+    const now = Date.now()
+    fetchMock.mockImplementation(
+      async () => new Response('erro', { status: 502 })
+    )
+
+    for (let i = 0; i < 5; i++) {
+      await expect(
+        verifyAccessToken(signAccessToken(realmKey), now + i * 1_000)
+      ).rejects.toBeInstanceOf(JwksUnavailableError)
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    fetchMock.mockImplementation(async () => jwksResponse([realmKey]))
+    const result = await verifyAccessToken(
+      signAccessToken(realmKey),
+      now + 10_001
+    )
+    expect(result?.sub).toBe('sub-sintetico')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
   it('segue verificando com as chaves já carregadas se o endpoint cair', async () => {
     const { verifyAccessToken } = await loadModule()
     const now = Date.now()

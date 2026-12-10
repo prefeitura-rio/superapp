@@ -11,6 +11,12 @@ const JWKS_TTL_MS = 10 * 60_000
 /** A token with an unknown `kid` refetches the keys at most this often. */
 const JWKS_MIN_REFRESH_MS = 60_000
 const JWKS_TIMEOUT_MS = 5_000
+/**
+ * Without keys in memory, a failed load is not retried for this long: the
+ * callers that run on every render answer at once instead of each waiting
+ * for the timeout while the realm is down.
+ */
+const JWKS_FAILURE_BACKOFF_MS = 10_000
 
 export class JwksUnavailableError extends Error {
   constructor(message: string) {
@@ -22,6 +28,18 @@ export class JwksUnavailableError extends Error {
 export interface VerifiedAccessToken {
   sub: string
   exp: number
+  /** Every claim of the payload. Trustworthy only because the signature held. */
+  claims: Readonly<Record<string, unknown>>
+}
+
+export interface VerifyAccessTokenOptions {
+  /**
+   * Accepts a token whose `exp` has passed, still checking the signature. For
+   * reading who a session belongs to while the middleware renews it: it
+   * refreshes an expired token, but the page rendered in that same request
+   * still sees the old cookie. Never for a decision to hand out access.
+   */
+  allowExpired?: boolean
 }
 
 interface JwksCache {
@@ -31,6 +49,7 @@ interface JwksCache {
 
 let cache: JwksCache | null = null
 let inflight: Promise<JwksCache> | null = null
+let lastFailure: { at: number; error: JwksUnavailableError } | null = null
 
 function jwksUrl(): string {
   const base = process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL
@@ -96,11 +115,27 @@ async function loadKeys(now: number, force: boolean): Promise<JwksCache> {
     return cache
   }
 
+  if (
+    !cache &&
+    lastFailure &&
+    now >= lastFailure.at &&
+    now - lastFailure.at < JWKS_FAILURE_BACKOFF_MS
+  ) {
+    throw lastFailure.error
+  }
+
   if (!inflight) {
     inflight = fetchKeys(now)
       .then(fresh => {
         cache = fresh
+        lastFailure = null
         return fresh
+      })
+      .catch(error => {
+        if (error instanceof JwksUnavailableError) {
+          lastFailure = { at: now, error }
+        }
+        throw error
       })
       .finally(() => {
         inflight = null
@@ -136,7 +171,8 @@ function decodeSegment(segment: string): Record<string, unknown> | null {
  */
 export async function verifyAccessToken(
   token: string | undefined,
-  now = Date.now()
+  now = Date.now(),
+  options: VerifyAccessTokenOptions = {}
 ): Promise<VerifiedAccessToken | null> {
   if (!token) return null
 
@@ -150,7 +186,8 @@ export async function verifyAccessToken(
   if (header.alg !== 'RS256' || typeof header.kid !== 'string') return null
 
   const { exp } = payload
-  if (typeof exp !== 'number' || exp * 1000 <= now) return null
+  if (typeof exp !== 'number') return null
+  if (!options.allowExpired && exp * 1000 <= now) return null
   // Keycloak always sets `sub`; `preferred_username` covers a realm that
   // emits lightweight tokens without it.
   const sub = [payload.sub, payload.preferred_username].find(
@@ -172,5 +209,5 @@ export async function verifyAccessToken(
     key,
     Buffer.from(signaturePart, 'base64url')
   )
-  return valid ? { sub, exp } : null
+  return valid ? { sub, exp, claims: payload } : null
 }

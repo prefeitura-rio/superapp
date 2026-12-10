@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   canSignedReadObjectUrl,
+  getCpfDigitsFromClaims,
   objectUrlBelongsToVehicle,
   parseCadmicroObjectUrl,
 } from '@/lib/cadmicro/gcs'
@@ -107,5 +108,23 @@ describe('canSignedReadObjectUrl', () => {
         },
       })
     ).toBe(false)
+  })
+})
+
+describe('getCpfDigitsFromClaims', () => {
+  it('lê o CPF de cpf, CPF ou preferred_username, só com os dígitos', () => {
+    expect(getCpfDigitsFromClaims({ cpf: '475.623.965-07' })).toBe(OWNER_CPF)
+    expect(getCpfDigitsFromClaims({ CPF: OWNER_CPF })).toBe(OWNER_CPF)
+    expect(getCpfDigitsFromClaims({ preferred_username: OWNER_CPF })).toBe(
+      OWNER_CPF
+    )
+  })
+
+  it('recusa claim ausente, curta, longa ou que não é texto', () => {
+    expect(getCpfDigitsFromClaims({})).toBeNull()
+    expect(getCpfDigitsFromClaims({ cpf: '123' })).toBeNull()
+    expect(getCpfDigitsFromClaims({ cpf: '123456789012' })).toBeNull()
+    expect(getCpfDigitsFromClaims({ cpf: 47562396507 })).toBeNull()
+    expect(getCpfDigitsFromClaims({ cpf: { n: OWNER_CPF } })).toBeNull()
   })
 })

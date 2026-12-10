@@ -5,13 +5,23 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { GET as getChamadoDetailRoute } from '@/app/api/chamados/[protocolo]/route'
 import { GET as listChamadosRoute } from '@/app/api/chamados/route'
 import { GET as getChamadoPublicoRoute } from '@/app/api/chamados-publico/[protocolo]/route'
+import {
+  createRealmKey,
+  KEYCLOAK_TEST_BASE,
+  KEYCLOAK_TEST_JWKS_URL,
+  signAccessToken,
+  unsignedAccessToken,
+} from '@/test/keycloak-token-fixture'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
 
+const realmKey = createRealmKey('kid-realm')
+
+// O CPF só vale se a assinatura do token bate com as chaves do realm: o token
+// da sessão do teste é assinado por uma chave de teste, que o MSW serve como
+// JWKS (ver o beforeEach).
 function jwt(claims: Record<string, unknown>): string {
-  const parte = (valor: object) =>
-    Buffer.from(JSON.stringify(valor)).toString('base64url')
-  return `${parte({ alg: 'none', typ: 'JWT' })}.${parte(claims)}.assinatura`
+  return signAccessToken(realmKey, claims)
 }
 
 const CPF = '12345678901'
@@ -91,6 +101,12 @@ function semVazamento(corpo: string) {
 beforeEach(() => {
   vi.stubEnv('FEATURE_SALESFORCE', 'true')
   vi.stubEnv('FEATURE_SGRC_HISTORICO', 'true')
+  vi.stubEnv('NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL', KEYCLOAK_TEST_BASE)
+  server.use(
+    http.get(KEYCLOAK_TEST_JWKS_URL, () =>
+      HttpResponse.json({ keys: [realmKey.jwk] })
+    )
+  )
   sessao.token = TOKEN
 })
 
@@ -115,6 +131,10 @@ describe('GET /api/chamados?origem=sgrc (histórico do 1746 no RMI)', () => {
     ['sem sessão', null],
     ['token sem CPF', jwt({ name: 'Sem CPF' })],
     ['token que não é JWT', 'token-sintetico'],
+    [
+      'token forjado, sem a assinatura do realm',
+      unsignedAccessToken({ cpf: CPF, name: 'Cidadã Sintética' }),
+    ],
   ])('%s responde 401 sem chamar o RMI', async (_caso, token) => {
     sessao.token = token
     const upstream = vi.fn(() => HttpResponse.json({ data: [] }))
