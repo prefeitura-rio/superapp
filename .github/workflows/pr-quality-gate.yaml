@@ -219,6 +219,11 @@ jobs:
           # token expirado, e para isso precisa do client secret em runtime.
           E2E_REFRESH_TOKEN: ${{ secrets.E2E_REFRESH_TOKEN }}
           IDENTIDADE_CARIOCA_CLIENT_SECRET: ${{ secrets.IDENTIDADE_CARIOCA_CLIENT_SECRET }}
+          # As chamadas diretas à API dos specs (e2e/fixtures/auth.ts,
+          # getE2EAccessToken) trocam o refresh token por um access token novo
+          # no mesmo IdP e client do build.
+          NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL: "https://id-staging.rio.gov.br/realms/rio/protocol/openid-connect"
+          NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID: "superapp"
           # Lidos em runtime: Google Maps (address-autocomplete/cep-lookup) e
           # API_KEY_SUBPAV_OSA_SMS (unidade de saúde na carteira).
           GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
