@@ -103,6 +103,19 @@ async function clickActionDrawer(page: Page, labelText: string) {
 }
 
 /**
+ * Slide do carousel de /inscricao cujo h1 casa `heading`. O carousel mantém
+ * todos os slides no DOM (bem-vindo, confirmar informações, currículo e
+ * perguntas adicionais, conforme o estado da conta), e cada um traz o seu
+ * próprio botão "Continuar": um `getByRole('button', { name: 'Continuar' })`
+ * sem escopo casa mais de um e quebra por strict mode.
+ */
+function inscricaoSlide(page: Page, heading: string | RegExp): Locator {
+  return page.locator('.swiper-slide').filter({
+    has: page.getByRole('heading', { level: 1, name: heading }),
+  })
+}
+
+/**
  * Guard DISCRIMINANTE para a seção "Mais recentes" (depende de vagas ATIVAS
  * `publicado_ativo` no backend de homolog).
  *
@@ -757,8 +770,12 @@ test.describe('Empregos — fluxo de candidatura (autenticado)', () => {
     if (!isBemVindo) return
 
     await expect(page.getByText('Bem vindo ao', { exact: false })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Continuar' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Continuar' })).toBeEnabled()
+
+    const continuar = inscricaoSlide(page, /Bem vindo ao/).getByRole('button', {
+      name: 'Continuar',
+    })
+    await expect(continuar).toBeVisible()
+    await expect(continuar).toBeEnabled()
   })
 
   test('tela de confirmar informações (quando presente) exibe dados pessoais', async ({
@@ -784,11 +801,19 @@ test.describe('Empregos — fluxo de candidatura (autenticado)', () => {
 
     if (!isConfirmar) return
 
+    // Escopa ao slide de confirmação: com bem-vindo e currículo no mesmo
+    // carousel, cada slide tem o seu "Continuar" (ver inscricaoSlide).
+    const confirmarSlide = inscricaoSlide(page, /confirme suas informações/)
+
     // Verifica campos pessoais presentes
-    await expect(page.getByText(/\d{3}\.\d{3}\.\d{3}-\d{2}/)).toBeVisible({
+    await expect(
+      confirmarSlide.getByText(/\d{3}\.\d{3}\.\d{3}-\d{2}/)
+    ).toBeVisible({
       timeout: 10000,
     })
-    await expect(page.getByRole('button', { name: 'Continuar' })).toBeVisible()
+    await expect(
+      confirmarSlide.getByRole('button', { name: 'Continuar' })
+    ).toBeVisible()
   })
 
   test('curriculo no fluxo de inscricao exibe botão Continuar no rodapé', async ({
@@ -823,9 +848,7 @@ test.describe('Empregos — fluxo de candidatura (autenticado)', () => {
       // próprio "Continuar" — daí a asserção sem escopo quebrar por strict mode
       // dependendo do estado da conta de teste. Escopa ao slide do currículo,
       // que é o que este teste se propõe a verificar.
-      const curriculoSlide = page
-        .locator('.swiper-slide')
-        .filter({ has: curriculo })
+      const curriculoSlide = inscricaoSlide(page, 'Meu Currículo')
 
       await expect(
         curriculoSlide.getByRole('button', { name: 'Continuar' })
@@ -932,7 +955,10 @@ test.describe('Empregos — Meu Currículo (autenticado)', () => {
     await expect(
       card0.getByText('Ano de conclusão', { exact: true })
     ).toBeVisible()
-    await expect(page.getByText('Idiomas', { exact: false })).toBeVisible()
+    // O rótulo da seção é "Idiomas *" (o asterisco marca o campo obrigatório).
+    // Sem âncora, "Idiomas" também casa o field-idioma-0, cujo texto
+    // concatenado ("Idioma" + "Selecione o idioma") contém "idiomas".
+    await expect(page.getByText(/^Idiomas(\s*\*)?$/)).toBeVisible()
   })
 
   test('accordion Formação — botão "Adicionar outra formação" insere novo bloco', async ({
@@ -1094,10 +1120,28 @@ test.describe('Empregos — Meu Currículo (autenticado)', () => {
     ).toBeVisible({ timeout: 15000 })
 
     await page.getByText('Formação', { exact: true }).click()
-    // Escopo em formacao-card-0 evita strict mode com 2+ cards de formação
-    await expect(page.getByTestId('field-status-formacao-0')).toBeVisible({
+    await expect(page.getByTestId('field-tipo-formacao-0')).toBeVisible({
       timeout: 10000,
     })
+
+    // Status (e Ano de conclusão, Nome do Curso e Nome da Instituição) ficam
+    // inertes (pointer-events-none) até o Tipo de formação ser escolhido: o
+    // clique no Status cairia no card e o drawer nunca abriria. Escolhe uma
+    // opção do Tipo de formação antes — a primeira ainda não marcada, porque
+    // reescolher a opção atual não dispara a mudança e o drawer não fecharia.
+    // Só altera o formulário na tela: o teste nunca clica em Salvar.
+    await page
+      .getByTestId('field-tipo-formacao-0')
+      .locator('[class*="cursor-pointer"]')
+      .click()
+    const tipoDialog = page.getByRole('dialog')
+    await expect(tipoDialog).toBeVisible({ timeout: 10000 })
+    await tipoDialog.getByRole('radio', { checked: false }).first().click()
+    // O drawer fecha ao escolher; espera sumir para o do Status ser o único
+    await expect(tipoDialog).toBeHidden({ timeout: 10000 })
+
+    // Escopo em formacao-card-0 evita strict mode com 2+ cards de formação
+    await expect(page.getByTestId('field-status-formacao-0')).toBeVisible()
 
     // Clica no cursor-pointer do campo Status no primeiro bloco
     await page
