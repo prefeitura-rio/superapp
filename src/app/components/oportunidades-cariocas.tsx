@@ -4,6 +4,11 @@ import {
   bannerCursosIcon,
   bannerTrabalhoIcon,
 } from '@/constants/bucket/banners'
+import {
+  GEOMETRIA_CURSOS,
+  LARGURA_CARD_DESKTOP,
+  medidaCss,
+} from './oportunidades-cariocas-geometria'
 
 // Card "Vagas de Trabalho" (handoff PREF-714). O fundo é o do Figma (#5D83B5)
 // escurecido no mesmo tom para os textos do handoff passarem em WCAG 1.4.3 (AA):
@@ -66,26 +71,30 @@ function BannerCursos() {
         />
       </div>
 
-      {/* Grupo desktop: quadrados + imagem ancorados à direita como unidade */}
+      {/* Grupo desktop: quadrados + imagem ancorados à direita como unidade.
+          Container de 1cqw = 1% da largura do card (no máximo a do desktop): as
+          medidas variam com ela entre o quadro de 576px e o desktop do Figma, para
+          a personagem não cobrir o texto (geometria em oportunidades-cariocas-geometria.ts). */}
       <div
-        className="pointer-events-none absolute hidden min-[577px]:block"
+        className="pointer-events-none absolute hidden @container min-[577px]:block"
         style={{
           position: 'absolute',
           right: '0',
           top: '0',
           bottom: '0',
-          left: '0',
+          width: '100%',
+          maxWidth: `${LARGURA_CARD_DESKTOP}px`,
         }}
       >
         {/* Quadrado maior (atrás) */}
         <div
           style={{
             position: 'absolute',
-            width: '205.061px',
-            height: '205.061px',
-            right: '-20.56px',
-            top: '49.5px',
-            borderRadius: '22.971px',
+            width: medidaCss(GEOMETRIA_CURSOS.quadradoMaior.lado),
+            height: medidaCss(GEOMETRIA_CURSOS.quadradoMaior.lado),
+            right: medidaCss(GEOMETRIA_CURSOS.quadradoMaior.right),
+            top: medidaCss(GEOMETRIA_CURSOS.quadradoMaior.top),
+            borderRadius: medidaCss(GEOMETRIA_CURSOS.quadradoMaior.raio),
             background: 'hsl(214.0541deg 38.9474% 81.3725%)',
             boxShadow: '2px -2px 6px 0 rgba(0,0,0,0.15)',
             transform: 'rotate(-135deg)',
@@ -95,11 +104,11 @@ function BannerCursos() {
         <div
           style={{
             position: 'absolute',
-            width: '136.52px',
-            height: '136.52px',
-            right: '13.77px',
-            top: '83.7px',
-            borderRadius: '22.971px',
+            width: medidaCss(GEOMETRIA_CURSOS.quadradoMenor.lado),
+            height: medidaCss(GEOMETRIA_CURSOS.quadradoMenor.lado),
+            right: medidaCss(GEOMETRIA_CURSOS.quadradoMenor.right),
+            top: medidaCss(GEOMETRIA_CURSOS.quadradoMenor.top),
+            borderRadius: medidaCss(GEOMETRIA_CURSOS.quadradoMenor.raio),
             background: 'hsl(214.6667deg 32.3741% 72.7451%)',
             boxShadow: '2px -2px 6px 0 rgba(0,0,0,0.15)',
             transform: 'rotate(-135deg)',
@@ -113,8 +122,10 @@ function BannerCursos() {
           height={239}
           style={{
             position: 'absolute',
-            right: '69.15px',
-            top: '15.13px',
+            width: medidaCss(GEOMETRIA_CURSOS.personagem.largura),
+            height: medidaCss(GEOMETRIA_CURSOS.personagem.altura),
+            right: medidaCss(GEOMETRIA_CURSOS.personagem.right),
+            top: medidaCss(GEOMETRIA_CURSOS.personagem.top),
           }}
         />
       </div>
