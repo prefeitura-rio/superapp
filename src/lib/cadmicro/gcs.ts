@@ -1,5 +1,4 @@
 import { Storage } from '@google-cloud/storage'
-import { jwtDecode } from 'jwt-decode'
 import {
   CADMICRO_ALLOWED_CONTENT_TYPES,
   CADMICRO_PATH_PREFIX,
@@ -45,22 +44,18 @@ export function createGcsStorage(credentials: GcsCredentials) {
   })
 }
 
-interface JwtPayload {
-  preferred_username?: string
-  cpf?: string
-  CPF?: string
-}
-
-export function getCpfDigitsFromAccessToken(token: string): string | null {
-  try {
-    const decoded = jwtDecode<JwtPayload>(token)
-    const raw = decoded.cpf || decoded.CPF || decoded.preferred_username
-    if (!raw) return null
-    const digits = normalizeCpfDigits(raw)
-    return /^\d{11}$/.test(digits) ? digits : null
-  } catch {
-    return null
-  }
+/**
+ * CPF of the citizen from the claims of an access token whose signature
+ * `verifyAccessToken` has already checked. Never call it with claims read by
+ * a plain decode: anyone can write those by hand.
+ */
+export function getCpfDigitsFromClaims(
+  claims: Readonly<Record<string, unknown>>
+): string | null {
+  const raw = claims.cpf || claims.CPF || claims.preferred_username
+  if (typeof raw !== 'string') return null
+  const digits = normalizeCpfDigits(raw)
+  return /^\d{11}$/.test(digits) ? digits : null
 }
 
 export function buildCadmicroObjectPath(

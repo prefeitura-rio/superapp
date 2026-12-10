@@ -1,14 +1,13 @@
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { getCitizenCpfVehiclesVehicleId } from '@/http/mobilidade/mobilidade'
+import { authenticateCadmicroCitizen } from '@/lib/cadmicro/authenticate-citizen'
 import {
   canSignedReadObjectUrl,
   type GcsCredentials,
-  getCpfDigitsFromAccessToken,
   getGcsCredentials,
   parseCadmicroObjectUrl,
 } from '@/lib/cadmicro/gcs'
-import { isJwtExpired } from '@/lib/jwt-utils'
 
 export type AuthorizedCadmicroObject = {
   credentials: GcsCredentials
@@ -21,35 +20,18 @@ type AuthorizeResult =
   | { ok: false; response: NextResponse }
 
 /**
- * Shared authz for signed-read / content proxy: JWT + own CPF path or vehicle membership.
+ * Shared authz for signed-read / content proxy: verified JWT + own CPF path or vehicle membership.
  */
 export async function authorizeCadmicroObjectRead(params: {
   objectUrl: string
   vehicleId?: string
 }): Promise<AuthorizeResult> {
   const cookieStore = await cookies()
-  const accessToken = cookieStore.get('access_token')
-
-  if (!accessToken || isJwtExpired(accessToken.value)) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: 'Não autenticado' },
-        { status: 401 }
-      ),
-    }
-  }
-
-  const cpfDigits = getCpfDigitsFromAccessToken(accessToken.value)
-  if (!cpfDigits) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: 'Não foi possível identificar o cidadão' },
-        { status: 401 }
-      ),
-    }
-  }
+  const citizen = await authenticateCadmicroCitizen(
+    cookieStore.get('access_token')?.value
+  )
+  if (!citizen.ok) return citizen
+  const { cpfDigits } = citizen
 
   const credentials = getGcsCredentials()
   if (!credentials) {
