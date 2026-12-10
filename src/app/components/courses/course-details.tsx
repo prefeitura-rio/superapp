@@ -4,7 +4,14 @@ import { useQueryClient } from '@tanstack/react-query'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 import toast from 'react-hot-toast'
 import { deleteEnrollment } from '@/actions/courses/delete-enrollment'
 import { MarkdownRenderer } from '@/app/(app)/(logged-in-out)/servicos/categoria/[category-slug]/[...service-params]/(service-detail)/components/markdown-renderer'
@@ -319,6 +326,7 @@ function ScrollableCards({
   count: number
   label?: string
 }) {
+  const labelId = useId()
   const scrollRef = useRef<HTMLDivElement>(null)
   const isDraggingRef = useRef(false)
   const startXRef = useRef(0)
@@ -427,7 +435,9 @@ function ScrollableCards({
       {/* Label row with chevrons — chevrons só em desktop quando há overflow */}
       <div className="flex items-center justify-between">
         {label && (
-          <span className="text-foreground-light text-sm">{label}</span>
+          <span id={labelId} className="text-foreground-light text-sm">
+            {label}
+          </span>
         )}
         {showChevrons && (
           <div className="flex items-center gap-1 ml-auto">
@@ -481,7 +491,12 @@ function ScrollableCards({
             'md:cursor-grab md:active:cursor-grabbing [&_button]:md:cursor-grab'
         )}
       >
-        <div className="flex gap-3 pb-2">
+        {/* Os cards são opções de escolha: o título da seção nomeia o grupo */}
+        <div
+          role={label ? 'group' : undefined}
+          aria-labelledby={label ? labelId : undefined}
+          className="flex gap-3 pb-2"
+        >
           {children}
           <div className="shrink-0 w-4" aria-hidden="true" />
         </div>
@@ -604,6 +619,7 @@ function OnlineClassSelection({
               key={onlineClass.id}
               onClick={() => isAvailable && onClassSelect(onlineClass.id)}
               disabled={!isAvailable}
+              aria-pressed={isSelected}
               className={cn(
                 'shrink-0 w-[200px] p-4 rounded-xl border text-left transition-all',
                 isAvailable
@@ -680,6 +696,7 @@ function LocationSelection({
               type="button"
               key={location.id}
               onClick={() => onLocationSelect(location.id)}
+              aria-pressed={isSelected}
               className={cn(
                 'shrink-0 w-[200px] p-4 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-2',
                 isSelected
