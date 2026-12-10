@@ -5,13 +5,14 @@ import {
   NextResponse,
 } from 'next/server'
 import { isPreviewCartaServicosEnabled } from '@/constants/venvs'
-import { buildAuthUrl, TICKET_FORM_BASE_URL } from './constants/url'
+import { TICKET_FORM_BASE_URL } from './constants/url'
 import { applySecurityHeaders, handleExpiredToken, isJwtExpired } from './lib'
 import { get1746LogoutOrigin } from './lib/1746-logout'
 import {
   isSalesforceServicesEnabled,
   isSapucaiAcessivelEnabled,
 } from './lib/feature-flags'
+import { redirectToKeycloakLogin } from './lib/keycloak-login'
 
 const publicRoutes = [
   { path: '/', whenAuthenticated: 'next' },
@@ -558,11 +559,10 @@ export async function middleware(request: NextRequest) {
         // Capture the original URL (pathname + search params) for post-login redirect
         span.addEvent('unauthenticated.redirect_to_login')
         const returnUrl = `${path}${request.nextUrl.search}`
-        const authUrlWithReturn = buildAuthUrl(returnUrl)
-        const redirectUrl = request.nextUrl.clone()
-        redirectUrl.href = authUrlWithReturn
         span.setAttribute('redirect.return_url', returnUrl)
-        const response = NextResponse.redirect(redirectUrl)
+        // Grava o `state` do OAuth no cookie e redireciona ao Keycloak com ele
+        // (DEV-1103). A resposta leva `Set-Cookie`.
+        const response = redirectToKeycloakLogin(request, returnUrl)
         applySecurityHeaders(response, contentSecurityPolicyHeaderValue)
         // O redirecionamento para o login nunca pode ser reaproveitado por
         // quem volta do callback já com o cookie (PREF-768).

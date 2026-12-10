@@ -7,6 +7,12 @@ import {
   serializeCookieConsent,
 } from '@/lib/cookie-consent/consent'
 import { LOGIN_LOOP_COOKIE } from '@/lib/login-loop-guard'
+import {
+  encodeOAuthStateCookie,
+  generateOAuthState,
+  getOAuthStateCookieName,
+} from '@/lib/oauth-state'
+import { GET as startLogin } from '../../../login/route'
 import { GET } from '../route'
 
 // JWT com nome, CPF e e-mail no payload: nada disso pode sair no marcador.
@@ -22,11 +28,30 @@ const ACCESS_TOKEN = [
   'assinatura',
 ].join('.')
 
-function callbackRequest(consent?: { analytics: boolean }) {
-  const headers = new Headers()
+const STATE_COOKIE = getOAuthStateCookieName()
+
+/** Cookie que `/api/auth/login` grava ao começar o login (DEV-1103). */
+function stateCookieHeader(state: string, returnPath?: string | null) {
+  return `${STATE_COOKIE}=${encodeURIComponent(
+    encodeOAuthStateCookie(state, returnPath)
+  )}`
+}
+
+/**
+ * Retorno legítimo do Keycloak: o `state` da URL é o que este navegador
+ * gravou no cookie ao começar o login, com a página de volta junto.
+ */
+function callbackRequest(
+  consent?: { analytics: boolean },
+  {
+    returnPath = '/carteira',
+    origin = 'http://localhost:3000',
+  }: { returnPath?: string | null; origin?: string } = {}
+) {
+  const state = generateOAuthState()
+  const cookies = [stateCookieHeader(state, returnPath)]
   if (consent) {
-    headers.set(
-      'cookie',
+    cookies.push(
       `${COOKIE_CONSENT_COOKIE}=${serializeCookieConsent({
         version: COOKIE_CONSENT_VERSION,
         updatedAt: '2026-11-26T12:00:00.000Z',
@@ -35,8 +60,8 @@ function callbackRequest(consent?: { analytics: boolean }) {
     )
   }
   return new NextRequest(
-    'http://localhost:3000/api/auth/callback/keycloak?code=abc&state=%2Fcarteira',
-    { headers }
+    `${origin}/api/auth/callback/keycloak?code=abc&state=${state}`,
+    { headers: { cookie: cookies.join('; ') } }
   )
 }
 
@@ -122,13 +147,14 @@ describe('callback do Keycloak — id_token do logout (PREF-755)', () => {
 
 describe('callback do Keycloak — trava de loop de login (PREF-768)', () => {
   function callbackWithLoopCount(count?: string) {
-    const headers = new Headers()
+    const state = generateOAuthState()
+    const cookies = [stateCookieHeader(state, '/servicos/cursos/meus-cursos')]
     if (count !== undefined) {
-      headers.set('cookie', `${LOGIN_LOOP_COOKIE}=${count}`)
+      cookies.push(`${LOGIN_LOOP_COOKIE}=${count}`)
     }
     return new NextRequest(
-      'http://localhost:3000/api/auth/callback/keycloak?code=abc&state=%2Fservicos%2Fcursos%2Fmeus-cursos',
-      { headers }
+      `http://localhost:3000/api/auth/callback/keycloak?code=abc&state=${state}`,
+      { headers: { cookie: cookies.join('; ') } }
     )
   }
 
@@ -293,9 +319,7 @@ describe('callback do Keycloak — login que falha não vira laço de redirecion
     )
 
     const res = await GET(
-      new NextRequest(
-        'http://10.0.0.12:3000/api/auth/callback/keycloak?code=abc'
-      )
+      callbackRequest(undefined, { origin: 'http://10.0.0.12:3000' })
     )
 
     expect(res.headers.get('location')).toBe('https://staging.app.dados.rio/')
@@ -314,5 +338,286 @@ describe('callback do Keycloak — login que falha não vira laço de redirecion
     const res = await GET(callbackRequest())
 
     expect(res.headers.get('location')).toBe('http://localhost:3000/')
+  })
+})
+
+describe('callback do Keycloak — state do OAuth (DEV-1103)', () => {
+  // Sem esta conferência, quem abrir `/api/auth/callback/keycloak?code=<código
+  // da conta do atacante>` entra na conta do atacante: o callback trocava
+  // qualquer `code` por token e usava o `state` só como página de volta.
+  const KEYCLOAK_HOST = 'auth.example.gov.br'
+
+  let fetchMock: ReturnType<typeof vi.fn>
+  let warn: ReturnType<typeof vi.spyOn>
+
+  beforeEach(() => {
+    fetchMock = vi.fn(async () =>
+      Response.json({ access_token: ACCESS_TOKEN, refresh_token: 'refresh' })
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  function requestWith({ query, cookie }: { query: string; cookie?: string }) {
+    return new NextRequest(
+      `http://localhost:3000/api/auth/callback/keycloak?code=codigo-do-atacante${query}`,
+      { headers: cookie ? { cookie } : {} }
+    )
+  }
+
+  function expectRecusado(
+    res: Awaited<ReturnType<typeof GET>>,
+    reason: string
+  ) {
+    // O login não conclui: nem troca de código, nem sessão, e a pessoa volta à home.
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(res.status).toBe(307)
+    const location = res.headers.get('location') ?? ''
+    expect(location).toBe('http://localhost:3000/')
+    expect(location).not.toContain(KEYCLOAK_HOST)
+    expect(res.cookies.get('access_token')).toBeUndefined()
+    expect(res.cookies.get('refresh_token')).toBeUndefined()
+    expect(res.cookies.get('id_token')).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      '[AUTH_CALLBACK] Retorno do login recusado: state inválido',
+      { reason }
+    )
+    // Nem o código nem o state vão para o log.
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('codigo-do-atacante')
+  }
+
+  it('sem cookie de state (navegador que não começou o login): recusa e não troca o código', async () => {
+    const state = generateOAuthState()
+
+    const res = await GET(requestWith({ query: `&state=${state}` }))
+
+    expectRecusado(res, 'missing_cookie')
+    expect(JSON.stringify(warn.mock.calls)).not.toContain(state)
+  })
+
+  it('sem state na URL: recusa', async () => {
+    const res = await GET(
+      requestWith({
+        query: '',
+        cookie: stateCookieHeader(generateOAuthState(), '/carteira'),
+      })
+    )
+
+    expectRecusado(res, 'missing_query_state')
+  })
+
+  it('state da URL diferente do cookie: recusa', async () => {
+    const res = await GET(
+      requestWith({
+        query: `&state=${generateOAuthState()}`,
+        cookie: stateCookieHeader(generateOAuthState(), '/carteira'),
+      })
+    )
+
+    expectRecusado(res, 'mismatch')
+  })
+
+  it('formato antigo (página de volta no state, sem cookie): recusa', async () => {
+    const res = await GET(requestWith({ query: '&state=%252Fmeu-perfil' }))
+
+    expectRecusado(res, 'missing_cookie')
+  })
+
+  it('formato antigo com cookie íntegro de outro login: recusa', async () => {
+    const res = await GET(
+      requestWith({
+        query: '&state=%252Fmeu-perfil',
+        cookie: stateCookieHeader(generateOAuthState(), '/carteira'),
+      })
+    )
+
+    expectRecusado(res, 'mismatch')
+  })
+
+  it.each([
+    ['vazio', `${STATE_COOKIE}=`],
+    ['lixo', `${STATE_COOKIE}=lixo`],
+    [
+      'só a página de volta',
+      `${STATE_COOKIE}=${encodeURIComponent('/carteira')}`,
+    ],
+  ])('cookie de state %s: recusa', async (_, cookie) => {
+    const res = await GET(
+      requestWith({ query: `&state=${generateOAuthState()}`, cookie })
+    )
+
+    expectRecusado(res, 'missing_cookie')
+  })
+
+  it('state curto demais (fora do formato) no cookie e na URL: recusa', async () => {
+    const res = await GET(
+      requestWith({
+        query: '&state=abc',
+        cookie: `${STATE_COOKIE}=abc.%2Fcarteira`,
+      })
+    )
+
+    expectRecusado(res, 'missing_cookie')
+  })
+
+  it('retorno recusado não apaga o state de um login legítimo em andamento', async () => {
+    const res = await GET(
+      requestWith({
+        query: `&state=${generateOAuthState()}`,
+        cookie: stateCookieHeader(generateOAuthState(), '/carteira'),
+      })
+    )
+
+    expect(res.cookies.get(STATE_COOKIE)).toBeUndefined()
+    expect(res.headers.get('set-cookie')).toBeNull()
+  })
+
+  it('state conferido: troca o código, volta à página gravada no cookie e apaga o state (uso único)', async () => {
+    const res = await GET(
+      callbackRequest(undefined, { returnPath: '/meu-perfil?aba=2' })
+    )
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const init = fetchMock.mock.calls[0]?.[1] as { body: URLSearchParams }
+    const body = init.body
+    expect(body.get('code')).toBe('abc')
+    expect(body.get('grant_type')).toBe('authorization_code')
+    expect(res.headers.get('location')).toBe(
+      'http://localhost:3000/meu-perfil?aba=2'
+    )
+    expect(res.cookies.get('access_token')?.value).toBe(ACCESS_TOKEN)
+    expect(res.cookies.get('refresh_token')?.value).toBe('refresh')
+    expect(res.cookies.get(STATE_COOKIE)).toMatchObject({
+      value: '',
+      maxAge: 0,
+    })
+  })
+
+  it('state conferido, sem página de volta: vai para a home logado', async () => {
+    const res = await GET(callbackRequest(undefined, { returnPath: null }))
+
+    expect(res.headers.get('location')).toBe('http://localhost:3000/')
+    expect(res.cookies.get('access_token')?.value).toBe(ACCESS_TOKEN)
+  })
+
+  it.each(['https://evil.example/', '//evil.example', '/\\evil.example'])(
+    'página de volta adulterada no cookie (%s) não vira destino: vai para a home',
+    async returnPath => {
+      const state = generateOAuthState()
+
+      const res = await GET(
+        new NextRequest(
+          `http://localhost:3000/api/auth/callback/keycloak?code=abc&state=${state}`,
+          {
+            headers: {
+              cookie: `${STATE_COOKIE}=${encodeURIComponent(`${state}.${returnPath}`)}`,
+            },
+          }
+        )
+      )
+
+      expect(res.headers.get('location')).toBe('http://localhost:3000/')
+      expect(res.cookies.get('access_token')?.value).toBe(ACCESS_TOKEN)
+    }
+  )
+
+  it('state conferido mas troca do código recusada: o state é consumido e não há sessão', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ error: 'invalid_grant' }, { status: 400 })
+    )
+
+    const res = await GET(callbackRequest())
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(res.headers.get('location')).toBe('http://localhost:3000/')
+    expect(res.cookies.get('access_token')).toBeUndefined()
+    expect(res.cookies.get(STATE_COOKIE)).toMatchObject({
+      value: '',
+      maxAge: 0,
+    })
+  })
+
+  it('o log do loop de login leva só o caminho da página de volta, nunca o state nem a query', async () => {
+    const state = generateOAuthState()
+
+    await GET(
+      new NextRequest(
+        `http://localhost:3000/api/auth/callback/keycloak?code=abc&state=${state}`,
+        {
+          headers: {
+            cookie: [
+              stateCookieHeader(state, '/solicitacoes/1/ouvidoria?cpf=123'),
+              `${LOGIN_LOOP_COOKIE}=2`,
+            ].join('; '),
+          },
+        }
+      )
+    )
+
+    const logs = JSON.stringify(warn.mock.calls)
+    expect(logs).toContain('/solicitacoes/1/ouvidoria')
+    expect(logs).not.toContain('cpf=123')
+    expect(logs).not.toContain(state)
+  })
+
+  it('ponta a ponta: o state emitido por /api/auth/login é o que o callback aceita', async () => {
+    const login = await startLogin(
+      new NextRequest(
+        'http://localhost:3000/api/auth/login?returnUrl=%2Fservicos%2Fcursos%2Fmeus-cursos'
+      )
+    )
+    const state = new URL(login.headers.get('location') ?? '').searchParams.get(
+      'state'
+    )
+    const cookie = login.cookies.get(STATE_COOKIE)
+
+    const res = await GET(
+      new NextRequest(
+        `http://localhost:3000/api/auth/callback/keycloak?code=abc&state=${state}`,
+        {
+          headers: {
+            cookie: `${STATE_COOKIE}=${encodeURIComponent(cookie?.value ?? '')}`,
+          },
+        }
+      )
+    )
+
+    expect(res.headers.get('location')).toBe(
+      'http://localhost:3000/servicos/cursos/meus-cursos'
+    )
+    expect(res.cookies.get('access_token')?.value).toBe(ACCESS_TOKEN)
+  })
+
+  it('o ataque do relato: link de callback com o code do atacante, navegador da vítima sem login em andamento', async () => {
+    const res = await GET(
+      new NextRequest(
+        'http://localhost:3000/api/auth/callback/keycloak?code=codigo-do-atacante'
+      )
+    )
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(res.cookies.get('access_token')).toBeUndefined()
+    expect(res.headers.get('location')).toBe('http://localhost:3000/')
+  })
+
+  it('em produção lê o cookie __Host-oauth_state', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    const state = generateOAuthState()
+
+    const res = await GET(
+      new NextRequest(
+        `http://localhost:3000/api/auth/callback/keycloak?code=abc&state=${state}`,
+        {
+          headers: {
+            cookie: `__Host-oauth_state=${encodeURIComponent(`${state}./carteira`)}`,
+          },
+        }
+      )
+    )
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(res.headers.get('location')).toBe('http://localhost:3000/carteira')
+    expect(res.headers.get('set-cookie')).toMatch(/__Host-oauth_state=;/)
   })
 })

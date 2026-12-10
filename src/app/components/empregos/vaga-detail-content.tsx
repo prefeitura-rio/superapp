@@ -261,13 +261,13 @@ export function VagaDetailContent({
                     fullWidth
                     className={candidacyButtonClassName}
                   >
-                    <Link
+                    <a
                       href={buildAuthUrl(
                         `/servicos/trabalho/${vaga.id}/inscricao`
                       )}
                     >
                       Fazer login para se candidatar
-                    </Link>
+                    </a>
                   </CustomButton>
                 )}
               </div>

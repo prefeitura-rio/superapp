@@ -16,12 +16,18 @@ import {
   hasConsentFor,
   parseCookieConsent,
 } from '@/lib/cookie-consent/consent'
+import { clearOAuthStateCookie } from '@/lib/keycloak-login'
 import {
   LOGIN_LOOP_COOKIE,
   LOGIN_LOOP_MAX_CALLBACKS,
   LOGIN_LOOP_WINDOW_SECONDS,
   nextLoginLoopCount,
 } from '@/lib/login-loop-guard'
+import {
+  decodeOAuthStateCookie,
+  getOAuthStateCookieName,
+  verifyOAuthState,
+} from '@/lib/oauth-state'
 
 /**
  * Para onde o callback manda quando o login não se completa: a home, que é
@@ -73,10 +79,16 @@ function hostOf(url: string): string | undefined {
 }
 
 export async function GET(req: NextRequest) {
+  // O `state` do cookie é de uso único: depois de conferido, qualquer saída
+  // (sucesso ou falha na troca do código) o apaga. Um retorno recusado não
+  // apaga, para não derrubar um login legítimo em andamento no mesmo navegador.
+  let stateConsumed = false
+  const consumeState = (response: NextResponse) =>
+    stateConsumed ? clearOAuthStateCookie(response) : response
+
   try {
     const { searchParams } = new URL(req.url)
     const code = searchParams.get('code')
-    const state = searchParams.get('state') // Contains the return URL
 
     if (!code) {
       // O Keycloak devolve `error` em vez de `code` quando o login é
@@ -87,6 +99,29 @@ export async function GET(req: NextRequest) {
       })
       return NextResponse.redirect(loginFailedUrl(req))
     }
+
+    // Antes de qualquer troca: o `state` da URL tem de ser o que este
+    // navegador gravou ao começar o login (`/api/auth/login`). Sem isso, quem
+    // abrir um link `/api/auth/callback/keycloak?code=<código do atacante>`
+    // entraria na conta do atacante (CSRF de login, DEV-1103).
+    const stateCookie = decodeOAuthStateCookie(
+      req.cookies.get(getOAuthStateCookieName())?.value
+    )
+    const stateCheck = verifyOAuthState(
+      searchParams.get('state'),
+      stateCookie?.state
+    )
+    if (!stateCheck.ok) {
+      // Só o motivo vai para o log: nunca o código nem o `state`.
+      console.warn(
+        '[AUTH_CALLBACK] Retorno do login recusado: state inválido',
+        {
+          reason: stateCheck.reason,
+        }
+      )
+      return NextResponse.redirect(loginFailedUrl(req))
+    }
+    stateConsumed = true
 
     const tokenUrl = `${process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL}/token`
     const params = new URLSearchParams({
@@ -113,7 +148,7 @@ export async function GET(req: NextRequest) {
         clientId: process.env.NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID,
         ...(await readOAuthError(response)),
       })
-      return NextResponse.redirect(loginFailedUrl(req))
+      return consumeState(NextResponse.redirect(loginFailedUrl(req)))
     }
 
     const data = await response.json()
@@ -132,25 +167,20 @@ export async function GET(req: NextRequest) {
     if (isLoginLoop) {
       console.warn('[AUTH_CALLBACK] Login loop detected, sending to home', {
         callbacksInWindow: loginLoopCount,
-        state,
+        // Só o caminho: a query string pode ter dado do cidadão.
+        returnPath: stateCookie?.returnPath?.split('?')[0],
       })
     }
 
-    // Use return URL from state if available, otherwise go to home
-    let finalRedirectUrl = baseRedirect
-    if (state && !isLoginLoop) {
-      try {
-        const decodedState = decodeURIComponent(state)
-        // Validate it's a relative URL to prevent open redirect
-        if (decodedState.startsWith('/') && !decodedState.startsWith('//')) {
-          finalRedirectUrl = `${baseRedirect}${decodedState}`
-        }
-      } catch {
-        // If decode fails, just use base redirect
-      }
-    }
+    // A página de volta veio do cookie gravado ao começar o login (já
+    // validada como caminho do próprio app); sem ela, a home.
+    const finalRedirectUrl =
+      stateCookie?.returnPath && !isLoginLoop
+        ? `${baseRedirect}${stateCookie.returnPath}`
+        : baseRedirect
 
     const res = NextResponse.redirect(finalRedirectUrl)
+    clearOAuthStateCookie(res)
     res.cookies.set(
       'access_token',
       data.access_token,
@@ -200,6 +230,6 @@ export async function GET(req: NextRequest) {
         error instanceof Error ? error.message : String(error)
       ),
     })
-    return NextResponse.redirect(loginFailedUrl(req))
+    return consumeState(NextResponse.redirect(loginFailedUrl(req)))
   }
 }

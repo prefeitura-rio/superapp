@@ -59,7 +59,7 @@ export function CoursesHeaderClient() {
               </div>
             </Link>
           ) : (
-            <Link
+            <a
               href={buildAuthUrl(pathname)}
               className="flex items-center gap-2"
             >
@@ -69,7 +69,7 @@ export function CoursesHeaderClient() {
               <div className="rounded-full bg-card hover:bg-secondary w-11 h-11 flex items-center justify-center">
                 <UserIcon className="h-5 w-5" />
               </div>
-            </Link>
+            </a>
           )}
 
           <GlobalMenuTrigger />

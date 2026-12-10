@@ -68,3 +68,25 @@ describe('HeaderUserLink — Menu global', () => {
     expect(screen.queryByRole('link', { name: 'Menu' })).not.toBeInTheDocument()
   })
 })
+
+describe('HeaderUserLink — entrar (DEV-1103)', () => {
+  it('visitante: o link vai para a rota de login, com a página de volta, e não para o Keycloak', () => {
+    render(
+      <HeaderUserLink userName="" isLoggedIn={false} returnUrl="/servicos" />
+    )
+
+    const link = screen.getByRole('link', { name: 'Faça seu login' })
+    expect(link).toHaveAttribute(
+      'href',
+      '/api/auth/login?returnUrl=%2Fservicos'
+    )
+    expect(link.getAttribute('href')).not.toContain('state=')
+    expect(link.getAttribute('href')).not.toContain('auth.example.gov.br')
+  })
+
+  it('logado: o link vai para o perfil', () => {
+    render(<HeaderUserLink userName="Maria" isLoggedIn />)
+
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/meu-perfil')
+  })
+})

@@ -50,34 +50,51 @@ export default function HeaderUserLink({
 
   const profileHref = isLoggedIn ? '/meu-perfil' : buildAuthUrl(returnUrl)
 
+  const profileContent = (
+    <>
+      {!isLoggedIn && (
+        <span className="text-sm font-normal text-muted-foreground">
+          Faça seu login
+        </span>
+      )}
+      <div className="rounded-full bg-card hover:bg-secondary active:bg-secondary transition-colors w-11 h-11 flex items-center justify-center overflow-hidden shrink-0">
+        {isLoggedIn && userAvatarUrl ? (
+          <Image
+            src={userAvatarUrl}
+            alt={userAvatarName || 'Avatar do usuário'}
+            width={48}
+            height={48}
+            className="w-full h-full rounded-full object-cover"
+          />
+        ) : (
+          <UserIcon className="h-5 w-5" />
+        )}
+      </div>
+    </>
+  )
+
   return (
     <div className="flex items-center space-x-2">
-      {!hideAvatar && (
-        <Link
-          href={profileHref}
-          className="flex items-center space-x-3"
-          onClick={handleClick}
-        >
-          {!isLoggedIn && (
-            <span className="text-sm font-normal text-muted-foreground">
-              Faça seu login
-            </span>
-          )}
-          <div className="rounded-full bg-card hover:bg-secondary active:bg-secondary transition-colors w-11 h-11 flex items-center justify-center overflow-hidden shrink-0">
-            {isLoggedIn && userAvatarUrl ? (
-              <Image
-                src={userAvatarUrl}
-                alt={userAvatarName || 'Avatar do usuário'}
-                width={48}
-                height={48}
-                className="w-full h-full rounded-full object-cover"
-              />
-            ) : (
-              <UserIcon className="h-5 w-5" />
-            )}
-          </div>
-        </Link>
-      )}
+      {!hideAvatar &&
+        (isLoggedIn ? (
+          <Link
+            href={profileHref}
+            className="flex items-center space-x-3"
+            onClick={handleClick}
+          >
+            {profileContent}
+          </Link>
+        ) : (
+          // `<a>`, não `<Link>`: o login é uma rota que redireciona a outro
+          // site, então a navegação é completa e sem pré-carregamento.
+          <a
+            href={profileHref}
+            className="flex items-center space-x-3"
+            onClick={handleClick}
+          >
+            {profileContent}
+          </a>
+        ))}
       {/* Menu global: o mesmo em todas as telas, logado ou não. */}
       <GlobalMenuTrigger />
     </div>

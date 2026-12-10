@@ -125,9 +125,9 @@ describe.each(SCREENS)('Termos de uso ($name) com o Header Global', s => {
     expect(
       within(banner).getByRole('link', { name: 'PrefRio – página inicial' })
     ).toHaveAttribute('href', '/')
-    expect(login.getAttribute('href')).toMatch(
-      new RegExp(`^${AUTH_BASE.replace(/[.]/g, '\\.')}/auth\\?`)
-    )
+    // O Perfil leva à rota que grava o `state` do OAuth e só então ao
+    // Keycloak (DEV-1103).
+    expect(login.getAttribute('href')).toMatch(/^\/api\/auth\/login(\?|$)/)
     expect(
       within(banner).getByRole('button', { name: 'Menu' })
     ).toHaveAttribute('aria-haspopup', 'dialog')
