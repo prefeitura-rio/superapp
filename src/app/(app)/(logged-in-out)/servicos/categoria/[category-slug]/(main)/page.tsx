@@ -25,24 +25,33 @@ export default async function CategoryPage({
   // Decode the category slug to handle URL encoding (e.g., "meio%20ambiente" -> "meio ambiente")
   const decodedSlug = decodeURIComponent(categorySlug)
 
+  // As três leituras são independentes e cada uma já trata a própria falha. Em
+  // paralelo, a página com o backend sem responder espera o pior tempo limite de uma
+  // delas, não a soma (que passaria dos 30 s em que o balanceador corta).
+  const [categoryNameResult, servicesResult, subcategoriesResult] =
+    await Promise.allSettled([
+      getCategoryNameBySlug(decodedSlug),
+      fetchServicesByCategory(decodedSlug),
+      fetchSubcategoriesByCategory(decodedSlug),
+    ])
+
   // Safely fetch category name with error handling
   let categoryName = decodedSlug.charAt(0).toUpperCase() + decodedSlug.slice(1)
-  try {
-    const fetchedCategoryName = await getCategoryNameBySlug(decodedSlug)
-    if (fetchedCategoryName) {
-      categoryName = fetchedCategoryName
+  if (categoryNameResult.status === 'fulfilled') {
+    if (categoryNameResult.value) {
+      categoryName = categoryNameResult.value
     }
-  } catch (error) {
-    console.error('Error fetching category name:', error)
+  } else {
+    console.error('Error fetching category name:', categoryNameResult.reason)
     // Continue with fallback category name
   }
 
   // Safely fetch services data from API with error handling
   let servicesData = null
-  try {
-    servicesData = await fetchServicesByCategory(decodedSlug)
-  } catch (error) {
-    console.error('Error fetching services by category:', error)
+  if (servicesResult.status === 'fulfilled') {
+    servicesData = servicesResult.value
+  } else {
+    console.error('Error fetching services by category:', servicesResult.reason)
     // Continue with null - will show empty state
   }
 
@@ -50,23 +59,23 @@ export default async function CategoryPage({
   // so ISR does not permanently cache a page without accordion after a blip.
   let subcategories: AppSubcategory[] = []
   let shouldRefetchSubcategories = false
-  try {
-    const subcategoriesResult = await fetchSubcategoriesByCategory(decodedSlug)
-    if (subcategoriesResult.ok) {
+  if (subcategoriesResult.status === 'fulfilled') {
+    const subcategoriesFetched = subcategoriesResult.value
+    if (subcategoriesFetched.ok) {
       subcategories =
-        (subcategoriesResult.data.subcategories as AppSubcategory[]) || []
+        (subcategoriesFetched.data.subcategories as AppSubcategory[]) || []
     } else {
       console.error(
         JSON.stringify({
           scope: 'category-page.subcategories',
           categorySlug: decodedSlug,
-          error: subcategoriesResult.error,
+          error: subcategoriesFetched.error,
         })
       )
       shouldRefetchSubcategories = true
     }
-  } catch (error) {
-    console.error('Error fetching subcategories:', error)
+  } else {
+    console.error('Error fetching subcategories:', subcategoriesResult.reason)
     shouldRefetchSubcategories = true
   }
 

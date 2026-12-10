@@ -148,6 +148,13 @@ export function isTimeoutError(error: unknown): boolean {
 }
 
 /**
+ * O `error` que `upstreamTimeoutResponse` devolve e que as funções que engolem a
+ * exceção (`{ ok: false, error }`) usam para dizer "o backend não respondeu",
+ * para a rota responder 504 em vez de 502.
+ */
+export const UPSTREAM_TIMEOUT_ERROR = 'upstream_timeout'
+
+/**
  * Resposta das rotas `/api` quando o backend não respondeu a tempo: um 504 JSON
  * da própria aplicação, antes de o balanceador cortar a conexão e devolver o
  * HTML dele. O `fallback` repete o formato vazio que a rota já devolve e
@@ -158,7 +165,7 @@ export function upstreamTimeoutResponse(
   headers?: HeadersInit
 ): NextResponse {
   return NextResponse.json(
-    { ...fallback, error: 'upstream_timeout' },
+    { ...fallback, error: UPSTREAM_TIMEOUT_ERROR },
     { status: 504, headers }
   )
 }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { ModelsSearchType } from '@/http-busca-search/models/modelsSearchType'
 import { getApiV2Search } from '@/http-busca-search/search-v2/search-v2'
 import { addSpanEvent, withSpan } from '@/lib/telemetry'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 import type { CourseData, JobData, ServiceData } from '@/types/search-v2'
 
 export async function GET(request: Request) {
@@ -108,6 +109,7 @@ export async function GET(request: Request) {
     } catch (error) {
       console.error('Error fetching data:', error)
       span.recordException(error as Error)
+      if (isTimeoutError(error)) return upstreamTimeoutResponse()
       return NextResponse.json(
         { error: 'Failed to fetch data' },
         { status: 500 }

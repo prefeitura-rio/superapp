@@ -16,6 +16,7 @@ import {
   getDalSubcategoriesSubcategoryServices,
 } from '@/lib/dal'
 import { isSalesforceServicesEnabled } from '@/lib/feature-flags'
+import { isTimeoutError, UPSTREAM_TIMEOUT_ERROR } from '@/lib/upstream-timeout'
 import {
   fetchCategories,
   findCategoryInList,
@@ -162,6 +163,9 @@ export async function fetchServiceBySlug(
     return response.data
   } catch (error) {
     console.error('Error fetching service:', error)
+    // O backend que não responde não é "serviço inexistente": a página não pode
+    // virar 404 (e ficar assim no cache de ISR) por causa de uma espera.
+    if (isTimeoutError(error)) throw error
     return null
   }
 }
@@ -197,6 +201,9 @@ export async function fetchSubcategoriesByCategory(
     return { ok: true, data: response.data }
   } catch (error) {
     console.error('Error fetching subcategories:', error)
+    if (isTimeoutError(error)) {
+      return { ok: false, error: UPSTREAM_TIMEOUT_ERROR }
+    }
     return {
       ok: false,
       error: error instanceof Error ? error.message : 'unknown',
@@ -240,6 +247,9 @@ export async function fetchServicesBySubcategory(
     return response.data
   } catch (error) {
     console.error('Error fetching services by subcategory:', error)
+    // `null` é falha do backend (a rota responde 502); o tempo limite sobe para a
+    // rota responder 504, que o cliente trata como "tente de novo".
+    if (isTimeoutError(error)) throw error
     return null
   }
 }

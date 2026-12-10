@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { fetchServicesBySubcategory } from '@/lib/services-utils'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 
 export async function GET(
   request: Request,
@@ -32,6 +33,7 @@ export async function GET(
     return NextResponse.json(data)
   } catch (error) {
     console.error('Error fetching services by subcategory:', error)
+    if (isTimeoutError(error)) return upstreamTimeoutResponse()
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
