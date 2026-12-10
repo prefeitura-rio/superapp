@@ -1,6 +1,10 @@
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { HttpResponse, http } from 'msw'
 import {
+  afterAll,
   afterEach,
+  beforeAll,
   beforeEach,
   describe,
   expect,
@@ -42,6 +46,8 @@ interface Caso {
   caminho: string
   /** Base de teste da API, sem a barra final. */
   base: string
+  /** Variável de ambiente que guarda a base da API (lida pelo mutator a cada chamada). */
+  envBase: keyof typeof TEST_ENV
   /** URL absoluta que o mutator monta para `caminho`. */
   url: string
 }
@@ -50,10 +56,11 @@ function caso(
   api: ApiSemResposta,
   nome: string,
   mutator: Mutator,
-  base: string,
+  envBase: keyof typeof TEST_ENV,
   caminho: string,
   prefixo = ''
 ): Caso {
+  const base = TEST_ENV[envBase]
   const raiz = base.replace(/\/$/, '')
   return {
     api,
@@ -61,6 +68,7 @@ function caso(
     mutator,
     caminho,
     base: raiz,
+    envBase,
     url: `${raiz}${prefixo}${caminho}`,
   }
 }
@@ -70,7 +78,7 @@ const CASOS: Caso[] = [
     'rmi',
     'RMI',
     customFetchRmi,
-    TEST_ENV.BASE_API_URL_RMI,
+    'BASE_API_URL_RMI',
     '/citizen/00000000191',
     '/v1'
   ),
@@ -78,49 +86,49 @@ const CASOS: Caso[] = [
     'busca',
     'Busca',
     customFetchBuscaSearch,
-    TEST_ENV.BASE_API_URL_APP_BUSCA_SEARCH,
+    'BASE_API_URL_APP_BUSCA_SEARCH',
     '/api/v1/search'
   ),
   caso(
     'catalogo',
     'Catálogo',
     customFetchAppCatalogo,
-    TEST_ENV.BASE_API_URL_APP_CATALOGO,
+    'BASE_API_URL_APP_CATALOGO',
     '/api/public/themes'
   ),
   caso(
     'agent',
     'Agente de IA',
     customFetchAgentApi,
-    TEST_ENV.AGENT_API_BASE_URL,
+    'AGENT_API_BASE_URL',
     '/chat/message'
   ),
   caso(
     'dividaAtiva',
     'Dívida Ativa',
     customFetchDividaAtiva,
-    TEST_ENV.BASE_API_URL_DIVIDA_ATIVA,
+    'BASE_API_URL_DIVIDA_ATIVA',
     '/imoveis'
   ),
   caso(
     'cartaServicos',
     'Carta de Serviços (MuleSoft)',
     customFetchPrefRioCartaServicos,
-    TEST_ENV.BASE_API_URL_PREF_RIO_CARTA_SERVICOS,
+    'BASE_API_URL_PREF_RIO_CARTA_SERVICOS',
     '/themes'
   ),
   caso(
     'cidadao',
     'Cidadão (MuleSoft)',
     customFetchPrefRioCidadao,
-    TEST_ENV.BASE_API_URL_PREF_RIO_CIDADAO,
+    'BASE_API_URL_PREF_RIO_CIDADAO',
     '/chamados'
   ),
   caso(
     'chamadosPublico',
     'Chamados público (MuleSoft)',
     customFetchPrefRioChamadosPublico,
-    TEST_ENV.BASE_API_URL_PREF_RIO_CHAMADOS_PUBLICO,
+    'BASE_API_URL_PREF_RIO_CHAMADOS_PUBLICO',
     '/chamados/RIO-2026-00000001'
   ),
 ]
@@ -247,6 +255,53 @@ describe.each(CASOS)('$nome: backend sem responder', c => {
     expect(texto).not.toContain(CPF)
     expect(texto).not.toContain('21900000000')
     expect(texto).not.toContain('localhost')
+  })
+})
+
+/**
+ * O corpo que começa e nunca termina: o servidor manda os headers e metade do JSON e
+ * segura a conexão. O tempo limite precisa cobrir também a leitura do corpo, não só a
+ * espera pelos headers. Só um servidor de verdade mostra isso: o msw entrega o corpo já
+ * montado e não o liga ao `signal` do `fetch`.
+ */
+describe.each(CASOS)('$nome: corpo que não termina', c => {
+  let servidor: Server
+  let porta: number
+
+  beforeAll(async () => {
+    servidor = createServer((_req, res) => {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      res.write('{"parcial":')
+    })
+    await new Promise<void>(resolve => servidor.listen(0, '127.0.0.1', resolve))
+    porta = (servidor.address() as AddressInfo).port
+  })
+
+  afterAll(async () => {
+    servidor.closeAllConnections()
+    await new Promise(resolve => servidor.close(resolve))
+  })
+
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.stubEnv(c.envBase, `http://127.0.0.1:${porta}/`)
+    vi.stubEnv(`${envDe(c.api)}_TIMEOUT_MS`, '150')
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
+  test('estoura o tempo limite na leitura do corpo', async () => {
+    const inicio = Date.now()
+
+    const erro = await c
+      .mutator(c.caminho, { method: 'GET' })
+      .catch((e: unknown) => e)
+
+    expect(isTimeoutError(erro)).toBe(true)
+    expect(Date.now() - inicio).toBeLessThan(5_000)
   })
 })
 

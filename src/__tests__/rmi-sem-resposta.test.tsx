@@ -224,7 +224,7 @@ describe('RMI sem responder', () => {
 
   describe('rotas /api que já degradam: 200 com o que sabem, sem somar esperas', () => {
     it('/api/user/header usa o nome do token (só o primeiro) e lê os dois dados do RMI juntos', async () => {
-      const tempoLimiteMs = 300
+      const tempoLimiteMs = 600
       const chegadas = apiSemResposta('rmi', tempoLimiteMs)
 
       const { resultado: response, duracaoMs } = await medir(() => getHeader())
@@ -239,11 +239,11 @@ describe('RMI sem responder', () => {
       })
       expect(chegadas).toHaveLength(2)
       // Em sequência, a segunda leitura só começaria depois do tempo limite da primeira.
-      expect(duracaoMs).toBeLessThan(tempoLimiteMs * 1.7)
+      expect(duracaoMs).toBeLessThan(tempoLimiteMs * 1.5)
     })
 
     it('/api/user/wallet devolve a carteira vazia e lê o RMI em paralelo', async () => {
-      const tempoLimiteMs = 300
+      const tempoLimiteMs = 600
       const chegadas = apiSemResposta('rmi', tempoLimiteMs)
 
       const { resultado: response, duracaoMs } = await medir(() => getWallet())
@@ -303,14 +303,14 @@ describe('RMI sem responder', () => {
 
   describe('páginas: o catch que já existe roda', () => {
     it('/meu-perfil lê os dois dados do RMI juntos', async () => {
-      const tempoLimiteMs = 300
+      const tempoLimiteMs = 600
       const chegadas = apiSemResposta('rmi', tempoLimiteMs)
 
       const { resultado: pagina, duracaoMs } = await medir(() => ProfilePage())
 
       expect(pagina).toBeTruthy()
       expect(chegadas).toHaveLength(2)
-      expect(duracaoMs).toBeLessThan(tempoLimiteMs * 1.7)
+      expect(duracaoMs).toBeLessThan(tempoLimiteMs * 1.5)
     })
 
     it.each([
