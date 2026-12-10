@@ -10,6 +10,7 @@ Busca unificada do [pref.rio](http://pref.rio) que indexa serviços, cursos, vag
 - [URL e parâmetros](#url-e-parâmetros)
 - [Contextos de busca](#contextos-de-busca)
 - [Fluxo de resultados](#fluxo-de-resultados)
+- [Quando a busca falha](#quando-a-busca-falha)
 - [Badges de tipo](#badges-de-tipo)
 - [Navegação por resultado](#navegação-por-resultado)
 - [Mais pesquisados / Mais recentes](#mais-pesquisados--mais-recentes)
@@ -115,6 +116,25 @@ Se não há `primaryResults` mas há `secondaryResults`, exibe a animação de "
 
 Se não há resultados em nenhuma seção, exibe apenas a animação de vazio.
 
+"Nenhum resultado" só aparece quando `/api/catalog-search` respondeu **200** com a lista vazia. Resposta que não é `ok` ou erro de rede é uma falha, tratada à parte (próxima seção).
+
+---
+
+## Quando a busca falha
+
+`fetchCatalogItems` ([utils/fetch-catalog-items.ts](./utils/fetch-catalog-items.ts)) lança `CatalogRequestError` quando `/api/catalog-search` responde com status que não é `ok` (400, 500, 503…), quando a rede falha ou quando o corpo da resposta não é JSON. A busca e as sugestões por tipo usam essa mesma função.
+
+| Situação                                        | O que a tela mostra                                                                                  | Histórico                         |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Busca com resposta 200 e lista vazia            | Animação de vazio e "Ops... nenhum resultado encontrado para a sua busca"                            | Termo gravado                     |
+| Busca com falha (não `ok` ou erro de rede)      | "Ops... não foi possível buscar agora", "Tente de novo em instantes." e o botão **Tentar de novo**    | Termo **não** é gravado           |
+| Sugestões "Mais recentes" com falha             | "Ops... não foi possível carregar as sugestões agora" e o botão **Tentar de novo**                    | Não se aplica                     |
+
+- Os resultados do termo anterior saem da tela quando a nova busca falha.
+- **Tentar de novo** repete a consulta do termo digitado; se ela responde, o termo entra no histórico como numa busca normal.
+- Sair do estado de falha: digitar outro termo, limpar o campo ou tentar de novo.
+- O hook `useCatalogSearch` expõe `searchError` para a tela distinguir falha de "sem resultados".
+
 ---
 
 ## Badges de tipo
@@ -186,7 +206,7 @@ Exibido abaixo de "Mais pesquisados / Mais recentes" quando há itens e a query 
 - **Chave localStorage:** `catalog-search-history`
 - **Limite:** 10 itens (mais recente primeiro)
 - **Gravado em:**
-  - Toda busca confirmada (digitação + debounce, Enter ou lupa)
+  - Toda busca confirmada **que respondeu** (digitação + debounce, Enter ou lupa); busca que falhou não grava o termo
   - Clique em item da lista "Mais pesquisados" (estática)
   - Clique em item da lista "Mais recentes" (dinâmica)
 - **Remoção:** botão ✕ ao lado de cada item
@@ -201,8 +221,9 @@ src/app/(app)/(logged-in-out)/busca/
 ├── page.tsx                        # Página principal (client component)
 ├── loading.tsx                     # Skeleton de carregamento da rota
 ├── hooks/
-│   └── use-catalog-search.ts       # Hook de estado, debounce, URL sync e histórico
+│   └── use-catalog-search.ts       # Hook de estado, debounce, URL sync, histórico e `searchError`
 └── utils/
+    ├── fetch-catalog-items.ts      # Consulta /api/catalog-search; lança CatalogRequestError na falha
     └── navigation-helpers.ts       # handleCatalogItemClick + handleBackNavigation
 
 src/app/api/catalog-search/
