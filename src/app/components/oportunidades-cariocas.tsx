@@ -5,6 +5,13 @@ import {
   bannerTrabalhoIcon,
 } from '@/constants/bucket/banners'
 
+// Card "Vagas de Trabalho" (handoff PREF-714). O fundo é o do Figma (#5D83B5)
+// escurecido no mesmo tom para os textos do handoff passarem em WCAG 1.4.3 (AA):
+// #F9FAFB (título) 5,6:1 e #E2E8F0 (subtítulo) 4,8:1 sobre #436693.
+const BANNER_TRABALHO_FUNDO = '#436693'
+const BANNER_TRABALHO_TITULO = '#F9FAFB'
+const BANNER_TRABALHO_SUBTITULO = '#E2E8F0'
+
 function BannerCursos() {
   return (
     <Link
@@ -139,7 +146,7 @@ function BannerTrabalho() {
     <Link
       href="/servicos/trabalho"
       className="relative flex h-60 min-[577px]:h-40 flex-1 flex-col items-start gap-6 overflow-hidden rounded-2xl p-4"
-      style={{ background: 'hsl(214.0909deg 37.2881% 53.7255%)' }}
+      style={{ background: BANNER_TRABALHO_FUNDO }}
     >
       {/* Bolas + imagem — grupo desktop ancorado à direita */}
       <div
@@ -232,10 +239,16 @@ function BannerTrabalho() {
 
       {/* Conteúdo */}
       <div className="relative z-10 flex flex-col">
-        <p className="text-sm min-[577px]:text-base font-medium text-white leading-4 min-[577px]:leading-5 tracking-normal">
+        <p
+          className="text-sm min-[577px]:text-base font-medium leading-4 min-[577px]:leading-5 tracking-normal"
+          style={{ color: BANNER_TRABALHO_TITULO }}
+        >
           Vagas de Trabalho
         </p>
-        <p className="text-xs min-[577px]:text-sm font-normal leading-4 min-[577px]:leading-5 tracking-normal text-white/80">
+        <p
+          className="text-xs min-[577px]:text-sm font-normal leading-4 min-[577px]:leading-5 tracking-normal"
+          style={{ color: BANNER_TRABALHO_SUBTITULO }}
+        >
           Cadastre o seu currículo
         </p>
         <span

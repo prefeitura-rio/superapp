@@ -14,6 +14,37 @@ function todasAsClasses(container: HTMLElement): string[] {
   return Array.from(container.querySelectorAll('[class]')).flatMap(classesDe)
 }
 
+// WCAG 1.4.3 (AA): texto que não é grande precisa de pelo menos 4,5:1.
+const CONTRASTE_MINIMO_AA = 4.5
+
+type Rgb = [number, number, number]
+
+// O jsdom não resolve classes Tailwind: sem a cor inline o texto cairia na cor
+// padrão (preto) e o teste mediria outra coisa. Por isso o card define as três
+// cores via `style` e o teste exige que elas existam.
+function paraRgb(cor: string, onde: string): Rgb {
+  const partes = cor.match(/^rgb\((\d+), (\d+), (\d+)\)$/)
+  if (!partes) {
+    throw new Error(
+      `Cor inline de ${onde} ausente ou em formato não esperado: "${cor}"`
+    )
+  }
+  return [Number(partes[1]), Number(partes[2]), Number(partes[3])]
+}
+
+function luminancia([r, g, b]: Rgb): number {
+  const [lr, lg, lb] = [r, g, b].map(canal => {
+    const c = canal / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
+}
+
+function contraste(a: Rgb, b: Rgb): number {
+  const [maior, menor] = [luminancia(a), luminancia(b)].sort((x, y) => y - x)
+  return (maior + 0.05) / (menor + 0.05)
+}
+
 describe('OportunidadesCariocas', () => {
   it('não usa o breakpoint sm: (640px) do Tailwind', () => {
     const { container } = render(<OportunidadesCariocas />)
@@ -79,5 +110,20 @@ describe('OportunidadesCariocas', () => {
         ])
       )
     }
+  })
+
+  describe('card "Vagas de Trabalho": contraste do texto (WCAG 1.4.3)', () => {
+    it.each([
+      ['Vagas de Trabalho (título)', 'Vagas de Trabalho'],
+      ['Cadastre o seu currículo (subtítulo)', 'Cadastre o seu currículo'],
+    ])('%s tem pelo menos 4,5:1 sobre o fundo do card', (_nome, texto) => {
+      render(<OportunidadesCariocas />)
+
+      const card = screen.getByRole('link', { name: /Vagas de Trabalho/ })
+      const fundo = paraRgb(card.style.backgroundColor, 'fundo do card')
+      const cor = paraRgb(screen.getByText(texto).style.color, `"${texto}"`)
+
+      expect(contraste(cor, fundo)).toBeGreaterThanOrEqual(CONTRASTE_MINIMO_AA)
+    })
   })
 })
