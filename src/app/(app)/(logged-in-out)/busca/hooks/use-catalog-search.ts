@@ -2,6 +2,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { saveSearchToHistory as saveSearchToHistoryHelper } from '@/helpers/search-helpers'
 import type { ModelsSearchItem } from '@/http-app-catalogo/models'
+import { fetchCatalogItems } from '../utils/fetch-catalog-items'
 
 export type CatalogSearchContext = 'servicos' | 'empregos' | 'cursos' | 'mei'
 
@@ -27,6 +28,8 @@ interface UseCatalogSearchReturn {
   secondaryResults: ModelsSearchItem[]
   loading: boolean
   isSearching: boolean
+  /** A última busca falhou (resposta não `ok` ou erro de rede): não é "sem resultados". */
+  searchError: boolean
   searchHistory: string[]
   setQuery: (query: string) => void
   onQueryChange: (newQuery: string) => void
@@ -36,12 +39,8 @@ interface UseCatalogSearchReturn {
   searchInputRef: React.RefObject<HTMLInputElement | null>
 }
 
-async function fetchCatalogSearch(q: string): Promise<ModelsSearchItem[]> {
-  const params = new URLSearchParams({ q })
-  const response = await fetch(`/api/catalog-search?${params.toString()}`)
-  if (!response.ok) return []
-  const data = await response.json()
-  return (data.items as ModelsSearchItem[]) || []
+function fetchCatalogSearch(q: string): Promise<ModelsSearchItem[]> {
+  return fetchCatalogItems(new URLSearchParams({ q }))
 }
 
 function splitResults(
@@ -89,6 +88,7 @@ export function useCatalogSearch(
   )
   const [loading, setLoading] = useState(false)
   const [isSearching, setIsSearching] = useState(false)
+  const [searchError, setSearchError] = useState(false)
   const [searchHistory, setSearchHistory] = useState<string[]>([])
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null)
@@ -137,6 +137,7 @@ export function useCatalogSearch(
       const search = { term, source }
       activeSearch.current = search
       setLoading(true)
+      setSearchError(false)
 
       const pending = inFlightRequests.current
       let request = pending.get(term)
@@ -151,15 +152,30 @@ export function useCatalogSearch(
       }
 
       try {
-        const items = await request.results
-        const isCurrent = activeSearch.current === search
-        if (isCurrent) {
-          const { primary, secondary } = splitResults(items, context)
-          setPrimaryResults(primary)
-          setSecondaryResults(secondary)
+        let items: ModelsSearchItem[] | null = null
+        try {
+          items = await request.results
+        } catch (error) {
+          console.error('Error in catalog search:', error)
         }
 
-        if (source !== 'url' && !request.historySaved) {
+        const isCurrent = activeSearch.current === search
+        if (isCurrent) {
+          if (items !== null) {
+            const { primary, secondary } = splitResults(items, context)
+            setPrimaryResults(primary)
+            setSecondaryResults(secondary)
+          } else {
+            // Falha da busca: nada de resultados de outro termo na tela e
+            // nenhum "nenhum resultado", que só vale para uma resposta 200.
+            setPrimaryResults([])
+            setSecondaryResults([])
+            setSearchError(true)
+          }
+        }
+
+        // O termo só entra no histórico quando a busca respondeu.
+        if (items !== null && source !== 'url' && !request.historySaved) {
           saveCatalogHistory(term)
           request.historySaved = true
           const saved = JSON.parse(
@@ -188,6 +204,7 @@ export function useCatalogSearch(
     activeSearch.current = null
     setLoading(false)
     setIsSearching(false)
+    setSearchError(false)
     setPrimaryResults([])
     setSecondaryResults([])
   }, [cancelPendingSearch])
@@ -226,6 +243,7 @@ export function useCatalogSearch(
       if (activeSearch.current?.term === term) return
       activeSearch.current = null
       setLoading(false)
+      setSearchError(false)
       setIsSearching(true)
       debounceTimeout.current = setTimeout(() => {
         void runSearch(term)
@@ -256,6 +274,7 @@ export function useCatalogSearch(
     secondaryResults,
     loading,
     isSearching,
+    searchError,
     searchHistory,
     setQuery,
     onQueryChange,
