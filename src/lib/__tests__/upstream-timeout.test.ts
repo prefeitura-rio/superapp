@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   getCoursesApiTimeoutMs,
+  getUpstreamTimeoutMs,
   isTimeoutError,
+  type UpstreamApi,
+  upstreamFailureStatus,
+  upstreamSignal,
   upstreamTimeoutResponse,
 } from '../upstream-timeout'
 
@@ -87,5 +91,152 @@ describe('upstreamTimeoutResponse', () => {
       meta: {},
       error: 'upstream_timeout',
     })
+  })
+})
+
+describe('getUpstreamTimeoutMs', () => {
+  const APIS: {
+    api: UpstreamApi
+    env: string
+    leitura: number
+    gravacao: number
+  }[] = [
+    { api: 'courses', env: 'COURSES_API', leitura: 8_000, gravacao: 20_000 },
+    { api: 'rmi', env: 'RMI_API', leitura: 8_000, gravacao: 20_000 },
+    { api: 'busca', env: 'BUSCA_API', leitura: 8_000, gravacao: 20_000 },
+    { api: 'catalogo', env: 'CATALOGO_API', leitura: 8_000, gravacao: 20_000 },
+    {
+      api: 'cartaServicos',
+      env: 'CARTA_SERVICOS_API',
+      leitura: 8_000,
+      gravacao: 20_000,
+    },
+    { api: 'cidadao', env: 'CIDADAO_API', leitura: 8_000, gravacao: 20_000 },
+    {
+      api: 'chamadosPublico',
+      env: 'CHAMADOS_PUBLICO_API',
+      leitura: 8_000,
+      gravacao: 20_000,
+    },
+    {
+      api: 'dividaAtiva',
+      env: 'DIVIDA_ATIVA_API',
+      leitura: 25_000,
+      gravacao: 25_000,
+    },
+    { api: 'agent', env: 'AGENT_API', leitura: 25_000, gravacao: 25_000 },
+  ]
+
+  afterEach(() => {
+    for (const { env } of APIS) {
+      delete process.env[`${env}_TIMEOUT_MS`]
+      delete process.env[`${env}_WRITE_TIMEOUT_MS`]
+    }
+  })
+
+  it.each(APIS)(
+    '$api tem o padrão de leitura e de gravação',
+    ({ api, leitura, gravacao }) => {
+      expect(getUpstreamTimeoutMs(api)).toBe(leitura)
+      expect(getUpstreamTimeoutMs(api, 'get')).toBe(leitura)
+      expect(getUpstreamTimeoutMs(api, 'HEAD')).toBe(leitura)
+      for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+        expect(getUpstreamTimeoutMs(api, method)).toBe(gravacao)
+      }
+    }
+  )
+
+  it.each(APIS)('$api respeita as variáveis de ambiente', ({ api, env }) => {
+    process.env[`${env}_TIMEOUT_MS`] = '3000'
+    process.env[`${env}_WRITE_TIMEOUT_MS`] = '12000'
+
+    expect(getUpstreamTimeoutMs(api, 'GET')).toBe(3_000)
+    expect(getUpstreamTimeoutMs(api, 'POST')).toBe(12_000)
+  })
+
+  it.each(['', '0', '-5', 'abc'])(
+    'valor inválido (%j) volta ao padrão',
+    valor => {
+      process.env.RMI_API_TIMEOUT_MS = valor
+      process.env.RMI_API_WRITE_TIMEOUT_MS = valor
+
+      expect(getUpstreamTimeoutMs('rmi', 'GET')).toBe(8_000)
+      expect(getUpstreamTimeoutMs('rmi', 'POST')).toBe(20_000)
+    }
+  )
+
+  it('nenhum padrão chega aos 30 s em que o balanceador corta a resposta', () => {
+    for (const { api } of APIS) {
+      expect(getUpstreamTimeoutMs(api, 'GET')).toBeLessThan(30_000)
+      expect(getUpstreamTimeoutMs(api, 'POST')).toBeLessThan(30_000)
+    }
+  })
+
+  it('a variável de uma API não muda o tempo de outra', () => {
+    process.env.RMI_API_TIMEOUT_MS = '1000'
+
+    expect(getUpstreamTimeoutMs('busca')).toBe(8_000)
+    expect(getCoursesApiTimeoutMs()).toBe(8_000)
+  })
+})
+
+describe('upstreamSignal', () => {
+  it('estoura como TimeoutError quando o chamador não passa signal', async () => {
+    const signal = upstreamSignal(5)
+    await new Promise(resolve => signal.addEventListener('abort', resolve))
+
+    expect(isTimeoutError(signal.reason)).toBe(true)
+  })
+
+  it('o abort do chamador continua valendo e não vira tempo limite', () => {
+    const controller = new AbortController()
+    const signal = upstreamSignal(60_000, controller.signal)
+
+    controller.abort()
+
+    expect(signal.aborted).toBe(true)
+    expect(isTimeoutError(signal.reason)).toBe(false)
+  })
+
+  it('o tempo limite vale também com o signal do chamador', async () => {
+    const signal = upstreamSignal(5, new AbortController().signal)
+    await new Promise(resolve => signal.addEventListener('abort', resolve))
+
+    expect(isTimeoutError(signal.reason)).toBe(true)
+  })
+
+  it('aceita signal nulo', () => {
+    expect(upstreamSignal(60_000, null).aborted).toBe(false)
+  })
+})
+
+describe('upstreamFailureStatus', () => {
+  it('devolve 504 para o tempo limite, inclusive embrulhado em cause', () => {
+    const timeout = Object.assign(new Error('timeout'), {
+      name: 'TimeoutError',
+    })
+
+    expect(upstreamFailureStatus(timeout)).toBe(504)
+    expect(
+      upstreamFailureStatus(new Error('fetch failed', { cause: timeout }))
+    ).toBe(504)
+  })
+
+  it('devolve o status de reserva para qualquer outra falha', () => {
+    expect(upstreamFailureStatus(new TypeError('fetch failed'))).toBe(502)
+    expect(upstreamFailureStatus(new Error('boom'), 500)).toBe(500)
+    expect(upstreamFailureStatus(undefined)).toBe(502)
+  })
+})
+
+describe('upstreamTimeoutResponse com headers', () => {
+  it('repete os headers que a rota já manda', () => {
+    const response = upstreamTimeoutResponse(
+      {},
+      { 'Cache-Control': 'private, no-store' }
+    )
+
+    expect(response.status).toBe(504)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
   })
 })

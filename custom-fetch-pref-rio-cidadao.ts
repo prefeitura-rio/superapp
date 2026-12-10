@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { fetchWithUpstreamTimeout } from '@/lib/upstream-timeout'
 
 // NOTE: Supports cases where `content-type` is other than `json`.
 // An empty body (204, or an upstream error without payload) resolves to `null`
@@ -84,8 +85,11 @@ export const customFetchPrefRioCidadao = async <T>(
     headers: requestHeaders,
   }
 
-  const response = await fetch(requestUrl, requestInit)
-  const data = await getBody<T>(response)
-
-  return { status: response.status, data, headers: response.headers } as T
+  return (await fetchWithUpstreamTimeout(
+    'cidadao',
+    'CUSTOM_FETCH_PREF_RIO_CIDADAO',
+    requestUrl,
+    requestInit,
+    getBody<T>
+  )) as T
 }
