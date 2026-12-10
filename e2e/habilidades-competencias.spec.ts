@@ -1,5 +1,9 @@
 import { type APIRequestContext, expect, test } from '@playwright/test'
-import { applyE2EAuthCookies, hasE2EAuth } from './fixtures/auth'
+import {
+  applyE2EAuthCookies,
+  getE2EAccessToken,
+  hasE2EAuth,
+} from './fixtures/auth'
 
 const AREA_SEM_DEFINICAO = 'Sem área definida'
 
@@ -7,7 +11,8 @@ const AREA_SEM_DEFINICAO = 'Sem área definida'
  * A conta E2E é compartilhada entre execuções e o teste salva habilidades
  * nela: o estado é zerado antes (para começar sem habilidades) e depois (para
  * não deixar resíduo para a próxima execução ou retry). Corpo sem área e com
- * listas vazias substitui tudo pelo vazio.
+ * listas vazias substitui tudo pelo vazio. A chamada é direta à API, sem o
+ * middleware que renova o token das páginas: usa um access token novo.
  */
 async function limparHabilidades(request: APIRequestContext): Promise<void> {
   const base = process.env.COURSES_BASE_API_URL
@@ -16,10 +21,11 @@ async function limparHabilidades(request: APIRequestContext): Promise<void> {
     'COURSES_BASE_API_URL deve estar definido para limpar as habilidades da conta E2E'
   ).toBeTruthy()
 
+  const token = await getE2EAccessToken()
   const res = await request.put(
     `${(base as string).replace(/\/+$/, '')}/api/v1/empregabilidade/curriculo/habilidades-competencias`,
     {
-      headers: { Authorization: `Bearer ${process.env.E2E_ACCESS_TOKEN}` },
+      headers: { Authorization: `Bearer ${token}` },
       data: {
         id_area_atuacao: null,
         habilidade_ids: [],
