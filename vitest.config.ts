@@ -19,6 +19,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      // O `server-only` é do Next (o build o resolve); no Vitest basta o módulo vazio,
+      // para os testes importarem o código que só roda no servidor.
+      'server-only': path.resolve(__dirname, './src/test/server-only.ts'),
     },
   },
 })

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getDalCitizenCpfFirstlogin } from '@/lib/dal'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
 export const dynamic = 'force-dynamic'
@@ -31,6 +32,12 @@ export async function GET() {
     )
   } catch (error) {
     console.error('Error in onboarding-status API route:', error)
+    if (isTimeoutError(error)) {
+      return upstreamTimeoutResponse(
+        { firstLogin: false, userInfo: null },
+        NO_CACHE_HEADERS
+      )
+    }
     return NextResponse.json(
       { firstLogin: false, userInfo: null },
       { status: 500, headers: NO_CACHE_HEADERS }

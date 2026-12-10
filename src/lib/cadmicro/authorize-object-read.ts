@@ -8,6 +8,7 @@ import {
   getGcsCredentials,
   parseCadmicroObjectUrl,
 } from '@/lib/cadmicro/gcs'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 
 export type AuthorizedCadmicroObject = {
   credentials: GcsCredentials
@@ -69,10 +70,17 @@ export async function authorizeCadmicroObjectRead(params: {
       }
     }
 
-    const vehicleRes = await getCitizenCpfVehiclesVehicleId(
-      cpfDigits,
-      vehicleId
-    )
+    let vehicleRes: Awaited<ReturnType<typeof getCitizenCpfVehiclesVehicleId>>
+    try {
+      vehicleRes = await getCitizenCpfVehiclesVehicleId(cpfDigits, vehicleId)
+    } catch (error) {
+      // O RMI sem responder não é "sem permissão": a rota responde 504 e o
+      // cliente tenta de novo, em vez de esperar o balanceador cortar.
+      if (isTimeoutError(error)) {
+        return { ok: false, response: upstreamTimeoutResponse() }
+      }
+      throw error
+    }
     if (vehicleRes.status !== 200) {
       return {
         ok: false,

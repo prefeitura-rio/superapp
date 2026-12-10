@@ -21,31 +21,43 @@ export default async function ProfilePage() {
   let userAvatarName: string | null = null
   let userDisplayName = ''
 
-  // Buscar dados completos do usuário para obter nome_exibicao
-  if (userInfo.cpf) {
-    try {
-      const userDataResponse = await getDalCitizenCpf(userInfo.cpf)
-      if (userDataResponse.status === 200) {
-        const userData = userDataResponse.data
-        userDisplayName = getDisplayName(userData.nome_exibicao, userData.nome)
-      } else {
+  // As duas leituras do RMI são independentes: em paralelo, com o RMI sem responder,
+  // a página espera um tempo limite e não a soma dos dois.
+  await Promise.all([
+    // Buscar dados completos do usuário para obter nome_exibicao
+    (async () => {
+      if (!userInfo.cpf) return
+      try {
+        const userDataResponse = await getDalCitizenCpf(userInfo.cpf)
+        if (userDataResponse.status === 200) {
+          const userData = userDataResponse.data
+          userDisplayName = getDisplayName(
+            userData.nome_exibicao,
+            userData.nome
+          )
+        } else {
+          userDisplayName = getDisplayName(undefined, userInfo.name)
+        }
+      } catch (error) {
+        console.error('Error fetching user data:', error)
         userDisplayName = getDisplayName(undefined, userInfo.name)
       }
-    } catch (error) {
-      console.error('Error fetching user data:', error)
-      userDisplayName = getDisplayName(undefined, userInfo.name)
-    }
-  }
-
-  try {
-    const userAvatarResponse = await getDalCitizenCpfAvatar(userInfo.cpf)
-    if (userAvatarResponse.status === 200 && userAvatarResponse.data.avatar) {
-      userAvatarUrl = userAvatarResponse.data.avatar.url || null
-      userAvatarName = userAvatarResponse.data.avatar.name || null
-    }
-  } catch (error) {
-    console.log('Could not fetch user avatar:', error)
-  }
+    })(),
+    (async () => {
+      try {
+        const userAvatarResponse = await getDalCitizenCpfAvatar(userInfo.cpf)
+        if (
+          userAvatarResponse.status === 200 &&
+          userAvatarResponse.data.avatar
+        ) {
+          userAvatarUrl = userAvatarResponse.data.avatar.url || null
+          userAvatarName = userAvatarResponse.data.avatar.name || null
+        }
+      } catch (error) {
+        console.log('Could not fetch user avatar:', error)
+      }
+    })(),
+  ])
 
   return (
     <div className="max-w-4xl mb-10 lg:mb-0 mx-auto text-foreground flex flex-col">

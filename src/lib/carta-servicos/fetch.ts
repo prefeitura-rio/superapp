@@ -25,6 +25,7 @@ import type {
   PrefRioServiceWithFlags,
 } from '@/lib/carta-servicos/types'
 import type { Category } from '@/lib/categories'
+import { isTimeoutError, UPSTREAM_TIMEOUT_ERROR } from '@/lib/upstream-timeout'
 
 const CACHE_10MIN = {
   next: { revalidate: 600 },
@@ -345,7 +346,12 @@ export async function fetchCartaServicosSubcategoriesByCategory(
         error: error instanceof Error ? error.message : String(error),
       })
     )
-    return { ok: false, error: 'resolve_theme_failed' }
+    return {
+      ok: false,
+      error: isTimeoutError(error)
+        ? UPSTREAM_TIMEOUT_ERROR
+        : 'resolve_theme_failed',
+    }
   }
 
   if (!resolved) {
@@ -372,6 +378,11 @@ export async function fetchCartaServicosSubcategoriesByCategory(
       return { ok: true, data }
     } catch (error) {
       lastError = error instanceof Error ? error.message : String(error)
+      // Backend que não responde em tempo não volta em 50 ms: repetir só soma
+      // esperas (3 × o tempo limite) e passa dos 30 s em que o balanceador corta.
+      if (isTimeoutError(error)) {
+        return { ok: false, error: UPSTREAM_TIMEOUT_ERROR }
+      }
       if (attempt < SUBCATEGORIES_MAX_ATTEMPTS) {
         await delay(SUBCATEGORIES_RETRY_BASE_MS * attempt)
       }

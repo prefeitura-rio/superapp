@@ -3,6 +3,7 @@ import { getApiPublicSearch } from '@/http-app-catalogo/busca/busca'
 import type { ModelsSearchItem } from '@/http-app-catalogo/models'
 import { getApiV1Search } from '@/http-busca-search/search/search'
 import { isSalesforceServicesEnabled } from '@/lib/feature-flags'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 
 // Enquanto a Carta de Serviços (Salesforce) não está pronta para produção,
 // filtramos itens com source='salesforce' antes de retornar ao cliente.
@@ -94,6 +95,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Search failed' }, { status: 500 })
   } catch (error) {
     console.error('Error fetching catalog search results:', error)
+    if (isTimeoutError(error)) return upstreamTimeoutResponse({ items: [] })
     return NextResponse.json({ error: 'Failed to fetch data' }, { status: 500 })
   }
 }

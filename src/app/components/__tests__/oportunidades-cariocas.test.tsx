@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { OportunidadesCariocas } from '../oportunidades-cariocas'
 
@@ -44,6 +45,75 @@ function contraste(a: Rgb, b: Rgb): number {
   const [maior, menor] = [luminancia(a), luminancia(b)].sort((x, y) => y - x)
   return (maior + 0.05) / (menor + 0.05)
 }
+
+// Geometria do grupo personagem + bolas do card "Vagas de Trabalho" (577 px em
+// diante). O CSSOM do jsdom descarta `clamp()`, então o teste lê o atributo
+// `style` do HTML renderizado (o que o navegador recebe) e avalia o CSS para uma
+// largura de card, como o navegador faz: 100cqw = largura do card (o grupo não
+// tem padding).
+function emPx(valor: string | undefined, larguraCard: number): number {
+  const simples = valor?.match(/^(-?[\d.]+)px$/)
+  if (simples) return Number(simples[1])
+
+  const interpolado = valor?.match(
+    /^clamp\((-?[\d.]+)px, calc\((-?[\d.]+)px ([+-]) ([\d.]+)cqw\), (-?[\d.]+)px\)$/
+  )
+  if (!interpolado) {
+    throw new Error(`Valor de posição em formato não esperado: "${valor}"`)
+  }
+  const [menor, base, sinal, porCqw, maior] = [
+    Number(interpolado[1]),
+    Number(interpolado[2]),
+    interpolado[3],
+    Number(interpolado[4]),
+    Number(interpolado[5]),
+  ]
+  const calculado =
+    base + (sinal === '-' ? -porCqw : porCqw) * (larguraCard / 100)
+  return Math.min(Math.max(calculado, menor), maior)
+}
+
+type Estilo = Record<string, string>
+
+function estiloDe(elemento: Element): Estilo {
+  const estilo = Object.fromEntries(
+    (elemento.getAttribute('style') ?? '')
+      .split(';')
+      .map(declaracao => declaracao.trim())
+      .filter(Boolean)
+      .map(declaracao => {
+        const separador = declaracao.indexOf(':')
+        return [
+          declaracao.slice(0, separador).trim(),
+          declaracao.slice(separador + 1).trim(),
+        ]
+      })
+  )
+  // O atributo `width` de uma <img> vale como `width` do CSS quando o `style` não
+  // define a largura.
+  const larguraDoAtributo = elemento.getAttribute('width')
+  if (!estilo.width && larguraDoAtributo) {
+    estilo.width = `${larguraDoAtributo}px`
+  }
+  return estilo
+}
+
+// Caixa do elemento (borda esquerda e largura) num card de `larguraCard` px,
+// ancorado pela direita.
+function caixaEm(estilo: Estilo, larguraCard: number) {
+  const largura = emPx(estilo.width, larguraCard)
+  return {
+    esquerda: larguraCard - emPx(estilo.right, larguraCard) - largura,
+    largura,
+  }
+}
+
+// Onde o texto do card termina (fim do subtítulo "Cadastre o seu currículo",
+// 14px, medido no Chromium: o card começa o texto em x=16).
+const TEXTO_TRABALHO_ATE_X = 178
+// A imagem da personagem tem margem transparente à esquerda: na altura do texto,
+// o cabelo começa a ~22% da largura da imagem (medido no PNG); o teste usa 20%.
+const MARGEM_TRANSPARENTE_DA_PERSONAGEM = 0.2
 
 describe('OportunidadesCariocas', () => {
   it('não usa o breakpoint sm: (640px) do Tailwind', () => {
@@ -125,5 +195,72 @@ describe('OportunidadesCariocas', () => {
 
       expect(contraste(cor, fundo)).toBeGreaterThanOrEqual(CONTRASTE_MINIMO_AA)
     })
+  })
+
+  describe('card "Vagas de Trabalho": personagem e bolas fora do texto (577 px em diante)', () => {
+    // Card de 268 px = janela de 576 px; 428 px = desktop (a partir de 896 px).
+    const LARGURAS_DO_CARD = [268.5, 300, 330, 370, 400, 428, 500]
+
+    function grupoDoTrabalho() {
+      const html = new DOMParser().parseFromString(
+        renderToStaticMarkup(<OportunidadesCariocas />),
+        'text/html'
+      )
+      const card = html.querySelector('a[href="/servicos/trabalho"]')
+      const grupo = card?.querySelector(
+        `div[class~="${BREAKPOINT_INTERMEDIARIO}block"]`
+      )
+      const [bolaMaior, bolaMenor] = Array.from(grupo?.children ?? [])
+      const personagem = grupo?.querySelector('img')
+      if (!bolaMaior || !bolaMenor || !personagem) {
+        throw new Error('Esperava duas bolas e a imagem da personagem')
+      }
+      return {
+        bolaMaior: estiloDe(bolaMaior),
+        bolaMenor: estiloDe(bolaMenor),
+        personagem: estiloDe(personagem),
+      }
+    }
+
+    it.each(LARGURAS_DO_CARD)(
+      'a personagem não cobre o texto num card de %s px',
+      larguraCard => {
+        const { personagem } = grupoDoTrabalho()
+
+        const { esquerda, largura } = caixaEm(personagem, larguraCard)
+
+        expect(
+          esquerda + largura * MARGEM_TRANSPARENTE_DA_PERSONAGEM
+        ).toBeGreaterThanOrEqual(TEXTO_TRABALHO_ATE_X)
+      }
+    )
+
+    it.each(LARGURAS_DO_CARD)(
+      'as bolas não passam atrás do texto num card de %s px',
+      larguraCard => {
+        const { bolaMaior, bolaMenor } = grupoDoTrabalho()
+
+        for (const bola of [bolaMaior, bolaMenor]) {
+          expect(caixaEm(bola, larguraCard).esquerda).toBeGreaterThanOrEqual(
+            TEXTO_TRABALHO_ATE_X
+          )
+        }
+      }
+    )
+
+    it.each([428, 500])(
+      'mantém a geometria do desktop num card de %s px',
+      larguraCard => {
+        const { bolaMaior, bolaMenor, personagem } = grupoDoTrabalho()
+
+        expect(caixaEm(personagem, larguraCard).esquerda).toBeCloseTo(
+          larguraCard - 60.51 - 152,
+          1
+        )
+        expect(emPx(personagem.top, larguraCard)).toBeCloseTo(5.37, 1)
+        expect(caixaEm(bolaMaior, larguraCard).largura).toBeCloseTo(222.829, 1)
+        expect(caixaEm(bolaMenor, larguraCard).largura).toBeCloseTo(158.889, 1)
+      }
+    )
   })
 })
