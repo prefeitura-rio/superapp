@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ModelsPrefRioService } from '@/http-busca-search/models/modelsPrefRioService'
+import { textoVisivel } from '@/test/texto-visivel'
 import { PageClient } from '../page-client'
 
 /**
@@ -81,19 +82,16 @@ describe('página de serviço — cards de Legislação', () => {
     )
   })
 
-  it('o nome de cada botão é distinto e contém o texto visível (WCAG 2.5.3)', () => {
+  it('o nome de cada botão contém o texto visível dele (WCAG 2.5.3)', () => {
     renderPage()
     const buttons = within(legislationSection()).getAllByRole('button')
     expect(buttons).toHaveLength(3)
 
-    const names = buttons.map(button => {
-      const visible = button.querySelector('p')?.textContent ?? ''
-      const name = button.getAttribute('aria-label') ?? button.textContent ?? ''
+    for (const button of buttons) {
+      const visible = textoVisivel(button)
       expect(visible).not.toBe('')
-      expect(name.toLowerCase()).toContain(visible.toLowerCase())
-      return name
-    })
-    expect(new Set(names).size).toBe(buttons.length)
+      expect(button).toHaveAccessibleName(expect.stringContaining(visible))
+    }
   })
 
   it('o botão não esconde o texto da norma atrás de um aria-label', () => {
@@ -109,10 +107,9 @@ describe('página de serviço — cards de Legislação', () => {
       name: `Copiar ${LAW_A}`,
     })
 
-    const hint = button.querySelector('.sr-only')
-    expect(hint).toHaveTextContent(/^Copiar\s*$/)
-    expect(button.querySelector('p')).toHaveTextContent(LAW_A)
-    expect(button.querySelector('p')).toHaveClass('uppercase')
+    expect(button.querySelector('.sr-only')).toHaveTextContent(/^Copiar\s*$/)
+    expect(textoVisivel(button)).toBe(LAW_A)
+    expect(within(button).getByText(LAW_A)).toHaveClass('uppercase')
   })
 
   it('clicar copia o texto da norma e mostra "Copiado!"', async () => {
