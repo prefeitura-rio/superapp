@@ -339,7 +339,7 @@ describe('RMI sem responder', () => {
     })
   })
 
-  describe('Server Actions: terminam com TimeoutError, que o formulário já trata', () => {
+  describe('Server Actions: terminam com TimeoutError, como em qualquer falha de rede da action', () => {
     it('updateUserEmail', async () => {
       const { resultado: erro, duracaoMs } = await medir(() =>
         updateUserEmail({ valor: 'cidada@example.test' }).catch(
