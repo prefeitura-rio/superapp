@@ -3,22 +3,10 @@ import { NextResponse } from 'next/server'
 // Tempo limite das chamadas aos backends. Sem ele, um backend que aceita a conexão
 // e não responde deixa a página no esqueleto de carregamento até o balanceador
 // cortar (30 s com streaming, 60 s sem) e nenhum `catch` das páginas e das rotas
-// chega a rodar. Cada API tem o seu tempo, porque o que é "lento demais" muda:
-// leituras ficam bem abaixo dos 30 s do balanceador (há páginas que fazem duas em
-// sequência); gravações ganham mais folga, porque abortar a espera não desfaz o
-// que o backend já processou.
-//
-// | API                | chave           | leitura | gravação | variáveis de ambiente                                          |
-// |--------------------|-----------------|---------|----------|----------------------------------------------------------------|
-// | Go API (cursos)    | `courses`       | 8 s     | 20 s     | `COURSES_API_TIMEOUT_MS`, `COURSES_API_WRITE_TIMEOUT_MS`       |
-// | RMI                | `rmi`           | 8 s     | 20 s     | `RMI_API_TIMEOUT_MS`, `RMI_API_WRITE_TIMEOUT_MS`               |
-// | Busca              | `busca`         | 8 s     | 20 s     | `BUSCA_API_TIMEOUT_MS`, `BUSCA_API_WRITE_TIMEOUT_MS`           |
-// | Catálogo           | `catalogo`      | 8 s     | 20 s     | `CATALOGO_API_TIMEOUT_MS`, `CATALOGO_API_WRITE_TIMEOUT_MS`     |
-// | Carta (MuleSoft)   | `cartaServicos` | 8 s     | 20 s     | `CARTA_SERVICOS_API_TIMEOUT_MS`, `..._WRITE_TIMEOUT_MS`        |
-// | Cidadão (MuleSoft) | `cidadao`       | 8 s     | 20 s     | `CIDADAO_API_TIMEOUT_MS`, `CIDADAO_API_WRITE_TIMEOUT_MS`       |
-// | Chamados público   | `chamadosPublico` | 8 s   | 20 s     | `CHAMADOS_PUBLICO_API_TIMEOUT_MS`, `..._WRITE_TIMEOUT_MS`      |
-// | Dívida Ativa       | `dividaAtiva`   | 22 s    | 25 s     | `DIVIDA_ATIVA_API_TIMEOUT_MS`, `..._WRITE_TIMEOUT_MS`          |
-// | Agente de IA       | `agent`         | 25 s    | 25 s     | `AGENT_API_TIMEOUT_MS`, `AGENT_API_WRITE_TIMEOUT_MS`           |
+// chega a rodar. Cada API tem o seu tempo (tabela em `docs/agents/03-apis-orval.md`),
+// porque o que é "lento demais" muda: leituras ficam bem abaixo dos 30 s do
+// balanceador (há páginas que fazem duas em sequência); gravações ganham mais folga,
+// porque abortar a espera não desfaz o que o backend já processou.
 //
 // Dívida Ativa e o agente são exceções ao "bem abaixo dos 30 s": as chamadas ao
 // ePortal levam 10 a 16 s medidos (`docs/divida-ativa.md`) e uma resposta de LLM
@@ -26,7 +14,8 @@ import { NextResponse } from 'next/server'
 // Ativa fica em 22 s (uma só por página, com folga sobre os 16 s medidos) e as
 // gravações dos dois em 25 s: são Server Actions, que o balanceador deixa esperar
 // 60 s, e a action de requerimento faz duas chamadas em sequência (simulação e
-// envio), 50 s no pior caso.
+// envio), 50 s no pior caso. Os `POST` de consulta e de simulação da Dívida Ativa
+// são leituras na prática, mas seguem o tempo de gravação.
 const UPSTREAM_API_TIMEOUTS = {
   courses: { env: 'COURSES_API', readMs: 8_000, writeMs: 20_000 },
   rmi: { env: 'RMI_API', readMs: 8_000, writeMs: 20_000 },
