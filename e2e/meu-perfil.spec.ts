@@ -171,8 +171,13 @@ test.describe('Meu Perfil — informações pessoais (autenticado)', () => {
       'Data de nascimento',
       'Nacionalidade',
     ]
+    // getByText não filtra visibilidade: a cópia oculta que o streaming deixa
+    // no DOM por um instante casava o rótulo duas vezes (strict mode). O
+    // filtro mantém só o elemento que o usuário vê.
     for (const campo of campos) {
-      await expect(page.getByText(campo, { exact: true })).toBeVisible()
+      await expect(
+        page.getByText(campo, { exact: true }).filter({ visible: true })
+      ).toBeVisible()
     }
   })
 

@@ -128,6 +128,12 @@ Injeta os cookies no `BrowserContext` antes da navegação:
 
 O domínio e o atributo `secure` são derivados da `baseURL` configurada (localhost → domínio sem `secure`; HTTPS → `secure: true`).
 
+### `getE2EAccessToken()`
+
+Devolve um access token da Identidade Carioca v2 **válido agora**, para chamadas **diretas** à API num spec (`request.put(..., { headers: { Authorization: `Bearer ${token}` } })`). O `E2E_ACCESS_TOKEN` é gerado uma vez, antes do build, e o token da v2 vale 5 minutos: as páginas se recuperam porque o middleware renova o token pelo cookie `refresh_token`, mas uma chamada direta com o token fixo recebe 403 quando o teste roda depois disso.
+
+O helper troca o `E2E_REFRESH_TOKEN` por um token novo (grant `refresh_token` em `NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL`, com `NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID` e `IDENTIDADE_CARIOCA_CLIENT_SECRET`) e o reaproveita até 30 s antes de expirar. Sem `E2E_REFRESH_TOKEN` ou sem o client secret devolve o `E2E_ACCESS_TOKEN` estático (rodada local curta). Se a troca falha, o teste falha com o status do Keycloak, sem repetir segredo. Use-o em toda chamada direta à API, nunca `process.env.E2E_ACCESS_TOKEN`. Coberto por `e2e/auth-access-token.spec.ts`, que usa um Keycloak falso local.
+
 ### `applyE2ECookieConsent(context)`
 
 Injeta apenas o cookie `prefrio_cookie_consent` com uma escolha já feita (análise **recusada**), suprimindo o banner de consentimento nos testes públicos sem autenticação. Assim os testes não carregam o Google Analytics. O valor é gerado por `serializeCookieConsent` (`src/lib/cookie-consent/consent.ts`), então acompanha a `COOKIE_CONSENT_VERSION`.
@@ -172,7 +178,9 @@ O token deve ser um JWT de **homologação** com `exp` válido e as claims esper
 | Variável                              | Obrigatória              | Descrição                                                                                                      |
 | ------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `E2E_ACCESS_TOKEN`                    | Para testes autenticados | JWT de homolog. Coloque em `.env.e2e` ou no secret do GitHub. **Não commitar.**                                |
-| `E2E_REFRESH_TOKEN`                   | Não                      | Usado se o middleware precisar renovar o access token durante a suíte.                                         |
+| `E2E_REFRESH_TOKEN`                   | Não                      | Usado se o middleware precisar renovar o access token durante a suíte e por `getE2EAccessToken()` nas chamadas diretas à API. |
+| `IDENTIDADE_CARIOCA_CLIENT_SECRET`    | Com `E2E_REFRESH_TOKEN`  | Client secret do Keycloak: o middleware e `getE2EAccessToken()` o usam para renovar o token.                    |
+| `NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL` / `NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID` | Com `E2E_REFRESH_TOKEN` | Endpoint OpenID e client do Keycloak; `getE2EAccessToken()` falha dizendo qual falta. No CI vêm do passo `Run E2E tests`. |
 | `PORT`                                | Não (padrão `3000`)      | Porta do servidor Next.js. Deve bater com `baseURL`.                                                           |
 | `NEXT_PUBLIC_*` e demais vars do Next | Sim (para o build)       | URLs das APIs, IdP, etc. O build e o servidor de teste precisam das mesmas variáveis que o app usa em homolog. |
 
