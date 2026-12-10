@@ -12,31 +12,37 @@ import { getDalCategorias, getDalCourses } from '@/lib/dal'
 
 export default async function CoursesPage() {
   try {
+    // Categories and courses are independent: with the Go API not answering,
+    // waiting for them one after the other would double the wait before the
+    // page falls back to the empty list.
     // Fetch categories with caching (public data, same for all users)
-    let categoriesFilters: CategoryFilter[] = []
-    try {
-      const categoriesResponse = await getDalCategorias({
+    const categoriesFiltersPromise: Promise<CategoryFilter[]> =
+      getDalCategorias({
         page: 1,
         pageSize: 50,
         onlyWithCourses: true,
         daysTolerance: 30,
       })
-      if (categoriesResponse.status === 200 && categoriesResponse.data?.data) {
-        categoriesFilters = transformCategoriesToFilters(
-          categoriesResponse.data.data
+        .then(categoriesResponse =>
+          categoriesResponse.status === 200 && categoriesResponse.data?.data
+            ? transformCategoriesToFilters(categoriesResponse.data.data)
+            : []
         )
-      }
-    } catch (categoriesError) {
-      console.error('Error fetching categories:', categoriesError)
-    }
+        .catch(categoriesError => {
+          console.error('Error fetching categories:', categoriesError)
+          return []
+        })
 
     // Same params as /api/courses/search so SSR and client share one Data Cache entry
-    const response = await getDalCourses({
-      page: 1,
-      limit: COURSES_PAGE_SIZE,
-      status: COURSE_LISTING_STATUS_CSV,
-      sort: GetApiPublicCoursesSort.availability,
-    })
+    const [categoriesFilters, response] = await Promise.all([
+      categoriesFiltersPromise,
+      getDalCourses({
+        page: 1,
+        limit: COURSES_PAGE_SIZE,
+        status: COURSE_LISTING_STATUS_CSV,
+        sort: GetApiPublicCoursesSort.availability,
+      }),
+    ])
     const courses = parseCoursesListResponse(
       response.status === 200 ? response.data : null
     )

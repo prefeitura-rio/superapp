@@ -8,6 +8,12 @@ import {
   test,
   vi,
 } from 'vitest'
+import { isTimeoutError } from '@/lib/upstream-timeout'
+import {
+  goApiSemResposta,
+  restauraTempoLimiteDoGoApi,
+  TEMPO_LIMITE_DE_TESTE_MS,
+} from '@/test/go-api-sem-resposta'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
 import { customFetch } from '../../custom-fetch-course'
@@ -136,5 +142,79 @@ describe('customFetch (cursos/empregabilidade)', () => {
 
     expect(response.status).toBe(200)
     expect(response.data).toEqual(RESPOSTA_PESSOAL)
+  })
+})
+
+describe('customFetch (cursos/empregabilidade): Go API sem responder', () => {
+  beforeEach(() => {
+    for (const method of CONSOLE_METHODS) {
+      spies.push(vi.spyOn(console, method).mockImplementation(() => {}))
+    }
+    goApiSemResposta()
+  })
+
+  afterEach(() => {
+    restauraTempoLimiteDoGoApi()
+    for (const spy of spies) spy.mockRestore()
+    spies.length = 0
+  })
+
+  test('leitura termina com TimeoutError em vez de esperar o balanceador', async () => {
+    const inicio = Date.now()
+
+    const erro = await customFetch('/api/public/courses', {
+      method: 'GET',
+    }).catch((e: unknown) => e)
+
+    expect(isTimeoutError(erro)).toBe(true)
+    expect(Date.now() - inicio).toBeLessThan(5_000)
+    expect(Date.now() - inicio).toBeGreaterThanOrEqual(
+      TEMPO_LIMITE_DE_TESTE_MS - 5
+    )
+  })
+
+  test('gravação também termina com TimeoutError', async () => {
+    const erro = await customFetch('/api/v1/courses/1/enrollments', {
+      method: 'POST',
+      body: CORPO_ENVIADO,
+    }).catch((e: unknown) => e)
+
+    expect(isTimeoutError(erro)).toBe(true)
+  })
+
+  test('o signal do chamador continua valendo junto com o tempo limite', async () => {
+    delete process.env.COURSES_API_TIMEOUT_MS
+    const controller = new AbortController()
+    const pendente = customFetch('/api/public/courses', {
+      method: 'GET',
+      signal: controller.signal,
+    }).catch((e: unknown) => e)
+
+    controller.abort()
+    const erro = await pendente
+
+    expect(isTimeoutError(erro)).toBe(false)
+    expect((erro as Error).name).toBe('AbortError')
+  })
+
+  test('o aviso do tempo limite não traz URL, token nem CPF', async () => {
+    await customFetch(CURRICULO_PATH, { method: 'GET' }).catch(() => {})
+
+    expect(loggedText()).toContain('Go API não respondeu')
+    expectNoSensitiveData()
+  })
+
+  test('resposta rápida não é afetada pelo tempo limite', async () => {
+    server.use(
+      http.get(`${COURSES}${CURRICULO_PATH}`, () =>
+        HttpResponse.json(RESPOSTA_PESSOAL, { status: 200 })
+      )
+    )
+
+    const response = await customFetch<{ status: number }>(CURRICULO_PATH, {
+      method: 'GET',
+    })
+
+    expect(response.status).toBe(200)
   })
 })

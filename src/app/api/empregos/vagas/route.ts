@@ -6,6 +6,11 @@ import type {
   EmpregabilidadeVaga,
   GetApiPublicEmpregabilidadeVagasParams,
 } from '@/http-courses/models'
+import {
+  getCoursesApiTimeoutMs,
+  isTimeoutError,
+  upstreamTimeoutResponse,
+} from '@/lib/upstream-timeout'
 
 interface VagasApiResponse {
   data: EmpregabilidadeVaga[]
@@ -36,6 +41,9 @@ async function fetchLookupWithAuth(path: string): Promise<LookupItem[]> {
   console.log('[VAGAS_LOOKUP] access_token present:', !!accessToken)
   try {
     const res = await fetch(url, {
+      // Sem tempo limite, o Go API fora do ar deixa a rota esperar até o corte
+      // do balanceador, que responde com o HTML dele.
+      signal: AbortSignal.timeout(getCoursesApiTimeoutMs()),
       headers: {
         'Content-Type': 'application/json',
         ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
@@ -56,16 +64,34 @@ async function fetchLookupWithAuth(path: string): Promise<LookupItem[]> {
     )
     return Array.isArray(body?.data) ? body.data : []
   } catch (err) {
+    // O tempo limite sobe até a rota responder 504: seguir com [] faria a rota
+    // devolver "nenhuma vaga" para um filtro que ela só não conseguiu resolver.
+    if (isTimeoutError(err)) throw err
     console.error('[VAGAS_LOOKUP] Erro ao buscar', path, err)
     return []
+  }
+}
+
+// Com o cache vencido e o Go API sem responder, o que já se sabe dos lookups
+// ainda serve (o tempo limite só sobe quando não há nada guardado).
+async function fetchLookupOrStale(
+  path: string,
+  stale: LookupCache | null
+): Promise<LookupItem[]> {
+  try {
+    return await fetchLookupWithAuth(path)
+  } catch (error) {
+    if (isTimeoutError(error) && stale) return stale.items
+    throw error
   }
 }
 
 async function fetchRegimes(): Promise<LookupItem[]> {
   const now = Date.now()
   if (regimesCache && regimesCache.expiresAt > now) return regimesCache.items
-  const items = await fetchLookupWithAuth(
-    '/api/v1/empregabilidade/regimes-contratacao'
+  const items = await fetchLookupOrStale(
+    '/api/v1/empregabilidade/regimes-contratacao',
+    regimesCache
   )
   if (items.length > 0) regimesCache = { items, expiresAt: now + CACHE_TTL }
   return items.length > 0 ? items : (regimesCache?.items ?? [])
@@ -74,8 +100,9 @@ async function fetchRegimes(): Promise<LookupItem[]> {
 async function fetchModelos(): Promise<LookupItem[]> {
   const now = Date.now()
   if (modelosCache && modelosCache.expiresAt > now) return modelosCache.items
-  const items = await fetchLookupWithAuth(
-    '/api/v1/empregabilidade/modelos-trabalho'
+  const items = await fetchLookupOrStale(
+    '/api/v1/empregabilidade/modelos-trabalho',
+    modelosCache
   )
   if (items.length > 0) modelosCache = { items, expiresAt: now + CACHE_TTL }
   return items.length > 0 ? items : (modelosCache?.items ?? [])
@@ -97,7 +124,8 @@ async function resolveRegimeUUIDs(descricoes: string[]): Promise<string[]> {
   if (descricoes.length === 0) return []
   try {
     return matchUUIDs(await fetchRegimes(), descricoes)
-  } catch {
+  } catch (error) {
+    if (isTimeoutError(error)) throw error
     return []
   }
 }
@@ -106,7 +134,8 @@ async function resolveModeloUUIDs(descricoes: string[]): Promise<string[]> {
   if (descricoes.length === 0) return []
   try {
     return matchUUIDs(await fetchModelos(), descricoes)
-  } catch {
+  } catch (error) {
+    if (isTimeoutError(error)) throw error
     return []
   }
 }
@@ -144,11 +173,20 @@ export async function GET(request: NextRequest) {
     .map(s => s.trim())
     .filter(Boolean)
 
-  // Resolve descricoes → UUIDs em paralelo
-  const [regimes, modelos] = await Promise.all([
-    resolveRegimeUUIDs(regimeDescricoes),
-    resolveModeloUUIDs(modeloDescricoes),
-  ])
+  // Resolve descricoes → UUIDs em paralelo. Só o tempo limite escapa dos
+  // resolvedores: qualquer outra falha vira lista vazia dentro deles.
+  let regimes: string[]
+  let modelos: string[]
+  try {
+    ;[regimes, modelos] = await Promise.all([
+      resolveRegimeUUIDs(regimeDescricoes),
+      resolveModeloUUIDs(modeloDescricoes),
+    ])
+  } catch (error) {
+    if (!isTimeoutError(error)) throw error
+    console.error('Timeout ao resolver os filtros de vagas')
+    return upstreamTimeoutResponse({ data: [], meta: {} })
+  }
 
   // Se havia filtro de regime/modelo mas não resolveu nenhum UUID → sem resultados
   if (regimeDescricoes.length > 0 && regimes.length === 0) {
@@ -191,6 +229,10 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
+    if (isTimeoutError(error)) {
+      console.error('Timeout ao buscar vagas')
+      return upstreamTimeoutResponse({ data: [], meta: {} })
+    }
     console.error('Erro ao buscar vagas:', error)
     return NextResponse.json({ data: [], meta: {} }, { status: 500 })
   }

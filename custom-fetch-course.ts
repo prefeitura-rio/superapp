@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { getCoursesApiTimeoutMs, isTimeoutError } from '@/lib/upstream-timeout'
 
 // NOTE: Supports cases where `content-type` is other than `json`
 const getBody = <T>(c: Response | Request): Promise<T> => {
@@ -62,17 +63,33 @@ export const customFetch = async <T>(
   const requestUrl = getUrl(url)
   const requestHeaders = await getHeaders(options.headers)
 
+  const timeoutMs = getCoursesApiTimeoutMs(options.method)
+  const timeoutSignal = AbortSignal.timeout(timeoutMs)
+
   const requestInit: RequestInit = {
     ...options,
     headers: requestHeaders,
+    // O tempo limite vale também quando o chamador passa o próprio `signal`.
+    signal: options.signal
+      ? AbortSignal.any([options.signal, timeoutSignal])
+      : timeoutSignal,
     // Enable keep-alive for connection reuse
     keepalive: true,
   }
 
-  // Sem logs de URL, headers ou corpos: o caminho pode trazer o CPF, os
-  // headers trazem o token do cidadão e os corpos trazem dados pessoais.
-  const response = await fetch(requestUrl, requestInit)
-  const data = await getBody<T>(response)
+  try {
+    // Sem logs de URL, headers ou corpos: o caminho pode trazer o CPF, os
+    // headers trazem o token do cidadão e os corpos trazem dados pessoais.
+    const response = await fetch(requestUrl, requestInit)
+    const data = await getBody<T>(response)
 
-  return { status: response.status, data, headers: response.headers } as T
+    return { status: response.status, data, headers: response.headers } as T
+  } catch (error) {
+    if (isTimeoutError(error)) {
+      console.warn(
+        `[CUSTOM_FETCH_COURSES] Go API não respondeu em ${timeoutMs} ms`
+      )
+    }
+    throw error
+  }
 }

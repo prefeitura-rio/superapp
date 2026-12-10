@@ -15,6 +15,8 @@
 | `src/http-divida-ativa/` | Spec local `divida-ativa-api.yaml` (`api-imoveis`, Quarkus) | `custom-fetch-divida-ativa.ts` | `BASE_API_URL_DIVIDA_ATIVA` |
 | `src/http-pref-rio-carta-votacao/` | Spec local `pref-rio-carta-votacao-api.yaml` (Apex do Salesforce; spec oficial do CRM, `CZRM-2969-votacao-prod.yaml`) | `custom-fetch-pref-rio-carta-votacao.ts` | `SALESFORCE_VOTACAO_API_URL` |
 
+O mutator do Go API (`custom-fetch-course.ts`) aborta a chamada que não responde: leituras (`GET`/`HEAD`) em 8 s e gravações em 20 s, sempre abaixo dos 30 s em que o balanceador corta a resposta. Sem isso, o `catch` das páginas e das rotas nunca roda e o cidadão fica no esqueleto de carregamento. O estouro chega como `TimeoutError` (`isTimeoutError` em `src/lib/upstream-timeout.ts`); as rotas `/api` o devolvem como 504 JSON (`upstreamTimeoutResponse`). `COURSES_API_TIMEOUT_MS` e `COURSES_API_WRITE_TIMEOUT_MS` ajustam os dois tempos, em ms.
+
 A maioria dos mutators injeta `Authorization: Bearer` a partir dos cookies de sessão. As exceções são **Carta de Serviços** e **Chamados Público** — APIs públicas sem Bearer do cidadão (auth M2M na camada Mule) — e a **votação da Carta**, que só roda no servidor com um token de client credentials do Salesforce (renovado em `401 INVALID_SESSION_ID`).
 
 ## Orval — config multi-projeto

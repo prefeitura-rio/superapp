@@ -14,6 +14,7 @@ import {
   parseCoursesListResponse,
 } from '@/lib/course-utils'
 import { getDalCategorias, getDalCourses } from '@/lib/dal'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 
 export interface SearchCoursesFilters {
   q?: string
@@ -72,6 +73,9 @@ export async function GET(request: Request) {
           categoriaId = getCategoryIdBySlug(categoryFilters, categoria)
         }
       } catch (error) {
+        // Sem a categoria a busca devolveria cursos de todas elas: o tempo
+        // limite sobe para a rota responder 504 em vez de seguir com outra espera.
+        if (isTimeoutError(error)) throw error
         console.error('Error fetching categories for search:', error)
       }
     }
@@ -133,6 +137,10 @@ export async function GET(request: Request) {
 
     return NextResponse.json(result)
   } catch (error) {
+    if (isTimeoutError(error)) {
+      console.error('Timeout searching courses')
+      return upstreamTimeoutResponse({ courses: [] })
+    }
     console.error('Error searching courses:', error)
     return NextResponse.json({ courses: [] }, { status: 200 })
   }
