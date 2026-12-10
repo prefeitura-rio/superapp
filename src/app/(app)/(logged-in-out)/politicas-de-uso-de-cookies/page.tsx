@@ -12,6 +12,7 @@ import {
   isServiceRatingEnabled,
 } from '@/lib/feature-flags'
 import { LOGIN_LOOP_COOKIE } from '@/lib/login-loop-guard'
+import { getOAuthStateCookieName } from '@/lib/oauth-state'
 
 export const metadata: Metadata = {
   title: 'Política de cookies',
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 }
 
 /** Atualize junto com `COOKIE_CONSENT_VERSION` quando a política mudar. */
-const POLICY_UPDATED_AT = 'Novembro de 2026'
+const POLICY_UPDATED_AT = 'Dezembro de 2026'
 
 /**
  * Política de cookies do Pref.Rio.
@@ -336,6 +337,13 @@ function getNecessaryCookies(flags: {
     {
       name: 'refresh_token',
       purpose: 'Renova o login sem pedir a senha de novo.',
+      duration: '30 min',
+      recordedBy: 'Pref.Rio',
+    },
+    {
+      name: getOAuthStateCookieName(),
+      purpose:
+        'Código aleatório criado quando você começa o login, para confirmar que o retorno do Identidade Carioca é do seu navegador, e a página para onde você volta depois de entrar. É apagado ao concluir o login. Não contém dados pessoais.',
       duration: '30 min',
       recordedBy: 'Pref.Rio',
     },

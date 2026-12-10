@@ -27,8 +27,12 @@
 const OAUTH_STATE_COOKIE_NAME_SECURE = '__Host-oauth_state'
 const OAUTH_STATE_COOKIE_NAME_PLAIN = 'oauth_state'
 
-/** Tempo para concluir o login no Keycloak (inclui a ida ao gov.br). */
-export const OAUTH_STATE_MAX_AGE_SECONDS = 10 * 60
+/**
+ * Tempo para concluir o login no Keycloak, que inclui a ida ao gov.br (criar a
+ * conta ou recuperar a senha por e-mail leva minutos). Acompanha o "Login
+ * timeout" padrão do Keycloak, 30 minutos: depois dele o `code` nem sairia.
+ */
+export const OAUTH_STATE_MAX_AGE_SECONDS = 30 * 60
 
 const OAUTH_STATE_BYTES = 32
 // 32 bytes em base64url sem padding = 43 caracteres

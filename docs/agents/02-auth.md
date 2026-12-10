@@ -49,7 +49,7 @@ Sem cookie `access_token`, o middleware responde as rotas públicas com `Cache-C
 
 ### `state` do OAuth (DEV-1103)
 
-O login só começa em `GET /api/auth/login?returnUrl=/pagina` (ou no redirect do middleware, que usa o mesmo `redirectToKeycloakLogin`): gera um `state` aleatório de 256 bits, grava-o num cookie httpOnly de 10 min (`__Host-oauth_state`, junto da página de volta, que só vale se for caminho do próprio app) e redireciona ao Keycloak com esse `state`. O callback só troca o `code` por token quando o `state` da URL é o do cookie; faltando ou diferente, o login não conclui e a pessoa volta à home. O cookie é de uso único.
+O login só começa em `GET /api/auth/login?returnUrl=/pagina` (ou no redirect do middleware, que usa o mesmo `redirectToKeycloakLogin`): gera um `state` aleatório de 256 bits, grava-o num cookie httpOnly de 30 min (`__Host-oauth_state`, junto da página de volta, que só vale se for caminho do próprio app) e redireciona ao Keycloak com esse `state`. O callback só troca o `code` por token quando o `state` da URL é o do cookie; faltando ou diferente, o login não conclui e a pessoa volta à home. O cookie é de uso único.
 
 - **Nunca** monte a URL `/auth` do Keycloak numa página, botão ou helper: use `buildAuthUrl(returnUrl)` (devolve a rota de login) e, para o redirect no servidor, `redirect(buildAuthUrl(...))`. Em `<a>`/`<Link>`, prefira `<a>`: a resposta é um redirect para outro site (navegação completa, sem pré-carregamento).
 - A rota de login recusa pré-carregamento (503) e requisições do roteador do Next.js (204, sem cookie), para um prefetch não trocar o `state` de um login em andamento.

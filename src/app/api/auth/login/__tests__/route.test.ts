@@ -46,7 +46,7 @@ describe('GET /api/auth/login (DEV-1103)', () => {
     expect(isWellFormedOAuthState(state)).toBe(true)
     const cookie = res.cookies.get(COOKIE)
     expect(cookie?.httpOnly).toBe(true)
-    expect(cookie?.maxAge).toBe(600)
+    expect(cookie?.maxAge).toBe(1800)
     expect(decodeOAuthStateCookie(cookie?.value)).toEqual({
       state,
       returnPath: '/meu-perfil',

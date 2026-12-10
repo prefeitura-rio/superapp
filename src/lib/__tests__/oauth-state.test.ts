@@ -184,7 +184,7 @@ describe('cookie do state', () => {
 })
 
 describe('atributos do cookie', () => {
-  it('em produção: __Host-, Secure, httpOnly, Lax, Path=/, sem Domain, 10 min', () => {
+  it('em produção: __Host-, Secure, httpOnly, Lax, Path=/, sem Domain, 30 min', () => {
     vi.stubEnv('NODE_ENV', 'production')
 
     expect(getOAuthStateCookieName()).toBe('__Host-oauth_state')
@@ -197,7 +197,7 @@ describe('atributos do cookie', () => {
       maxAge: OAUTH_STATE_MAX_AGE_SECONDS,
     })
     expect(config).not.toHaveProperty('domain')
-    expect(OAUTH_STATE_MAX_AGE_SECONDS).toBe(600)
+    expect(OAUTH_STATE_MAX_AGE_SECONDS).toBe(1800)
   })
 
   it('fora de produção (HTTP local) o nome é simples: o prefixo __Host- exige Secure', () => {

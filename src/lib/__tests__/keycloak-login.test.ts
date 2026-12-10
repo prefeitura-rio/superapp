@@ -93,14 +93,14 @@ describe('redirectToKeycloakLogin', () => {
     })
   })
 
-  it('o cookie é httpOnly, Lax, Path=/ e vive 10 minutos', () => {
+  it('o cookie é httpOnly, Lax, Path=/ e vive 30 minutos', () => {
     const response = redirectToKeycloakLogin(requestWithCookie(), '/')
 
     expect(response.cookies.get(COOKIE)).toMatchObject({
       httpOnly: true,
       sameSite: 'lax',
       path: '/',
-      maxAge: 600,
+      maxAge: 1800,
     })
   })
 

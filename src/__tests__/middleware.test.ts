@@ -792,7 +792,7 @@ describe('middleware — state do OAuth no redirect de login (DEV-1103)', () => 
     const setCookie = response?.headers.get('set-cookie') ?? ''
     expect(setCookie).toMatch(/HttpOnly/i)
     expect(setCookie).toMatch(/SameSite=lax/i)
-    expect(setCookie).toMatch(/Max-Age=600/i)
+    expect(setCookie).toMatch(/Max-Age=1800/i)
     expect(setCookie).toMatch(/Path=\//)
     expect(response?.headers.get('Cache-Control')).toBe('private, no-store')
   })
