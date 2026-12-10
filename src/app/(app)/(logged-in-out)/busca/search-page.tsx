@@ -8,6 +8,7 @@ import HeaderWrapperClient from '@/app/components/header-wrapper-client'
 import { OportunidadesSubHeader } from '@/app/components/oportunidades/oportunidades-sub-header'
 import { SearchResultSkeleton } from '@/app/components/search-result-skeleton'
 import { ChevronRightIcon, XIcon } from '@/assets/icons'
+import { Button } from '@/components/ui/button'
 import { SearchInput } from '@/components/ui/custom/search-input'
 import { ThemeAwareVideo } from '@/components/ui/custom/theme-aware-video'
 import {
@@ -23,6 +24,7 @@ import {
   useCatalogSearch,
 } from './hooks/use-catalog-search'
 import SearchLoading from './loading'
+import { fetchCatalogItems } from './utils/fetch-catalog-items'
 import {
   handleBackNavigation,
   handleCatalogItemClick as handleItemClick,
@@ -66,13 +68,34 @@ const ROW_FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 const SUGGESTION_CONTROL = `flex w-full cursor-pointer items-center justify-between py-4 text-left ${ROW_FOCUS}`
 
-async function fetchSuggestions(type: string): Promise<ModelsSearchItem[]> {
+function fetchSuggestions(type: string): Promise<ModelsSearchItem[]> {
   const params = new URLSearchParams({ per_page: '4' })
   params.append('types', type)
-  const res = await fetch(`/api/catalog-search?${params.toString()}`)
-  if (!res.ok) return []
-  const data = await res.json()
-  return (data.items as ModelsSearchItem[]) || []
+  return fetchCatalogItems(params)
+}
+
+function SearchFailure({
+  message,
+  hint,
+  onRetry,
+  className,
+}: {
+  message: string
+  hint?: string
+  onRetry: () => void
+  className: string
+}) {
+  return (
+    <div className={`flex flex-col items-center text-center ${className}`}>
+      <div role="alert" className="space-y-1">
+        <p className="text-lg text-muted-foreground">{message}</p>
+        {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+      </div>
+      <Button type="button" className="mt-4" onClick={onRetry}>
+        Tentar de novo
+      </Button>
+    </div>
+  )
 }
 
 function ResultItem({
@@ -153,6 +176,8 @@ function SearchContent({ cartaServicosEnabled }: SearchPageProps) {
     ModelsSearchItem[]
   >([])
   const [suggestionsLoading, setSuggestionsLoading] = useState(false)
+  const [suggestionsError, setSuggestionsError] = useState(false)
+  const [suggestionsAttempt, setSuggestionsAttempt] = useState(0)
 
   const tipoParam = searchParams.get('tipo') as CatalogSearchContext | null
   const context: CatalogSearchContext | null =
@@ -162,18 +187,36 @@ function SearchContent({ cartaServicosEnabled }: SearchPageProps) {
 
   const isDynamicContext = context !== null && context in DYNAMIC_CONTEXT_TYPE
 
-  // Fetch suggestions for dynamic contexts (empregos, mei, cursos)
+  // Fetch suggestions for dynamic contexts (empregos, mei, cursos).
+  // `suggestionsAttempt` refaz a consulta no "Tentar de novo".
+  // biome-ignore lint/correctness/useExhaustiveDependencies: suggestionsAttempt só dispara a nova consulta
   useEffect(() => {
     if (!isDynamicContext) {
       setDynamicSuggestions([])
+      setSuggestionsError(false)
       return
     }
     const type = DYNAMIC_CONTEXT_TYPE[context!]
+    let isStale = false
     setSuggestionsLoading(true)
+    setSuggestionsError(false)
     fetchSuggestions(type)
-      .then(setDynamicSuggestions)
-      .finally(() => setSuggestionsLoading(false))
-  }, [context, isDynamicContext])
+      .then(items => {
+        if (!isStale) setDynamicSuggestions(items)
+      })
+      .catch(error => {
+        console.error('Error fetching catalog suggestions:', error)
+        if (isStale) return
+        setDynamicSuggestions([])
+        setSuggestionsError(true)
+      })
+      .finally(() => {
+        if (!isStale) setSuggestionsLoading(false)
+      })
+    return () => {
+      isStale = true
+    }
+  }, [context, isDynamicContext, suggestionsAttempt])
 
   const {
     query,
@@ -181,6 +224,7 @@ function SearchContent({ cartaServicosEnabled }: SearchPageProps) {
     secondaryResults,
     loading,
     isSearching,
+    searchError,
     searchHistory,
     setQuery,
     onQueryChange,
@@ -273,6 +317,17 @@ function SearchContent({ cartaServicosEnabled }: SearchPageProps) {
                 </h2>
                 <SearchResultSkeleton />
               </div>
+            ) : hasQuery && searchError ? (
+              <SearchFailure
+                className="justify-center py-8"
+                message="Ops... não foi possível buscar agora"
+                hint="Tente de novo em instantes."
+                onRetry={() => {
+                  // O botão sai da tela durante a nova consulta: mantém o foco no campo.
+                  searchInputRef.current?.focus()
+                  void handleSearch(query)
+                }}
+              />
             ) : hasQuery ? (
               <>
                 {/* Primary results – context type */}
@@ -376,6 +431,14 @@ function SearchContent({ cartaServicosEnabled }: SearchPageProps) {
                         </li>
                       ))}
                     </ul>
+                  ) : suggestionsError ? (
+                    <SearchFailure
+                      className="py-6"
+                      message="Ops... não foi possível carregar as sugestões agora"
+                      onRetry={() =>
+                        setSuggestionsAttempt(attempt => attempt + 1)
+                      }
+                    />
                   ) : (
                     <ul>
                       {dynamicSuggestions.slice(0, 4).map((item, index) => (
