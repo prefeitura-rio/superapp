@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getDepartmentsCdUa } from '@/http/departments/departments'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 
 export async function GET(
   request: Request,
@@ -30,6 +31,7 @@ export async function GET(
     })
   } catch (error) {
     console.error('Error fetching department:', error)
+    if (isTimeoutError(error)) return upstreamTimeoutResponse()
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

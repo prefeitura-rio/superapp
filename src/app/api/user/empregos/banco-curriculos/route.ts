@@ -10,6 +10,7 @@ import type {
   PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos422,
 } from '@/http-courses/models'
 import { getDalCitizenCpf } from '@/lib/dal'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
 const NO_CACHE_HEADERS = {
@@ -90,6 +91,9 @@ export async function GET() {
     )
   } catch (error) {
     console.error('Error in banco-curriculos GET route:', error)
+    if (isTimeoutError(error)) {
+      return upstreamTimeoutResponse({}, NO_CACHE_HEADERS)
+    }
     return NextResponse.json(
       { error: 'Não foi possível consultar o banco de currículos' },
       { status: 500, headers: NO_CACHE_HEADERS }
@@ -148,6 +152,9 @@ export async function PUT(request: NextRequest) {
     )
   } catch (error) {
     console.error('Error in banco-curriculos PUT route:', error)
+    if (isTimeoutError(error)) {
+      return upstreamTimeoutResponse({}, NO_CACHE_HEADERS)
+    }
     return NextResponse.json(
       { error: 'Não foi possível atualizar o banco de currículos' },
       { status: 500, headers: NO_CACHE_HEADERS }

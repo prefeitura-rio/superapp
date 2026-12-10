@@ -11,6 +11,8 @@ export const TEST_ENV = {
   BASE_API_URL_PREF_RIO_CIDADAO: 'http://localhost:3006/api/private/',
   BASE_API_URL_PREF_RIO_CHAMADOS_PUBLICO: 'http://localhost:3007/api/',
   BASE_API_URL_DIVIDA_ATIVA: 'http://localhost:3009',
+  BASE_API_URL_APP_CATALOGO: 'http://localhost:3011',
+  AGENT_API_BASE_URL: 'http://localhost:3012',
   SALESFORCE_VOTACAO_API_URL:
     'http://localhost:3010/services/apexrest/apis/public',
   SALESFORCE_VOTACAO_TOKEN_URL: 'http://localhost:3010/services/oauth2/token',

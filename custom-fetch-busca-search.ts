@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { fetchWithUpstreamTimeout } from '@/lib/upstream-timeout'
 
 // NOTE: Supports cases where `content-type` is other than `json`
 const getBody = <T>(c: Response | Request): Promise<T> => {
@@ -69,8 +70,11 @@ export const customFetchBuscaSearch = async <T>(
     headers: requestHeaders,
   }
 
-  const response = await fetch(requestUrl, requestInit)
-  const data = await getBody<T>(response)
-
-  return { status: response.status, data, headers: response.headers } as T
+  return (await fetchWithUpstreamTimeout(
+    'busca',
+    'CUSTOM_FETCH_BUSCA',
+    requestUrl,
+    requestInit,
+    getBody<T>
+  )) as T
 }

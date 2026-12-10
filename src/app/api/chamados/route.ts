@@ -7,6 +7,7 @@ import {
   isSgrcHistoricoEnabled,
 } from '@/lib/feature-flags'
 import { parseJsonBody } from '@/lib/parse-json-body'
+import { upstreamFailureStatus } from '@/lib/upstream-timeout'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
 const ERRO_CONSULTA = 'Não foi possível consultar os chamados'
@@ -56,7 +57,7 @@ async function listarHistoricoSgrc(req: Request) {
       'Falha ao consultar o histórico SGRC no RMI:',
       error instanceof Error ? error.message : 'erro desconhecido'
     )
-    return semCache(respostaDeErro(502))
+    return semCache(respostaDeErro(upstreamFailureStatus(error)))
   }
 
   if (result.status !== 200) {
@@ -90,7 +91,7 @@ export async function GET(req: Request) {
     result = await listChamados()
   } catch (error) {
     console.error('Falha ao consultar a lista de chamados:', error)
-    return respostaDeErro(502)
+    return respostaDeErro(upstreamFailureStatus(error))
   }
 
   if (result.status >= 400) {

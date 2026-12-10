@@ -33,28 +33,70 @@ export async function GET() {
       )
     }
 
-    let walletData
-    let maintenanceRequests
     let healthUnitData
     let healthUnitRiskData
-    let pets: ModelsPet[] = []
 
-    // Fetch wallet data
-    try {
-      const walletResponse = await getDalCitizenCpfWallet(userAuthInfo.cpf)
-      if (walletResponse.status === 200) {
-        walletData = walletResponse.data
-      } else {
-        console.error(
-          'Failed to fetch wallet data status:',
-          walletResponse.data
-        )
-      }
-    } catch (error) {
-      console.error('Error fetching wallet data:', error)
-    }
+    // Carteira, chamados e pets são leituras independentes do RMI: em paralelo, com
+    // o RMI sem responder, a rota espera um tempo limite e não a soma dos três.
+    const [walletData, maintenanceRequests, pets] = await Promise.all([
+      // Fetch wallet data
+      (async () => {
+        try {
+          const walletResponse = await getDalCitizenCpfWallet(userAuthInfo.cpf)
+          if (walletResponse.status === 200) {
+            return walletResponse.data
+          }
+          console.error(
+            'Failed to fetch wallet data status:',
+            walletResponse.data
+          )
+        } catch (error) {
+          console.error('Error fetching wallet data:', error)
+        }
+        return undefined
+      })(),
+      // Fetch maintenance requests data
+      (async () => {
+        try {
+          const maintenanceResponse = await getDalCitizenCpfMaintenanceRequest(
+            userAuthInfo.cpf,
+            {
+              page: 1,
+              per_page: 100, // Get all requests for counting
+            }
+          )
+          if (maintenanceResponse.status === 200) {
+            return maintenanceResponse.data.data
+          }
+          console.error(
+            'Failed to fetch maintenance requests status:',
+            maintenanceResponse.data
+          )
+        } catch (error) {
+          console.error('Error fetching maintenance requests:', error)
+        }
+        return undefined
+      })(),
+      // Fetch pets associated with the logged-in CPF
+      (async (): Promise<ModelsPet[]> => {
+        try {
+          const petsResponse = await getCitizenCpfPets(userAuthInfo.cpf)
 
-    // Fetch health unit info and risk if CNES is available
+          if (
+            petsResponse.status === 200 &&
+            petsResponse.data?.data &&
+            Array.isArray(petsResponse.data.data)
+          ) {
+            return petsResponse.data.data
+          }
+        } catch (error) {
+          console.error('Error fetching pets:', error)
+        }
+        return []
+      })(),
+    ])
+
+    // Fetch health unit info and risk if CNES is available (depends on the wallet)
     const cnes = walletData?.saude?.clinica_familia?.id_cnes
     if (cnes) {
       try {
@@ -78,45 +120,6 @@ export async function GET() {
       } catch (error) {
         console.error('Error fetching health unit data:', error)
       }
-    }
-
-    // Fetch maintenance requests data
-    try {
-      const maintenanceResponse = await getDalCitizenCpfMaintenanceRequest(
-        userAuthInfo.cpf,
-        {
-          page: 1,
-          per_page: 100, // Get all requests for counting
-        }
-      )
-      if (maintenanceResponse.status === 200) {
-        maintenanceRequests = maintenanceResponse.data.data
-      } else {
-        console.error(
-          'Failed to fetch maintenance requests status:',
-          maintenanceResponse.data
-        )
-      }
-    } catch (error) {
-      console.error('Error fetching maintenance requests:', error)
-    }
-
-    // Fetch pets associated with the logged-in CPF
-    try {
-      const petsResponse = await getCitizenCpfPets(userAuthInfo.cpf)
-
-      if (
-        petsResponse.status === 200 &&
-        petsResponse.data?.data &&
-        Array.isArray(petsResponse.data.data)
-      ) {
-        pets = petsResponse.data.data
-      } else {
-        pets = []
-      }
-    } catch (error) {
-      console.error('Error fetching pets:', error)
-      pets = []
     }
 
     return NextResponse.json(

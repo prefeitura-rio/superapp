@@ -15,7 +15,27 @@
 | `src/http-divida-ativa/` | Spec local `divida-ativa-api.yaml` (`api-imoveis`, Quarkus) | `custom-fetch-divida-ativa.ts` | `BASE_API_URL_DIVIDA_ATIVA` |
 | `src/http-pref-rio-carta-votacao/` | Spec local `pref-rio-carta-votacao-api.yaml` (Apex do Salesforce; spec oficial do CRM, `CZRM-2969-votacao-prod.yaml`) | `custom-fetch-pref-rio-carta-votacao.ts` | `SALESFORCE_VOTACAO_API_URL` |
 
-O mutator do Go API (`custom-fetch-course.ts`) aborta a chamada que não responde: leituras (`GET`/`HEAD`) em 8 s e gravações em 20 s, sempre abaixo dos 30 s em que o balanceador corta a resposta. Sem isso, o `catch` das páginas e das rotas nunca roda e o cidadão fica no esqueleto de carregamento. O estouro chega como `TimeoutError` (`isTimeoutError` em `src/lib/upstream-timeout.ts`); as rotas `/api` o devolvem como 504 JSON (`upstreamTimeoutResponse`). `COURSES_API_TIMEOUT_MS` e `COURSES_API_WRITE_TIMEOUT_MS` ajustam os dois tempos, em ms.
+### Tempo limite dos mutators
+
+Todo mutator aborta a chamada que não responde, sempre abaixo dos 30 s em que o balanceador corta a resposta (60 s sem streaming). Sem isso, um backend que aceita a conexão e nunca responde deixa a página no esqueleto de carregamento, o `catch` das páginas e das rotas nunca roda e as rotas `/api` devolvem o 502 HTML do balanceador. O estouro chega como `TimeoutError` (`isTimeoutError` em `src/lib/upstream-timeout.ts`), que o código trata como qualquer falha de rede; as rotas `/api` o devolvem como 504 JSON da aplicação (`upstreamTimeoutResponse`, ou `upstreamFailureStatus` onde a rota já tem a mensagem de erro dela).
+
+| API | Mutator | Leitura (`GET`/`HEAD`) | Gravação | Variáveis (ms) |
+|-----|---------|------------------------|----------|----------------|
+| Go API | `custom-fetch-course.ts` | 8 s | 20 s | `COURSES_API_TIMEOUT_MS`, `COURSES_API_WRITE_TIMEOUT_MS` |
+| RMI | `custom-fetch.ts` | 8 s | 20 s | `RMI_API_TIMEOUT_MS`, `RMI_API_WRITE_TIMEOUT_MS` |
+| Busca | `custom-fetch-busca-search.ts` | 8 s | 20 s | `BUSCA_API_TIMEOUT_MS`, `BUSCA_API_WRITE_TIMEOUT_MS` |
+| Catálogo | `custom-fetch-app-catalogo.ts` | 8 s | 20 s | `CATALOGO_API_TIMEOUT_MS`, `CATALOGO_API_WRITE_TIMEOUT_MS` |
+| Carta de Serviços (MuleSoft) | `custom-fetch-pref-rio-carta-servicos.ts` | 8 s | 20 s | `CARTA_SERVICOS_API_TIMEOUT_MS`, `CARTA_SERVICOS_API_WRITE_TIMEOUT_MS` |
+| Cidadão (MuleSoft) | `custom-fetch-pref-rio-cidadao.ts` | 8 s | 20 s | `CIDADAO_API_TIMEOUT_MS`, `CIDADAO_API_WRITE_TIMEOUT_MS` |
+| Chamados público (MuleSoft) | `custom-fetch-pref-rio-chamados-publico.ts` | 8 s | 20 s | `CHAMADOS_PUBLICO_API_TIMEOUT_MS`, `CHAMADOS_PUBLICO_API_WRITE_TIMEOUT_MS` |
+| Dívida Ativa | `custom-fetch-divida-ativa.ts` | 22 s | 25 s | `DIVIDA_ATIVA_API_TIMEOUT_MS`, `DIVIDA_ATIVA_API_WRITE_TIMEOUT_MS` |
+| Agente de IA | `custom-fetch-agent-api.ts` | 25 s | 25 s | `AGENT_API_TIMEOUT_MS`, `AGENT_API_WRITE_TIMEOUT_MS` |
+
+- A Dívida Ativa e o agente de IA são as exceções: as chamadas ao ePortal levam 10 a 16 s medidos (`docs/divida-ativa.md`) e uma resposta de LLM passa dos 8 s. Os `POST` de consulta e de simulação da Dívida Ativa são leituras na prática, mas seguem o tempo de gravação (25 s). A action de requerimento faz duas chamadas em sequência (simulação e envio), 50 s no pior caso, dentro dos 60 s da Server Action.
+- O tempo vale também quando o chamador passa o próprio `signal` (que continua cancelando a chamada), e cobre a leitura do corpo. O aviso do estouro nunca traz URL, token, corpo nem CPF.
+- **Várias leituras na mesma página ou rota:** o backend mudo faz cada uma esperar o tempo limite inteiro. As leituras independentes ficam em `Promise.all` (a espera é a de uma leitura, não a soma), e o que repetiria depois de um `TimeoutError` não repete (a Carta de Serviços tentava 3 vezes).
+- Função que engole a exceção e devolve "não achei" (`fetchServiceBySlug`) deixa o `TimeoutError` subir: a página não pode virar 404 (e ficar assim no cache de ISR) por causa de uma espera.
+- Testes: `src/test/api-sem-resposta.ts` (e `go-api-sem-resposta.ts`) é o dublê que aceita a conexão e nunca responde; `src/__tests__/*-sem-resposta.test.ts(x)` cobrem os mutators, as rotas, as páginas e as ações de cada API.
 
 A maioria dos mutators injeta `Authorization: Bearer` a partir dos cookies de sessão. As exceções são **Carta de Serviços** e **Chamados Público** — APIs públicas sem Bearer do cidadão (auth M2M na camada Mule) — e a **votação da Carta**, que só roda no servidor com um token de client credentials do Salesforce (renovado em `401 INVALID_SESSION_ID`).
 

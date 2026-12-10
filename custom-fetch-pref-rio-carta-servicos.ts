@@ -1,3 +1,5 @@
+import { fetchWithUpstreamTimeout } from '@/lib/upstream-timeout'
+
 function parseJsonText<T>(text: string): T | null {
   const trimmed = text.trim()
   if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) {
@@ -79,8 +81,11 @@ export const customFetchPrefRioCartaServicos = async <T>(
     headers: requestHeaders,
   }
 
-  const response = await fetch(requestUrl, requestInit)
-  const data = await getBody<T>(response)
-
-  return { status: response.status, data, headers: response.headers } as T
+  return (await fetchWithUpstreamTimeout(
+    'cartaServicos',
+    'CUSTOM_FETCH_PREF_RIO_CARTA_SERVICOS',
+    requestUrl,
+    requestInit,
+    getBody<T>
+  )) as T
 }

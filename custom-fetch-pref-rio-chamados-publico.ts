@@ -1,3 +1,5 @@
+import { fetchWithUpstreamTimeout } from '@/lib/upstream-timeout'
+
 // NOTE: Supports cases where `content-type` is other than `json`
 const getBody = <T>(c: Response | Request): Promise<T> => {
   const contentType = c.headers.get('content-type')
@@ -57,8 +59,11 @@ export const customFetchPrefRioChamadosPublico = async <T>(
     headers: requestHeaders,
   }
 
-  const response = await fetch(requestUrl, requestInit)
-  const data = await getBody<T>(response)
-
-  return { status: response.status, data, headers: response.headers } as T
+  return (await fetchWithUpstreamTimeout(
+    'chamadosPublico',
+    'CUSTOM_FETCH_PREF_RIO_CHAMADOS_PUBLICO',
+    requestUrl,
+    requestInit,
+    getBody<T>
+  )) as T
 }

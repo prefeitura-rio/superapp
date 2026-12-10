@@ -7,6 +7,7 @@ import type { ModelsCitizen } from '@/http/models'
 import { getApiV1EmpregabilidadeCurriculoCpf } from '@/http-courses/empregabilidade-curriculo/empregabilidade-curriculo'
 import { getDalCitizenCpf } from '@/lib/dal'
 import { convertMonthsToYearsAndMonths } from '@/lib/experiencia-utils'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
 const NO_CACHE_HEADERS = {
@@ -187,6 +188,9 @@ export async function GET() {
     )
   } catch (error) {
     console.error('Error in curriculo API route:', error)
+    if (isTimeoutError(error)) {
+      return upstreamTimeoutResponse(EMPTY_RESPONSE, NO_CACHE_HEADERS)
+    }
     return NextResponse.json(EMPTY_RESPONSE, {
       status: 500,
       headers: NO_CACHE_HEADERS,

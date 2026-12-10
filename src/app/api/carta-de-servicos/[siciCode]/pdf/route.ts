@@ -8,6 +8,7 @@ import {
 } from '@/lib/carta-servicos/org-units'
 import { CartaPdfBusyError } from '@/lib/carta-servicos/pdf/carta-pdf-worker-pool'
 import { getCachedCartaPdf } from '@/lib/carta-servicos/pdf/render-carta-pdf'
+import { upstreamFailureStatus } from '@/lib/upstream-timeout'
 
 // react-pdf, jsdom e fs precisam do runtime Node.
 export const runtime = 'nodejs'
@@ -78,7 +79,10 @@ export async function GET(
       )
     }
     console.error('[carta-de-servicos] falha ao gerar PDF', { siciCode, error })
-    const status = error instanceof CartaFetchError ? 502 : 500
+    const status = upstreamFailureStatus(
+      error,
+      error instanceof CartaFetchError ? 502 : 500
+    )
     return Response.json(
       { error: 'Não foi possível gerar a Carta de Serviços' },
       { status }
