@@ -37,6 +37,11 @@ export function MarkdownViewer({ content, className }: MarkdownViewerProps) {
     editorProps: {
       attributes: {
         // class: 'prose prose-sm max-w-none focus:outline-none',
+        // O Tiptap define role="textbox" no editor; texto só de leitura não é
+        // campo de edição (WCAG 4.1.2). O atributo não pode ser omitido
+        // (undefined viraria role="undefined"), então `none` tira o papel do
+        // contêiner e mantém parágrafos, listas e links como conteúdo.
+        role: 'none',
       },
     },
   })
