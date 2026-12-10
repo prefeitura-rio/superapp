@@ -40,6 +40,11 @@ describe('Política de cookies — cookies necessários', () => {
     expect(
       within(row as HTMLElement).getByText(/confirmar que o retorno/)
     ).toBeInTheDocument()
+    // A página de volta pode levar query string, então a política não afirma
+    // "sem dados pessoais": diz o que o cookie nunca guarda.
+    expect(
+      within(row as HTMLElement).getByText(/Não guarda nome, CPF nem e-mail/)
+    ).toBeInTheDocument()
   })
 
   it('continua listando os cookies de sessão e a trava de laço', () => {

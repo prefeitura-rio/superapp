@@ -343,7 +343,7 @@ function getNecessaryCookies(flags: {
     {
       name: getOAuthStateCookieName(),
       purpose:
-        'Código aleatório criado quando você começa o login, para confirmar que o retorno do Identidade Carioca é do seu navegador, e a página para onde você volta depois de entrar. É apagado ao concluir o login. Não contém dados pessoais.',
+        'Código aleatório criado quando você começa o login, para confirmar que o retorno do Identidade Carioca é do seu navegador, e a página para onde você volta depois de entrar. É apagado ao concluir o login. Não guarda nome, CPF nem e-mail.',
       duration: '30 min',
       recordedBy: 'Pref.Rio',
     },
