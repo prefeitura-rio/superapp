@@ -12,7 +12,7 @@ import {
   VOTER_TOKEN_COOKIE,
   voterTokenCookieOptions,
 } from '@/lib/carta-servicos/avaliacao/voter-token'
-import { previewClientIp } from '@/lib/carta-servicos/preview-rate-limit'
+import { clientIp } from '@/lib/client-ip'
 import { isServiceRatingEnabled } from '@/lib/feature-flags'
 
 const MAX_BODY_BYTES = 4 * 1024
@@ -70,7 +70,7 @@ export async function POST(
 
   const rateLimit = allowRatingRequest({
     voterToken,
-    ip: previewClientIp(request),
+    ip: clientIp(request),
   })
   if (!rateLimit.allowed) {
     const response = ratingError(429, 'rate_limited')

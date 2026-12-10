@@ -1,14 +1,12 @@
 import { NextResponse } from 'next/server'
 import { isPreviewCartaServicosEnabled } from '@/constants/venvs'
 import { PREVIEW_MAX_BODY_BYTES } from '@/lib/carta-servicos/preview-protocol'
-import {
-  allowPreviewRequest,
-  previewClientIp,
-} from '@/lib/carta-servicos/preview-rate-limit'
+import { allowPreviewRequest } from '@/lib/carta-servicos/preview-rate-limit'
 import {
   cartaServiceDetailSchema,
   prepareServicePreview,
 } from '@/lib/carta-servicos/preview-service'
+import { clientIp } from '@/lib/client-ip'
 
 const noStore = { 'Cache-Control': 'no-store' }
 
@@ -24,7 +22,7 @@ export async function POST(request: Request) {
     return new NextResponse(null, { status: 404, headers: noStore })
   }
 
-  if (!allowPreviewRequest(previewClientIp(request))) {
+  if (!allowPreviewRequest(clientIp(request))) {
     return previewError(429, 'rate_limited')
   }
 

@@ -1,7 +1,12 @@
 /**
- * Última camada de rate limit da votação, por processo (cada pod tem o seu
- * contador). O freio de verdade fica na borda (nginx/Cloudflare), onde o IP real
- * do cidadão existe; isto só segura o uso repetido que passar por ela.
+ * Rate limit da votação, por processo (cada pod tem o seu contador). A borda
+ * (Cloud Armor) só limita o tráfego geral a 300 pedidos por minuto por IP e não
+ * tem limite próprio desta rota, então o freio da votação é este.
+ *
+ * O limite por visitante só segura quem devolve o cookie: quem não o manda
+ * recebe um token novo a cada pedido. O que segura um script anônimo é o
+ * limite por IP, e o IP vem de `clientIp`, que não aceita o que o cliente
+ * escreve no `X-Forwarded-For`.
  */
 
 const HOUR_MS = 60 * 60 * 1000

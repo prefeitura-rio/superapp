@@ -7,8 +7,12 @@ vi.mock('@/lib/carta-servicos/avaliacao/submit-vote', () => ({
   submitVote: (...args: unknown[]) => submitVote(...args),
 }))
 
-import { resetRatingRateLimit } from '@/lib/carta-servicos/avaliacao/rate-limit'
+import {
+  RATING_LIMITS,
+  resetRatingRateLimit,
+} from '@/lib/carta-servicos/avaliacao/rate-limit'
 import { VOTER_TOKEN_COOKIE } from '@/lib/carta-servicos/avaliacao/voter-token'
+import { forwardedFor } from '@/test/forwarded-for'
 import { POST } from '../route'
 
 const ARTICLE_ID = 'ka089000000BUO5AAO'
@@ -17,15 +21,18 @@ const EXISTING_TOKEN = 'AAAAAAAAAAAAAAAAAAAAAA'
 
 function call(
   body: unknown,
-  { slug = SLUG, cookie, ip = '200.1.1.1' } = {} as {
+  { slug = SLUG, cookie, ip = '200.1.1.1', forwarded } = {} as {
     slug?: string
     cookie?: string
+    /** IP do cliente que o balanceador registra. */
     ip?: string
+    /** O que o cliente escreve no X-Forwarded-For, à frente da cadeia do balanceador. */
+    forwarded?: string[]
   }
 ) {
   const headers = new Headers({
     'Content-Type': 'application/json',
-    'x-forwarded-for': ip,
+    'x-forwarded-for': forwardedFor(ip, ...(forwarded ?? [])),
   })
   if (cookie) headers.set('cookie', `${VOTER_TOKEN_COOKIE}=${cookie}`)
 
@@ -179,5 +186,43 @@ describe('POST /api/servicos/[slug]/avaliacao', () => {
     expect(retryAfter).toBeLessThanOrEqual(3600)
     expect(blocked.headers.get('cache-control')).toBe('no-store')
     expect(submitVote).toHaveBeenCalledTimes(20)
+  })
+
+  test('limita por IP quem não devolve o cookie, mesmo trocando o X-Forwarded-For', async () => {
+    // Sem cookie cada pedido ganha um token novo: só o IP segura o script.
+    for (let index = 0; index < RATING_LIMITS.perIp.max; index += 1) {
+      const response = await call(
+        { vote: 'up', articleId: ARTICLE_ID },
+        { ip: '200.1.3.1', forwarded: [`198.51.100.${index}`] }
+      )
+      expect(response.status).toBe(200)
+    }
+
+    for (let index = 0; index < 5; index += 1) {
+      const blocked = await call(
+        { vote: 'up', articleId: ARTICLE_ID },
+        { ip: '200.1.3.1', forwarded: [`203.0.113.${index}`] }
+      )
+
+      expect(blocked.status).toBe(429)
+      expect(await blocked.json()).toEqual({ code: 'rate_limited' })
+    }
+    expect(submitVote).toHaveBeenCalledTimes(RATING_LIMITS.perIp.max)
+  })
+
+  test('o limite por IP de um cliente não trava outro que escreve o mesmo X-Forwarded-For', async () => {
+    for (let index = 0; index < RATING_LIMITS.perIp.max; index += 1) {
+      await call(
+        { vote: 'up', articleId: ARTICLE_ID },
+        { ip: '200.1.4.1', forwarded: ['203.0.113.50'] }
+      )
+    }
+
+    const other = await call(
+      { vote: 'up', articleId: ARTICLE_ID },
+      { ip: '200.1.4.2', forwarded: ['203.0.113.50'] }
+    )
+
+    expect(other.status).toBe(200)
   })
 })

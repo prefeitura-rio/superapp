@@ -12,6 +12,8 @@ import {
   cartaServiceDetailSchema,
   prepareServicePreview,
 } from '@/lib/carta-servicos/preview-service'
+import { UNKNOWN_CLIENT_IP } from '@/lib/client-ip'
+import { forwardedFor } from '@/test/forwarded-for'
 import previewFixture from './fixtures/preview-service.json'
 
 const NONCE = '123e4567-e89b-12d3-a456-426614174000'
@@ -154,7 +156,7 @@ describe('POST /api/preview/servicos', () => {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'x-forwarded-for': '192.0.2.20',
+          'x-forwarded-for': forwardedFor('192.0.2.20'),
         },
         body: JSON.stringify({ version: 2, name: 'ISS' }),
       })
@@ -170,7 +172,7 @@ describe('POST /api/preview/servicos', () => {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'x-forwarded-for': '192.0.2.10',
+          'x-forwarded-for': forwardedFor('192.0.2.10'),
         },
         body: JSON.stringify({
           name: 'Licença',
@@ -220,7 +222,7 @@ describe('POST /api/preview/servicos', () => {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'x-forwarded-for': ip,
+          'x-forwarded-for': forwardedFor(ip),
         },
         body: JSON.stringify({
           name: 'ISS',
@@ -231,6 +233,68 @@ describe('POST /api/preview/servicos', () => {
 
     expect(response.status).toBe(429)
     expect(await response.json()).toEqual({ code: 'rate_limited' })
+  })
+
+  describe('with a forged X-Forwarded-For', () => {
+    function post(forwarded: string) {
+      return POST(
+        new Request('http://localhost/api/preview/servicos', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-forwarded-for': forwarded,
+          },
+          body: 'nao-json',
+        })
+      )
+    }
+
+    it('keeps limiting the real client when the header written by the client changes', async () => {
+      const client = '198.51.100.20'
+
+      const first: number[] = []
+      for (let attempt = 0; attempt < 105; attempt++) {
+        const response = await post(forwardedFor(client, '203.0.113.77'))
+        first.push(response.status)
+      }
+      expect(first.filter(status => status === 400)).toHaveLength(30)
+      expect(first.filter(status => status === 429)).toHaveLength(75)
+
+      for (let n = 1; n <= 45; n++) {
+        const response = await post(
+          forwardedFor(client, `198.51.100.${n + 100}`)
+        )
+        expect(response.status).toBe(429)
+        expect(await response.json()).toEqual({ code: 'rate_limited' })
+      }
+
+      const sameWriting = await post(forwardedFor(client, '203.0.113.77'))
+      expect(sameWriting.status).toBe(429)
+    })
+
+    it('does not limit another real client that shares the written value', async () => {
+      const abusive = '198.51.100.21'
+      for (let attempt = 0; attempt < 31; attempt++) {
+        await post(forwardedFor(abusive, '203.0.113.78'))
+      }
+      expect((await post(forwardedFor(abusive, '203.0.113.78'))).status).toBe(
+        429
+      )
+
+      const other = await post(forwardedFor('198.51.100.22', '203.0.113.78'))
+      expect(other.status).toBe(400)
+    })
+
+    it('treats a header without the load balancer in the chain as one shared client', async () => {
+      for (let attempt = 0; attempt < 30; attempt++) {
+        allowPreviewRequest(UNKNOWN_CLIENT_IP)
+      }
+
+      for (let n = 1; n <= 45; n++) {
+        const response = await post(`198.51.100.${n}`)
+        expect(response.status).toBe(429)
+      }
+    })
   })
 })
 
@@ -253,7 +317,7 @@ describe('preview flag', () => {
       const response = await POST(
         new Request('http://localhost/api/preview/servicos', {
           method: 'POST',
-          headers: { 'x-forwarded-for': ip },
+          headers: { 'x-forwarded-for': forwardedFor(ip) },
           body: '{',
         })
       )
