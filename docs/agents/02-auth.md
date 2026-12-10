@@ -20,8 +20,9 @@ Heimdall **não** entra no fluxo do cidadão neste portal.
 | Config de cookies | `src/lib/auth-cookie-config.ts` |
 | JWT expiry | `src/lib/jwt-utils.ts` |
 | Refresh no middleware | `src/lib/middleware-helpers.ts`, `src/lib/token-refresh.ts` |
-| URLs de login | `src/constants/url.ts` |
-| Callback OAuth → cookies | `src/app/api/auth/callback/keycloak/route.ts` |
+| Link para entrar (`buildAuthUrl` → `/api/auth/login`) | `src/constants/url.ts` |
+| Início do login (`state` aleatório no cookie → Keycloak) | `src/app/api/auth/login/route.ts`, `src/lib/keycloak-login.ts`, `src/lib/oauth-state.ts` |
+| Callback OAuth → confere o `state` → cookies | `src/app/api/auth/callback/keycloak/route.ts` |
 | Refresh | `src/app/api/auth/refresh/route.ts` |
 | Logout local (204) | `src/app/api/auth/logout/route.ts` |
 | Logout SSO (303 → Keycloak → home), destino do "Sair" do Pref.Rio no Chrome e do 1746 | `src/app/api/auth/sso-logout/route.ts` |
@@ -45,6 +46,15 @@ Sem cookie `access_token`, o middleware responde as rotas públicas com `Cache-C
 - Página sob `/servicos/*` ou `/solicitacoes/*` que exige login no servidor (`redirect(buildAuthUrl(...))`) **tem de estar em `loginRequiredRoutes`** no middleware. Lá ela é tratada como protegida: sem login, o próprio middleware responde 307 para o Keycloak com `private, no-store`. Fora da lista, o redirecionamento vai para o cache e quem volta do login fica num loop.
 - Página pública cuja resposta sem login muda conforme o usuário (ex.: redireciona para outro lugar) entra em `noPublicCacheRoutes` e responde `private, no-store`.
 - O callback (`/api/auth/callback/keycloak`) tem uma trava de loop (`src/lib/login-loop-guard.ts`): no 3º retorno em 60 s, grava o login e manda para a home em vez da página de volta.
+
+### `state` do OAuth (DEV-1103)
+
+O login só começa em `GET /api/auth/login?returnUrl=/pagina` (ou no redirect do middleware, que usa o mesmo `redirectToKeycloakLogin`): gera um `state` aleatório de 256 bits, grava-o num cookie httpOnly de 10 min (`__Host-oauth_state`, junto da página de volta, que só vale se for caminho do próprio app) e redireciona ao Keycloak com esse `state`. O callback só troca o `code` por token quando o `state` da URL é o do cookie; faltando ou diferente, o login não conclui e a pessoa volta à home. O cookie é de uso único.
+
+- **Nunca** monte a URL `/auth` do Keycloak numa página, botão ou helper: use `buildAuthUrl(returnUrl)` (devolve a rota de login) e, para o redirect no servidor, `redirect(buildAuthUrl(...))`. Em `<a>`/`<Link>`, prefira `<a>`: a resposta é um redirect para outro site (navegação completa, sem pré-carregamento).
+- A rota de login recusa pré-carregamento (503) e requisições do roteador do Next.js (204, sem cookie), para um prefetch não trocar o `state` de um login em andamento.
+- Fora de produção (HTTP) o cookie se chama `oauth_state`: o prefixo `__Host-` exige `Secure`.
+- Não há PKCE: o `state` fecha o CSRF de login; PKCE é um complemento opcional.
 
 ## O que fazer / não fazer
 

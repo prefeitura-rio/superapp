@@ -24,7 +24,13 @@ type BannerBaseProps = {
 }
 
 function navigateToRoute(route: string, router: ReturnType<typeof useRouter>) {
-  if (route.startsWith('http://') || route.startsWith('https://')) {
+  // `/api/...` (por exemplo, a rota de login, que redireciona ao Keycloak) não
+  // é página do app: navegação completa, como numa URL externa.
+  if (
+    route.startsWith('http://') ||
+    route.startsWith('https://') ||
+    route.startsWith('/api/')
+  ) {
     window.location.assign(route)
     return
   }

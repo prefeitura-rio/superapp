@@ -174,9 +174,9 @@ export function MeiOpportunityDetailClient({
     // 1. Não logado → Login
     if (!isLoggedIn) {
       return (
-        <Link href={loginUrl} className={buttonClasses}>
+        <a href={loginUrl} className={buttonClasses}>
           Fazer login para enviar proposta
-        </Link>
+        </a>
       )
     }
 

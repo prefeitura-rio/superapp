@@ -1,11 +1,10 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import govbrLogo from '@/assets/govbr.svg'
 import { ThemeAwareVideo } from '@/components/ui/custom/theme-aware-video'
-import { REDIRECT_DIRECT_TO_GOVBR_ROUTE } from '@/constants/url'
+import { LOGIN_ROUTE } from '@/constants/url'
 import { VIDEO_SOURCES } from '@/constants/videos-sources'
 import { useViewportHeight } from '@/hooks/useViewport'
 
@@ -58,8 +57,8 @@ export default function SessionExpired() {
 
           {/* Gov.br Button - Figma Specs */}
           <div className="flex justify-center pb-2">
-            <Link
-              href={REDIRECT_DIRECT_TO_GOVBR_ROUTE}
+            <a
+              href={LOGIN_ROUTE}
               className="flex w-[216px] h-[55px] px-6 py-4 justify-center items-center gap-3 rounded-2xl bg-card-gov transition-colors"
             >
               <Image
@@ -69,7 +68,7 @@ export default function SessionExpired() {
                 height={30}
                 className="object-contain"
               />
-            </Link>
+            </a>
           </div>
 
           {/* Create Account Link */}

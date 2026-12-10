@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { type APIRequestContext, expect, test } from '@playwright/test'
 import { applyE2ECookieConsent } from './fixtures/auth'
 
 /**
@@ -13,6 +13,10 @@ import { applyE2ECookieConsent } from './fixtures/auth'
  *
  * O código inválido é recusado pelo próprio Keycloak do ambiente, então o
  * teste exercita a troca de verdade, sem simular o servidor de autenticação.
+ *
+ * Desde o DEV-1103 o callback só troca o código quando o `state` da URL é o que
+ * o navegador gravou ao começar o login (`/api/auth/login`). Os testes que
+ * exercitam a troca começam o login de verdade e devolvem o `state` e o cookie.
  */
 
 const keycloakHost = (() => {
@@ -24,19 +28,65 @@ const keycloakHost = (() => {
   }
 })()
 
+/** Começa o login como o navegador faria e devolve o `state` e o cookie gravado. */
+async function startLogin(request: APIRequestContext) {
+  const response = await request.get('/api/auth/login?returnUrl=%2Fcarteira', {
+    maxRedirects: 0,
+  })
+  expect(response.status()).toBe(307)
+  const state = new URL(response.headers().location).searchParams.get('state')
+  expect(state).toMatch(/^[A-Za-z0-9_-]{43}$/)
+  const setCookie = response.headers()['set-cookie'] ?? ''
+  expect(setCookie).toMatch(/HttpOnly/i)
+  return { state, cookie: setCookie.split(';')[0] }
+}
+
 test.describe('Callback do login com falha', () => {
-  test('código recusado pelo Keycloak: volta para a home, não para o login', async ({
+  test('código recusado pelo Keycloak (state conferido): volta para a home, não para o login', async ({
     request,
   }) => {
+    const { state, cookie } = await startLogin(request)
+
     const response = await request.get(
-      '/api/auth/callback/keycloak?code=codigo-invalido-e2e&state=%2Fcarteira',
-      { maxRedirects: 0 }
+      `/api/auth/callback/keycloak?code=codigo-invalido-e2e&state=${state}`,
+      { maxRedirects: 0, headers: { cookie } }
     )
 
     expect(response.status()).toBe(307)
     const location = new URL(response.headers().location)
     expect(location.pathname).toBe('/')
     if (keycloakHost) expect(location.host).not.toBe(keycloakHost)
+    const setCookie = response.headers()['set-cookie'] ?? ''
+    expect(setCookie).not.toContain('access_token=')
+  })
+
+  test('retorno sem o state do login (code de outra pessoa): recusa e volta para a home', async ({
+    request,
+  }) => {
+    const response = await request.get(
+      '/api/auth/callback/keycloak?code=codigo-de-outra-pessoa',
+      { maxRedirects: 0 }
+    )
+
+    expect(response.status()).toBe(307)
+    expect(new URL(response.headers().location).pathname).toBe('/')
+    const setCookie = response.headers()['set-cookie'] ?? ''
+    expect(setCookie).not.toContain('access_token=')
+    expect(setCookie).not.toContain('refresh_token=')
+  })
+
+  test('state diferente do cookie: recusa e volta para a home', async ({
+    request,
+  }) => {
+    const { cookie } = await startLogin(request)
+
+    const response = await request.get(
+      '/api/auth/callback/keycloak?code=codigo-de-outra-pessoa&state=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      { maxRedirects: 0, headers: { cookie } }
+    )
+
+    expect(response.status()).toBe(307)
+    expect(new URL(response.headers().location).pathname).toBe('/')
     const setCookie = response.headers()['set-cookie'] ?? ''
     expect(setCookie).not.toContain('access_token=')
   })
@@ -53,7 +103,7 @@ test.describe('Callback do login com falha', () => {
     expect(new URL(response.headers().location).pathname).toBe('/')
   })
 
-  test('no navegador, a falha termina na home deslogada, sem laço', async ({
+  test('no navegador, o retorno sem o state do login termina na home deslogada, sem laço', async ({
     page,
     context,
   }) => {
@@ -64,7 +114,7 @@ test.describe('Callback do login com falha', () => {
     })
 
     await page.goto(
-      '/api/auth/callback/keycloak?code=codigo-invalido-e2e&state=%2Fcarteira'
+      '/api/auth/callback/keycloak?code=codigo-invalido-e2e&state=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
     )
 
     await expect(page).toHaveURL(/\/$/)

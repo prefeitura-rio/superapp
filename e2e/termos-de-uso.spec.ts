@@ -561,9 +561,9 @@ test.describe('Termos de uso — Header Global (público)', () => {
       ).toHaveAttribute('href', '/')
       const login = banner.getByRole('link', { name: 'Faça seu login' })
       const href = (await login.getAttribute('href')) ?? ''
-      // Visitante: o Perfil leva ao login do Identidade Carioca...
-      expect(new URL(href).pathname).toMatch(/\/auth$/)
-      expect(new URL(href).origin).not.toBe(new URL(page.url()).origin)
+      // Visitante: o Perfil leva à rota de login, que grava o `state` do OAuth
+      // e redireciona ao Identidade Carioca (DEV-1103)...
+      expect(new URL(href, page.url()).pathname).toBe('/api/auth/login')
       // ...e o Menu abre o diálogo do menu global, sem sair da tela.
       await expect(globalMenuTrigger(banner)).toHaveAttribute(
         'aria-haspopup',

@@ -2,6 +2,11 @@ import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { TICKET_FORM_BASE_URL } from '../constants/url'
 import { CSS } from '../lib/accessibility-plugin/ui/styles'
+import {
+  decodeOAuthStateCookie,
+  getOAuthStateCookieName,
+  isWellFormedOAuthState,
+} from '../lib/oauth-state'
 import { middleware } from '../middleware'
 
 function requestFor(path: string): NextRequest {
@@ -14,6 +19,21 @@ function rewriteTarget(response: Response | undefined): string | null {
 
 function redirectTarget(response: Response | undefined): string | null {
   return response?.headers.get('location') ?? null
+}
+
+/**
+ * O `state` que o redirect de login leva ao Keycloak e o cookie que o guarda
+ * (DEV-1103): o `state` da URL é aleatório, o cookie leva o mesmo valor e a
+ * página de volta.
+ */
+function oauthStateOf(response: Response | undefined) {
+  const queryState = new URL(redirectTarget(response) ?? '').searchParams.get(
+    'state'
+  )
+  const cookie = (
+    response as { cookies?: { get(n: string): { value: string } | undefined } }
+  )?.cookies?.get(getOAuthStateCookieName())
+  return { queryState, cookie: decodeOAuthStateCookie(cookie?.value) }
 }
 
 describe('middleware — gating de Dívida Ativa', () => {
@@ -147,15 +167,11 @@ describe('middleware — gating de Dívida Ativa', () => {
         requestFor('/divida-ativa/parcelamento/01234567890')
       )
 
-      // `state` sai com dois níveis de encode: `buildAuthUrl` chama `encodeURIComponent` e
-      // o `URLSearchParams` codifica de novo ao serializar. É o formato que o callback espera.
-      const state = new URL(redirectTarget(response) ?? '').searchParams.get(
-        'state'
-      )
+      // A página de volta vai no cookie, não no `state` que o Keycloak devolve.
+      const { queryState, cookie } = oauthStateOf(response)
 
-      expect(decodeURIComponent(state ?? '')).toBe(
-        '/divida-ativa/parcelamento/01234567890'
-      )
+      expect(cookie?.returnPath).toBe('/divida-ativa/parcelamento/01234567890')
+      expect(queryState).not.toContain('divida-ativa')
     })
 
     test('a rota pública de serviços continua acessível sem login', async () => {
@@ -616,17 +632,15 @@ describe('middleware — páginas que exigem login sob rotas públicas (PREF-768
     }
   )
 
-  test('preserva caminho e query no state para voltar depois do login', async () => {
+  test('preserva caminho e query para voltar depois do login', async () => {
     const response = await middleware(
       requestFor(
         '/servicos/cursos/confirmar-informacoes/curso-de-python?classId=42'
       )
     )
 
-    const state = new URL(redirectTarget(response) ?? '').searchParams.get(
-      'state'
-    )
-    expect(decodeURIComponent(state ?? '')).toBe(
+    const { cookie } = oauthStateOf(response)
+    expect(cookie?.returnPath).toBe(
       '/servicos/cursos/confirmar-informacoes/curso-de-python?classId=42'
     )
   })
@@ -739,5 +753,113 @@ describe('middleware — /encerrar-sessao', () => {
 
     expect(redirectTarget(response)).toBeNull()
     expect(response?.headers.get('Cache-Control')).toBe('private, no-store')
+  })
+})
+
+describe('middleware — state do OAuth no redirect de login (DEV-1103)', () => {
+  beforeEach(() => {
+    vi.stubEnv(
+      'NEXT_PUBLIC_IDENTIDADE_CARIOCA_BASE_URL',
+      'https://auth.example.gov.br/realms/idrio/protocol/openid-connect'
+    )
+    vi.stubEnv('NEXT_PUBLIC_IDENTIDADE_CARIOCA_CLIENT_ID', 'test-client')
+    vi.stubEnv(
+      'NEXT_PUBLIC_IDENTIDADE_CARIOCA_REDIRECT_URI',
+      'http://localhost:3000/api/auth/callback/keycloak'
+    )
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  test('página protegida sem login: 307 ao /auth com state aleatório e o mesmo valor no cookie httpOnly', async () => {
+    const response = await middleware(requestFor('/meu-perfil'))
+
+    expect(response?.status).toBe(307)
+    const location = new URL(redirectTarget(response) ?? '')
+    expect(location.host).toBe('auth.example.gov.br')
+    expect(location.pathname).toBe('/realms/idrio/protocol/openid-connect/auth')
+    expect(location.searchParams.get('client_id')).toBe('test-client')
+    expect(location.searchParams.get('response_type')).toBe('code')
+    expect(location.searchParams.get('scope')).toBe('openid')
+
+    const { queryState, cookie } = oauthStateOf(response)
+    expect(isWellFormedOAuthState(queryState)).toBe(true)
+    expect(cookie?.state).toBe(queryState)
+    expect(cookie?.returnPath).toBe('/meu-perfil')
+
+    const setCookie = response?.headers.get('set-cookie') ?? ''
+    expect(setCookie).toMatch(/HttpOnly/i)
+    expect(setCookie).toMatch(/SameSite=lax/i)
+    expect(setCookie).toMatch(/Max-Age=600/i)
+    expect(setCookie).toMatch(/Path=\//)
+    expect(response?.headers.get('Cache-Control')).toBe('private, no-store')
+  })
+
+  test('cada ida ao login gera um state diferente', async () => {
+    const first = oauthStateOf(await middleware(requestFor('/meu-perfil')))
+    const second = oauthStateOf(await middleware(requestFor('/meu-perfil')))
+
+    expect(first.queryState).not.toBe(second.queryState)
+  })
+
+  test('o state da URL não é a página de volta (não é previsível)', async () => {
+    const { queryState } = oauthStateOf(
+      await middleware(requestFor('/meu-perfil'))
+    )
+
+    expect(queryState).not.toContain('meu-perfil')
+    expect(decodeURIComponent(queryState ?? '')).not.toBe('/meu-perfil')
+  })
+
+  test('cookie de state íntegro de um login em andamento é reaproveitado e renovado', async () => {
+    const first = await middleware(requestFor('/meu-perfil'))
+    const firstState = oauthStateOf(first).queryState
+
+    const request = requestFor('/carteira/pet')
+    request.cookies.set(
+      getOAuthStateCookieName(),
+      first?.cookies.get(getOAuthStateCookieName())?.value ?? ''
+    )
+    const second = await middleware(request)
+
+    const { queryState, cookie } = oauthStateOf(second)
+    expect(queryState).toBe(firstState)
+    expect(cookie?.state).toBe(firstState)
+    expect(cookie?.returnPath).toBe('/carteira/pet')
+  })
+
+  test('cookie de state malformado é descartado e vira um state novo', async () => {
+    const request = requestFor('/meu-perfil')
+    request.cookies.set(getOAuthStateCookieName(), 'lixo')
+
+    const { queryState, cookie } = oauthStateOf(await middleware(request))
+
+    expect(isWellFormedOAuthState(queryState)).toBe(true)
+    expect(cookie?.state).toBe(queryState)
+  })
+
+  test('página de volta que não é caminho do app não vai para o cookie', async () => {
+    // `new URL('//host/x', base)` trocaria o host; o caminho com barra dupla
+    // precisa vir inteiro na URL da requisição.
+    const response = await middleware(
+      new NextRequest('http://localhost:3000//evil.example/meu-perfil')
+    )
+
+    expect(response?.status).toBe(307)
+    expect(oauthStateOf(response).cookie?.returnPath).toBeNull()
+  })
+
+  test('em produção o cookie é __Host-, Secure e sem Domain', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+
+    const response = await middleware(requestFor('/meu-perfil'))
+
+    const setCookie = response?.headers.get('set-cookie') ?? ''
+    expect(setCookie).toMatch(/^__Host-oauth_state=/)
+    expect(setCookie).toMatch(/Secure/i)
+    expect(setCookie).toMatch(/Path=\//)
+    expect(setCookie).not.toMatch(/Domain=/i)
   })
 })

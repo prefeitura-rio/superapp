@@ -114,10 +114,11 @@ describe('GlobalMenu', () => {
     const { menu } = await openMenu()
 
     const login = within(menu).getByRole('link', { name: 'Faça seu login' })
-    const state = new URL(login.getAttribute('href') ?? '').searchParams.get(
-      'state'
-    )
-    expect(decodeURIComponent(state ?? '')).toBe('/termos-de-uso/empregos')
+    // O link vai para a rota de login (que grava o `state` do OAuth), levando
+    // a página atual como página de volta (DEV-1103).
+    const href = new URL(login.getAttribute('href') ?? '', 'http://app.test')
+    expect(href.pathname).toBe('/api/auth/login')
+    expect(href.searchParams.get('returnUrl')).toBe('/termos-de-uso/empregos')
     expect(
       within(menu).queryByRole('button', { name: 'Sair' })
     ).not.toBeInTheDocument()

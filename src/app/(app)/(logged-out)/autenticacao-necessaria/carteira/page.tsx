@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import { FloatNavigationWrapper } from '@/app/components/float-navigation-wrapper'
 // import authReqWalletCards from '@/assets/auth-req-wallet-cards.png'
 import govbrLogo from '@/assets/govbr.svg'
@@ -8,7 +7,8 @@ import { buildAuthUrl } from '@/constants/url'
 const authReqWalletCardsPng = '/carteira-deslogada.png'
 
 export default async function WalletAuthenticationRequired() {
-  // Build auth URL that will redirect back to /carteira after login
+  // Rota de login que volta para /carteira. Os links são `<a>`: a resposta é um
+  // redirect para o Keycloak, então a navegação é completa.
   const authUrlWithReturn = buildAuthUrl('/carteira')
   return (
     <>
@@ -53,7 +53,7 @@ export default async function WalletAuthenticationRequired() {
 
             {/* Gov.br Button - Figma Specs */}
             <div className="flex justify-center pb-2">
-              <Link
+              <a
                 href={authUrlWithReturn}
                 className="flex w-[216px] h-[55px] px-6 py-4 justify-center items-center gap-3 rounded-2xl bg-card-gov transition-colors"
               >
@@ -64,17 +64,17 @@ export default async function WalletAuthenticationRequired() {
                   height={30}
                   className="object-contain"
                 />
-              </Link>
+              </a>
             </div>
 
             {/* Create Account Link */}
             <div className="text-center">
-              <Link
+              <a
                 href={authUrlWithReturn}
                 className="text-sm text-foreground-light font-normal"
               >
                 Crie uma conta
-              </Link>
+              </a>
             </div>
           </div>
         </div>
