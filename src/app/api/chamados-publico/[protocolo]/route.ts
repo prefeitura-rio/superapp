@@ -8,6 +8,7 @@ import {
   isSgrcHistoricoEnabled,
 } from '@/lib/feature-flags'
 import { parseJsonBody } from '@/lib/parse-json-body'
+import { upstreamFailureStatus } from '@/lib/upstream-timeout'
 
 const ERRO_NAO_ENCONTRADO = 'Chamado não encontrado'
 const ERRO_CONSULTA = 'Não foi possível consultar o chamado'
@@ -43,7 +44,7 @@ async function consultaPublicaSgrc(protocolo: string) {
       'Falha ao consultar chamado SGRC público no RMI:',
       error instanceof Error ? error.message : 'erro desconhecido'
     )
-    return semCache(respostaDeErro(502))
+    return semCache(respostaDeErro(upstreamFailureStatus(error)))
   }
 
   if (result.status !== 200) {
@@ -91,7 +92,7 @@ export async function GET(
     result = await getChamadoPublico(protocolo)
   } catch (error) {
     console.error('Falha ao consultar chamado público:', error)
-    return respostaDeErro(502)
+    return respostaDeErro(upstreamFailureStatus(error))
   }
 
   if (result.status >= 400) {

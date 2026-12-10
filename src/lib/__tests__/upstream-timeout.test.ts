@@ -121,7 +121,7 @@ describe('getUpstreamTimeoutMs', () => {
     {
       api: 'dividaAtiva',
       env: 'DIVIDA_ATIVA_API',
-      leitura: 25_000,
+      leitura: 22_000,
       gravacao: 25_000,
     },
     { api: 'agent', env: 'AGENT_API', leitura: 25_000, gravacao: 25_000 },

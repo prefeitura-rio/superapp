@@ -17,13 +17,16 @@ import { NextResponse } from 'next/server'
 // | Carta (MuleSoft)   | `cartaServicos` | 8 s     | 20 s     | `CARTA_SERVICOS_API_TIMEOUT_MS`, `..._WRITE_TIMEOUT_MS`        |
 // | Cidadão (MuleSoft) | `cidadao`       | 8 s     | 20 s     | `CIDADAO_API_TIMEOUT_MS`, `CIDADAO_API_WRITE_TIMEOUT_MS`       |
 // | Chamados público   | `chamadosPublico` | 8 s   | 20 s     | `CHAMADOS_PUBLICO_API_TIMEOUT_MS`, `..._WRITE_TIMEOUT_MS`      |
-// | Dívida Ativa       | `dividaAtiva`   | 25 s    | 25 s     | `DIVIDA_ATIVA_API_TIMEOUT_MS`, `..._WRITE_TIMEOUT_MS`          |
+// | Dívida Ativa       | `dividaAtiva`   | 22 s    | 25 s     | `DIVIDA_ATIVA_API_TIMEOUT_MS`, `..._WRITE_TIMEOUT_MS`          |
 // | Agente de IA       | `agent`         | 25 s    | 25 s     | `AGENT_API_TIMEOUT_MS`, `AGENT_API_WRITE_TIMEOUT_MS`           |
 //
 // Dívida Ativa e o agente são exceções ao "bem abaixo dos 30 s": as chamadas ao
 // ePortal levam 10 a 16 s medidos (`docs/divida-ativa.md`) e uma resposta de LLM
-// leva dezenas de segundos; um tempo de 8 s os derrubaria sempre. Os dois só são
-// chamados por páginas e ações sem outra espera do mesmo backend em sequência.
+// leva mais que isso; os 8 s dos demais os derrubariam sempre. A leitura da Dívida
+// Ativa fica em 22 s (uma só por página, com folga sobre os 16 s medidos) e as
+// gravações dos dois em 25 s: são Server Actions, que o balanceador deixa esperar
+// 60 s, e a action de requerimento faz duas chamadas em sequência (simulação e
+// envio), 50 s no pior caso.
 const UPSTREAM_API_TIMEOUTS = {
   courses: { env: 'COURSES_API', readMs: 8_000, writeMs: 20_000 },
   rmi: { env: 'RMI_API', readMs: 8_000, writeMs: 20_000 },
@@ -36,7 +39,7 @@ const UPSTREAM_API_TIMEOUTS = {
     readMs: 8_000,
     writeMs: 20_000,
   },
-  dividaAtiva: { env: 'DIVIDA_ATIVA_API', readMs: 25_000, writeMs: 25_000 },
+  dividaAtiva: { env: 'DIVIDA_ATIVA_API', readMs: 22_000, writeMs: 25_000 },
   agent: { env: 'AGENT_API', readMs: 25_000, writeMs: 25_000 },
 } as const
 

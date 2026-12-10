@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { listCadmicroVehicles } from '@/lib/cadmicro/vehicle-service'
+import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
 const NO_CACHE_HEADERS = {
@@ -22,6 +23,9 @@ export async function GET() {
     return NextResponse.json({ vehicles }, { headers: NO_CACHE_HEADERS })
   } catch (error) {
     console.error('[cadmicro] GET /api/cadmicro/vehicles', error)
+    if (isTimeoutError(error)) {
+      return upstreamTimeoutResponse({}, NO_CACHE_HEADERS)
+    }
     return NextResponse.json(
       { error: 'Falha ao listar veículos' },
       { status: 500, headers: NO_CACHE_HEADERS }
