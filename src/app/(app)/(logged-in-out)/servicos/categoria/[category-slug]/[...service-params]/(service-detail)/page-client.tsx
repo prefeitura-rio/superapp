@@ -71,12 +71,10 @@ function LegislationCard({ text, wide }: { text: string; wide: boolean }) {
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      aria-label="Copiar legislação"
-      className={cardClass}
-    >
+    <button type="button" onClick={handleCopy} className={cardClass}>
+      {/* Sem aria-label: o nome vem do conteúdo ("Copiar" + a norma visível),
+          como pede o WCAG 2.5.3 (rótulo no nome). */}
+      <span className="sr-only">Copiar </span>
       <p className="text-xs text-foreground font-normal leading-4 w-full uppercase">
         {label}
       </p>
