@@ -19,9 +19,16 @@ const CONTRASTE_MINIMO_AA = 4.5
 
 type Rgb = [number, number, number]
 
-function lerRgb(cor: string): Rgb {
+// O jsdom não resolve classes Tailwind: sem a cor inline o texto cairia na cor
+// padrão (preto) e o teste mediria outra coisa. Por isso o card define as três
+// cores via `style` e o teste exige que elas existam.
+function paraRgb(cor: string, onde: string): Rgb {
   const partes = cor.match(/^rgb\((\d+), (\d+), (\d+)\)$/)
-  if (!partes) throw new Error(`Cor inline em formato não esperado: "${cor}"`)
+  if (!partes) {
+    throw new Error(
+      `Cor inline de ${onde} ausente ou em formato não esperado: "${cor}"`
+    )
+  }
   return [Number(partes[1]), Number(partes[2]), Number(partes[3])]
 }
 
@@ -113,8 +120,8 @@ describe('OportunidadesCariocas', () => {
       render(<OportunidadesCariocas />)
 
       const card = screen.getByRole('link', { name: /Vagas de Trabalho/ })
-      const fundo = lerRgb(getComputedStyle(card).backgroundColor)
-      const cor = lerRgb(getComputedStyle(screen.getByText(texto)).color)
+      const fundo = paraRgb(card.style.backgroundColor, 'fundo do card')
+      const cor = paraRgb(screen.getByText(texto).style.color, `"${texto}"`)
 
       expect(contraste(cor, fundo)).toBeGreaterThanOrEqual(CONTRASTE_MINIMO_AA)
     })
