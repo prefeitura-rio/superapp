@@ -278,6 +278,108 @@ describe('DebitosSelecao', () => {
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled()
   })
 
+  describe('selecionar todos', () => {
+    const CDA_INDISPONIVEL: DebitoDividaAtiva = {
+      ...CDA_2024,
+      numeroCda: '01/555555/2022-00',
+      exercicio: 2022,
+      parcelavel: false,
+    }
+
+    test('marca todas as parceláveis e deixa a indisponível de fora', async () => {
+      const user = userEvent.setup()
+      render(<DebitosSelecao cdas={[CDA_2024, CDA_INDISPONIVEL, CDA_2023]} />)
+
+      await user.click(screen.getByRole('button', { name: 'Selecionar todos' }))
+
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
+      ).toBeChecked()
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
+      ).toBeChecked()
+      expect(
+        screen.getByRole('checkbox', { name: /01\/555555\/2022-00/ })
+      ).not.toBeChecked()
+
+      await user.click(screen.getByRole('button', { name: 'Continuar' }))
+      const destino = new URL(push.mock.calls[0][0], 'https://pref.rio')
+      expect(destino.searchParams.get('cdas')).toBe(
+        '01/137861/2025-00,01/137861/2024-00'
+      )
+    })
+
+    test('com todas marcadas vira "Remover todos", que limpa a seleção', async () => {
+      const user = userEvent.setup()
+      render(<DebitosSelecao cdas={[CDA_2024, CDA_2023]} />)
+
+      await user.click(screen.getByRole('button', { name: 'Selecionar todos' }))
+      await user.click(screen.getByRole('button', { name: 'Remover todos' }))
+
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
+      ).not.toBeChecked()
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
+      ).not.toBeChecked()
+      expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
+      expect(
+        screen.getByRole('button', { name: 'Selecionar todos' })
+      ).toBeInTheDocument()
+    })
+
+    test('marcar a última à mão também vira "Remover todos"; desmarcar uma volta', async () => {
+      const user = userEvent.setup()
+      render(<DebitosSelecao cdas={[CDA_2024, CDA_2023]} />)
+
+      await user.click(
+        screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
+      )
+      await user.click(
+        screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
+      )
+      expect(
+        screen.getByRole('button', { name: 'Remover todos' })
+      ).toBeInTheDocument()
+
+      await user.click(
+        screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
+      )
+      expect(
+        screen.getByRole('button', { name: 'Selecionar todos' })
+      ).toBeInTheDocument()
+    })
+
+    test('seleção parcial que veio da URL: "Selecionar todos" completa', async () => {
+      const user = userEvent.setup()
+      searchParams = new URLSearchParams('cdas=01/137861/2024-00')
+      render(<DebitosSelecao cdas={[CDA_2024, CDA_2023]} />)
+
+      await user.click(screen.getByRole('button', { name: 'Selecionar todos' }))
+
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
+      ).toBeChecked()
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
+      ).toBeChecked()
+    })
+
+    test('com menos de duas parceláveis, não aparece', () => {
+      const { rerender } = render(
+        <DebitosSelecao cdas={[CDA_2024, CDA_INDISPONIVEL]} />
+      )
+      expect(
+        screen.queryByRole('button', { name: 'Selecionar todos' })
+      ).not.toBeInTheDocument()
+
+      rerender(<DebitosSelecao cdas={[CDA_INDISPONIVEL]} />)
+      expect(
+        screen.queryByRole('button', { name: 'Selecionar todos' })
+      ).not.toBeInTheDocument()
+    })
+  })
+
   /** Linha vazia é pior que linha ausente — a regra que o card de imóvel já segue. */
   test('omite as linhas cujo dado a API não devolveu', () => {
     render(

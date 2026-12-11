@@ -38,6 +38,13 @@ interface DebitosSelecaoProps {
  * O meio-termo: a seleção é **lida** da URL na montagem e **escrita** nela no "Continuar".
  * Quem volta da simulação reencontra o que marcou, o endereço continua compartilhável, e
  * nenhum clique custa 16 s.
+ *
+ * ### Selecionar todos
+ *
+ * Acima da lista, um botão marca de uma vez **só as CDAs parceláveis**: a indisponível tem o
+ * checkbox desativado no card e não entra por aqui também. Com todas as parceláveis marcadas,
+ * o mesmo botão vira "Remover todos" e limpa a seleção. Só aparece com duas ou mais
+ * parceláveis: com uma, o próprio checkbox do card já faz isso.
  */
 export function DebitosSelecao({ cdas }: DebitosSelecaoProps) {
   const router = useRouter()
@@ -54,6 +61,17 @@ export function DebitosSelecao({ cdas }: DebitosSelecaoProps) {
 
     return new Set(daUrl.filter(numero => existentes.has(numero)))
   })
+
+  const parcelaveis = cdas
+    .filter(cda => cda.parcelavel)
+    .map(cda => cda.numeroCda)
+  const todasSelecionadas =
+    parcelaveis.length > 0 &&
+    parcelaveis.every(numero => selecionadas.has(numero))
+
+  function alternarTodas() {
+    setSelecionadas(todasSelecionadas ? new Set() : new Set(parcelaveis))
+  }
 
   function alternar(numeroCda: string) {
     setSelecionadas(atual => {
@@ -100,6 +118,16 @@ export function DebitosSelecao({ cdas }: DebitosSelecaoProps) {
       <h1 className="pt-2 pb-6 text-3xl font-medium leading-9 text-foreground">
         Selecione os débitos que deseja pagar
       </h1>
+
+      {parcelaveis.length > 1 && (
+        <button
+          type="button"
+          onClick={alternarTodas}
+          className="self-end pb-3 text-sm font-medium leading-5 text-primary underline-offset-2 hover:underline"
+        >
+          {todasSelecionadas ? 'Remover todos' : 'Selecionar todos'}
+        </button>
+      )}
 
       <ul className="flex flex-col gap-2">
         {cdas.map(cda => (
