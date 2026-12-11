@@ -104,7 +104,7 @@ describe('DebitosSelecao', () => {
     expect(
       within(drawer).getByText('RONALD FREITAS CAMPOS')
     ).toBeInTheDocument()
-    expect(within(drawer).getByText('0.000.001-8')).toBeInTheDocument()
+    expect(within(drawer).getByText('00000018')).toBeInTheDocument()
     expect(within(drawer).getByText('AJUIZADA')).toBeInTheDocument()
     expect(within(drawer).getAllByText('EM ABERTO')).toHaveLength(2)
 

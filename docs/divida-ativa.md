@@ -140,8 +140,8 @@ não conhece todas as regras de negócio. Duas divergências conhecidas:
   - O protótipo novo desenhou os itens de serviço **sem** o chevron que o desenho anterior
     tinha. Tratado como esquecimento: o chevron foi mantido.
   - O campo da inscrição aparece no Figma em duas variantes (campo aberto e dígitos separados
-    estilo OTP). Como a inscrição pode ter **7 ou 8** dígitos, o formato de posições fixas foi
-    descartado: é campo aberto com máscara aplicada a cada tecla.
+    estilo OTP). O formato de posições fixas foi descartado: é campo aberto. Desde dez/2026
+    o campo não tem máscara (ver D7).
 - **A consulta aceita três identificadores.** O contrato real cobre os três (e mais um, nº de
   guia de pagamento), mas exige a inscrição no path — então quem chega só com a carta de
   cobrança continua sem porta de entrada. Ver premissa P18.
@@ -194,8 +194,8 @@ de padrão do repositório foram resolvidas olhando o repositório, não opinand
 | D4 | Desconto | Exibir valor absoluto em reais — a API não tem percentual (P6) | Fase 3 |
 | D5 | Honorários | **Exibir principal e honorários separados**, para o cidadão identificar o que é o quê. **Não há escolha a fazer:** o parcelamento seleciona só `cdas` | Fase 3 |
 | D6 | Escolha da data de vencimento | O Figma **tem** a tela (lista de datas, seleção única, "Continuar"). Casa com `dataVencimento` único | Fase 3 |
-| D7 | Máscara da inscrição | Exibir como a API devolve — 8 dígitos, com o zero à esquerda que o carnê não tem | feito |
-| D8 | Validação de formato | Manter fechado em 7–8 dígitos no front, para evitar chamada à toa. A API aceita menos, mas não vamos acompanhar | feito |
+| D7 | Máscara da inscrição | **Sem máscara** (homologação, dez/2026): a inscrição sempre aparece com 8 dígitos, completada com zeros à esquerda, nas pesquisas, na inclusão e nas demais telas | feito |
+| D8 | Validação de formato | **De 1 a 8 dígitos** (homologação, dez/2026; antes era 7–8). O cidadão pode digitar sem os zeros à esquerda: o front completa até 8 posições (`18` → `00000018`) antes de chamar a API, em todos os fluxos. A API também completa no cadastro e nas consultas de imóveis | feito |
 | D9 | Requerimento já aberto | **Quem decide é o DAM.** Se `selecionavelParcelamento` vier `true`, permitir — mesmo havendo protocolo aberto. Exibir o número e um link para o acompanhamento, **sem bloquear** | Fase 3 |
 
 **D5 em detalhe — por que não há escolha.** O array separado `honorarios` existe apenas no
@@ -339,10 +339,11 @@ formato e leva os dígitos para a URL da confirmação. Quem consulta é o Serve
 — a ordem confirmação-antes-do-nome é decisão de produto (19/08/2026). Essa separação entre
 consultar e gravar é a premissa P20 — no legado, consultar já cadastrava.
 
-A inscrição trafega **somente com dígitos** em toda a pilha (URL, action e API). A máscara
-(`0.521.766-3`) é aplicada só na exibição, por `formatarInscricaoImobiliaria`. Abaixo de sete
-dígitos a função não mascara: como a inscrição pode ter 7 ou 8, não há como saber onde cai o
-verificador antes disso.
+A inscrição trafega e é exibida **somente com dígitos, sempre com 8 posições**, sem máscara
+(decisões D7 e D8). No campo, `digitarInscricaoImobiliaria` só filtra dígitos (até 8); no
+envio, `completarInscricaoImobiliaria` completa com zeros à esquerda (`18` → `00000018`), e é
+esse valor que vai para a URL, para a action e para a API. As telas de leitura usam a mesma
+função, então o número exibido é sempre o completo.
 
 ### A fronteira que precisa ser respeitada
 

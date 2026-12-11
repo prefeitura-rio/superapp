@@ -50,7 +50,7 @@ import {
 } from '@/lib/divida-ativa-mappers'
 import {
   cdaParaApi,
-  inscricaoParaApi,
+  completarInscricaoImobiliaria,
   somenteDigitos,
   urlPdfDaPrefeitura,
 } from '@/lib/divida-ativa-utils'
@@ -623,7 +623,7 @@ export async function getDalDividaAtivaCadastroFazenda(
     span.setAttribute('cache.strategy', 'no-store')
 
     const result = await getImoveisInscricaoCadastro(
-      somenteDigitos(inscricao),
+      completarInscricaoImobiliaria(inscricao),
       {
         cache: 'no-store',
       }
@@ -667,7 +667,7 @@ export async function getDalDividaAtivaConsultaInscricao(
 
     // O segundo parâmetro é o `exercicio` da query string, que não usamos aqui.
     const result = await getImoveisInscricaoConsulta(
-      inscricaoParaApi(inscricao),
+      completarInscricaoImobiliaria(inscricao),
       undefined,
       { cache: 'no-store' }
     )
@@ -707,7 +707,7 @@ export async function getDalDividaAtivaDebitos(
     span.setAttribute('cache.strategy', 'no-store')
 
     const result = await getImoveisInscricaoDividaAtiva(
-      inscricaoParaApi(inscricao),
+      completarInscricaoImobiliaria(inscricao),
       { cache: 'no-store' }
     )
 
@@ -721,7 +721,7 @@ export async function getDalDividaAtivaDebitos(
       // é dado financeiro do cidadão e não entra em log.
       console.error(
         `[DAL_DIVIDA_ATIVA] GET /imoveis/{inscricao}/divida-ativa respondeu ${result.status} ` +
-          `(inscricao com ${inscricaoParaApi(inscricao).length} digitos)`
+          `(inscricao com ${completarInscricaoImobiliaria(inscricao).length} digitos)`
       )
 
       // Este endpoint exige o imóvel cadastrado, então o 404 dele é do **recurso**: a
@@ -759,7 +759,7 @@ function criterioParaFiltro(criterio: CriterioDebitos): ConsultaFiltroRequest {
 
   switch (criterio.tipo) {
     case 'inscricao':
-      return { numInscricao: inscricaoParaApi(criterio.valor) }
+      return { numInscricao: completarInscricaoImobiliaria(criterio.valor) }
     case 'cda':
       return { numCda: cdaParaApi(criterio.valor) }
     case 'execucao-fiscal':

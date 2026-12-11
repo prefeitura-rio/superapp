@@ -8,8 +8,8 @@ import {
   mapApiToMensagemErro,
 } from '@/lib/divida-ativa-mappers'
 import {
+  completarInscricaoImobiliaria,
   isInscricaoImobiliariaValida,
-  somenteDigitos,
 } from '@/lib/divida-ativa-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
 import type { ImovelDividaAtiva } from '@/types/divida-ativa'
@@ -39,7 +39,7 @@ export async function adicionarImovel(
   if (!isInscricaoImobiliariaValida(inscricao)) {
     return {
       success: false,
-      error: 'A inscrição imobiliária tem 7 ou 8 números.',
+      error: 'A inscrição imobiliária tem no máximo 8 números.',
       status: 400,
     }
   }
@@ -58,7 +58,7 @@ export async function adicionarImovel(
   // opcional dos dois lados: sem nome, a chave **sai do corpo** em vez de ir como string
   // vazia — quem decide o valor ausente é a API, que grava `NULL`.
   const response = await postImoveis({
-    numInscricao: somenteDigitos(inscricao),
+    numInscricao: completarInscricaoImobiliaria(inscricao),
     ...(nomeNormalizado ? { nome: nomeNormalizado } : {}),
   })
 

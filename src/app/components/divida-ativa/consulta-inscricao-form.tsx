@@ -11,7 +11,8 @@ import { SearchIcon } from '@/assets/icons'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { CustomInput } from '@/components/ui/custom/custom-input'
 import {
-  formatarInscricaoImobiliaria,
+  completarInscricaoImobiliaria,
+  digitarInscricaoImobiliaria,
   isInscricaoImobiliariaValida,
   somenteDigitos,
 } from '@/lib/divida-ativa-utils'
@@ -37,7 +38,7 @@ const modo = MODOS_CONSULTA.inscricao
  *
  * Dois caminhos para o mesmo destino:
  *
- * 1. **Digitação manual**: campo com máscara, validação de formato e "Continuar".
+ * 1. **Digitação manual**: campo só com dígitos, validação de formato e "Continuar".
  *    Igual ao `ConsultaParcelamentoForm` genérico, mas restrito à inscrição.
  *
  * 2. **Seleção de imóvel salvo**: lista de "Meus Imóveis" filtrável por endereço ou
@@ -55,7 +56,7 @@ export function ConsultaInscricaoForm({
 }: ConsultaInscricaoFormProps) {
   const router = useRouter()
   const [valor, setValor] = useState(() =>
-    consultaAnterior ? formatarInscricaoImobiliaria(consultaAnterior.valor) : ''
+    consultaAnterior ? digitarInscricaoImobiliaria(consultaAnterior.valor) : ''
   )
   const [erro, setErro] = useState<string | null>(null)
   const [busca, setBusca] = useState('')
@@ -69,7 +70,7 @@ export function ConsultaInscricaoForm({
     : imoveis
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    setValor(formatarInscricaoImobiliaria(event.target.value))
+    setValor(digitarInscricaoImobiliaria(event.target.value))
     if (erro) setErro(null)
   }
 
@@ -172,7 +173,7 @@ export function ConsultaInscricaoForm({
                         Inscrição imobiliária
                       </dt>
                       <dd className="text-sm font-normal leading-5 text-foreground">
-                        {formatarInscricaoImobiliaria(imovel.inscricao)}
+                        {completarInscricaoImobiliaria(imovel.inscricao)}
                       </dd>
                     </div>
                   </dl>

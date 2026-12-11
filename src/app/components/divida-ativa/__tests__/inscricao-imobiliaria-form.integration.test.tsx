@@ -14,7 +14,7 @@ describe('InscricaoImobiliariaForm', () => {
     push.mockClear()
   })
 
-  test('aplica a máscara enquanto o cidadão digita', async () => {
+  test('não aplica máscara enquanto o cidadão digita', async () => {
     const user = userEvent.setup()
     render(<InscricaoImobiliariaForm />)
 
@@ -22,18 +22,24 @@ describe('InscricaoImobiliariaForm', () => {
 
     await user.type(campo, '05217663')
 
-    expect(campo).toHaveValue('0.521.766-3')
+    expect(campo).toHaveValue('05217663')
   })
 
-  test('aceita inscrição de 7 dígitos', async () => {
+  test('aceita a inscrição sem os zeros à esquerda e completa até 8 posições', async () => {
     const user = userEvent.setup()
     render(<InscricaoImobiliariaForm />)
 
     const campo = screen.getByLabelText('Inscrição imobiliária')
+    await user.type(campo, '18')
+    expect(campo).toHaveValue('18')
 
-    await user.type(campo, '5217663')
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
 
-    expect(campo).toHaveValue('521.766-3')
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(
+        '/divida-ativa/imoveis/novo/confirmar?inscricao=00000018'
+      )
+    )
   })
 
   test('ignora o que o cidadão digitar além do oitavo dígito', async () => {
@@ -44,20 +50,7 @@ describe('InscricaoImobiliariaForm', () => {
 
     await user.type(campo, '0521766399999')
 
-    expect(campo).toHaveValue('0.521.766-3')
-  })
-
-  test('não avança com menos de 7 dígitos', async () => {
-    const user = userEvent.setup()
-    render(<InscricaoImobiliariaForm />)
-
-    await user.type(screen.getByLabelText('Inscrição imobiliária'), '12345')
-    await user.click(screen.getByRole('button', { name: 'Continuar' }))
-
-    expect(
-      await screen.findByText('A inscrição imobiliária tem 7 ou 8 números.')
-    ).toBeInTheDocument()
-    expect(push).not.toHaveBeenCalled()
+    expect(campo).toHaveValue('05217663')
   })
 
   test('não avança com o campo vazio', async () => {

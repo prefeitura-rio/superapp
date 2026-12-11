@@ -15,7 +15,7 @@ export const inscricaoImobiliariaSchema = z.object({
       message: 'Digite a inscrição imobiliária.',
     })
     .refine(valor => isInscricaoImobiliariaValida(valor), {
-      message: 'A inscrição imobiliária tem 7 ou 8 números.',
+      message: 'A inscrição imobiliária tem no máximo 8 números.',
     }),
 })
 

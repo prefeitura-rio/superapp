@@ -10,13 +10,14 @@ import {
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { CustomInput } from '@/components/ui/custom/custom-input'
 import {
-  formatarInscricaoImobiliaria,
-  somenteDigitos,
+  completarInscricaoImobiliaria,
+  digitarInscricaoImobiliaria,
 } from '@/lib/divida-ativa-utils'
 
 /**
- * Campo aberto com máscara aplicada a cada tecla. O que sai daqui para a URL — e depois para
- * a API — são **somente os dígitos**: a máscara é exibição, nunca transporte.
+ * Campo aberto, só dígitos e sem máscara. O cidadão pode digitar sem os zeros à esquerda:
+ * no envio a inscrição é completada até 8 posições (`18` → `00000018`), e é assim que vai
+ * para a URL e depois para a API.
  */
 export function InscricaoImobiliariaForm() {
   const router = useRouter()
@@ -34,14 +35,14 @@ export function InscricaoImobiliariaForm() {
   const inscricao = watch('inscricao')
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    setValue('inscricao', formatarInscricaoImobiliaria(event.target.value), {
+    setValue('inscricao', digitarInscricaoImobiliaria(event.target.value), {
       shouldValidate: false,
     })
   }
 
   function onSubmit(data: InscricaoImobiliariaSchema) {
     router.push(
-      `/divida-ativa/imoveis/novo/confirmar?inscricao=${somenteDigitos(data.inscricao)}`
+      `/divida-ativa/imoveis/novo/confirmar?inscricao=${completarInscricaoImobiliaria(data.inscricao)}`
     )
   }
 
