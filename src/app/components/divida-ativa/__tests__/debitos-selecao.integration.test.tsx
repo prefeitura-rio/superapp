@@ -290,7 +290,9 @@ describe('DebitosSelecao', () => {
       const user = userEvent.setup()
       render(<DebitosSelecao cdas={[CDA_2024, CDA_INDISPONIVEL, CDA_2023]} />)
 
-      await user.click(screen.getByRole('button', { name: 'Selecionar todos' }))
+      await user.click(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      )
 
       expect(
         screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
@@ -309,12 +311,19 @@ describe('DebitosSelecao', () => {
       )
     })
 
-    test('com todas marcadas vira "Remover todos", que limpa a seleção', async () => {
+    test('marcado com todas selecionadas; desmarcar limpa a seleção', async () => {
       const user = userEvent.setup()
       render(<DebitosSelecao cdas={[CDA_2024, CDA_2023]} />)
 
-      await user.click(screen.getByRole('button', { name: 'Selecionar todos' }))
-      await user.click(screen.getByRole('button', { name: 'Remover todos' }))
+      await user.click(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      )
+      expect(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      ).toBeChecked()
+      await user.click(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      )
 
       expect(
         screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
@@ -324,11 +333,11 @@ describe('DebitosSelecao', () => {
       ).not.toBeChecked()
       expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
       expect(
-        screen.getByRole('button', { name: 'Selecionar todos' })
-      ).toBeInTheDocument()
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      ).not.toBeChecked()
     })
 
-    test('marcar a última à mão também vira "Remover todos"; desmarcar uma volta', async () => {
+    test('marcar a última à mão também marca "Selecionar todos"; desmarcar uma desmarca', async () => {
       const user = userEvent.setup()
       render(<DebitosSelecao cdas={[CDA_2024, CDA_2023]} />)
 
@@ -339,15 +348,15 @@ describe('DebitosSelecao', () => {
         screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
       )
       expect(
-        screen.getByRole('button', { name: 'Remover todos' })
-      ).toBeInTheDocument()
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      ).toBeChecked()
 
       await user.click(
         screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
       )
       expect(
-        screen.getByRole('button', { name: 'Selecionar todos' })
-      ).toBeInTheDocument()
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      ).not.toBeChecked()
     })
 
     test('seleção parcial que veio da URL: "Selecionar todos" completa', async () => {
@@ -355,7 +364,9 @@ describe('DebitosSelecao', () => {
       searchParams = new URLSearchParams('cdas=01/137861/2024-00')
       render(<DebitosSelecao cdas={[CDA_2024, CDA_2023]} />)
 
-      await user.click(screen.getByRole('button', { name: 'Selecionar todos' }))
+      await user.click(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      )
 
       expect(
         screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
@@ -370,12 +381,12 @@ describe('DebitosSelecao', () => {
         <DebitosSelecao cdas={[CDA_2024, CDA_INDISPONIVEL]} />
       )
       expect(
-        screen.queryByRole('button', { name: 'Selecionar todos' })
+        screen.queryByRole('checkbox', { name: 'Selecionar todos' })
       ).not.toBeInTheDocument()
 
       rerender(<DebitosSelecao cdas={[CDA_INDISPONIVEL]} />)
       expect(
-        screen.queryByRole('button', { name: 'Selecionar todos' })
+        screen.queryByRole('checkbox', { name: 'Selecionar todos' })
       ).not.toBeInTheDocument()
     })
   })

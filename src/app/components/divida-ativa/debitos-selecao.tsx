@@ -1,8 +1,9 @@
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { DebitoCard } from '@/app/components/divida-ativa/debito-card'
+import { Checkbox } from '@/components/ui/checkbox'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import type { DebitoDividaAtiva } from '@/types/divida-ativa'
 
@@ -41,14 +42,16 @@ interface DebitosSelecaoProps {
  *
  * ### Selecionar todos
  *
- * Acima da lista, um botão marca de uma vez **só as CDAs parceláveis**: a indisponível tem o
- * checkbox desativado no card e não entra por aqui também. Com todas as parceláveis marcadas,
- * o mesmo botão vira "Remover todos" e limpa a seleção. Só aparece com duas ou mais
- * parceláveis: com uma, o próprio checkbox do card já faz isso.
+ * Acima da lista, um checkbox "Selecionar todos" — o mesmo `Checkbox` dos cards, alinhado à
+ * coluna deles — marca de uma vez **só as CDAs parceláveis**: a indisponível tem o checkbox
+ * desativado no card e não entra por aqui também. Ele fica marcado quando todas as
+ * parceláveis estão marcadas (inclusive à mão), e desmarcá-lo limpa a seleção. Só aparece
+ * com duas ou mais parceláveis: com uma, o próprio checkbox do card já faz isso.
  */
 export function DebitosSelecao({ cdas }: DebitosSelecaoProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const idSelecionarTodos = useId()
 
   const [selecionadas, setSelecionadas] = useState<Set<string>>(() => {
     const daUrl = searchParams.get(PARAM_CDAS)?.split(',').filter(Boolean) ?? []
@@ -119,14 +122,21 @@ export function DebitosSelecao({ cdas }: DebitosSelecaoProps) {
         Selecione os débitos que deseja pagar
       </h1>
 
+      {/* `px-4` = padding do card: o checkbox fica na mesma coluna dos checkboxes dos cards. */}
       {parcelaveis.length > 1 && (
-        <button
-          type="button"
-          onClick={alternarTodas}
-          className="self-end pb-3 text-sm font-medium leading-5 text-primary underline-offset-2 hover:underline"
+        <label
+          htmlFor={idSelecionarTodos}
+          className="flex cursor-pointer items-center justify-end gap-4 px-4 pb-3"
         >
-          {todasSelecionadas ? 'Remover todos' : 'Selecionar todos'}
-        </button>
+          <span className="text-sm font-medium leading-5 text-foreground">
+            Selecionar todos
+          </span>
+          <Checkbox
+            id={idSelecionarTodos}
+            checked={todasSelecionadas}
+            onCheckedChange={alternarTodas}
+          />
+        </label>
       )}
 
       <ul className="flex flex-col gap-2">
