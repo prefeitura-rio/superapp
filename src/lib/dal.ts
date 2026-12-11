@@ -25,6 +25,7 @@ import { getImoveisInscricaoDividaAtiva } from '@/http-divida-ativa/divida-ativa
 import {
   getDividaAtivaDatasVencimento,
   getDividaAtivaRequerimentos,
+  getDividaAtivaRequerimentosIdComprovante,
   postDividaAtivaAvistaSimular,
   postDividaAtivaConsultar,
   postDividaAtivaParcelamentosSimular,
@@ -51,6 +52,7 @@ import {
   cdaParaApi,
   inscricaoParaApi,
   somenteDigitos,
+  urlPdfDaPrefeitura,
 } from '@/lib/divida-ativa-utils'
 import { getHealthUnitInfo, getHealthUnitRisk } from '@/lib/health-unit'
 import { addSpanEvent, withSpan } from '@/lib/telemetry'
@@ -1104,5 +1106,53 @@ export async function getDalDividaAtivaRequerimentos(
     }
 
     return { situacao: 'ok', requerimentos }
+  })
+}
+
+/**
+ * URL do comprovante de entrega do requerimento — o PDF que o DAM grava no repositório de
+ * relatórios (`.../repositoriorelatorioscertidao/REQUERIMENTO_<uuid>.pdf`).
+ *
+ * Vem de `GET /divida-ativa/requerimentos/{protocolo}/comprovante`, e não da consulta por
+ * protocolo: esta não traz `urlComprovante` (a API só o preenche na resposta do envio). A API
+ * confere que o requerimento é do CPF do token antes de pedir o PDF ao DAM.
+ *
+ * Devolve `null` em qualquer falha — inclusive timeout ou erro de rede, que aqui não sobem: o
+ * comprovante é um extra da tela de confirmação e não pode derrubá-la. Só passa URL `https` de
+ * host da Prefeitura, porque ela vira `href`.
+ *
+ * ⚠️ Atravessa o ePortal (consulta do requerimento + geração do PDF): quem renderiza envolve
+ * em `<Suspense>`.
+ */
+export async function getDalDividaAtivaComprovanteRequerimento(
+  protocolo: string
+): Promise<string | null> {
+  return withSpan('dal.getDividaAtivaComprovanteRequerimento', async span => {
+    span.setAttribute('cache.strategy', 'no-store')
+
+    try {
+      const result = await getDividaAtivaRequerimentosIdComprovante(protocolo, {
+        cache: 'no-store',
+      })
+
+      addSpanEvent('divida-ativa.comprovante-requerimento.fetched', {
+        'comprovante.status': result.status,
+      })
+
+      if (result.status !== 200) {
+        console.error(
+          `[DAL_DIVIDA_ATIVA] GET /divida-ativa/requerimentos/{id}/comprovante respondeu ${result.status}${motivoDoErro(result.data)}`
+        )
+        return null
+      }
+
+      return urlPdfDaPrefeitura(result.data?.url)
+    } catch (error) {
+      console.error(
+        '[DAL_DIVIDA_ATIVA] Falha ao buscar o comprovante do requerimento:',
+        error
+      )
+      return null
+    }
   })
 }

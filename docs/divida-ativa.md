@@ -156,6 +156,12 @@ não conhece todas as regras de negócio. Duas divergências conhecidas:
   - Links de PDF (guia à vista e comprovante) só viram `href` com `https` em `rio.rj.gov.br`
     ou subdomínio (`urlPdfDaPrefeitura`). O comprovante não passa mais pela URL da
     confirmação: a tela o busca no servidor pelo protocolo (`ComprovanteRequerimento`).
+  - **Correção (homologação, 11/12/2026):** o comprovante vem de
+    `GET /divida-ativa/requerimentos/{protocolo}/comprovante`
+    (`getDalDividaAtivaComprovanteRequerimento`), e não da consulta por protocolo. A
+    consulta nunca traz `urlComprovante`, porque a API só o preenche na resposta do envio. Por
+    isso o botão "Baixar comprovante" nunca aparecia. Qualquer falha esconde o botão sem
+    derrubar a confirmação.
   - `enviarRequerimento` revalida os anexos (tipo do enum, um por tipo, extensão
     pdf/jpg/jpeg/png/gif, tamanho decodificado por tipo, base64 válido) e **refaz a
     simulação**: o DAM recebe qtde de parcelas e valor da 1ª parcela da simulação do servidor,
