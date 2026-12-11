@@ -4,7 +4,10 @@ import { describe, expect, test } from 'vitest'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
 
-import { ComprovanteRequerimento } from '../comprovante-requerimento'
+import {
+  ComprovanteRequerimento,
+  ComprovanteRequerimentoCarregando,
+} from '../comprovante-requerimento'
 
 const URL_COMPROVANTE = `${TEST_ENV.BASE_API_URL_DIVIDA_ATIVA}/divida-ativa/requerimentos/:id/comprovante`
 const URL_LISTAGEM = `${TEST_ENV.BASE_API_URL_DIVIDA_ATIVA}/divida-ativa/requerimentos`
@@ -114,6 +117,17 @@ describe('ComprovanteRequerimento', () => {
     render(await ComprovanteRequerimento({ protocolo: '2026/abc' }))
 
     expect(consultado()).toBeNull()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  test('enquanto o PDF é gerado, segura o lugar do botão, desativado', () => {
+    render(<ComprovanteRequerimentoCarregando />)
+
+    const botao = screen.getByRole('button', {
+      name: 'Preparando comprovante…',
+    })
+    expect(botao).toBeDisabled()
+    expect(botao).toHaveAttribute('aria-busy', 'true')
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 })

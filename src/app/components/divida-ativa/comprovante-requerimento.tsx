@@ -33,3 +33,18 @@ export async function ComprovanteRequerimento({
     </CustomButton>
   )
 }
+
+/**
+ * O que ocupa o lugar do "Baixar comprovante" enquanto o DAM gera o PDF (1 a 2 s medidos em
+ * homologação): mesmo tamanho e mesma posição, para o botão não surgir do nada nem empurrar o
+ * "Voltar". Desativado, com spinner, diz ao cidadão que o comprovante está vindo.
+ *
+ * Se a busca falhar, `ComprovanteRequerimento` devolve `null` e este some junto.
+ */
+export function ComprovanteRequerimentoCarregando() {
+  return (
+    <CustomButton variant="secondary" size="lg" fullWidth loading aria-busy>
+      Preparando comprovante…
+    </CustomButton>
+  )
+}
