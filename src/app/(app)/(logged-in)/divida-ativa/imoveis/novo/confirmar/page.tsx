@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ConfirmarImovel } from '@/app/components/divida-ativa/confirmar-imovel'
-import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
+import { SecondaryHeader } from '@/app/components/secondary-header'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { getDalDividaAtivaCadastroFazenda } from '@/lib/dal'
 import {
@@ -41,8 +41,12 @@ export default async function ConfirmarImovelPage({
   const imovel = await getDalDividaAtivaCadastroFazenda(inscricaoLimpa, cpf)
 
   return (
-    <div className="mx-auto flex min-h-lvh max-w-4xl flex-col pb-4 text-foreground">
-      <ProfileHeaderWrapper />
+    <div className="mx-auto flex min-h-lvh max-w-4xl flex-col pt-20 pb-4 text-foreground">
+      <SecondaryHeader
+        title=""
+        className="max-w-4xl"
+        route="/divida-ativa/imoveis/novo"
+      />
 
       {imovel ? (
         <ConfirmarImovel
