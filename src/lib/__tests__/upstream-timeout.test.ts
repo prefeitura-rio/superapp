@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   getCoursesApiTimeoutMs,
+  getDividaAtivaEmissaoTimeoutMs,
   getUpstreamTimeoutMs,
   isTimeoutError,
   type UpstreamApi,
@@ -92,6 +93,37 @@ describe('upstreamTimeoutResponse', () => {
       error: 'upstream_timeout',
     })
   })
+})
+
+describe('getDividaAtivaEmissaoTimeoutMs', () => {
+  afterEach(() => {
+    delete process.env.DIVIDA_ATIVA_API_EMISSAO_TIMEOUT_MS
+  })
+
+  // Passa dos 25 s das gravações, mas fica abaixo dos 60 s em que o balanceador corta a
+  // Server Action: estourar ali devolveria a página de erro dele, sem a mensagem da action.
+  it('fica entre as gravações comuns e o corte de 60 s das Server Actions', () => {
+    const emissao = getDividaAtivaEmissaoTimeoutMs()
+
+    expect(emissao).toBe(55_000)
+    expect(emissao).toBeGreaterThan(getUpstreamTimeoutMs('dividaAtiva', 'POST'))
+    expect(emissao).toBeLessThan(60_000)
+  })
+
+  it('respeita a variável de ambiente', () => {
+    process.env.DIVIDA_ATIVA_API_EMISSAO_TIMEOUT_MS = '40000'
+
+    expect(getDividaAtivaEmissaoTimeoutMs()).toBe(40_000)
+  })
+
+  it.each(['', '0', '-5', 'abc'])(
+    'valor inválido (%j) volta ao padrão',
+    valor => {
+      process.env.DIVIDA_ATIVA_API_EMISSAO_TIMEOUT_MS = valor
+
+      expect(getDividaAtivaEmissaoTimeoutMs()).toBe(55_000)
+    }
+  )
 })
 
 describe('getUpstreamTimeoutMs', () => {

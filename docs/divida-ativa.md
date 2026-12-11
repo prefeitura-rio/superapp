@@ -163,9 +163,19 @@ não conhece todas as regras de negócio. Duas divergências conhecidas:
     isso o botão "Baixar comprovante" nunca aparecia. Qualquer falha esconde o botão sem
     derrubar a confirmação.
   - `enviarRequerimento` revalida os anexos (tipo do enum, um por tipo, extensão
-    pdf/jpg/jpeg/png/gif, tamanho decodificado por tipo, base64 válido) e **refaz a
-    simulação**: o DAM recebe qtde de parcelas e valor da 1ª parcela da simulação do servidor,
-    não do cliente.
+    pdf/jpg/jpeg/png/gif, tamanho decodificado por tipo, base64 válido). ~~Refaz a
+    simulação~~: removido em 11/12/2026. A `api-imoveis` já ressimula e recusa a quantidade
+    que o DAM não oferece, e nunca repassa `valor1aParcela` ao DAM. A simulação no front era
+    uma segunda ida ao DAM que, somada ao envio, estourava o tempo limite com o requerimento
+    já gravado: o cidadão via "Não conseguimos confirmar o envio" e não chegava à
+    confirmação. Do cliente só vão as escolhas (CDAs, data, quantidade de parcelas).
+  - **Tempo limite das emissões (11/12/2026).** O envio do requerimento e a emissão da guia à
+    vista usam 55 s (`getDividaAtivaEmissaoTimeoutMs`, variável
+    `DIVIDA_ATIVA_API_EMISSAO_TIMEOUT_MS`) em vez dos 25 s das gravações. A API reconsulta as
+    CDAs (~16 s), grava no DAM e espera o PDF. O limite fica abaixo dos 60 s em que o
+    balanceador corta a Server Action. Estourar não desfaz o que o DAM gravou, então as duas
+    actions devolvem uma mensagem que manda conferir antes de repetir: o acompanhamento ou a
+    segunda via. A guia à vista lançava a exceção, e o `error.tsx` tirava o cidadão da tela.
   - IP do cidadão: `x-envoy-external-address`; sem ele, o último hop do `X-Forwarded-For`.
     Nunca o primeiro, que o cliente controla.
   - Anexos só em memória, no layout do wizard (`DocumentosRequerimentoProvider`): saem ao
