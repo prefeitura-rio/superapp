@@ -309,6 +309,27 @@ src/middleware.ts                     # bloco de gating
 | `/divida-ativa/acompanhamento/requerimentos` | "Meus requerimentos": `GET /divida-ativa/requerimentos`, contribuinte em destaque |
 | `/divida-ativa/acompanhamento/requerimentos/[protocolo]` | Um requerimento: `GET /divida-ativa/requerimentos?protocolo=` (número sem o ano), protocolo em destaque |
 
+### Ações do requerimento no acompanhamento
+
+Cada card de requerimento (nas duas telas) tem as ações do portal legado
+(`tb_consulta_requerimento_parcelamento_dam.jsp`), com as mesmas regras, que são também as
+que a `api-imoveis` confere. Nenhuma depende do texto do andamento, que o DAM não documenta:
+
+| Ação | Aparece quando | Chamada |
+|------|----------------|---------|
+| **Emitir guia de parcelamento** | `requerimentoGuiaPagamentoId` preenchido: o DAM gerou a guia ao aprovar | `GET /divida-ativa/requerimentos/{protocolo}/formulario` (`emitirGuiaParcelamento`): formulário da guia, `numVia=1`, `qtdeCotas=12` |
+| **Cancelar requerimento** | `datResposta` vazio: a Procuradoria ainda não respondeu (`respondido`) | `POST /divida-ativa/requerimentos/{protocolo}/cancelar` (`cancelarRequerimento`): rejeição com motivo 4, "Cancelamento realizado pelo próprio contribuinte" |
+
+- `respondido` vem de `datResposta` preenchido, e não de `respondidoEm`: uma data em formato
+  que o parser não lê vira `respondidoEm: null` e reabriria o cancelamento.
+- A guia segue o padrão da guia à vista: o botão gera o PDF e vira o link "Abrir guia (PDF)".
+  Gerar não cria nada no DAM, então repetir é seguro.
+- O legado cancelava num clique. Aqui o botão abre uma confirmação (`BottomSheet`), porque o
+  cancelamento não se desfaz. Com sucesso, a action revalida as duas telas e o card volta
+  com o andamento novo, sem o botão.
+- As duas actions usam o tempo limite das emissões (55 s). Falha sem resposta no
+  cancelamento manda conferir o andamento antes de repetir.
+
 ### O cadastro de um imóvel são quatro telas e duas chamadas
 
 O fluxo é `novo` (campo da inscrição) → `confirmar` (o cidadão confere o imóvel) → `nome`

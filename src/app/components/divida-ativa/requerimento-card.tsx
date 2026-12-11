@@ -1,3 +1,4 @@
+import { RequerimentoAcoes } from '@/app/components/divida-ativa/requerimento-acoes'
 import { formatarDataCurta, formatarProtocolo } from '@/lib/divida-ativa-utils'
 import type { RequerimentoDividaAtiva } from '@/types/divida-ativa'
 
@@ -49,6 +50,9 @@ function Linha({ rotulo, valor }: { rotulo: string; valor: string | null }) {
  * Tudo aqui é o que o DAM devolveu: o "Andamento" é o texto da situação que ele manda e,
  * quando ele não manda, o id cru — melhor que inventar um rótulo. A "Descrição" é o motivo
  * de rejeição, texto institucional. Linha sem valor some, em vez de mostrar "—".
+ *
+ * No pé, as ações (`RequerimentoAcoes`): emitir a guia de parcelamento quando o DAM a gerou, e
+ * cancelar enquanto a Procuradoria não respondeu. As mesmas regras do portal legado.
  */
 export function RequerimentoCard({
   requerimento,
@@ -96,6 +100,13 @@ export function RequerimentoCard({
           </span>
         </div>
       )}
+
+      <RequerimentoAcoes
+        protocolo={requerimento.protocolo}
+        protocoloFormatado={protocolo}
+        temGuia={Boolean(requerimento.guiaPagamentoId)}
+        podeCancelar={!requerimento.respondido}
+      />
     </article>
   )
 }
