@@ -1,19 +1,20 @@
 import { describe, expect, test } from 'vitest'
 import {
   cdaParaApi,
+  completarInscricaoImobiliaria,
+  digitarInscricaoImobiliaria,
   formatarCda,
   formatarCep,
   formatarCnpj,
   formatarCpf,
   formatarExecucaoFiscal,
-  formatarInscricaoImobiliaria,
   formatarTelefone,
   formatarValorBRL,
-  inscricaoParaApi,
   isCdaValida,
   isCnpjValido,
   isCpfValido,
   isExecucaoFiscalValida,
+  isInscricaoImobiliariaValida,
   isTelefoneValido,
   rotuloNatureza,
   somenteDigitos,
@@ -34,33 +35,38 @@ describe('somenteDigitos', () => {
   })
 })
 
-describe('formatarInscricaoImobiliaria', () => {
-  test('formats 8 digits as X.XXX.XXX-X', () => {
-    expect(formatarInscricaoImobiliaria('05217663')).toBe('0.521.766-3')
+describe('digitarInscricaoImobiliaria', () => {
+  test('mantém só os dígitos, sem máscara', () => {
+    expect(digitarInscricaoImobiliaria('05217663')).toBe('05217663')
+    expect(digitarInscricaoImobiliaria('0.521.766-3')).toBe('05217663')
   })
 
-  test('formats 7 digits as XXX.XXX-X', () => {
-    expect(formatarInscricaoImobiliaria('5217663')).toBe('521.766-3')
+  /** Completar a cada tecla empurraria o que o cidadão digita para a direita. */
+  test('não completa com zeros enquanto o cidadão digita', () => {
+    expect(digitarInscricaoImobiliaria('18')).toBe('18')
   })
 
-  test('leaves fewer than 7 digits unmasked while the citizen is still typing', () => {
-    // Abaixo de 7 dígitos não dá para saber onde cai o dígito verificador: mascarar ali
-    // produziria estados intermediários sem sentido ("0-5") a cada tecla.
-    expect(formatarInscricaoImobiliaria('0')).toBe('0')
-    expect(formatarInscricaoImobiliaria('052')).toBe('052')
-    expect(formatarInscricaoImobiliaria('052176')).toBe('052176')
+  test('descarta não dígitos e corta acima de 8 dígitos', () => {
+    expect(digitarInscricaoImobiliaria('05a21b7663999')).toBe('05217663')
   })
 
-  test('re-masks an already masked value without duplicating separators', () => {
-    expect(formatarInscricaoImobiliaria('0.521.766-3')).toBe('0.521.766-3')
+  test('devolve vazio para valor vazio', () => {
+    expect(digitarInscricaoImobiliaria('')).toBe('')
+  })
+})
+
+describe('isInscricaoImobiliariaValida', () => {
+  test('aceita de 1 a 8 dígitos: os zeros à esquerda são opcionais', () => {
+    expect(isInscricaoImobiliariaValida('1')).toBe(true)
+    expect(isInscricaoImobiliariaValida('18')).toBe(true)
+    expect(isInscricaoImobiliariaValida('5217663')).toBe(true)
+    expect(isInscricaoImobiliariaValida('05217663')).toBe(true)
   })
 
-  test('discards non-digits and truncates above 8 digits', () => {
-    expect(formatarInscricaoImobiliaria('05a21b7663999')).toBe('0.521.766-3')
-  })
-
-  test('returns an empty string for an empty value', () => {
-    expect(formatarInscricaoImobiliaria('')).toBe('')
+  test('recusa vazio e mais de 8 dígitos', () => {
+    expect(isInscricaoImobiliariaValida('')).toBe(false)
+    expect(isInscricaoImobiliariaValida('abc')).toBe(false)
+    expect(isInscricaoImobiliariaValida('123456789')).toBe(false)
   })
 })
 
@@ -179,27 +185,22 @@ describe('formatarValorBRL', () => {
   })
 })
 
-describe('inscricaoParaApi', () => {
-  /**
-   * A razão de existir. O carnê traz 7 dígitos; o cadastro da API guarda 8, com o zero à
-   * esquerda (premissa P21, e é o que a decisão D7 exibe). O endpoint de débitos leva a
-   * inscrição no path e **não** documenta a normalização que o `/consulta` promete — sem
-   * completar aqui, os 7 dígitos digitados não casam com o registro de 8 e a API responde 404.
-   */
-  test('completa com zero à esquerda até as 8 posições da API', () => {
-    expect(inscricaoParaApi('5217663')).toBe('05217663')
-    expect(inscricaoParaApi('18')).toBe('00000018')
+describe('completarInscricaoImobiliaria', () => {
+  /** O cidadão pode digitar sem os zeros à esquerda: o front completa até 8 posições. */
+  test('completa com zeros à esquerda até 8 posições', () => {
+    expect(completarInscricaoImobiliaria('5217663')).toBe('05217663')
+    expect(completarInscricaoImobiliaria('18')).toBe('00000018')
   })
 
   test('deixa intacta a inscrição que já tem 8 dígitos', () => {
-    expect(inscricaoParaApi('05217663')).toBe('05217663')
-    expect(inscricaoParaApi('06666929')).toBe('06666929')
+    expect(completarInscricaoImobiliaria('05217663')).toBe('05217663')
+    expect(completarInscricaoImobiliaria('06666929')).toBe('06666929')
   })
 
-  /** Máscara é exibição, nunca transporte — vale aqui como no resto do módulo. */
-  test('descarta a máscara antes de completar', () => {
-    expect(inscricaoParaApi('521.766-3')).toBe('05217663')
-    expect(inscricaoParaApi('0.521.766-3')).toBe('05217663')
+  /** Valor colado com a máscara antiga ainda vira a inscrição completa. */
+  test('descarta pontos e traço antes de completar', () => {
+    expect(completarInscricaoImobiliaria('521.766-3')).toBe('05217663')
+    expect(completarInscricaoImobiliaria('0.521.766-3')).toBe('05217663')
   })
 
   /**
@@ -207,7 +208,7 @@ describe('inscricaoParaApi', () => {
    * à API uma inscrição de outro imóvel — pior que um 404 honesto.
    */
   test('não mexe em valor maior que 8 dígitos', () => {
-    expect(inscricaoParaApi('123456789')).toBe('123456789')
+    expect(completarInscricaoImobiliaria('123456789')).toBe('123456789')
   })
 })
 

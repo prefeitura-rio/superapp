@@ -26,6 +26,24 @@ describe('adicionarImovel', () => {
     expect(bodyRecebido).toEqual({ numInscricao: '05217663' })
   })
 
+  test('completa a inscrição com zeros à esquerda até 8 posições', async () => {
+    let bodyRecebido: unknown
+
+    server.use(
+      http.post(`${DIVIDA_ATIVA}/imoveis`, async ({ request }) => {
+        bodyRecebido = await request.json()
+        return HttpResponse.json(
+          { id: 32, numInscricao: '00000018' },
+          { status: 201 }
+        )
+      })
+    )
+
+    await adicionarImovel('18')
+
+    expect(bodyRecebido).toEqual({ numInscricao: '00000018' })
+  })
+
   test('envia o nome escolhido pelo cidadão, sem espaço em volta', async () => {
     let bodyRecebido: unknown
 
@@ -175,10 +193,14 @@ describe('adicionarImovel', () => {
       })
     )
 
-    const resultado = await adicionarImovel('123')
+    const resultado = await adicionarImovel('123456789')
 
     expect(chamou).toBe(false)
-    expect(resultado.success).toBe(false)
+    expect(resultado).toMatchObject({
+      success: false,
+      error: 'A inscrição imobiliária tem no máximo 8 números.',
+      status: 400,
+    })
   })
 
   test('revalida a lista e a landing depois de cadastrar', async () => {

@@ -2,8 +2,8 @@ import { redirect } from 'next/navigation'
 import { NomeImovelForm } from '@/app/components/divida-ativa/nome-imovel-form'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import {
+  completarInscricaoImobiliaria,
   isInscricaoImobiliariaValida,
-  somenteDigitos,
 } from '@/lib/divida-ativa-utils'
 
 /**
@@ -23,7 +23,7 @@ export default async function NomeImovelPage({
     redirect('/divida-ativa/imoveis/novo')
   }
 
-  const inscricaoLimpa = somenteDigitos(inscricao)
+  const inscricaoLimpa = completarInscricaoImobiliaria(inscricao)
 
   return (
     <div className="mx-auto flex min-h-lvh max-w-4xl flex-col pb-4 text-foreground">

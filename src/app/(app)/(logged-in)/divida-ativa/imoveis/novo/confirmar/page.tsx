@@ -5,8 +5,8 @@ import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { getDalDividaAtivaCadastroFazenda } from '@/lib/dal'
 import {
+  completarInscricaoImobiliaria,
   isInscricaoImobiliariaValida,
-  somenteDigitos,
 } from '@/lib/divida-ativa-utils'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
@@ -36,7 +36,7 @@ export default async function ConfirmarImovelPage({
     redirect('/divida-ativa/imoveis/novo')
   }
 
-  const inscricaoLimpa = somenteDigitos(inscricao)
+  const inscricaoLimpa = completarInscricaoImobiliaria(inscricao)
   const { cpf } = await getUserInfoFromToken()
   const imovel = await getDalDividaAtivaCadastroFazenda(inscricaoLimpa, cpf)
 

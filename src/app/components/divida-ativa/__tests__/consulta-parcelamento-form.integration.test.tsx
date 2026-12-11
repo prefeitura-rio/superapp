@@ -15,37 +15,35 @@ describe('ConsultaParcelamentoForm', () => {
   })
 
   describe('modo inscrição imobiliária', () => {
-    test('aplica a máscara da inscrição e leva só os dígitos para a URL', async () => {
+    test('não aplica máscara e leva os 8 dígitos para a URL', async () => {
       const user = userEvent.setup()
       render(<ConsultaParcelamentoForm modo="inscricao" />)
 
       const campo = screen.getByLabelText('N° da Inscrição Imobiliária')
       await user.type(campo, '05217663')
 
-      expect(campo).toHaveValue('0.521.766-3')
+      expect(campo).toHaveValue('05217663')
 
       await user.click(screen.getByRole('button', { name: 'Continuar' }))
 
-      // A máscara é exibição; o que trafega são dígitos.
       expect(push).toHaveBeenCalledWith(
         '/divida-ativa/parcelamento/debitos?inscricao=05217663'
       )
     })
 
-    test('recusa inscrição curta demais sem chamar a navegação', async () => {
+    test('aceita a inscrição sem os zeros à esquerda e completa até 8 posições', async () => {
       const user = userEvent.setup()
       render(<ConsultaParcelamentoForm modo="inscricao" />)
 
       await user.type(
         screen.getByLabelText('N° da Inscrição Imobiliária'),
-        '52'
+        '18'
       )
       await user.click(screen.getByRole('button', { name: 'Continuar' }))
 
-      expect(
-        screen.getByText('A inscrição imobiliária tem 7 ou 8 números.')
-      ).toBeInTheDocument()
-      expect(push).not.toHaveBeenCalled()
+      expect(push).toHaveBeenCalledWith(
+        '/divida-ativa/parcelamento/debitos?inscricao=00000018'
+      )
     })
   })
 
@@ -195,7 +193,7 @@ describe('ConsultaParcelamentoForm', () => {
       params: { cdas: '01/140646/2026-00', data: '15/10/2026' },
     }
 
-    test('o número consultado reaparece no campo, com a máscara', () => {
+    test('o número consultado reaparece no campo, sem máscara', () => {
       render(
         <ConsultaParcelamentoForm
           modo="inscricao"
@@ -204,7 +202,7 @@ describe('ConsultaParcelamentoForm', () => {
       )
 
       expect(screen.getByLabelText('N° da Inscrição Imobiliária')).toHaveValue(
-        '0.521.766-3'
+        '05217663'
       )
     })
 
@@ -241,7 +239,7 @@ describe('ConsultaParcelamentoForm', () => {
       await user.click(screen.getByRole('button', { name: 'Continuar' }))
 
       expect(push).toHaveBeenCalledWith(
-        '/divida-ativa/parcelamento/debitos?inscricao=1234567'
+        '/divida-ativa/parcelamento/debitos?inscricao=01234567'
       )
     })
   })

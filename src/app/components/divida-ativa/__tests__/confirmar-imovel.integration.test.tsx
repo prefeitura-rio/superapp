@@ -34,7 +34,7 @@ describe('ConfirmarImovel', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('Endereço')).toBeInTheDocument()
     expect(screen.getByText('Copacabana')).toBeInTheDocument()
-    expect(screen.getByText('0.521.766-3')).toBeInTheDocument()
+    expect(screen.getByText('05217663')).toBeInTheDocument()
     expect(screen.getByText('Bruno Rocha Menezes')).toBeInTheDocument()
   })
 
