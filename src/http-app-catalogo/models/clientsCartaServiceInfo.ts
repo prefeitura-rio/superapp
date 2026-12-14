@@ -8,11 +8,15 @@
 
 export interface ClientsCartaServiceInfo {
   cost?: string
+  /** @deprecated removido na release app-catalogo — não usar */
   costNotes?: string
   costValue?: number
+  /** texto livre do custo; presente quando cost === 'Pago'; escapar ao renderizar */
+  costValueText?: string
   fullDescription?: string
   isFree?: boolean
   serviceDeadline?: string
+  /** @deprecated removido na release app-catalogo — não usar */
   serviceDeadlineNotes?: string
   summary?: string
   targetAudience?: string[]
