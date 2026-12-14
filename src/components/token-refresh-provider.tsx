@@ -4,14 +4,11 @@ import type { ReactNode } from 'react'
 import { useTokenRefresh } from '@/hooks/useTokenRefresh'
 
 /**
- * Provider para refresh proativo de tokens
- * Ativa o hook useTokenRefresh para manter sessão do usuário sempre ativa
- *
- * Deve ser usado apenas em layouts de rotas autenticadas
+ * Mantém o access token renovado em qualquer página, inclusive a home.
+ * O endpoint só fala com o Keycloak quando falta pouco para o access vencer.
  */
 export function TokenRefreshProvider({ children }: { children: ReactNode }) {
-  // Refresh a cada 5 minutos
-  useTokenRefresh(5)
+  useTokenRefresh()
 
   return <>{children}</>
 }

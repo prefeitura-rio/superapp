@@ -19,7 +19,7 @@ Heimdall **não** entra no fluxo do cidadão neste portal.
 | Middleware (rotas públicas, JWT expiry, refresh, CSP, flags) | `src/middleware.ts` |
 | Config de cookies | `src/lib/auth-cookie-config.ts` |
 | JWT expiry | `src/lib/jwt-utils.ts` |
-| Refresh no middleware | `src/lib/middleware-helpers.ts`, `src/lib/token-refresh.ts` |
+| Refresh (decisão, cookie pelo `exp` do refresh, 307) | `src/lib/token-refresh.ts`, `src/lib/middleware-helpers.ts`, `src/lib/citizen-access-token.ts` |
 | Link para entrar (`buildAuthUrl` → `/api/auth/login`) | `src/constants/url.ts` |
 | Início do login (`state` aleatório no cookie → Keycloak) | `src/app/api/auth/login/route.ts`, `src/lib/keycloak-login.ts`, `src/lib/oauth-state.ts` |
 | Callback OAuth → confere o `state` → cookies | `src/app/api/auth/callback/keycloak/route.ts` |
@@ -31,13 +31,13 @@ Heimdall **não** entra no fluxo do cidadão neste portal.
 | "Sair" no client (Chrome: 1746 + iframe gov.br → `sso-logout`; outros: 1746 → `sso-logout/govbr`) | `src/hooks/use-logout.ts`, `src/lib/is-google-chrome.ts`, `src/lib/1746-logout.ts`, `src/lib/govbr-logout.ts` |
 | Entrada do "Sair" do Liferay (página pública `/encerrar-sessao`) | `src/app/(app)/(logged-out)/encerrar-sessao/page.tsx` |
 | Ler usuário do JWT (só vale com a assinatura RS256 conferida no JWKS do realm) | `src/lib/user-info.ts`, `src/lib/keycloak-token.ts` |
-| Refresh no client | `src/components/token-refresh-provider.tsx`, `src/hooks/useTokenRefresh.ts` |
+| Refresh no client (layout do app, a cada 60 s e ao voltar à aba; o endpoint não rotaciona se o access ainda tem folga) | `src/components/token-refresh-provider.tsx`, `src/hooks/useTokenRefresh.ts` |
 
 ## Rotas públicas (resumo)
 
 Definidas em `src/middleware.ts`: `/`, `/faq`, `/busca/*`, `/servicos/*`, `/ouvidoria/*`, `/sessao-expirada`, `/encerrar-sessao`, políticas de cookies, manifest, e alguns fluxos de “auth necessária”.
 
-Tudo o mais (ex.: `/carteira`, `/meu-perfil`) exige token válido; expirado → refresh ou redirect para login / sessão expirada.
+Tudo o mais (ex.: `/carteira`, `/meu-perfil`) exige token válido. Access vencido ou a menos de 60 s, com refresh ainda válido, vira 307 para a mesma URL com cookies novos. Sem refresh válido, rota protegida, home e `/servicos/cursos` vão para `/sessao-expirada`. Página pública segue no ar. Erro de rede não revoga o refresh.
 
 ### Cache das rotas públicas e páginas que exigem login (PREF-768)
 

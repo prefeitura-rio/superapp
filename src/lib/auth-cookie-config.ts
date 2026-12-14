@@ -9,19 +9,19 @@
  * @see https://web.dev/samesite-cookies-explained/
  */
 
+import { sessionCookieMaxAge } from './token-refresh'
+
 /**
- * Durações dos tokens (em segundos)
- * IMPORTANTE: Devem corresponder às configurações REAIS do Keycloak
+ * Vida dos cookies de sessão, em segundos.
  *
- * Keycloak Staging/Produção atual:
- * - Access Token Lifespan: ~10 horas (35854s)
- * - Refresh Token Lifespan: 30 minutos (1800s)
+ * O access token (e o id token) duram poucos minutos. O refresh dura cerca
+ * de um dia e é rotacionado a cada renovação: o `exp` novo é a vida que
+ * resta. Os três cookies usam esse `exp`. Se o cookie do refresh morrer
+ * antes, o browser apaga um token ainda válido e a próxima navegação cai
+ * em `/sessao-expirada`.
  *
- * CRÍTICO: Se o cookie expirar antes do token JWT, o navegador
- * deleta o cookie e o usuário é deslogado mesmo com token válido!
+ * Sem `exp` legível no refresh, o fallback é um dia.
  */
-export const ACCESS_TOKEN_MAX_AGE = 10 * 60 * 60 // 10 horas (igual Keycloak)
-export const REFRESH_TOKEN_MAX_AGE = 30 * 60 // 30 minutos (igual Keycloak)
 
 /**
  * Configuração base compartilhada entre access e refresh tokens
@@ -41,27 +41,28 @@ export const AUTH_COOKIE_CONFIG = {
 } as const
 
 /**
- * Retorna configuração completa para access_token cookie
- * Inclui maxAge para persistência entre sessões do navegador
+ * `maxAge` compartilhado pelos três cookies, a partir do refresh que vai
+ * ser gravado. Access e id token ficam no jar além do próprio `exp` para o
+ * middleware ainda ver a sessão e renovar.
  */
-export const getAccessTokenCookieConfig = () => ({
+export const getAccessTokenCookieConfig = (refreshToken?: string) => ({
   ...AUTH_COOKIE_CONFIG,
-  maxAge: ACCESS_TOKEN_MAX_AGE,
+  maxAge: sessionCookieMaxAge(refreshToken),
 })
 
 /**
  * Retorna configuração completa para id_token cookie.
- * Só serve de `id_token_hint` no logout do Keycloak; vive o mesmo que o
- * access_token. O Keycloak 26 aceita `id_token_hint` expirado no logout
+ * Só serve de `id_token_hint` no logout do Keycloak. Vive o mesmo que o
+ * refresh, para o hint continuar disponível enquanto a sessão puder ser
+ * renovada. O Keycloak 26 aceita `id_token_hint` expirado no logout
  * (testado na v2 de staging em 02/12/2026).
  */
-export const getIdTokenCookieConfig = () => getAccessTokenCookieConfig()
+export const getIdTokenCookieConfig = (refreshToken?: string) =>
+  getAccessTokenCookieConfig(refreshToken)
 
 /**
- * Retorna configuração completa para refresh_token cookie
- * Usa maxAge mais longo para permitir refresh automático
+ * Retorna configuração completa para refresh_token cookie.
+ * O `maxAge` é o tempo que resta no próprio JWT de refresh.
  */
-export const getRefreshTokenCookieConfig = () => ({
-  ...AUTH_COOKIE_CONFIG,
-  maxAge: REFRESH_TOKEN_MAX_AGE,
-})
+export const getRefreshTokenCookieConfig = (refreshToken?: string) =>
+  getAccessTokenCookieConfig(refreshToken)

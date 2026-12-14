@@ -1,4 +1,4 @@
-import { cookies } from 'next/headers'
+import { getCitizenAccessToken } from '@/lib/citizen-access-token'
 import { fetchWithUpstreamTimeout } from '@/lib/upstream-timeout'
 
 // NOTE: Supports cases where `content-type` is other than `json`
@@ -39,8 +39,7 @@ const getUrl = (contextUrl: string): string => {
 }
 
 const getHeaders = async (headers?: HeadersInit): Promise<HeadersInit> => {
-  const cookieStore = await cookies()
-  const access_token = cookieStore.get('access_token')?.value
+  const access_token = await getCitizenAccessToken()
 
   if (!access_token) {
     console.warn('[CUSTOM_FETCH_BUSCA] No access token found in cookies')

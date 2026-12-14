@@ -14,10 +14,10 @@ const NO_USER = { cpf: '', name: '' } as const
  * realm keys: a token written by hand never names a citizen, so the CPF the
  * callers send to the APIs always comes from a real login.
  *
- * An expired token still names its citizen: the middleware renews it in the
- * same request, and the page it renders still sees the old cookie. Routes
- * that hand out access (signed links, spending quota) check expiry on their
- * own with `verifyAccessToken`.
+ * An expired token still names its citizen. A successful refresh is a new
+ * request, but a render that could not be renewed still sees the old cookie.
+ * Routes that hand out access (signed links, spending quota) check expiry on
+ * their own with `verifyAccessToken`.
  *
  * It never throws. When the realm keys cannot be loaded it answers as no
  * session, the safe side, and the failure is logged.

@@ -2,38 +2,42 @@
 
 import { useEffect, useRef } from 'react'
 
+const REFRESH_CHECK_INTERVAL_MS = 60_000
+
 /**
- * Hook para refresh proativo de tokens
- * Verifica periodicamente se o usuário está logado e força refresh preventivo
+ * Enquanto a aba está aberta, pergunta ao servidor se o access token precisa
+ * de renovação. O endpoint não chama o Keycloak se ainda há mais de 60 s de
+ * vida — não rotaciona o refresh à toa.
  *
- * IMPORTANTE: Só deve ser usado em layouts de rotas autenticadas
- *
- * @param intervalMinutes - Intervalo em minutos para verificação (padrão: 5)
+ * Não dispara no mount: a navegação que abriu a página já passou pelo
+ * middleware. A checagem periódica e o retorno da aba (timer atrasado em
+ * background) cobrem o access curto.
  */
-export function useTokenRefresh(intervalMinutes = 5) {
-  const intervalRef = useRef<NodeJS.Timeout | undefined>(undefined)
+export function useTokenRefresh() {
+  const intervalRef = useRef<number | undefined>(undefined)
+  const stoppedRef = useRef(false)
+  const inFlightRef = useRef(false)
 
   useEffect(() => {
+    stoppedRef.current = false
+
     const checkAndRefresh = async () => {
+      if (stoppedRef.current || inFlightRef.current) return
+      inFlightRef.current = true
       try {
-        // Verifica se usuário ainda está logado
-        // IMPORTANTE: cache: 'no-store' previne Next.js de cachear resposta
         const statusResponse = await fetch('/api/user/auth-status', {
           cache: 'no-store',
         })
         const statusData = await statusResponse.json()
 
         if (!statusData.isLoggedIn) {
-          console.log('[useTokenRefresh] User not logged in, stopping refresh')
-          if (intervalRef.current) {
-            clearInterval(intervalRef.current)
+          stoppedRef.current = true
+          if (intervalRef.current !== undefined) {
+            window.clearInterval(intervalRef.current)
           }
           return
         }
 
-        // Força refresh preventivo
-        // O backend decide se é necessário refresh baseado no tempo restante
-        // IMPORTANTE: cache: 'no-store' previne Next.js de cachear resposta
         await fetch('/api/auth/refresh', {
           method: 'POST',
           cache: 'no-store',
@@ -43,22 +47,29 @@ export function useTokenRefresh(intervalMinutes = 5) {
           '[useTokenRefresh] Error during token refresh check',
           error
         )
+      } finally {
+        inFlightRef.current = false
       }
     }
 
-    // Primeira execução imediata
-    checkAndRefresh()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void checkAndRefresh()
+      }
+    }
 
-    // Execuções periódicas
-    intervalRef.current = setInterval(
+    intervalRef.current = window.setInterval(
       checkAndRefresh,
-      intervalMinutes * 60 * 1000
+      REFRESH_CHECK_INTERVAL_MS
     )
+    document.addEventListener('visibilitychange', onVisible)
 
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current)
+      stoppedRef.current = true
+      if (intervalRef.current !== undefined) {
+        window.clearInterval(intervalRef.current)
       }
+      document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [intervalMinutes])
+  }, [])
 }
