@@ -1,5 +1,5 @@
 import { HttpResponse, http } from 'msw'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { emitirGuiaAvista } from '@/actions/divida-ativa/emitir-guia-avista'
 import { TEST_ENV } from '@/test/mocks/env'
 import { server } from '@/test/mocks/server'
@@ -99,5 +99,56 @@ describe('emitirGuiaAvista', () => {
         'Não foi possível emitir a guia agora. Tente novamente em alguns minutos.',
       status: 503,
     })
+  })
+
+  // A API reconsulta as CDAs, emite e espera o PDF: passa dos 25 s das gravações comuns.
+  test('espera a emissão além do tempo limite das gravações comuns', async () => {
+    vi.stubEnv('DIVIDA_ATIVA_API_WRITE_TIMEOUT_MS', '20')
+    vi.stubEnv('DIVIDA_ATIVA_API_EMISSAO_TIMEOUT_MS', '2000')
+    server.use(
+      http.post(URL_EMITIR, async () => {
+        await new Promise(resolve => setTimeout(resolve, 100))
+        return HttpResponse.json({
+          numeroGuia: '2026/0980866',
+          urlPdf: 'https://daminternethom.rio.rj.gov.br/repo/guia.pdf',
+        })
+      })
+    )
+
+    try {
+      expect(await emitirGuiaAvista(CDAS, '15/10/2026')).toMatchObject({
+        success: true,
+      })
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  // Lançar tiraria o cidadão da revisão pelo error.tsx sem avisar que a guia pode existir.
+  test('estouro do tempo limite não lança e manda conferir a segunda via', async () => {
+    vi.stubEnv('DIVIDA_ATIVA_API_EMISSAO_TIMEOUT_MS', '20')
+    server.use(
+      http.post(URL_EMITIR, async () => {
+        await new Promise(resolve => setTimeout(resolve, 200))
+        return HttpResponse.json({ numeroGuia: '2026/0980866' })
+      })
+    )
+
+    try {
+      const resultado = await emitirGuiaAvista(CDAS, '15/10/2026')
+      expect(resultado).toMatchObject({ success: false, status: 504 })
+      expect(!resultado.success && resultado.error).toMatch(/segunda via/)
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  test('falha de rede não lança e manda conferir a segunda via', async () => {
+    server.use(http.post(URL_EMITIR, () => HttpResponse.error()))
+
+    const resultado = await emitirGuiaAvista(CDAS, '15/10/2026')
+
+    expect(resultado).toMatchObject({ success: false, status: 504 })
+    expect(!resultado.success && resultado.error).toMatch(/segunda via/)
   })
 })

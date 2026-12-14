@@ -104,7 +104,7 @@ describe('DebitosSelecao', () => {
     expect(
       within(drawer).getByText('RONALD FREITAS CAMPOS')
     ).toBeInTheDocument()
-    expect(within(drawer).getByText('0.000.001-8')).toBeInTheDocument()
+    expect(within(drawer).getByText('00000018')).toBeInTheDocument()
     expect(within(drawer).getByText('AJUIZADA')).toBeInTheDocument()
     expect(within(drawer).getAllByText('EM ABERTO')).toHaveLength(2)
 
@@ -276,6 +276,119 @@ describe('DebitosSelecao', () => {
       screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
     ).not.toBeChecked()
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled()
+  })
+
+  describe('selecionar todos', () => {
+    const CDA_INDISPONIVEL: DebitoDividaAtiva = {
+      ...CDA_2024,
+      numeroCda: '01/555555/2022-00',
+      exercicio: 2022,
+      parcelavel: false,
+    }
+
+    test('marca todas as parceláveis e deixa a indisponível de fora', async () => {
+      const user = userEvent.setup()
+      render(<DebitosSelecao cdas={[CDA_2024, CDA_INDISPONIVEL, CDA_2023]} />)
+
+      await user.click(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      )
+
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
+      ).toBeChecked()
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
+      ).toBeChecked()
+      expect(
+        screen.getByRole('checkbox', { name: /01\/555555\/2022-00/ })
+      ).not.toBeChecked()
+
+      await user.click(screen.getByRole('button', { name: 'Continuar' }))
+      const destino = new URL(push.mock.calls[0][0], 'https://pref.rio')
+      expect(destino.searchParams.get('cdas')).toBe(
+        '01/137861/2025-00,01/137861/2024-00'
+      )
+    })
+
+    test('marcado com todas selecionadas; desmarcar limpa a seleção', async () => {
+      const user = userEvent.setup()
+      render(<DebitosSelecao cdas={[CDA_2024, CDA_2023]} />)
+
+      await user.click(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      )
+      expect(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      ).toBeChecked()
+      await user.click(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      )
+
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
+      ).not.toBeChecked()
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
+      ).not.toBeChecked()
+      expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
+      expect(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      ).not.toBeChecked()
+    })
+
+    test('marcar a última à mão também marca "Selecionar todos"; desmarcar uma desmarca', async () => {
+      const user = userEvent.setup()
+      render(<DebitosSelecao cdas={[CDA_2024, CDA_2023]} />)
+
+      await user.click(
+        screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
+      )
+      await user.click(
+        screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
+      )
+      expect(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      ).toBeChecked()
+
+      await user.click(
+        screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
+      )
+      expect(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      ).not.toBeChecked()
+    })
+
+    test('seleção parcial que veio da URL: "Selecionar todos" completa', async () => {
+      const user = userEvent.setup()
+      searchParams = new URLSearchParams('cdas=01/137861/2024-00')
+      render(<DebitosSelecao cdas={[CDA_2024, CDA_2023]} />)
+
+      await user.click(
+        screen.getByRole('checkbox', { name: 'Selecionar todos' })
+      )
+
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2025-00/ })
+      ).toBeChecked()
+      expect(
+        screen.getByRole('checkbox', { name: /01\/137861\/2024-00/ })
+      ).toBeChecked()
+    })
+
+    test('com menos de duas parceláveis, não aparece', () => {
+      const { rerender } = render(
+        <DebitosSelecao cdas={[CDA_2024, CDA_INDISPONIVEL]} />
+      )
+      expect(
+        screen.queryByRole('checkbox', { name: 'Selecionar todos' })
+      ).not.toBeInTheDocument()
+
+      rerender(<DebitosSelecao cdas={[CDA_INDISPONIVEL]} />)
+      expect(
+        screen.queryByRole('checkbox', { name: 'Selecionar todos' })
+      ).not.toBeInTheDocument()
+    })
   })
 
   /** Linha vazia é pior que linha ausente — a regra que o card de imóvel já segue. */

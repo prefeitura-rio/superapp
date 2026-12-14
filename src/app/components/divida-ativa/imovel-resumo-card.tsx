@@ -1,4 +1,4 @@
-import { formatarInscricaoImobiliaria } from '@/lib/divida-ativa-utils'
+import { completarInscricaoImobiliaria } from '@/lib/divida-ativa-utils'
 import type { ImovelDividaAtiva } from '@/types/divida-ativa'
 
 interface ImovelResumoCardProps {
@@ -65,7 +65,7 @@ export function ImovelResumoCard({ imovel, acao }: ImovelResumoCardProps) {
             Inscrição imobiliária
           </p>
           <p className="text-sm font-normal leading-5 text-foreground">
-            {formatarInscricaoImobiliaria(imovel.inscricao)}
+            {completarInscricaoImobiliaria(imovel.inscricao)}
           </p>
         </div>
       </div>

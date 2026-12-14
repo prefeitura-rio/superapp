@@ -187,6 +187,12 @@ export interface RequerimentoDividaAtiva {
   abertoEm: string | null
   previsaoRetornoEm: string | null
   respondidoEm: string | null
+  /**
+   * A Procuradoria já respondeu: `datResposta` veio preenchido, em qualquer formato. É o que
+   * decide se o requerimento ainda pode ser cancelado, como no portal legado. Não sai de
+   * `respondidoEm`, que é `null` também quando a data não se deixa ler.
+   */
+  respondido: boolean
   situacaoId: string | null
   /** Texto do DAM para a situação (ex.: "Rejeitado por documentação"). */
   situacao: string | null

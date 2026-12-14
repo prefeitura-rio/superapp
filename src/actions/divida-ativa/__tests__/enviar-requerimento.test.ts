@@ -1,6 +1,6 @@
 import { HttpResponse, http } from 'msw'
 import { headers } from 'next/headers'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { enviarRequerimento } from '@/actions/divida-ativa/enviar-requerimento'
 import type {
   DadosCorrespondencia,
@@ -57,23 +57,6 @@ const DADOS = {
 }
 
 describe('enviarRequerimento', () => {
-  // A action ressimula antes de enviar: o DAM recebe os números dela, não os do cliente.
-  beforeEach(() => {
-    server.use(
-      http.post(URL_SIMULAR, () =>
-        HttpResponse.json(
-          {
-            opcoes: [
-              { qtdeParcelas: 6, valor1aParcela: 'R$\u00a0300,00' },
-              { qtdeParcelas: 12, valor1aParcela: 'R$\u00a0150,50' },
-            ],
-          },
-          { status: 200 }
-        )
-      )
-    )
-  })
-
   test('manda vínculo pelo código do DAM, nome do token e dados sem máscara', async () => {
     let corpo: Record<string, unknown> = {}
     server.use(
@@ -266,7 +249,7 @@ describe('enviarRequerimento', () => {
     })
   })
 
-  test('envia as parcelas e o valor da simulação feita no servidor', async () => {
+  test('envia só as escolhas: nenhum valor em reais vai à API', async () => {
     let corpo: Record<string, unknown> = {}
     server.use(
       http.post(URL_REQUERIMENTO, async ({ request }) => {
@@ -284,11 +267,60 @@ describe('enviarRequerimento', () => {
       cdas: DADOS.cdas,
       qtdeParcelas: '12',
       dtVencimento: '26/10/2026',
-      valor1aParcela: '150.5',
+    })
+    expect(corpo).not.toHaveProperty('valor1aParcela')
+  })
+
+  // A API ressimula e recusa a quantidade que o DAM não oferece; refazer aqui era uma segunda
+  // ida ao DAM que, somada ao envio, estourava o tempo limite com o requerimento já gravado.
+  test('não ressimula antes de enviar', async () => {
+    let simulou = false
+    server.use(
+      http.post(URL_SIMULAR, () => {
+        simulou = true
+        return HttpResponse.json({ opcoes: [] }, { status: 200 })
+      }),
+      http.post(URL_REQUERIMENTO, () =>
+        HttpResponse.json(
+          { numProtocoloRequerimentoParcelamento: '128' },
+          { status: 201 }
+        )
+      )
+    )
+
+    const resultado = await enviarRequerimento(DADOS)
+
+    expect(resultado.success).toBe(true)
+    expect(simulou).toBe(false)
+  })
+
+  test('quantidade de parcelas que a API recusa chega ao cidadão', async () => {
+    server.use(
+      http.post(URL_REQUERIMENTO, () =>
+        HttpResponse.json(
+          {
+            error:
+              'Quantidade de parcelas não disponível para pagamento desse valor.',
+          },
+          { status: 400 }
+        )
+      )
+    )
+
+    expect(await enviarRequerimento({ ...DADOS, qtdeParcelas: '60' })).toEqual({
+      success: false,
+      error:
+        'Quantidade de parcelas não disponível para pagamento desse valor.',
+      status: 400,
     })
   })
 
-  test('quantidade de parcelas fora da simulação não chega à API', async () => {
+  test.each([
+    ['vazia', ''],
+    ['zero', '0'],
+    ['não numérica', '12x'],
+    ['negativa', '-3'],
+  ])('quantidade de parcelas %s não chega à API', async (_, qtdeParcelas) => {
     let chamou = false
     server.use(
       http.post(URL_REQUERIMENTO, () => {
@@ -297,32 +329,55 @@ describe('enviarRequerimento', () => {
       })
     )
 
-    const resultado = await enviarRequerimento({ ...DADOS, qtdeParcelas: '60' })
+    const resultado = await enviarRequerimento({ ...DADOS, qtdeParcelas })
 
     expect(resultado.success).toBe(false)
     expect(chamou).toBe(false)
   })
 
-  test('recusa da simulação chega ao cidadão e não envia', async () => {
-    let chamou = false
+  // A API reconsulta as CDAs, simula, grava e espera o PDF: passa dos 25 s das gravações.
+  test('espera o envio além do tempo limite das gravações comuns', async () => {
+    vi.stubEnv('DIVIDA_ATIVA_API_WRITE_TIMEOUT_MS', '20')
+    vi.stubEnv('DIVIDA_ATIVA_API_EMISSAO_TIMEOUT_MS', '2000')
     server.use(
-      http.post(URL_SIMULAR, () =>
-        HttpResponse.json(
-          { mensagemErro: 'Valor insuficiente para parcelamento.' },
-          { status: 200 }
+      http.post(URL_REQUERIMENTO, async () => {
+        await new Promise(resolve => setTimeout(resolve, 100))
+        return HttpResponse.json(
+          { numProtocoloRequerimentoParcelamento: '129' },
+          { status: 201 }
         )
-      ),
-      http.post(URL_REQUERIMENTO, () => {
-        chamou = true
-        return HttpResponse.json({}, { status: 201 })
       })
     )
 
-    expect(await enviarRequerimento(DADOS)).toMatchObject({
-      success: false,
-      error: 'Valor insuficiente para parcelamento.',
-    })
-    expect(chamou).toBe(false)
+    try {
+      const resultado = await enviarRequerimento(DADOS)
+      expect(resultado).toMatchObject({ success: true })
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  test('estouro do tempo limite orienta a conferir antes de reenviar', async () => {
+    vi.stubEnv('DIVIDA_ATIVA_API_EMISSAO_TIMEOUT_MS', '20')
+    server.use(
+      http.post(URL_REQUERIMENTO, async () => {
+        await new Promise(resolve => setTimeout(resolve, 200))
+        return HttpResponse.json(
+          { numProtocoloRequerimentoParcelamento: '130' },
+          { status: 201 }
+        )
+      })
+    )
+
+    try {
+      const resultado = await enviarRequerimento(DADOS)
+      expect(resultado).toMatchObject({ success: false, status: 504 })
+      expect(!resultado.success && resultado.error).toMatch(
+        /Acompanhar requerimento/
+      )
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 
   describe('documentos revalidados no servidor', () => {

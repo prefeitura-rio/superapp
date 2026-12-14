@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ImovelAcoesButton } from '@/app/components/divida-ativa/imovel-acoes-button'
 import { ImovelResumoCard } from '@/app/components/divida-ativa/imovel-resumo-card'
 import { CustomButton } from '@/components/ui/custom/custom-button'
-import { formatarInscricaoImobiliaria } from '@/lib/divida-ativa-utils'
+import { completarInscricaoImobiliaria } from '@/lib/divida-ativa-utils'
 import type { ImovelDividaAtiva } from '@/types/divida-ativa'
 
 interface ImoveisListaProps {
@@ -32,7 +32,7 @@ function ImovelCard({ imovel }: { imovel: ImovelDividaAtiva }) {
   const descricao =
     imovel.nome ??
     imovel.endereco ??
-    formatarInscricaoImobiliaria(imovel.inscricao)
+    completarInscricaoImobiliaria(imovel.inscricao)
 
   return (
     <ImovelResumoCard

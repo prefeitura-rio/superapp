@@ -1,7 +1,8 @@
 import {
+  completarInscricaoImobiliaria,
+  digitarInscricaoImobiliaria,
   formatarCda,
   formatarExecucaoFiscal,
-  formatarInscricaoImobiliaria,
   isCdaValida,
   isExecucaoFiscalValida,
   isInscricaoImobiliariaValida,
@@ -52,10 +53,10 @@ export const MODOS_CONSULTA: Record<ModoConsulta, ModoConsultaConfig> = {
     rotuloCampo: 'N° da Inscrição Imobiliária',
     placeholder: 'Escreva aqui',
     parametro: 'inscricao',
-    formatar: formatarInscricaoImobiliaria,
+    formatar: digitarInscricaoImobiliaria,
     validar: isInscricaoImobiliariaValida,
     mensagemVazio: 'Digite a inscrição imobiliária.',
-    mensagemFormato: 'A inscrição imobiliária tem 7 ou 8 números.',
+    mensagemFormato: 'A inscrição imobiliária tem no máximo 8 números.',
   },
   cda: {
     id: 'cda',
@@ -126,10 +127,18 @@ export function urlDebitos(
   digitos: string,
   consultaAnterior?: ConsultaAnterior
 ) {
+  // A inscrição vai completa, com zeros à esquerda (`18` → `00000018`): é o número que a
+  // API recebe e o que as telas seguintes mostram.
+  const normalizar = (valor: string) =>
+    parametro === 'inscricao' ? completarInscricaoImobiliaria(valor) : valor
+  const valor = normalizar(digitos)
+
   const destino = new URLSearchParams(
-    consultaAnterior?.valor === digitos ? consultaAnterior.params : undefined
+    consultaAnterior && normalizar(consultaAnterior.valor) === valor
+      ? consultaAnterior.params
+      : undefined
   )
-  destino.set(parametro, digitos)
+  destino.set(parametro, valor)
 
   return `/divida-ativa/parcelamento/debitos?${destino}`
 }

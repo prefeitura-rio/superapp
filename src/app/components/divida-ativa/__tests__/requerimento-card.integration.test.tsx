@@ -11,6 +11,7 @@ const REQUERIMENTO: RequerimentoDividaAtiva = {
   abertoEm: '2020-03-13',
   previsaoRetornoEm: '2020-06-29',
   respondidoEm: '2020-06-15',
+  respondido: true,
   situacaoId: '3',
   situacao: 'Rejeitado por documentação',
   motivoRejeicao:
@@ -73,5 +74,42 @@ describe('RequerimentoCard', () => {
     expect(screen.getByText('Andamento').nextSibling).toHaveTextContent('3')
     expect(screen.queryByText('Data da resposta')).not.toBeInTheDocument()
     expect(screen.queryByText('Descrição')).not.toBeInTheDocument()
+  })
+
+  // As regras do portal legado: guia quando o DAM a gerou; cancelar sem resposta.
+  test('respondido e sem guia, não oferece ação', () => {
+    render(
+      <RequerimentoCard requerimento={REQUERIMENTO} destaque="protocolo" />
+    )
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  test('em andamento, oferece cancelar; aprovado, emitir a guia', () => {
+    const { rerender } = render(
+      <RequerimentoCard
+        requerimento={{ ...REQUERIMENTO, respondido: false }}
+        destaque="protocolo"
+      />
+    )
+    expect(
+      screen.getByRole('button', { name: 'Cancelar requerimento' })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Emitir guia de parcelamento' })
+    ).not.toBeInTheDocument()
+
+    rerender(
+      <RequerimentoCard
+        requerimento={{ ...REQUERIMENTO, guiaPagamentoId: '2026/0980866' }}
+        destaque="protocolo"
+      />
+    )
+    expect(
+      screen.getByRole('button', { name: 'Emitir guia de parcelamento' })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Cancelar requerimento' })
+    ).not.toBeInTheDocument()
   })
 })

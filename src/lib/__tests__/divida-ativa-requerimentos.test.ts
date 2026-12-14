@@ -54,6 +54,7 @@ describe('mapApiToRequerimento', () => {
       abertoEm: '2020-03-13',
       previsaoRetornoEm: '2020-06-29',
       respondidoEm: '2020-06-15',
+      respondido: true,
       situacaoId: '3',
       situacao: 'Rejeitado por documentação',
       motivoRejeicao:
@@ -62,6 +63,24 @@ describe('mapApiToRequerimento', () => {
       urlComprovante:
         'https://daminternethom.rio.rj.gov.br/repo/comprovante.pdf',
     })
+  })
+
+  // É o que decide se o requerimento pode ser cancelado: uma data que não se deixa ler
+  // não pode reabrir o cancelamento de algo que a Procuradoria já respondeu.
+  test('respondido vem de datResposta preenchido, mesmo em formato que não se lê', () => {
+    const ilegivel = mapApiToRequerimento({
+      ...api,
+      datResposta: '2020/06/15 10:00',
+    })
+    expect(ilegivel?.respondidoEm).toBeNull()
+    expect(ilegivel?.respondido).toBe(true)
+
+    expect(mapApiToRequerimento({ ...api, datResposta: '' })?.respondido).toBe(
+      false
+    )
+    expect(
+      mapApiToRequerimento({ ...api, datResposta: undefined })?.respondido
+    ).toBe(false)
   })
 
   test('comprovante fora do domínio da Prefeitura some', () => {

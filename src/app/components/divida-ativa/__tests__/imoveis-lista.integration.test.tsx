@@ -38,7 +38,7 @@ const IMOVEIS: ImovelDividaAtiva[] = [
 ]
 
 describe('ImoveisLista', () => {
-  test('mostra endereço e inscrição mascarada de cada imóvel', () => {
+  test('mostra endereço e inscrição (8 dígitos, sem máscara) de cada imóvel', () => {
     render(<ImoveisLista imoveis={IMOVEIS} />)
 
     expect(
@@ -49,8 +49,8 @@ describe('ImoveisLista', () => {
     ).toBeInTheDocument()
 
     // A inscrição é guardada só com dígitos e mascarada na exibição.
-    expect(screen.getByText('0.666.692-9')).toBeInTheDocument()
-    expect(screen.getByText('0.521.766-3')).toBeInTheDocument()
+    expect(screen.getByText('06666929')).toBeInTheDocument()
+    expect(screen.getByText('05217663')).toBeInTheDocument()
 
     expect(screen.getAllByText('Inscrição imobiliária')).toHaveLength(2)
     expect(screen.getAllByText('Endereço')).toHaveLength(2)
@@ -174,9 +174,9 @@ describe('ImoveisLista', () => {
       />
     )
 
-    expect(screen.getByText('0.521.766-3')).toBeInTheDocument()
+    expect(screen.getByText('05217663')).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Ações do imóvel 0.521.766-3' })
+      screen.getByRole('button', { name: 'Ações do imóvel 05217663' })
     ).toBeInTheDocument()
   })
 })

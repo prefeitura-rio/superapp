@@ -96,7 +96,7 @@ test.describe('Dívida Ativa', () => {
     ).toBeVisible()
   })
 
-  test('formulário de inclusão mascara a inscrição enquanto o cidadão digita', async ({
+  test('formulário de inclusão não mascara a inscrição enquanto o cidadão digita', async ({
     page,
   }) => {
     await page.goto('/divida-ativa/imoveis/novo')
@@ -107,6 +107,6 @@ test.describe('Dívida Ativa', () => {
     await campo.fill('')
     await campo.pressSequentially('05217663')
 
-    await expect(campo).toHaveValue('0.521.766-3')
+    await expect(campo).toHaveValue('05217663')
   })
 })

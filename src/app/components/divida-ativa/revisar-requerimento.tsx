@@ -7,8 +7,8 @@ import { enviarRequerimento } from '@/actions/divida-ativa/enviar-requerimento'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { SwiperWrapper } from '@/components/ui/custom/swiper-wrapper'
 import {
+  completarInscricaoImobiliaria,
   formatarCep,
-  formatarInscricaoImobiliaria,
   formatarValorBRL,
   rotuloNatureza,
 } from '@/lib/divida-ativa-utils'
@@ -344,7 +344,7 @@ export function RevisarRequerimento({
               rotulo="Inscrição imobiliária"
               valor={
                 cda.inscricao
-                  ? formatarInscricaoImobiliaria(cda.inscricao)
+                  ? completarInscricaoImobiliaria(cda.inscricao)
                   : null
               }
             />

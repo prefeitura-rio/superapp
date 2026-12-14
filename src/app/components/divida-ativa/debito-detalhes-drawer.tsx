@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import {
-  formatarInscricaoImobiliaria,
+  completarInscricaoImobiliaria,
   formatarValorBRL,
   rotuloNatureza,
 } from '@/lib/divida-ativa-utils'
@@ -80,7 +80,7 @@ export function DebitoDetalhesDrawer({
             rotulo="Inscrição imobiliária"
             valor={
               debito.inscricao
-                ? formatarInscricaoImobiliaria(debito.inscricao)
+                ? completarInscricaoImobiliaria(debito.inscricao)
                 : null
             }
           />

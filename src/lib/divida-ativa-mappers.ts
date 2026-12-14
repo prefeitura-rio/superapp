@@ -453,6 +453,7 @@ export function mapApiToRequerimento(
     abertoEm: parseDataApi(api.dataSolicitacao),
     previsaoRetornoEm: parseDataApi(api.datPrevisaoEntrega),
     respondidoEm: parseDataApi(api.datResposta),
+    respondido: Boolean(api.datResposta?.trim()),
     situacaoId: textoOuNull(api.situacaoId),
     situacao: textoOuNull(api.descricaoSituacao),
     motivoRejeicao: textoOuNull(api.txtMotivoRejeicao),

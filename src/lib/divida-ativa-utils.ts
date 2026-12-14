@@ -3,54 +3,34 @@ import type { CriterioDebitos } from '@/types/divida-ativa'
 /**
  * Formatadores client-safe do módulo Dívida Ativa.
  *
- * A inscrição imobiliária trafega e é armazenada **somente com dígitos** (premissa P4 do
- * contrato). A máscara existe apenas para leitura humana, e por isso mora aqui, no front —
- * nunca no que é enviado à API.
+ * A inscrição imobiliária trafega, é armazenada e é **exibida** somente com dígitos, sempre
+ * com 8 posições — sem máscara (pedido da homologação, dez/2026).
  */
 
-/** Tamanhos válidos da inscrição imobiliária, incluindo o dígito verificador. */
-export const INSCRICAO_MIN_DIGITOS = 7
-export const INSCRICAO_MAX_DIGITOS = 8
+/**
+ * A inscrição imobiliária tem **sempre 8 dígitos** no formato completo, sem máscara. O
+ * cidadão pode digitar sem os zeros à esquerda (`18`); o front completa até 8 posições
+ * (`00000018`) antes de chamar a API — ver `completarInscricaoImobiliaria`.
+ */
+export const INSCRICAO_DIGITOS = 8
 
 export function somenteDigitos(valor: string): string {
   return valor.replace(/\D/g, '')
 }
 
 /**
- * Máscara de exibição da inscrição imobiliária: o último dígito é o verificador e o corpo é
- * agrupado de três em três, da direita para a esquerda.
- *
- * - 8 dígitos → `0.521.766-3`
- * - 7 dígitos → `521.766-3`
- *
- * Abaixo de sete dígitos o valor sai sem máscara: como a inscrição pode ter 7 **ou** 8
- * dígitos, não há como saber onde cai o verificador antes disso, e mascarar produziria
- * estados intermediários sem sentido a cada tecla.
+ * O que fica no campo enquanto o cidadão digita: só dígitos, até 8. Sem máscara e sem
+ * completar com zeros — completar a cada tecla empurraria o que ele digita para a direita.
  */
-export function formatarInscricaoImobiliaria(valor: string): string {
-  const digitos = somenteDigitos(valor).slice(0, INSCRICAO_MAX_DIGITOS)
-
-  if (digitos.length < INSCRICAO_MIN_DIGITOS) return digitos
-
-  const verificador = digitos.slice(-1)
-  const corpo = digitos.slice(0, -1)
-
-  const grupos: string[] = []
-  for (let fim = corpo.length; fim > 0; fim -= 3) {
-    grupos.unshift(corpo.slice(Math.max(0, fim - 3), fim))
-  }
-
-  return `${grupos.join('.')}-${verificador}`
+export function digitarInscricaoImobiliaria(valor: string): string {
+  return somenteDigitos(valor).slice(0, INSCRICAO_DIGITOS)
 }
 
-/** Formato aceito pelo front. A validação de existência e vínculo é da API. */
+/** Formato aceito pelo front: de 1 a 8 dígitos. Existência e vínculo são da API. */
 export function isInscricaoImobiliariaValida(valor: string): boolean {
   const digitos = somenteDigitos(valor)
 
-  return (
-    digitos.length >= INSCRICAO_MIN_DIGITOS &&
-    digitos.length <= INSCRICAO_MAX_DIGITOS
-  )
+  return digitos.length >= 1 && digitos.length <= INSCRICAO_DIGITOS
 }
 
 /**
@@ -219,26 +199,22 @@ export function formatarValorBRL(valor: number | null): string | null {
  */
 export const MINIMO_PARCELAS = 2
 
-/** Posições com que a API grava e devolve a inscrição imobiliária (premissa P21). */
-export const INSCRICAO_DIGITOS_API = 8
-
 /**
- * Forma canônica da inscrição para ir à API: 8 dígitos, completando com zero à esquerda.
+ * Forma canônica da inscrição, para a API **e** para exibição: 8 dígitos, completando com
+ * zeros à esquerda (`18` → `00000018`), sem máscara.
  *
- * O carnê de IPTU traz 7 dígitos e o cadastro da API guarda 8 — é o mesmo zero que a decisão
- * D7 manda exibir. `GET /imoveis/{inscricao}/divida-ativa` leva a inscrição no **path** e,
- * ao contrário de `/imoveis/{inscricao}/consulta`, não documenta normalização nenhuma; sem
- * completar aqui, quem digita o número do carnê recebe 404 de imóvel não cadastrado mesmo
- * tendo o imóvel cadastrado.
+ * A API também completa no cadastro e nas consultas de imóveis, mas o front garante o
+ * padrão em todos os fluxos — inclusive na URL, para o número que o cidadão vê nas telas
+ * seguintes ser o mesmo que foi consultado.
  *
  * Valor acima de 8 dígitos passa intacto: truncar mandaria à API a inscrição de outro
- * imóvel, o que é pior que um 404 honesto.
+ * imóvel, o que é pior que um erro honesto.
  */
-export function inscricaoParaApi(valor: string): string {
+export function completarInscricaoImobiliaria(valor: string): string {
   const digitos = somenteDigitos(valor)
 
-  return digitos.length < INSCRICAO_DIGITOS_API
-    ? digitos.padStart(INSCRICAO_DIGITOS_API, '0')
+  return digitos.length < INSCRICAO_DIGITOS
+    ? digitos.padStart(INSCRICAO_DIGITOS, '0')
     : digitos
 }
 

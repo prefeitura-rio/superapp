@@ -21,8 +21,8 @@ import {
   type TipoSolicitante,
 } from '@/app/components/divida-ativa/tipos-solicitante'
 import { postDividaAtivaRequerimentos } from '@/http-divida-ativa/divida-ativa-requerimentos/divida-ativa-requerimentos'
-import { getDalDividaAtivaSimulacao } from '@/lib/dal'
 import { mapApiToMensagemErro } from '@/lib/divida-ativa-mappers'
+import { getDividaAtivaEmissaoTimeoutMs } from '@/lib/upstream-timeout'
 import { getUserInfoFromToken } from '@/lib/user-info'
 import type { ResultadoAcaoDividaAtiva } from './resultado'
 
@@ -34,6 +34,9 @@ const ERRO_DOCUMENTOS =
 
 const ERRO_PARCELAS =
   'As condições do parcelamento mudaram. Volte à simulação e escolha as parcelas de novo.'
+
+/** Quantidade de parcelas como a API a recebe: inteiro positivo em texto. */
+const QUANTIDADE_PARCELAS = /^[1-9]\d{0,2}$/
 
 /**
  * Falha sem resposta (rede, timeout): o DAM pode ter recebido o pedido mesmo assim. Reenviar às
@@ -55,8 +58,8 @@ interface DadosRequerimento {
   /** IDs das CDAs selecionadas. */
   cdas: string[]
   /**
-   * Quantidade de parcelas escolhida (número como string, exigência da API). Só escolhe a
-   * opção: o valor da 1ª parcela sai da simulação que a action refaz.
+   * Quantidade de parcelas escolhida (número como string, exigência da API). A API confere
+   * com uma simulação dela antes de gravar.
    */
   qtdeParcelas: string
   /** Data de vencimento da primeira parcela no formato `dd/MM/yyyy`. */
@@ -169,10 +172,18 @@ function erroDosDocumentos(documentos: DocumentoRequerimento[]): string | null {
  *
  * ### Valores do parcelamento
  *
- * Do cliente só valem as escolhas: CDAs, data e quantidade de parcelas. O valor da 1ª parcela
- * sai de uma simulação refeita aqui, com as mesmas CDAs e data — o DAM grava o que recebe, e
- * um valor editado no navegador não pode chegar a ele. Quantidade que a simulação não oferece
- * é recusada.
+ * Do cliente só valem as escolhas: CDAs, data e quantidade de parcelas. Nenhum valor em reais
+ * vai à API. A `api-imoveis` refaz a simulação com as mesmas CDAs e data e recusa (400) a
+ * quantidade que o DAM não oferece; o DAM calcula as parcelas, e a API nem repassa
+ * `valor1aParcela`. A action não ressimula: seria uma segunda ida ao DAM (até 25 s) para um
+ * valor que ninguém usa, e somada ao envio estourava o tempo limite. O requerimento era gravado
+ * e o cidadão via erro.
+ *
+ * ### Tempo limite
+ *
+ * O envio usa `getDividaAtivaEmissaoTimeoutMs` (55 s), e não os 25 s das gravações: a API
+ * reconsulta as CDAs, simula, grava no DAM e espera o PDF do comprovante. Estourar não desfaz
+ * nada, por isso `ERRO_SEM_RESPOSTA` manda conferir o acompanhamento antes de reenviar.
  *
  * ### Declaração, sem senha
  *
@@ -228,23 +239,7 @@ export async function enviarRequerimento(
     return { success: false, error: erroDocumentos, status: 400 }
   }
 
-  // Por último entre as conferências: atravessa o ePortal.
-  const simulacao = await getDalDividaAtivaSimulacao(
-    dados.cdas,
-    dados.dtVencimento,
-    cpf
-  )
-  if (simulacao.situacao === 'recusada') {
-    return { success: false, error: simulacao.mensagem, status: 422 }
-  }
-  if (simulacao.situacao === 'indisponivel') {
-    return { success: false, error: ERRO_GENERICO, status: 503 }
-  }
-
-  const opcao = simulacao.opcoes.find(
-    o => String(o.qtdeParcelas) === dados.qtdeParcelas
-  )
-  if (!opcao) {
+  if (!QUANTIDADE_PARCELAS.test(dados.qtdeParcelas)) {
     return { success: false, error: ERRO_PARCELAS, status: 400 }
   }
 
@@ -255,12 +250,8 @@ export async function enviarRequerimento(
     response = await postDividaAtivaRequerimentos(
       {
         cdas: dados.cdas,
-        qtdeParcelas: String(opcao.qtdeParcelas),
+        qtdeParcelas: dados.qtdeParcelas,
         dtVencimento: dados.dtVencimento,
-        valor1aParcela:
-          opcao.valor1aParcela === null
-            ? undefined
-            : String(opcao.valor1aParcela),
         descVinculoRequerente: CODIGO_VINCULO_DAM[dados.tipo],
         nomRequerente: name || undefined,
         ...paraApi(requerente.data, correspondencia.data),
@@ -273,6 +264,7 @@ export async function enviarRequerimento(
       },
       {
         cache: 'no-store',
+        timeoutMs: getDividaAtivaEmissaoTimeoutMs(),
         ...(ip && { headers: { 'X-Forwarded-For': ip } }),
       }
     )

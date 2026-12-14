@@ -57,15 +57,22 @@ const getHeaders = async (headers?: HeadersInit): Promise<HeadersInit> => {
   }
 }
 
+/**
+ * `timeoutMs` troca o tempo limite padrão da API só nesta chamada: as emissões que gravam no
+ * DAM e geram PDF passam dos 25 s das gravações (`getDividaAtivaEmissaoTimeoutMs`).
+ */
+export type DividaAtivaFetchOptions = RequestInit & { timeoutMs?: number }
+
 export const customFetchDividaAtiva = async <T>(
   url: string,
-  options: RequestInit
+  options: DividaAtivaFetchOptions
 ): Promise<T> => {
+  const { timeoutMs, ...init } = options
   const requestUrl = getUrl(url)
-  const requestHeaders = await getHeaders(options.headers)
+  const requestHeaders = await getHeaders(init.headers)
 
   const requestInit: RequestInit = {
-    ...options,
+    ...init,
     headers: requestHeaders,
   }
 
@@ -74,6 +81,7 @@ export const customFetchDividaAtiva = async <T>(
     'CUSTOM_FETCH_DIVIDA_ATIVA',
     requestUrl,
     requestInit,
-    getBody<T>
+    getBody<T>,
+    timeoutMs
   )) as T
 }

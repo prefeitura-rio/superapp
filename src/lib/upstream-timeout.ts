@@ -13,9 +13,10 @@ import { NextResponse } from 'next/server'
 // leva mais que isso; os 8 s dos demais os derrubariam sempre. A leitura da Dívida
 // Ativa fica em 22 s (uma só por página, com folga sobre os 16 s medidos) e as
 // gravações dos dois em 25 s: são Server Actions, que o balanceador deixa esperar
-// 60 s, e a action de requerimento faz duas chamadas em sequência (simulação e
-// envio), 50 s no pior caso. Os `POST` de consulta e de simulação da Dívida Ativa
-// são leituras na prática, mas seguem o tempo de gravação.
+// 60 s. O envio do requerimento e a emissão da guia à vista vão além (55 s, ver
+// `getDividaAtivaEmissaoTimeoutMs`): cada action faz só essa chamada. Os `POST` de
+// consulta e de simulação da Dívida Ativa são leituras na prática, mas seguem o
+// tempo de gravação.
 const UPSTREAM_API_TIMEOUTS = {
   courses: { env: 'COURSES_API', readMs: 8_000, writeMs: 20_000 },
   rmi: { env: 'RMI_API', readMs: 8_000, writeMs: 20_000 },
@@ -33,6 +34,16 @@ const UPSTREAM_API_TIMEOUTS = {
 } as const
 
 export type UpstreamApi = keyof typeof UPSTREAM_API_TIMEOUTS
+
+/**
+ * Padrão das emissões da Dívida Ativa que criam algo no DAM e geram PDF na mesma chamada: o
+ * envio do requerimento e a emissão da guia à vista. A API reconsulta as CDAs (~16 s medidos),
+ * grava no DAM e espera o relatório, o que passa dos 25 s das demais gravações. Abortar não
+ * desfaz o que o DAM gravou: o cidadão recebe erro de algo que existe. Por isso a espera vai
+ * até pouco antes dos 60 s em que o balanceador corta uma Server Action. Só vale para a
+ * **única** chamada lenta da action.
+ */
+const DIVIDA_ATIVA_EMISSAO_MS = 55_000
 
 function readPositiveInt(name: string, fallback: number): number {
   const parsed = Number.parseInt(process.env[name] ?? '', 10)
@@ -53,6 +64,17 @@ export function getUpstreamTimeoutMs(
   return verb === 'GET' || verb === 'HEAD'
     ? readPositiveInt(`${env}_TIMEOUT_MS`, readMs)
     : readPositiveInt(`${env}_WRITE_TIMEOUT_MS`, writeMs)
+}
+
+/**
+ * Tempo limite, em ms, das emissões da Dívida Ativa (`DIVIDA_ATIVA_EMISSAO_MS`). Ajustável por
+ * `DIVIDA_ATIVA_API_EMISSAO_TIMEOUT_MS`; não passe de 60 s, que é o corte do balanceador.
+ */
+export function getDividaAtivaEmissaoTimeoutMs(): number {
+  return readPositiveInt(
+    'DIVIDA_ATIVA_API_EMISSAO_TIMEOUT_MS',
+    DIVIDA_ATIVA_EMISSAO_MS
+  )
 }
 
 /**
@@ -90,15 +112,20 @@ export interface UpstreamResponse<T> {
  * tempo limite cobre a espera pelos headers e a leitura do corpo, e vale também
  * quando o chamador passa o próprio `signal`. O estouro sai como `TimeoutError`
  * (`isTimeoutError`), depois de um aviso sem URL, token, corpo nem CPF.
+ *
+ * `timeoutMs` substitui o tempo da tabela para uma chamada que precisa de outro (ver
+ * `getDividaAtivaEmissaoTimeoutMs`).
  */
 export async function fetchWithUpstreamTimeout<T>(
   api: UpstreamApi,
   label: string,
   requestUrl: string,
   requestInit: RequestInit,
-  readBody: (response: Response) => Promise<T>
+  readBody: (response: Response) => Promise<T>,
+  timeoutMsOverride?: number
 ): Promise<UpstreamResponse<T>> {
-  const timeoutMs = getUpstreamTimeoutMs(api, requestInit.method)
+  const timeoutMs =
+    timeoutMsOverride ?? getUpstreamTimeoutMs(api, requestInit.method)
 
   try {
     const response = await fetch(requestUrl, {

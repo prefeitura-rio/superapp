@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { ComprovanteRequerimento } from '@/app/components/divida-ativa/comprovante-requerimento'
+import {
+  ComprovanteRequerimento,
+  ComprovanteRequerimentoCarregando,
+} from '@/app/components/divida-ativa/comprovante-requerimento'
 import { SecondaryHeader } from '@/app/components/secondary-header'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 
@@ -20,6 +23,7 @@ function prazoValido(valor: string | undefined): string | null {
  *
  * O comprovante **não** vem pela URL: a URL do DAM pode levar token. `ComprovanteRequerimento`
  * o busca no servidor pelo protocolo, em streaming, para a confirmação não esperar o ePortal.
+ * Enquanto isso, `ComprovanteRequerimentoCarregando` segura o lugar do botão.
  */
 export default async function RequerimentoSucessoPage({
   searchParams,
@@ -58,7 +62,7 @@ export default async function RequerimentoSucessoPage({
 
         <div className="mt-auto flex flex-col gap-3 pt-6">
           {protocolo && (
-            <Suspense fallback={null}>
+            <Suspense fallback={<ComprovanteRequerimentoCarregando />}>
               <ComprovanteRequerimento protocolo={protocolo} />
             </Suspense>
           )}

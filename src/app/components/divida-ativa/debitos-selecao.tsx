@@ -1,8 +1,9 @@
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { DebitoCard } from '@/app/components/divida-ativa/debito-card'
+import { Checkbox } from '@/components/ui/checkbox'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import type { DebitoDividaAtiva } from '@/types/divida-ativa'
 
@@ -38,10 +39,19 @@ interface DebitosSelecaoProps {
  * O meio-termo: a seleção é **lida** da URL na montagem e **escrita** nela no "Continuar".
  * Quem volta da simulação reencontra o que marcou, o endereço continua compartilhável, e
  * nenhum clique custa 16 s.
+ *
+ * ### Selecionar todos
+ *
+ * Acima da lista, um checkbox "Selecionar todos" — o mesmo `Checkbox` dos cards, alinhado à
+ * coluna deles — marca de uma vez **só as CDAs parceláveis**: a indisponível tem o checkbox
+ * desativado no card e não entra por aqui também. Ele fica marcado quando todas as
+ * parceláveis estão marcadas (inclusive à mão), e desmarcá-lo limpa a seleção. Só aparece
+ * com duas ou mais parceláveis: com uma, o próprio checkbox do card já faz isso.
  */
 export function DebitosSelecao({ cdas }: DebitosSelecaoProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const idSelecionarTodos = useId()
 
   const [selecionadas, setSelecionadas] = useState<Set<string>>(() => {
     const daUrl = searchParams.get(PARAM_CDAS)?.split(',').filter(Boolean) ?? []
@@ -54,6 +64,17 @@ export function DebitosSelecao({ cdas }: DebitosSelecaoProps) {
 
     return new Set(daUrl.filter(numero => existentes.has(numero)))
   })
+
+  const parcelaveis = cdas
+    .filter(cda => cda.parcelavel)
+    .map(cda => cda.numeroCda)
+  const todasSelecionadas =
+    parcelaveis.length > 0 &&
+    parcelaveis.every(numero => selecionadas.has(numero))
+
+  function alternarTodas() {
+    setSelecionadas(todasSelecionadas ? new Set() : new Set(parcelaveis))
+  }
 
   function alternar(numeroCda: string) {
     setSelecionadas(atual => {
@@ -100,6 +121,23 @@ export function DebitosSelecao({ cdas }: DebitosSelecaoProps) {
       <h1 className="pt-2 pb-6 text-3xl font-medium leading-9 text-foreground">
         Selecione os débitos que deseja pagar
       </h1>
+
+      {/* `px-4` = padding do card: o checkbox fica na mesma coluna dos checkboxes dos cards. */}
+      {parcelaveis.length > 1 && (
+        <label
+          htmlFor={idSelecionarTodos}
+          className="flex cursor-pointer items-center justify-end gap-4 px-4 pb-3"
+        >
+          <span className="text-sm font-medium leading-5 text-foreground">
+            Selecionar todos
+          </span>
+          <Checkbox
+            id={idSelecionarTodos}
+            checked={todasSelecionadas}
+            onCheckedChange={alternarTodas}
+          />
+        </label>
+      )}
 
       <ul className="flex flex-col gap-2">
         {cdas.map(cda => (
