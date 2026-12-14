@@ -26,7 +26,6 @@ import {
   groupServiceChannels,
   serviceAnchorId,
   splitMarkdownLinks,
-  withNotes,
 } from './carta-pdf-content'
 import { htmlToPdf, htmlToPlainText } from './html-to-pdf'
 import { colors, cartaPdfStyles as s } from './styles'
@@ -150,14 +149,13 @@ function ServiceBlock({
 }) {
   const dates = formatServiceDates(service)
   const channelGroups = groupServiceChannels(service)
-  const deadline = withNotes(
-    htmlToPlainText(service.info?.serviceDeadline),
-    htmlToPlainText(service.info?.serviceDeadlineNotes)
-  )
-  const cost = withNotes(
-    htmlToPlainText(service.info?.cost),
-    htmlToPlainText(service.info?.costNotes)
-  )
+  const deadline = htmlToPlainText(service.info?.serviceDeadline)
+  const costLabel = htmlToPlainText(service.info?.cost)
+  const costValueText = service.info?.costValueText?.trim() || null
+  const cost =
+    costLabel === 'Pago' && costValueText
+      ? `${costLabel} — ${costValueText}`
+      : costLabel
   const requiredDocs = (service.howToRequest?.requiredDocs ?? []).flatMap(doc =>
     htmlToPdf(doc)
   )
@@ -192,7 +190,7 @@ function ServiceBlock({
         </View>
         <View style={s.column}>
           <Block label="Custo do serviço">
-            <Text>{cost ?? (service.info?.isFree ? 'Gratuito' : '—')}</Text>
+            <Text>{cost ?? '—'}</Text>
           </Block>
         </View>
       </View>
