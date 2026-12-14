@@ -8,6 +8,7 @@ interface AcceptInviteDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: () => void
+  onDecline?: () => void
   isPending: boolean
 }
 
@@ -16,6 +17,7 @@ export function AcceptInviteDrawer({
   open,
   onOpenChange,
   onConfirm,
+  onDecline,
   isPending,
 }: AcceptInviteDrawerProps) {
   return (
@@ -42,10 +44,10 @@ export function AcceptInviteDrawer({
             size="lg"
             variant="card"
             className="flex-1"
-            onClick={() => onOpenChange(false)}
+            onClick={onDecline ?? (() => onOpenChange(false))}
             disabled={isPending}
           >
-            Voltar
+            {onDecline ? 'Recusar' : 'Voltar'}
           </CustomButton>
           <CustomButton
             size="lg"

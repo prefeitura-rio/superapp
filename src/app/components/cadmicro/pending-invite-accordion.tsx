@@ -5,13 +5,7 @@ import toast from 'react-hot-toast'
 import { AcceptInviteDrawer } from '@/app/components/cadmicro/accept-invite-drawer'
 import { DeclineInviteDrawer } from '@/app/components/cadmicro/decline-invite-drawer'
 import { VehicleInviteAcceptedDrawer } from '@/app/components/cadmicro/vehicle-invite-accepted-drawer'
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion'
-import { CustomButton } from '@/components/ui/custom/custom-button'
+import { ChevronRightIcon } from '@/assets/icons'
 import { useRespondInvitationMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
 import type { PendingConductorInvite } from '@/lib/cadmicro/types'
 import { cn } from '@/lib/utils'
@@ -31,7 +25,6 @@ export function PendingInviteAccordion({
   onInvitesChange,
 }: PendingInviteAccordionProps) {
   const respondMutation = useRespondInvitationMutation()
-  const [openItem, setOpenItem] = useState<string>('')
   const [selectedInvite, setSelectedInvite] =
     useState<PendingConductorInvite | null>(null)
   const [isAcceptOpen, setIsAcceptOpen] = useState(false)
@@ -80,11 +73,6 @@ export function PendingInviteAccordion({
     }
   }
 
-  function handleDeclineClick(invite: PendingConductorInvite) {
-    setSelectedInvite(invite)
-    setIsDeclineOpen(true)
-  }
-
   async function handleDeclineConfirm() {
     if (!selectedInvite) return
 
@@ -118,58 +106,23 @@ export function PendingInviteAccordion({
   return (
     <>
       {visibleInvites.length > 0 && (
-        <Accordion
-          type="single"
-          collapsible
-          value={openItem}
-          onValueChange={setOpenItem}
-          className={cn('flex w-full flex-col gap-2', className)}
-        >
+        <div className={cn('flex w-full flex-col gap-2', className)}>
           {visibleInvites.map(invite => (
-            <AccordionItem
+            <button
               key={invite.id}
-              value={invite.id}
-              className="rounded-xl border-0 bg-card"
+              type="button"
+              onClick={() => handleAcceptClick(invite)}
+              className="flex w-full items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:bg-card/80"
             >
-              <AccordionTrigger
-                className="items-center gap-4 p-4 text-sm font-normal leading-5 hover:no-underline"
-                chevronClassName="text-foreground stroke-[1.5]"
-              >
-                <p className="flex-1 text-left text-sm font-normal leading-5 text-foreground">
-                  Você foi adicionado por{' '}
-                  <span className="text-card-2">
-                    {invite.inviterDisplayName}
-                  </span>{' '}
-                  como condutor de um veículo. Confirme aqui para visualizá-lo
-                  entre os seus veículos.
-                </p>
-              </AccordionTrigger>
-
-              <AccordionContent className="px-4 pt-0 pb-4">
-                <div className="flex flex-col gap-2">
-                  <CustomButton
-                    size="xl"
-                    fullWidth
-                    variant="primary"
-                    onClick={() => handleAcceptClick(invite)}
-                    disabled={respondMutation.isPending}
-                  >
-                    Aceitar
-                  </CustomButton>
-                  <CustomButton
-                    size="xl"
-                    fullWidth
-                    variant="secondary"
-                    onClick={() => handleDeclineClick(invite)}
-                    disabled={respondMutation.isPending}
-                  >
-                    Recusar
-                  </CustomButton>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
+              <p className="text-sm font-normal leading-5 tracking-normal text-foreground">
+                Você recebeu um convite de{' '}
+                <span className="font-medium">{invite.inviterDisplayName}</span>{' '}
+                para ser condutor de um equipamento
+              </p>
+              <ChevronRightIcon className="size-5 shrink-0 text-foreground" />
+            </button>
           ))}
-        </Accordion>
+        </div>
       )}
 
       <AcceptInviteDrawer
@@ -182,6 +135,10 @@ export function PendingInviteAccordion({
           }
         }}
         onConfirm={handleAcceptConfirm}
+        onDecline={() => {
+          setIsAcceptOpen(false)
+          setIsDeclineOpen(true)
+        }}
         isPending={isAccepting}
       />
 
