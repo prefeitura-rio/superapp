@@ -184,18 +184,22 @@ export async function GET(req: NextRequest) {
     res.cookies.set(
       'access_token',
       data.access_token,
-      getAccessTokenCookieConfig()
+      getAccessTokenCookieConfig(data.refresh_token)
     )
     res.cookies.set(
       'refresh_token',
       data.refresh_token,
-      getRefreshTokenCookieConfig()
+      getRefreshTokenCookieConfig(data.refresh_token)
     )
     // Só para o `id_token_hint` do logout do Keycloak (v2). A v2 só devolve o
     // `id_token` quando o login pede `scope=openid` (ver `src/constants/url.ts`).
     // Sem ele, o logout segue como antes.
     if (typeof data.id_token === 'string' && data.id_token) {
-      res.cookies.set('id_token', data.id_token, getIdTokenCookieConfig())
+      res.cookies.set(
+        'id_token',
+        data.id_token,
+        getIdTokenCookieConfig(data.refresh_token)
+      )
     }
     // Depois de quebrar o loop, zera a contagem: o próximo login segue normal.
     res.cookies.set(LOGIN_LOOP_COOKIE, isLoginLoop ? '' : `${loginLoopCount}`, {

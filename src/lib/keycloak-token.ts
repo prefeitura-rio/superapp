@@ -35,9 +35,11 @@ export interface VerifiedAccessToken {
 export interface VerifyAccessTokenOptions {
   /**
    * Accepts a token whose `exp` has passed, still checking the signature. For
-   * reading who a session belongs to while the middleware renews it: it
-   * refreshes an expired token, but the page rendered in that same request
-   * still sees the old cookie. Never for a decision to hand out access.
+   * reading who a session belongs to. A successful refresh is a new request
+   * (the middleware answers 307), so the following render already has the new
+   * cookie. This option covers a render that still sees the previous one — a
+   * transient refresh failure, for example. Never for a decision to hand out
+   * access.
    */
   allowExpired?: boolean
 }
