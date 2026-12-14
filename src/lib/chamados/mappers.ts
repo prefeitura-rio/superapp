@@ -67,15 +67,29 @@ function recente(data: string | undefined): boolean {
 }
 
 /**
- * Ordens que o banner da home mostra como "para acompanhar": abertas, ou com
- * atualização nos últimos 15 dias. Só Salesforce (o SGRC é histórico).
+ * Ainda dá para acompanhar: Aberto (Novo e status desconhecido entram nesse
+ * grupo) ou Em andamento, no mesmo agrupamento da lista.
+ */
+function aindaEmAberto(status: string | undefined): boolean {
+  const normalizado = normalizeStatus(status)
+  return normalizado === 'Aberto' || normalizado === 'Em andamento'
+}
+
+/**
+ * Ordens que o banner da home mostra como "para acompanhar": ainda em aberto,
+ * ou com atualização nos últimos 15 dias. Só Salesforce (o SGRC é histórico).
  */
 export function contarParaAcompanhar(data: ChamadosListResponse): number {
   let total = 0
   for (const protocolo of data.protocolos ?? []) {
     const atualizadoRecentemente = recente(protocolo.dataUltimaAtualizacao)
     for (const os of protocolo.ordens_de_servico ?? []) {
-      if (os.status === 'Aberto' || atualizadoRecentemente) total++
+      if (
+        aindaEmAberto(os.status ?? protocolo.status) ||
+        atualizadoRecentemente
+      ) {
+        total++
+      }
     }
   }
   return total
