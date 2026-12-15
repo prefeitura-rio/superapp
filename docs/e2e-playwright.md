@@ -490,10 +490,15 @@ entra no resumo final do gate (linha "E2E Tests"). Não há mais um workflow
      recebe só os secrets de Dependabot, não os de Actions. A suíte autenticada
      volta a rodar no próximo PR same-repo depois do merge do bump.
    - **Push / PR same-repo** → `E2E_REQUIRE_AUTH=true` e exige:
-     - **Token de auth**: `access_token` preferencialmente **mintado na hora** a
-       partir de `E2E_REFRESH_TOKEN` (grant `refresh_token` no Keycloak, usando
-       `IDENTIDADE_CARIOCA_CLIENT_SECRET`) — **não expira** entre execuções;
-       fallback para o `E2E_ACCESS_TOKEN` estático.
+     - **Token de auth**: `access_token` **mintado na hora** a partir de
+       `E2E_REFRESH_TOKEN` (grant `refresh_token` no Keycloak, usando
+       `IDENTIDADE_CARIOCA_CLIENT_SECRET`). Se o Keycloak recusar o refresh token,
+       o passo **falha** com o código e a descrição do erro (ex.:
+       `invalid_grant: Token is not active`) — **não** cai no
+       `E2E_ACCESS_TOKEN` estático. Ver [Renovar o E2E_REFRESH_TOKEN](#renovar-o-e2e_refresh_token).
+       Sem `E2E_REFRESH_TOKEN`, vale o `E2E_ACCESS_TOKEN` estático, desde que seja
+       do emissor da v2 (`https://id-staging.rio.gov.br/realms/rio`) e não esteja
+       vencido; ele não é renovado e vale 5 minutos, então o passo avisa.
      - **`GOOGLE_MAPS_API_KEY`**: usado em runtime por `/api/address-autocomplete`
        e `/api/cep-lookup` (autocomplete de endereço em `/meu-perfil`).
      - **`API_KEY_SUBPAV_OSA_SMS`**: usado em runtime por `src/lib/health-unit.ts`
@@ -515,9 +520,9 @@ entra no resumo final do gate (linha "E2E Tests"). Não há mais um workflow
 
 | Secret | Uso |
 | ------ | --- |
-| `E2E_REFRESH_TOKEN` | **Preferido.** Refresh token de homolog; o CI minta um `access_token` fresco a cada run (não expira). |
+| `E2E_REFRESH_TOKEN` | **Preferido.** Refresh token da conta de teste na Identidade Carioca v2 de staging; o CI minta um `access_token` fresco a cada run e o middleware o usa para renovar durante a suíte. **Vence** (ver [Renovar o E2E_REFRESH_TOKEN](#renovar-o-e2e_refresh_token)). |
 | `IDENTIDADE_CARIOCA_CLIENT_SECRET` | Client secret do Keycloak (`superapp` é client confidencial) — necessário para o mint. |
-| `E2E_ACCESS_TOKEN` | Fallback estático (expira — prefira o refresh token). |
+| `E2E_ACCESS_TOKEN` | Só é usado **sem** `E2E_REFRESH_TOKEN`. Precisa ser da v2 e estar válido; vale 5 minutos e não é renovado, então serve só para depuração. |
 | `GOOGLE_MAPS_API_KEY` | Google Places (autocomplete de endereço + CEP) do fluxo de `/meu-perfil/endereco`. Sem ele, o run same-repo falha no passo de credenciais. |
 | `API_KEY_SUBPAV_OSA_SMS` | API SUBPAV/OSA (dados de unidade de saúde em `/carteira`). Sem ele, o run same-repo falha no passo de credenciais. |
 
@@ -525,6 +530,65 @@ entra no resumo final do gate (linha "E2E Tests"). Não há mais um workflow
 > `GOOGLE_MAPS_API_KEY` _e_ `API_KEY_SUBPAV_OSA_SMS`. Faltando qualquer um, o job
 > falha rápido com um erro claro listando o que provisionar (Settings → Secrets).
 > Forks rodam só o público.
+
+### Renovar o E2E_REFRESH_TOKEN
+
+**Sintoma.** O passo **Prepare E2E credentials** falha com
+`E2E: o Keycloak recusou o E2E_REFRESH_TOKEN` e o motivo do Keycloak, em geral
+`invalid_grant: Token is not active` ou `invalid_grant: Session not active`.
+
+Até dezembro de 2026, o passo caía em silêncio no `E2E_ACCESS_TOKEN` estático.
+O middleware aceitava esse token, porque só olha o `exp`, mas os serviços de
+staging o recusavam (pelo comportamento, era um token de validade longa de antes
+da troca para a v2). Por
+isso as páginas abriam "logadas" e os testes autenticados que dependem de dados
+(Carteira, Meu Currículo, área do candidato, Meus cursos) caíam por timeout em
+todos os PRs.
+
+**Por que vence.** Um refresh token comum da v2 pertence a uma sessão de
+navegador: vence quando a sessão fica parada ou chega ao limite máximo, e o
+Keycloak troca o refresh token a cada renovação. Guardado num secret, ele não é
+renovado e para de funcionar em pouco tempo.
+
+**Como renovar:**
+
+1. **De preferência, um token offline** (`scope=offline_access`). Ele não depende
+   da sessão do navegador e continua válido enquanto for usado dentro do prazo
+   de inatividade de sessões offline do realm. Precisa que o client `superapp`
+   aceite o scope `offline_access`; se não aceitar, peça ao time da Identidade
+   Carioca.
+   1. Numa aba anônima, com o DevTools aberto na aba Network e
+      **Preserve log** marcado, abra:
+      `https://id-staging.rio.gov.br/realms/rio/protocol/openid-connect/auth?client_id=superapp&response_type=code&scope=openid%20offline_access&redirect_uri=https%3A%2F%2Fstaging.app.dados.rio%2Fapi%2Fauth%2Fcallback%2Fkeycloak&state=e2e`
+   2. Entre com a conta de teste do E2E. O superapp recusa o retorno, porque o
+      `state` não confere, e volta para a home sem usar o código.
+   3. Na aba Network, copie o valor de `code` da chamada a
+      `/api/auth/callback/keycloak`. Ele vale cerca de 1 minuto.
+   4. Troque o código pelo token, no terminal:
+
+      ```bash
+      curl -s -X POST https://id-staging.rio.gov.br/realms/rio/protocol/openid-connect/token \
+        -d grant_type=authorization_code -d client_id=superapp \
+        -d client_secret="$IDENTIDADE_CARIOCA_CLIENT_SECRET" \
+        -d redirect_uri=https://staging.app.dados.rio/api/auth/callback/keycloak \
+        -d code="<code>" | jq -r .refresh_token
+      ```
+
+2. **Alternativa rápida, que vence de novo** em cerca de um dia: entre em
+   `https://staging.app.dados.rio` com a conta de teste e copie o cookie
+   `refresh_token` (DevTools → Application → Cookies).
+3. Em **Settings → Secrets and variables → Actions**, atualize o
+   `E2E_REFRESH_TOKEN`. Se o `E2E_ACCESS_TOKEN` estático for antigo, apague-o:
+   com o refresh token configurado ele não é usado.
+4. Rode de novo o quality gate de um PR. No passo **Prepare E2E credentials**
+   deve aparecer `Access token mintado a partir do refresh_token.`, e no passo
+   **Run E2E tests**, ao longo da suíte, linhas
+   `[AUTH_MIDDLEWARE] Token refreshed successfully`.
+
+Se aparecer `[AUTH_MIDDLEWARE] Token refresh rejected` durante a suíte, o
+Keycloak está recusando o **reuso** do mesmo refresh token. Isso acontece com
+a opção de revogar o refresh token a cada uso ligada no realm. Nesse caso, o
+token do E2E precisa de um client ou realm sem essa opção.
 
 ---
 
