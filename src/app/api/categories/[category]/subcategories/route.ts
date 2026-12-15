@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isMalformedCatalogParam } from '@/lib/catalog-param'
 import { fetchSubcategoriesByCategory } from '@/lib/services-utils'
 import {
   isTimeoutError,
@@ -10,11 +11,18 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ category: string }> }
 ) {
+  // O Next já entrega o parâmetro decodificado: não decodificar de novo.
   const { category } = await params
 
+  if (isMalformedCatalogParam(category)) {
+    return NextResponse.json(
+      { error: 'Invalid category parameter' },
+      { status: 400 }
+    )
+  }
+
   try {
-    const decodedCategory = decodeURIComponent(category)
-    const result = await fetchSubcategoriesByCategory(decodedCategory)
+    const result = await fetchSubcategoriesByCategory(category)
 
     if (!result.ok) {
       if (result.error === UPSTREAM_TIMEOUT_ERROR) {
