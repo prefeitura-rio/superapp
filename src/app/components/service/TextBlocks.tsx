@@ -94,8 +94,6 @@ function MarkdownTextBlock({
   renderContent: (content: string) => React.ReactNode
 }) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const contentRef = useRef<HTMLDivElement>(null)
-  const [fullHeight, setFullHeight] = useState<number | null>(null)
 
   const contentString =
     typeof content === 'string'
@@ -122,12 +120,9 @@ function MarkdownTextBlock({
 
   const shouldTruncate = contentString.length > MAX_CHARS
 
-  useLayoutEffect(() => {
-    if (!shouldTruncate) return
-    const el = contentRef.current
-    if (el) setFullHeight(el.scrollHeight)
-  }, [shouldTruncate])
-
+  // TipTap mounts asynchronously (returns null until ready). Do not measure
+  // scrollHeight for expand — that captured ~0 and made "Ver mais" collapse.
+  // Expand by dropping the height constraint, same as HtmlTextBlock.
   const collapsedHeight = 160 // px — equivalente a max-h-40
 
   return (
@@ -137,11 +132,9 @@ function MarkdownTextBlock({
       <div className="text-terciary-foreground text-sm">
         {shouldTruncate ? (
           <div
-            ref={contentRef}
             className="relative overflow-hidden transition-[max-height] duration-300 ease-in-out"
-            style={{
-              maxHeight: isExpanded ? (fullHeight ?? 9999) : collapsedHeight,
-            }}
+            style={isExpanded ? undefined : { maxHeight: collapsedHeight }}
+            data-testid="markdown-text-block-content"
           >
             {renderContent(contentString)}
             {!isExpanded && (
@@ -156,10 +149,11 @@ function MarkdownTextBlock({
       {shouldTruncate && (
         <button
           type="button"
+          aria-expanded={isExpanded}
           onClick={() => setIsExpanded(v => !v)}
           className="mt-4 bg-secondary text-foreground py-1.5 px-4 rounded-2xl hover:bg-secondary/80 transition-colors text-sm cursor-pointer"
         >
-          {isExpanded ? 'ver menos' : 'ver mais'}
+          {isExpanded ? 'Ver menos' : 'Ver mais'}
         </button>
       )}
     </div>
