@@ -257,3 +257,160 @@ describe('VagaCard — contraste dos badges de informação (WCAG AA)', () => {
     }
   })
 })
+
+describe('VagaCard — variante "perfil" ("Vagas com o seu perfil")', () => {
+  // Fundo do card (`bg-background`) e do badge (`bg-foreground/5`), de
+  // `--background` e `--foreground` em globals.css
+  const BG_LIGHT: [number, number, number] = [0xf9, 0xfa, 0xfb]
+  const BG_DARK: [number, number, number] = [0x09, 0x09, 0x0b]
+  const FOREGROUND_LIGHT: [number, number, number] = [0x09, 0x09, 0x0b]
+  const FOREGROUND_DARK: [number, number, number] = [0xf8, 0xfa, 0xfc]
+
+  function hex(
+    className: string,
+    prefix: '' | 'dark:'
+  ): [number, number, number] {
+    const escaped = prefix.replace(':', '\\:')
+    const match = className.match(
+      new RegExp(`(?:^|\\s)${escaped}text-\\[#([0-9a-fA-F]{6})\\](?:\\s|$)`)
+    )
+    expect(match).not.toBeNull()
+    const h = match?.[1] ?? '000000'
+    return [0, 2, 4].map(i => Number.parseInt(h.slice(i, i + 2), 16)) as [
+      number,
+      number,
+      number,
+    ]
+  }
+
+  function blend(
+    top: [number, number, number],
+    alpha: number,
+    bottom: [number, number, number]
+  ): [number, number, number] {
+    return top.map((c, i) => alpha * c + (1 - alpha) * bottom[i]) as [
+      number,
+      number,
+      number,
+    ]
+  }
+
+  const card = {
+    id: UUID,
+    slug: SLUG,
+    titulo: 'Operador de Supermercados - Setor Hortifruti',
+    empresaNome: 'Super Pax',
+    dataPublicacao: '20 MAI',
+    badges: [
+      { text: 'Efetivo (CLT)', type: 'regime' as const },
+      { text: 'Presencial', type: 'modality' as const },
+      { text: 'Cachambi', type: 'bairro' as const },
+      { text: 'R$ 1.769', type: 'salary' as const },
+      { text: '10 vagas', type: 'contratacoes' as const },
+    ],
+  }
+
+  function textosDosBadges(): string[] {
+    const link = screen.getByRole('link')
+    return Array.from(link.querySelectorAll('span[class*="rounded-full"]')).map(
+      b => b.textContent ?? ''
+    )
+  }
+
+  it('é um card claro, com fundo `background` e cantos arredondados', () => {
+    render(<VagaCard vaga={card} variant="perfil" />)
+
+    const link = screen.getByRole('link')
+    expect(link).toHaveClass('bg-background', 'rounded-2xl', 'p-6')
+    expect(link).not.toHaveClass('bg-[#3E5782]')
+    expect(link).not.toHaveClass('bg-card')
+    expect(link).toHaveAttribute('href', `/servicos/trabalho/${SLUG}`)
+  })
+
+  it('mostra o logo num círculo de 36px com borda', () => {
+    render(<VagaCard vaga={card} variant="perfil" />)
+
+    const inicial = screen.getByText('S')
+    const circulo = inicial.parentElement as HTMLElement
+    expect(circulo).toHaveClass(
+      'size-9',
+      'border',
+      'border-border',
+      'rounded-full'
+    )
+  })
+
+  it('deixa o título da vaga em até 3 linhas', () => {
+    render(<VagaCard vaga={card} variant="perfil" />)
+
+    const titulo = screen.getByRole('heading', { level: 3 })
+    expect(titulo).toHaveClass('line-clamp-3', 'text-foreground')
+    expect(titulo).not.toHaveClass('line-clamp-2')
+  })
+
+  it('mostra os mesmos badges que o card de "Mais recentes", na mesma ordem', () => {
+    const { unmount } = render(<VagaCard vaga={card} variant="recent" />)
+    const doRecente = textosDosBadges()
+    unmount()
+
+    render(<VagaCard vaga={card} variant="perfil" />)
+    const doPerfil = textosDosBadges()
+
+    expect(doPerfil).toEqual(doRecente)
+    expect(doPerfil).toHaveLength(4)
+    expect(doPerfil).toContain('10 vagas')
+  })
+
+  it('mostra o ícone em cada badge', () => {
+    render(<VagaCard vaga={card} variant="perfil" />)
+
+    const badges = screen
+      .getByRole('link')
+      .querySelectorAll('span[class*="rounded-full"]')
+    for (const badge of badges) {
+      expect(badge.querySelector('svg')).not.toBeNull()
+    }
+  })
+
+  it('não usa a cor #0084D1 (3,85:1) no "Publicada em" e passa de 4.5:1 no claro e no escuro', () => {
+    render(<VagaCard vaga={card} variant="perfil" />)
+
+    const publicada = screen.getByText('Publicada em 20 MAI')
+    expect(publicada.className).not.toContain('text-card-2')
+    expect(publicada.className).not.toContain('#0084D1')
+    expect(
+      contrastRatio(hex(publicada.className, ''), BG_LIGHT)
+    ).toBeGreaterThanOrEqual(4.5)
+    expect(
+      contrastRatio(hex(publicada.className, 'dark:'), BG_DARK)
+    ).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('os badges passam de 4.5:1 sobre o próprio fundo, no claro e no escuro', () => {
+    render(<VagaCard vaga={card} variant="perfil" />)
+
+    const badges = Array.from(
+      screen.getByRole('link').querySelectorAll('span[class*="rounded-full"]')
+    ) as HTMLElement[]
+    expect(badges.length).toBeGreaterThan(0)
+    for (const badge of badges) {
+      const alpha = badge.className.match(
+        /(?:^|\s)bg-foreground\/(\d+)(?:\s|$)/
+      )
+      expect(alpha).not.toBeNull()
+      const a = Number(alpha?.[1]) / 100
+      expect(
+        contrastRatio(
+          hex(badge.className, ''),
+          blend(FOREGROUND_LIGHT, a, BG_LIGHT)
+        )
+      ).toBeGreaterThanOrEqual(4.5)
+      expect(
+        contrastRatio(
+          hex(badge.className, 'dark:'),
+          blend(FOREGROUND_DARK, a, BG_DARK)
+        )
+      ).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+})

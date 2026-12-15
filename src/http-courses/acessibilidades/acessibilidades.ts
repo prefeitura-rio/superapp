@@ -12,7 +12,7 @@ import type {
   GetApiV1Acessibilidades200,
   GetApiV1AcessibilidadesParams,
   ModelsAcessibilidade,
-  ModelsErrorResponse,
+  ResponseErrorResponse,
 } from '../models'
 
 export type getApiV1AcessibilidadesResponse200 = {
@@ -21,7 +21,7 @@ export type getApiV1AcessibilidadesResponse200 = {
 }
 
 export type getApiV1AcessibilidadesResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -79,12 +79,12 @@ export type postApiV1AcessibilidadesResponse201 = {
 }
 
 export type postApiV1AcessibilidadesResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type postApiV1AcessibilidadesResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -156,17 +156,17 @@ export type getApiV1AcessibilidadesIdResponse200 = {
 }
 
 export type getApiV1AcessibilidadesIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type getApiV1AcessibilidadesIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type getApiV1AcessibilidadesIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -213,17 +213,17 @@ export type putApiV1AcessibilidadesIdResponse200 = {
 }
 
 export type putApiV1AcessibilidadesIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type putApiV1AcessibilidadesIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type putApiV1AcessibilidadesIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -297,17 +297,17 @@ export type deleteApiV1AcessibilidadesIdResponse200 = {
 }
 
 export type deleteApiV1AcessibilidadesIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type deleteApiV1AcessibilidadesIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type deleteApiV1AcessibilidadesIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 

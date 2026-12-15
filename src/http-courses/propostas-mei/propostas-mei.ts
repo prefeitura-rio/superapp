@@ -13,12 +13,12 @@ import type {
   GetApiV1OportunidadesMeiIdPropostasParams,
   GetApiV1PropostasMeiPorEmpresa200,
   GetApiV1PropostasMeiPorEmpresaParams,
-  ModelsErrorResponse,
   ModelsPropostaMEI,
   ModelsPropostaStatusUpdateRequest,
   ModelsPropostaStatusUpdateResponse,
   PutApiV1OportunidadesMeiIdPropostasPropostaIdBody,
   PutApiV1OportunidadesMeiIdPropostasPropostaIdStatusBody,
+  ResponseErrorResponse,
 } from '../models'
 
 export type getApiV1OportunidadesMeiIdPropostasResponse200 = {
@@ -26,8 +26,13 @@ export type getApiV1OportunidadesMeiIdPropostasResponse200 = {
   status: 200
 }
 
+export type getApiV1OportunidadesMeiIdPropostasResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type getApiV1OportunidadesMeiIdPropostasResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -35,10 +40,12 @@ export type getApiV1OportunidadesMeiIdPropostasResponseSuccess =
   getApiV1OportunidadesMeiIdPropostasResponse200 & {
     headers: Headers
   }
-export type getApiV1OportunidadesMeiIdPropostasResponseError =
-  getApiV1OportunidadesMeiIdPropostasResponse500 & {
-    headers: Headers
-  }
+export type getApiV1OportunidadesMeiIdPropostasResponseError = (
+  | getApiV1OportunidadesMeiIdPropostasResponse403
+  | getApiV1OportunidadesMeiIdPropostasResponse500
+) & {
+  headers: Headers
+}
 
 export type getApiV1OportunidadesMeiIdPropostasResponse =
   | getApiV1OportunidadesMeiIdPropostasResponseSuccess
@@ -87,27 +94,27 @@ export type postApiV1OportunidadesMeiIdPropostasResponse201 = {
 }
 
 export type postApiV1OportunidadesMeiIdPropostasResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type postApiV1OportunidadesMeiIdPropostasResponse401 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 401
 }
 
 export type postApiV1OportunidadesMeiIdPropostasResponse403 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 403
 }
 
 export type postApiV1OportunidadesMeiIdPropostasResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type postApiV1OportunidadesMeiIdPropostasResponse503 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 503
 }
 
@@ -183,12 +190,17 @@ export type putApiV1OportunidadesMeiIdPropostasStatusResponse200 = {
 }
 
 export type putApiV1OportunidadesMeiIdPropostasStatusResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type putApiV1OportunidadesMeiIdPropostasStatusResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type putApiV1OportunidadesMeiIdPropostasStatusResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -198,6 +210,7 @@ export type putApiV1OportunidadesMeiIdPropostasStatusResponseSuccess =
   }
 export type putApiV1OportunidadesMeiIdPropostasStatusResponseError = (
   | putApiV1OportunidadesMeiIdPropostasStatusResponse400
+  | putApiV1OportunidadesMeiIdPropostasStatusResponse403
   | putApiV1OportunidadesMeiIdPropostasStatusResponse500
 ) & {
   headers: Headers
@@ -261,22 +274,22 @@ export type getApiV1OportunidadesMeiIdPropostasPropostaIdResponse200 = {
 }
 
 export type getApiV1OportunidadesMeiIdPropostasPropostaIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type getApiV1OportunidadesMeiIdPropostasPropostaIdResponse403 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 403
 }
 
 export type getApiV1OportunidadesMeiIdPropostasPropostaIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type getApiV1OportunidadesMeiIdPropostasPropostaIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -328,22 +341,22 @@ export type putApiV1OportunidadesMeiIdPropostasPropostaIdResponse200 = {
 }
 
 export type putApiV1OportunidadesMeiIdPropostasPropostaIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type putApiV1OportunidadesMeiIdPropostasPropostaIdResponse403 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 403
 }
 
 export type putApiV1OportunidadesMeiIdPropostasPropostaIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type putApiV1OportunidadesMeiIdPropostasPropostaIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -422,22 +435,22 @@ export type deleteApiV1OportunidadesMeiIdPropostasPropostaIdResponse200 = {
 }
 
 export type deleteApiV1OportunidadesMeiIdPropostasPropostaIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type deleteApiV1OportunidadesMeiIdPropostasPropostaIdResponse403 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 403
 }
 
 export type deleteApiV1OportunidadesMeiIdPropostasPropostaIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type deleteApiV1OportunidadesMeiIdPropostasPropostaIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -489,12 +502,17 @@ export type putApiV1OportunidadesMeiIdPropostasPropostaIdStatusResponse200 = {
 }
 
 export type putApiV1OportunidadesMeiIdPropostasPropostaIdStatusResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type putApiV1OportunidadesMeiIdPropostasPropostaIdStatusResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type putApiV1OportunidadesMeiIdPropostasPropostaIdStatusResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -504,6 +522,7 @@ export type putApiV1OportunidadesMeiIdPropostasPropostaIdStatusResponseSuccess =
   }
 export type putApiV1OportunidadesMeiIdPropostasPropostaIdStatusResponseError = (
   | putApiV1OportunidadesMeiIdPropostasPropostaIdStatusResponse400
+  | putApiV1OportunidadesMeiIdPropostasPropostaIdStatusResponse403
   | putApiV1OportunidadesMeiIdPropostasPropostaIdStatusResponse500
 ) & {
   headers: Headers
@@ -573,12 +592,17 @@ export type getApiV1PropostasMeiPorEmpresaResponse200 = {
 }
 
 export type getApiV1PropostasMeiPorEmpresaResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type getApiV1PropostasMeiPorEmpresaResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type getApiV1PropostasMeiPorEmpresaResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -588,6 +612,7 @@ export type getApiV1PropostasMeiPorEmpresaResponseSuccess =
   }
 export type getApiV1PropostasMeiPorEmpresaResponseError = (
   | getApiV1PropostasMeiPorEmpresaResponse400
+  | getApiV1PropostasMeiPorEmpresaResponse403
   | getApiV1PropostasMeiPorEmpresaResponse500
 ) & {
   headers: Headers

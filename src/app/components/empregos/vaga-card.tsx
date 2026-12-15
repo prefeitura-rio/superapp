@@ -40,7 +40,12 @@ export interface VagaCardData {
 
 interface VagaCardProps {
   vaga: VagaCardData
-  variant: 'recent' | 'all'
+  /**
+   * `recent`: card escuro de "Mais recentes". `all`: card da listagem.
+   * `perfil`: card claro de "Vagas com o seu perfil", com o tamanho e os
+   * badges de "Mais recentes".
+   */
+  variant: 'recent' | 'all' | 'perfil'
   className?: string
 }
 
@@ -93,29 +98,31 @@ function sortBadges(badges: VagaBadge[]): VagaBadge[] {
 
 export function VagaCard({ vaga, variant, className }: VagaCardProps) {
   const isRecent = variant === 'recent'
+  const isPerfil = variant === 'perfil'
 
-  const displayedBadges = isRecent
-    ? (() => {
-        const contratacoesBadge = vaga.badges.filter(
-          b => b.type === 'contratacoes'
-        )
-        const accessibility = vaga.badges.filter(
-          b => b.type && PCD_TYPES.has(b.type)
-        )
-        const others = sortBadges(
-          vaga.badges.filter(
-            b =>
-              !b.type || (!PCD_TYPES.has(b.type) && b.type !== 'contratacoes')
+  const displayedBadges =
+    isRecent || isPerfil
+      ? (() => {
+          const contratacoesBadge = vaga.badges.filter(
+            b => b.type === 'contratacoes'
           )
-        )
-        const remainingSlots = Math.max(0, 3 - accessibility.length)
-        return sortBadges([
-          ...accessibility,
-          ...others.slice(0, remainingSlots),
-          ...contratacoesBadge,
-        ])
-      })()
-    : sortBadges(vaga.badges)
+          const accessibility = vaga.badges.filter(
+            b => b.type && PCD_TYPES.has(b.type)
+          )
+          const others = sortBadges(
+            vaga.badges.filter(
+              b =>
+                !b.type || (!PCD_TYPES.has(b.type) && b.type !== 'contratacoes')
+            )
+          )
+          const remainingSlots = Math.max(0, 3 - accessibility.length)
+          return sortBadges([
+            ...accessibility,
+            ...others.slice(0, remainingSlots),
+            ...contratacoesBadge,
+          ])
+        })()
+      : sortBadges(vaga.badges)
 
   return (
     <Link
@@ -124,13 +131,19 @@ export function VagaCard({ vaga, variant, className }: VagaCardProps) {
         'flex flex-col transition-opacity hover:opacity-90 overflow-hidden min-h-0',
         isRecent &&
           'justify-between p-4 bg-[#3E5782] text-background shrink-0 rounded-2xl shadow-[0_2px_10px_1px_rgba(0,0,0,0.20)]',
-        !isRecent && 'justify-between p-6 bg-card rounded-2xl',
+        variant === 'all' && 'justify-between p-6 bg-card rounded-2xl',
+        isPerfil && 'justify-between p-6 bg-background shrink-0 rounded-2xl',
         className
       )}
     >
       {/* Header: logo + nome da empresa + data de publicação */}
       <div className="flex items-start gap-2 shrink-0">
-        <div className="size-8 shrink-0 overflow-hidden rounded-full bg-white flex items-center justify-center">
+        <div
+          className={cn(
+            'shrink-0 overflow-hidden rounded-full bg-white flex items-center justify-center',
+            isPerfil ? 'size-9 border border-border' : 'size-8'
+          )}
+        >
           {vaga.empresaLogo ? (
             <Image
               src={vaga.empresaLogo}
@@ -154,7 +167,9 @@ export function VagaCard({ vaga, variant, className }: VagaCardProps) {
           <span
             className={cn(
               'text-xs font-normal leading-4 line-clamp-1 min-w-0',
-              isRecent ? 'text-white' : 'text-card-foreground'
+              isRecent && 'text-white',
+              variant === 'all' && 'text-card-foreground',
+              isPerfil && 'text-foreground'
             )}
           >
             {vaga.empresaNome}
@@ -177,8 +192,11 @@ export function VagaCard({ vaga, variant, className }: VagaCardProps) {
       {/* Title */}
       <h3
         className={cn(
-          'text-base font-medium line-clamp-2 leading-5 shrink-0',
-          isRecent ? 'text-white' : 'text-card-foreground'
+          'text-base font-medium leading-5 shrink-0',
+          isPerfil ? 'line-clamp-3' : 'line-clamp-2',
+          isRecent && 'text-white',
+          variant === 'all' && 'text-card-foreground',
+          isPerfil && 'text-foreground'
         )}
       >
         {vaga.titulo}

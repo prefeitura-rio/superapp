@@ -12,7 +12,7 @@ import type {
   GetApiV1Categorias200,
   GetApiV1CategoriasParams,
   ModelsCategoria,
-  ModelsErrorResponse,
+  ResponseErrorResponse,
 } from '../models'
 
 export type getApiV1CategoriasResponse200 = {
@@ -21,7 +21,7 @@ export type getApiV1CategoriasResponse200 = {
 }
 
 export type getApiV1CategoriasResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -76,12 +76,12 @@ export type postApiV1CategoriasResponse201 = {
 }
 
 export type postApiV1CategoriasResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type postApiV1CategoriasResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -150,17 +150,17 @@ export type getApiV1CategoriasIdResponse200 = {
 }
 
 export type getApiV1CategoriasIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type getApiV1CategoriasIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type getApiV1CategoriasIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -207,17 +207,17 @@ export type putApiV1CategoriasIdResponse200 = {
 }
 
 export type putApiV1CategoriasIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type putApiV1CategoriasIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type putApiV1CategoriasIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -291,17 +291,17 @@ export type deleteApiV1CategoriasIdResponse200 = {
 }
 
 export type deleteApiV1CategoriasIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type deleteApiV1CategoriasIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type deleteApiV1CategoriasIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 

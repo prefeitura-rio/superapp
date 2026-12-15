@@ -6,4 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 
-export type PutApiV1EmpregabilidadeVagasIdPublish400 = { [key: string]: string }
+export type PutApiV1EmpregabilidadeVagasIdIdiomasRequisito404 = {
+  [key: string]: string
+}

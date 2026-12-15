@@ -50,8 +50,17 @@ vi.mock('@/app/components/courses/courses-client', () => ({
   ),
 }))
 vi.mock('@/app/components/empregos/empregos-page-client', () => ({
-  EmpregosPageClient: ({ recentVagas }: { recentVagas: unknown[] }) => (
-    <p data-testid="vagas">{recentVagas.length} vagas</p>
+  EmpregosPageClient: ({
+    recentVagas,
+    vagasParaVoce,
+  }: {
+    recentVagas: unknown[]
+    vagasParaVoce: unknown[]
+  }) => (
+    <>
+      <p data-testid="vagas">{recentVagas.length} vagas</p>
+      <p data-testid="vagas-para-voce">{vagasParaVoce.length} recomendadas</p>
+    </>
   ),
 }))
 vi.mock('@/app/components/mei', () => ({
@@ -243,6 +252,21 @@ describe('Go API sem responder', () => {
       expect(duracaoMs).toBeLessThan(LIMITE_DO_TESTE_MS)
       render(pagina)
       expect(screen.getByTestId('vagas')).toHaveTextContent('0 vagas')
+      // Logado (o setup simula o cookie), as recomendadas também desistem no
+      // tempo limite e a seção "Vagas com o seu perfil" fica vazia.
+      expect(screen.getByTestId('vagas-para-voce')).toHaveTextContent(
+        '0 recomendadas'
+      )
+    })
+
+    it('/servicos/trabalho lê vagas recentes e recomendadas juntas, não uma depois da outra', async () => {
+      const tempoLimiteMs = 400
+      goApiSemResposta(tempoLimiteMs)
+
+      const { duracaoMs } = await medir(() => EmpregosPage())
+
+      // Em sequência seriam dois tempos limite; em paralelo, um só.
+      expect(duracaoMs).toBeLessThan(tempoLimiteMs * 2)
     })
 
     it('/servicos/cursos lê categorias e cursos juntos, não uma depois da outra', async () => {

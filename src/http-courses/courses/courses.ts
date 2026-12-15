@@ -18,10 +18,10 @@ import type {
   ModelsCurso,
   ModelsCursoDetailResponse,
   ModelsCursoListResponse,
-  ModelsErrorResponse,
   PostApiV1Courses201,
   PostApiV1CoursesDraft201,
   PutApiV1CoursesCourseId200,
+  ResponseErrorResponse,
 } from '../models'
 
 export type getApiPublicCoursesResponse200 = {
@@ -30,7 +30,7 @@ export type getApiPublicCoursesResponse200 = {
 }
 
 export type getApiPublicCoursesResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -88,17 +88,17 @@ export type getApiPublicCoursesCourseIdResponse200 = {
 }
 
 export type getApiPublicCoursesCourseIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type getApiPublicCoursesCourseIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type getApiPublicCoursesCourseIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -145,7 +145,7 @@ export type getApiV1CoursesResponse200 = {
 }
 
 export type getApiV1CoursesResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -196,12 +196,17 @@ export type postApiV1CoursesResponse201 = {
 }
 
 export type postApiV1CoursesResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type postApiV1CoursesResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type postApiV1CoursesResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -210,6 +215,7 @@ export type postApiV1CoursesResponseSuccess = postApiV1CoursesResponse201 & {
 }
 export type postApiV1CoursesResponseError = (
   | postApiV1CoursesResponse400
+  | postApiV1CoursesResponse403
   | postApiV1CoursesResponse500
 ) & {
   headers: Headers
@@ -224,7 +230,7 @@ export const getPostApiV1CoursesUrl = () => {
 }
 
 /**
- * Cria um novo curso no sistema (status: "opened")
+ * Cria um novo curso no sistema já publicado (status: "opened"), sem passar pela revisão. Só a curadoria (admin total ou go:cursos:casa_civil) cria curso publicado, com RBAC_ENABLED ligado ou não; quem não a tem (o Editor de cursos, o cidadão, perfis de outros módulos) recebe 403 sem gravar nada e deve criar um rascunho (POST /courses/draft) e enviá-lo para revisão.
  * @summary Criar curso
  */
 export const postApiV1Courses = async (
@@ -269,12 +275,17 @@ export type postApiV1CoursesDraftResponse201 = {
 }
 
 export type postApiV1CoursesDraftResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type postApiV1CoursesDraftResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type postApiV1CoursesDraftResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -284,6 +295,7 @@ export type postApiV1CoursesDraftResponseSuccess =
   }
 export type postApiV1CoursesDraftResponseError = (
   | postApiV1CoursesDraftResponse400
+  | postApiV1CoursesDraftResponse403
   | postApiV1CoursesDraftResponse500
 ) & {
   headers: Headers
@@ -298,7 +310,7 @@ export const getPostApiV1CoursesDraftUrl = () => {
 }
 
 /**
- * Cria um curso e salva como rascunho (status: "draft")
+ * Cria um curso e salva como rascunho (status: "draft"). Só admin total, go:cursos:casa_civil e go:cursos:editor com escopo de órgão criam rascunho, com RBAC_ENABLED ligado ou não: o Editor só no órgão do seu escopo; os demais perfis (cidadão, outros módulos) recebem 403 sem gravar nada.
  * @summary Criar curso como rascunho
  */
 export const postApiV1CoursesDraft = async (
@@ -346,7 +358,7 @@ export type getApiV1CoursesDraftsResponse200 = {
 }
 
 export type getApiV1CoursesDraftsResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -404,17 +416,22 @@ export type getApiV1CoursesCourseIdResponse200 = {
 }
 
 export type getApiV1CoursesCourseIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type getApiV1CoursesCourseIdResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type getApiV1CoursesCourseIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type getApiV1CoursesCourseIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -424,6 +441,7 @@ export type getApiV1CoursesCourseIdResponseSuccess =
   }
 export type getApiV1CoursesCourseIdResponseError = (
   | getApiV1CoursesCourseIdResponse400
+  | getApiV1CoursesCourseIdResponse403
   | getApiV1CoursesCourseIdResponse404
   | getApiV1CoursesCourseIdResponse500
 ) & {
@@ -439,7 +457,7 @@ export const getGetApiV1CoursesCourseIdUrl = (courseId: number) => {
 }
 
 /**
- * Retorna dados completos de um curso específico
+ * Retorna dados completos de um curso específico, rascunhos e cursos em revisão incluídos. Só admin total, go:cursos:casa_civil e go:cursos:editor (do órgão do curso, com o RBAC ligado); os demais recebem 403, com o RBAC ligado ou desligado. O curso público é lido em GET /api/public/courses/{courseId}.
  * @summary Buscar curso específico
  */
 export const getApiV1CoursesCourseId = async (
@@ -461,22 +479,27 @@ export type putApiV1CoursesCourseIdResponse200 = {
 }
 
 export type putApiV1CoursesCourseIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type putApiV1CoursesCourseIdResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type putApiV1CoursesCourseIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type putApiV1CoursesCourseIdResponse409 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 409
 }
 
 export type putApiV1CoursesCourseIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -486,6 +509,7 @@ export type putApiV1CoursesCourseIdResponseSuccess =
   }
 export type putApiV1CoursesCourseIdResponseError = (
   | putApiV1CoursesCourseIdResponse400
+  | putApiV1CoursesCourseIdResponse403
   | putApiV1CoursesCourseIdResponse404
   | putApiV1CoursesCourseIdResponse409
   | putApiV1CoursesCourseIdResponse500
@@ -502,7 +526,7 @@ export const getPutApiV1CoursesCourseIdUrl = (courseId: number) => {
 }
 
 /**
- * Atualiza um curso existente. Também usado para publicar rascunhos mudando status de "draft" para "opened". Turmas, locais e turma remota que não vierem no payload (ou vierem sem o id) são removidos; se alguma turma removida tiver inscrições, o PUT é recusado com 409 e nada é alterado. Envie o id de cada turma e local que deve ser mantido.
+ * Atualiza um curso existente. Também usado pela curadoria (admin total ou go:cursos:casa_civil) para publicar rascunhos mudando status de "draft" para "opened". Quem não tem a curadoria (o Editor de cursos) só salva o curso sem mudar o status: o status do corpo é comparado com o gravado depois de normalizado (opened, ABERTO e os status derivados valem published) e, se diferir, a resposta é 403 sem gravar nada. Turmas, locais e turma remota que não vierem no payload (ou vierem sem o id) são removidos; se alguma turma removida tiver inscrições, o PUT é recusado com 409 e nada é alterado. Envie o id de cada turma e local que deve ser mantido.
  * @summary Editar curso
  */
 export const putApiV1CoursesCourseId = async (
@@ -551,17 +575,22 @@ export type deleteApiV1CoursesCourseIdResponse200 = {
 }
 
 export type deleteApiV1CoursesCourseIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type deleteApiV1CoursesCourseIdResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type deleteApiV1CoursesCourseIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type deleteApiV1CoursesCourseIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -571,6 +600,7 @@ export type deleteApiV1CoursesCourseIdResponseSuccess =
   }
 export type deleteApiV1CoursesCourseIdResponseError = (
   | deleteApiV1CoursesCourseIdResponse400
+  | deleteApiV1CoursesCourseIdResponse403
   | deleteApiV1CoursesCourseIdResponse404
   | deleteApiV1CoursesCourseIdResponse500
 ) & {
@@ -586,7 +616,7 @@ export const getDeleteApiV1CoursesCourseIdUrl = (courseId: number) => {
 }
 
 /**
- * Remove um curso pelo ID
+ * Remove um curso pelo ID. Só a curadoria (admin total ou go:cursos:casa_civil) exclui um curso fora de rascunho; o Editor de cursos só exclui rascunho (draft ou CRIADO) e, nos demais status, recebe 403 sem excluir (a exclusão é solicitada em PUT /api/v1/courses/{courseId}/request-deletion).
  * @summary Excluir curso
  */
 export const deleteApiV1CoursesCourseId = async (
@@ -608,12 +638,17 @@ export type getApiV1UsersUserIdCoursesResponse200 = {
 }
 
 export type getApiV1UsersUserIdCoursesResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type getApiV1UsersUserIdCoursesResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type getApiV1UsersUserIdCoursesResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -623,6 +658,7 @@ export type getApiV1UsersUserIdCoursesResponseSuccess =
   }
 export type getApiV1UsersUserIdCoursesResponseError = (
   | getApiV1UsersUserIdCoursesResponse400
+  | getApiV1UsersUserIdCoursesResponse403
   | getApiV1UsersUserIdCoursesResponse500
 ) & {
   headers: Headers

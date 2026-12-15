@@ -7,7 +7,7 @@
  */
 
 import { customFetch } from '../../../custom-fetch-course'
-import type { ModelsErrorResponse, ModelsJob } from '../models'
+import type { ModelsJob, ResponseErrorResponse } from '../models'
 
 export type getApiV1JobsJobIdStatusResponse200 = {
   data: ModelsJob
@@ -15,22 +15,22 @@ export type getApiV1JobsJobIdStatusResponse200 = {
 }
 
 export type getApiV1JobsJobIdStatusResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type getApiV1JobsJobIdStatusResponse403 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 403
 }
 
 export type getApiV1JobsJobIdStatusResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type getApiV1JobsJobIdStatusResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 

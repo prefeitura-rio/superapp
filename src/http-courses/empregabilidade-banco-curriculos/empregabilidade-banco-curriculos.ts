@@ -23,6 +23,7 @@ import type {
   GetApiV1EmpregabilidadeBancoCurriculosCpf500,
   GetApiV1EmpregabilidadeBancoCurriculosCpfCandidaturas400,
   GetApiV1EmpregabilidadeBancoCurriculosCpfCandidaturas403,
+  GetApiV1EmpregabilidadeBancoCurriculosCpfCandidaturas404,
   GetApiV1EmpregabilidadeBancoCurriculosCpfCandidaturas500,
   GetApiV1EmpregabilidadeBancoCurriculosCpfCandidaturasParams,
   GetApiV1EmpregabilidadeBancoCurriculosParams,
@@ -161,7 +162,7 @@ export const getGetApiV1EmpregabilidadeBancoCurriculosCpfUrl = (
 }
 
 /**
- * Retorna a ficha de um currículo: dados pessoais do cadastro do cidadão e o currículo completo. Exige admin ou role go:curriculos:admin / go:curriculos:editor.
+ * Retorna a ficha de um currículo: dados pessoais do cadastro do cidadão e o currículo completo. Só para quem aparece na listagem (disponível no banco e com o currículo mínimo); os demais CPFs recebem 404. Exige admin ou role go:curriculos:admin / go:curriculos:editor.
  * @summary Detalhar currículo do banco
  */
 export const getApiV1EmpregabilidadeBancoCurriculosCpf = async (
@@ -233,7 +234,7 @@ export const getPostApiV1EmpregabilidadeBancoCurriculosCpfAssociacoesUrl = (
 }
 
 /**
- * Associa o candidato do banco de currículos a uma ou mais vagas, criando a candidatura em cada uma. Valem as regras da candidatura do app: currículo mínimo e termos aceitos (422 quando faltam), vaga recebendo candidaturas e requisitos da vaga. O resultado vem por vaga. Exige acesso ao banco de currículos (admin ou go:curriculos:*) e, fora os admins totais, go:empregabilidade:admin ou editor de empregabilidade; editores só associam a vagas da própria secretaria. O candidato não recebe o e-mail de candidatura enviada.
+ * Associa o candidato do banco de currículos a uma ou mais vagas, criando a candidatura em cada uma. Só para quem aparece na listagem (disponível no banco e com o currículo mínimo); os demais CPFs recebem 404, sem criar candidatura. Valem as regras da candidatura do app: currículo mínimo e termos aceitos (422 quando faltam), vaga recebendo candidaturas e requisitos da vaga. O resultado vem por vaga. Exige acesso ao banco de currículos (admin ou go:curriculos:*) e, fora os admins totais, go:empregabilidade:admin ou editor de empregabilidade; editores só associam a vagas da própria secretaria. O candidato não recebe o e-mail de candidatura enviada.
  * @summary Associar candidato a vagas
  */
 export const postApiV1EmpregabilidadeBancoCurriculosCpfAssociacoes = async (
@@ -291,6 +292,11 @@ export type getApiV1EmpregabilidadeBancoCurriculosCpfCandidaturasResponse403 = {
   status: 403
 }
 
+export type getApiV1EmpregabilidadeBancoCurriculosCpfCandidaturasResponse404 = {
+  data: GetApiV1EmpregabilidadeBancoCurriculosCpfCandidaturas404
+  status: 404
+}
+
 export type getApiV1EmpregabilidadeBancoCurriculosCpfCandidaturasResponse500 = {
   data: GetApiV1EmpregabilidadeBancoCurriculosCpfCandidaturas500
   status: 500
@@ -304,6 +310,7 @@ export type getApiV1EmpregabilidadeBancoCurriculosCpfCandidaturasResponseError =
   (
     | getApiV1EmpregabilidadeBancoCurriculosCpfCandidaturasResponse400
     | getApiV1EmpregabilidadeBancoCurriculosCpfCandidaturasResponse403
+    | getApiV1EmpregabilidadeBancoCurriculosCpfCandidaturasResponse404
     | getApiV1EmpregabilidadeBancoCurriculosCpfCandidaturasResponse500
   ) & {
     headers: Headers
@@ -333,7 +340,7 @@ export const getGetApiV1EmpregabilidadeBancoCurriculosCpfCandidaturasUrl = (
 }
 
 /**
- * Lista as vagas a que o cidadão se candidatou ou foi associado, da candidatura mais recente para a mais antiga. O status da vaga considera a data limite. Exige admin ou role go:curriculos:admin / go:curriculos:editor.
+ * Lista as vagas a que o cidadão se candidatou ou foi associado, da candidatura mais recente para a mais antiga. O status da vaga considera a data limite. Só para quem aparece na listagem (disponível no banco e com o currículo mínimo); os demais CPFs recebem 404. Exige admin ou role go:curriculos:admin / go:curriculos:editor.
  * @summary Histórico de candidaturas do currículo
  */
 export const getApiV1EmpregabilidadeBancoCurriculosCpfCandidaturas = async (

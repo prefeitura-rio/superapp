@@ -8,7 +8,7 @@
 
 import { customFetch } from '../../../custom-fetch-course'
 import type {
-  EmpregabilidadeVaga,
+  EmpregabilidadeVagaPublica,
   EmpregabilidadeVagaPublicListResponse,
   GetApiPublicEmpregabilidadeVagas400,
   GetApiPublicEmpregabilidadeVagas500,
@@ -87,7 +87,7 @@ export const getApiPublicEmpregabilidadeVagas = async (
 }
 
 export type getApiPublicEmpregabilidadeVagasSlugSlugResponse200 = {
-  data: EmpregabilidadeVaga
+  data: EmpregabilidadeVagaPublica
   status: 200
 }
 
@@ -129,7 +129,7 @@ export const getGetApiPublicEmpregabilidadeVagasSlugSlugUrl = (
 }
 
 /**
- * Retorna uma vaga publicada pelo slug (apenas se estiver ativa). Slug no formato "{titulo-slugificado}-{12-chars-hex-do-uuid}". Se o slug for histórico (título mudou), retorna 301 redirect para o slug atual.
+ * Retorna uma vaga publicada pelo slug (publicado_ativo, publicado_expirado, vaga_congelada, vaga_descontinuada). Slug no formato "{titulo-slugificado}-{12-chars-hex-do-uuid}". Se o slug for histórico (título mudou), retorna 301 redirect para o slug atual.
  * @summary Buscar vaga pública por slug
  */
 export const getApiPublicEmpregabilidadeVagasSlugSlug = async (
@@ -146,7 +146,7 @@ export const getApiPublicEmpregabilidadeVagasSlugSlug = async (
 }
 
 export type getApiPublicEmpregabilidadeVagasIdResponse200 = {
-  data: EmpregabilidadeVaga
+  data: EmpregabilidadeVagaPublica
   status: 200
 }
 
