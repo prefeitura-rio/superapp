@@ -16,6 +16,7 @@ import type {
   GetApiV1EmpregabilidadeTermosUsoCpfDetails404,
   GetApiV1EmpregabilidadeTermosUsoCpfDetails500,
   PutApiV1EmpregabilidadeTermosUsoCpfAccept200,
+  PutApiV1EmpregabilidadeTermosUsoCpfAccept401,
   PutApiV1EmpregabilidadeTermosUsoCpfAccept403,
   PutApiV1EmpregabilidadeTermosUsoCpfAccept500,
 } from '../models'
@@ -76,6 +77,11 @@ export type putApiV1EmpregabilidadeTermosUsoCpfAcceptResponse200 = {
   status: 200
 }
 
+export type putApiV1EmpregabilidadeTermosUsoCpfAcceptResponse401 = {
+  data: PutApiV1EmpregabilidadeTermosUsoCpfAccept401
+  status: 401
+}
+
 export type putApiV1EmpregabilidadeTermosUsoCpfAcceptResponse403 = {
   data: PutApiV1EmpregabilidadeTermosUsoCpfAccept403
   status: 403
@@ -91,6 +97,7 @@ export type putApiV1EmpregabilidadeTermosUsoCpfAcceptResponseSuccess =
     headers: Headers
   }
 export type putApiV1EmpregabilidadeTermosUsoCpfAcceptResponseError = (
+  | putApiV1EmpregabilidadeTermosUsoCpfAcceptResponse401
   | putApiV1EmpregabilidadeTermosUsoCpfAcceptResponse403
   | putApiV1EmpregabilidadeTermosUsoCpfAcceptResponse500
 ) & {
@@ -108,7 +115,7 @@ export const getPutApiV1EmpregabilidadeTermosUsoCpfAcceptUrl = (
 }
 
 /**
- * Registra o aceite dos termos de uso pelo usuário autenticado
+ * Registra o aceite dos termos de uso. O aceite é o consentimento do cidadão: só o próprio dono do CPF (comparado só pelos dígitos) o registra, nem o admin grava o de outra pessoa (403). O CPF é gravado só com dígitos.
  * @summary Aceitar termos de uso
  */
 export const putApiV1EmpregabilidadeTermosUsoCpfAccept = async (

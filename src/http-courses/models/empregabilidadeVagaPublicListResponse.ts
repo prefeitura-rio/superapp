@@ -5,11 +5,11 @@
  * API de serviços para aplicativos da Prefeitura do Rio
  * OpenAPI spec version: 1.0
  */
-import type { EmpregabilidadeVaga } from './empregabilidadeVaga'
+import type { EmpregabilidadeVagaPublica } from './empregabilidadeVagaPublica'
 import type { EmpregabilidadeVagaPublicListMeta } from './empregabilidadeVagaPublicListMeta'
 
 export interface EmpregabilidadeVagaPublicListResponse {
   /** @nullable */
-  data?: EmpregabilidadeVaga[] | null
+  data?: EmpregabilidadeVagaPublica[] | null
   meta?: EmpregabilidadeVagaPublicListMeta
 }

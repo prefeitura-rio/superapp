@@ -12,7 +12,8 @@ import type {
   GetApiV1Empregos200,
   GetApiV1EmpregosParams,
   ModelsEmprego,
-  ModelsErrorResponse,
+  ResponseErrorResponse,
+  ResponseErrorWithField,
 } from '../models'
 
 export type getApiV1EmpregosResponse200 = {
@@ -21,7 +22,7 @@ export type getApiV1EmpregosResponse200 = {
 }
 
 export type getApiV1EmpregosResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -72,12 +73,12 @@ export type postApiV1EmpregosResponse201 = {
 }
 
 export type postApiV1EmpregosResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorWithField
   status: 400
 }
 
 export type postApiV1EmpregosResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorWithField
   status: 500
 }
 
@@ -145,17 +146,17 @@ export type getApiV1EmpregosIdResponse200 = {
 }
 
 export type getApiV1EmpregosIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type getApiV1EmpregosIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type getApiV1EmpregosIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -199,12 +200,12 @@ export type putApiV1EmpregosIdResponse200 = {
 }
 
 export type putApiV1EmpregosIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorWithField
   status: 400
 }
 
 export type putApiV1EmpregosIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorWithField
   status: 500
 }
 
@@ -274,12 +275,12 @@ export type deleteApiV1EmpregosIdResponse200 = {
 }
 
 export type deleteApiV1EmpregosIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type deleteApiV1EmpregosIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 

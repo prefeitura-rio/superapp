@@ -11,10 +11,14 @@ export interface EmpregabilidadeParticipacaoBancoStatus {
   curriculo_atualizado_em?: string
   /**
    * CurriculoCompleto diz se o currículo tem o mínimo exigido para se
-   * candidatar; Pendencias diz o que falta. Não impede a participação no banco,
-   * que mostra o que a pessoa conseguiu salvar.
+   * candidatar; Pendencias diz o que falta. Sem o mínimo, o currículo não
+   * aparece para os recrutadores nem pode ser ativado no banco.
    */
   curriculo_completo?: boolean
+  /**
+   * Disponivel é a escolha do cidadão; o recrutador só vê o currículo que,
+   * além de disponível, está completo.
+   */
   disponivel?: boolean
   disponivel_alterado_em?: string
   origem_cadastro?: string

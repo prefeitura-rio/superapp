@@ -12,4 +12,7 @@ export type EmpregabilidadeCriterioBloqueio =
 export const EmpregabilidadeCriterioBloqueio = {
   CriterioBloqueioEscolaridade: 'escolaridade',
   CriterioBloqueioIdioma: 'idioma',
+  CriterioBloqueioPCD: 'pcd',
+  CriterioBloqueioExperienciaCarteira: 'experiencia_carteira',
+  CriterioBloqueioJovemAprendiz: 'jovem_aprendiz',
 } as const

@@ -33,25 +33,34 @@ import type {
   PostApiV1EmpregabilidadeCandidaturas500,
   PutApiV1EmpregabilidadeCandidaturasBulkEtapa200,
   PutApiV1EmpregabilidadeCandidaturasBulkEtapa400,
+  PutApiV1EmpregabilidadeCandidaturasBulkEtapa403,
   PutApiV1EmpregabilidadeCandidaturasBulkEtapa409,
   PutApiV1EmpregabilidadeCandidaturasBulkEtapa500,
   PutApiV1EmpregabilidadeCandidaturasBulkStatus200,
   PutApiV1EmpregabilidadeCandidaturasBulkStatus400,
+  PutApiV1EmpregabilidadeCandidaturasBulkStatus403,
   PutApiV1EmpregabilidadeCandidaturasBulkStatus500,
   PutApiV1EmpregabilidadeCandidaturasId400,
   PutApiV1EmpregabilidadeCandidaturasId500,
   PutApiV1EmpregabilidadeCandidaturasIdApprove200,
   PutApiV1EmpregabilidadeCandidaturasIdApprove400,
+  PutApiV1EmpregabilidadeCandidaturasIdApprove403,
   PutApiV1EmpregabilidadeCandidaturasIdApprove500,
   PutApiV1EmpregabilidadeCandidaturasIdEtapa200,
   PutApiV1EmpregabilidadeCandidaturasIdEtapa400,
+  PutApiV1EmpregabilidadeCandidaturasIdEtapa403,
   PutApiV1EmpregabilidadeCandidaturasIdEtapa500,
   PutApiV1EmpregabilidadeCandidaturasIdReject200,
   PutApiV1EmpregabilidadeCandidaturasIdReject400,
+  PutApiV1EmpregabilidadeCandidaturasIdReject403,
   PutApiV1EmpregabilidadeCandidaturasIdReject500,
   PutApiV1EmpregabilidadeCandidaturasIdStatus200,
   PutApiV1EmpregabilidadeCandidaturasIdStatus400,
+  PutApiV1EmpregabilidadeCandidaturasIdStatus403,
   PutApiV1EmpregabilidadeCandidaturasIdStatus500,
+  PutApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizar401,
+  PutApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizar403,
+  PutApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizar500,
 } from '../models'
 
 export type getApiV1EmpregabilidadeCandidaturasResponse200 = {
@@ -118,7 +127,7 @@ export const getGetApiV1EmpregabilidadeCandidaturasUrl = (
 }
 
 /**
- * Retorna lista paginada de candidaturas com filtros e busca universal. Restrito a administradores.
+ * Retorna lista paginada de candidaturas com filtros e busca universal. Restrito a administradores e editores de empregabilidade; com o RBAC ligado, o editor só vê candidaturas de vagas dos órgãos do seu escopo.
  * @summary Listar candidaturas (admin)
  */
 export const getApiV1EmpregabilidadeCandidaturas = async (
@@ -169,7 +178,7 @@ export const getPostApiV1EmpregabilidadeCandidaturasUrl = () => {
 }
 
 /**
- * Cria uma nova candidatura para uma vaga
+ * Cria uma nova candidatura para uma vaga. Na resposta, vaga.orgao_parceiro completo, com o diagnóstico da sincronização com a RMI, só para os perfis de gestão (admin ou go:empregabilidade:*); o cidadão recebe só id, orgao_id, cd_ua, name e sigla do órgão.
  * @summary Criar candidatura
  */
 export const postApiV1EmpregabilidadeCandidaturas = async (
@@ -221,6 +230,11 @@ export type putApiV1EmpregabilidadeCandidaturasBulkEtapaResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeCandidaturasBulkEtapaResponse403 = {
+  data: PutApiV1EmpregabilidadeCandidaturasBulkEtapa403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeCandidaturasBulkEtapaResponse409 = {
   data: PutApiV1EmpregabilidadeCandidaturasBulkEtapa409
   status: 409
@@ -237,6 +251,7 @@ export type putApiV1EmpregabilidadeCandidaturasBulkEtapaResponseSuccess =
   }
 export type putApiV1EmpregabilidadeCandidaturasBulkEtapaResponseError = (
   | putApiV1EmpregabilidadeCandidaturasBulkEtapaResponse400
+  | putApiV1EmpregabilidadeCandidaturasBulkEtapaResponse403
   | putApiV1EmpregabilidadeCandidaturasBulkEtapaResponse409
   | putApiV1EmpregabilidadeCandidaturasBulkEtapaResponse500
 ) & {
@@ -304,6 +319,11 @@ export type putApiV1EmpregabilidadeCandidaturasBulkStatusResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeCandidaturasBulkStatusResponse403 = {
+  data: PutApiV1EmpregabilidadeCandidaturasBulkStatus403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeCandidaturasBulkStatusResponse500 = {
   data: PutApiV1EmpregabilidadeCandidaturasBulkStatus500
   status: 500
@@ -315,6 +335,7 @@ export type putApiV1EmpregabilidadeCandidaturasBulkStatusResponseSuccess =
   }
 export type putApiV1EmpregabilidadeCandidaturasBulkStatusResponseError = (
   | putApiV1EmpregabilidadeCandidaturasBulkStatusResponse400
+  | putApiV1EmpregabilidadeCandidaturasBulkStatusResponse403
   | putApiV1EmpregabilidadeCandidaturasBulkStatusResponse500
 ) & {
   headers: Headers
@@ -329,7 +350,7 @@ export const getPutApiV1EmpregabilidadeCandidaturasBulkStatusUrl = () => {
 }
 
 /**
- * Atualiza o status de múltiplas candidaturas de uma vaga identificadas por lista de CPFs
+ * Atualiza o status de múltiplas candidaturas de uma vaga identificadas por lista de CPFs. Com status aprovada exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar nenhuma candidatura. Os demais status seguem liberados ao editor do órgão.
  * @summary Atualizar status de candidaturas em lote
  */
 export const putApiV1EmpregabilidadeCandidaturasBulkStatus = async (
@@ -427,7 +448,7 @@ export const getGetApiV1EmpregabilidadeCandidaturasUsuarioCpfUrl = (
 }
 
 /**
- * Retorna lista paginada de candidaturas de um usuário pelo CPF. Usuários só podem acessar o próprio CPF; admins podem acessar qualquer CPF.
+ * Retorna lista paginada de candidaturas de um usuário pelo CPF. Usuários só podem acessar o próprio CPF; admins podem acessar qualquer CPF; com o RBAC ligado, o editor de empregabilidade que consulta outro CPF só vê candidaturas de vagas dos órgãos do seu escopo. O campo atualizacoes conta as candidaturas do CPF com mudança de status ou de etapa (registrada no histórico) que o candidato ainda não viu (ignora os filtros da listagem).
  * @summary Listar candidaturas por CPF
  */
 export const getApiV1EmpregabilidadeCandidaturasUsuarioCpf = async (
@@ -440,6 +461,70 @@ export const getApiV1EmpregabilidadeCandidaturasUsuarioCpf = async (
     {
       ...options,
       method: 'GET',
+    }
+  )
+}
+
+export type putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse204 =
+  {
+    data: void
+    status: 204
+  }
+
+export type putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse401 =
+  {
+    data: PutApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizar401
+    status: 401
+  }
+
+export type putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse403 =
+  {
+    data: PutApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizar403
+    status: 403
+  }
+
+export type putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse500 =
+  {
+    data: PutApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizar500
+    status: 500
+  }
+
+export type putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponseSuccess =
+  putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse204 & {
+    headers: Headers
+  }
+export type putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponseError =
+  (
+    | putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse401
+    | putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse403
+    | putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse500
+  ) & {
+    headers: Headers
+  }
+
+export type putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse =
+  | putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponseSuccess
+  | putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponseError
+
+export const getPutApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarUrl = (
+  cpf: string
+) => {
+  return `/api/v1/empregabilidade/candidaturas/usuario/${cpf}/visualizar`
+}
+
+/**
+ * Marca como vistas as mudanças de status e de etapa das candidaturas do CPF, zerando o campo atualizacoes da listagem por CPF. Só o próprio candidato pode marcar.
+ * @summary Marcar atualizações das candidaturas como vistas
+ */
+export const putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizar = async (
+  cpf: string,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse> => {
+  return customFetch<putApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarResponse>(
+    getPutApiV1EmpregabilidadeCandidaturasUsuarioCpfVisualizarUrl(cpf),
+    {
+      ...options,
+      method: 'PUT',
     }
   )
 }
@@ -640,6 +725,11 @@ export type putApiV1EmpregabilidadeCandidaturasIdApproveResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeCandidaturasIdApproveResponse403 = {
+  data: PutApiV1EmpregabilidadeCandidaturasIdApprove403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeCandidaturasIdApproveResponse500 = {
   data: PutApiV1EmpregabilidadeCandidaturasIdApprove500
   status: 500
@@ -651,6 +741,7 @@ export type putApiV1EmpregabilidadeCandidaturasIdApproveResponseSuccess =
   }
 export type putApiV1EmpregabilidadeCandidaturasIdApproveResponseError = (
   | putApiV1EmpregabilidadeCandidaturasIdApproveResponse400
+  | putApiV1EmpregabilidadeCandidaturasIdApproveResponse403
   | putApiV1EmpregabilidadeCandidaturasIdApproveResponse500
 ) & {
   headers: Headers
@@ -667,7 +758,7 @@ export const getPutApiV1EmpregabilidadeCandidaturasIdApproveUrl = (
 }
 
 /**
- * Aprova uma candidatura
+ * Aprova uma candidatura. Exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a candidatura.
  * @summary Aprovar candidatura
  */
 export const putApiV1EmpregabilidadeCandidaturasIdApprove = async (
@@ -693,6 +784,11 @@ export type putApiV1EmpregabilidadeCandidaturasIdEtapaResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeCandidaturasIdEtapaResponse403 = {
+  data: PutApiV1EmpregabilidadeCandidaturasIdEtapa403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeCandidaturasIdEtapaResponse500 = {
   data: PutApiV1EmpregabilidadeCandidaturasIdEtapa500
   status: 500
@@ -704,6 +800,7 @@ export type putApiV1EmpregabilidadeCandidaturasIdEtapaResponseSuccess =
   }
 export type putApiV1EmpregabilidadeCandidaturasIdEtapaResponseError = (
   | putApiV1EmpregabilidadeCandidaturasIdEtapaResponse400
+  | putApiV1EmpregabilidadeCandidaturasIdEtapaResponse403
   | putApiV1EmpregabilidadeCandidaturasIdEtapaResponse500
 ) & {
   headers: Headers
@@ -773,6 +870,11 @@ export type putApiV1EmpregabilidadeCandidaturasIdRejectResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeCandidaturasIdRejectResponse403 = {
+  data: PutApiV1EmpregabilidadeCandidaturasIdReject403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeCandidaturasIdRejectResponse500 = {
   data: PutApiV1EmpregabilidadeCandidaturasIdReject500
   status: 500
@@ -784,6 +886,7 @@ export type putApiV1EmpregabilidadeCandidaturasIdRejectResponseSuccess =
   }
 export type putApiV1EmpregabilidadeCandidaturasIdRejectResponseError = (
   | putApiV1EmpregabilidadeCandidaturasIdRejectResponse400
+  | putApiV1EmpregabilidadeCandidaturasIdRejectResponse403
   | putApiV1EmpregabilidadeCandidaturasIdRejectResponse500
 ) & {
   headers: Headers
@@ -826,6 +929,11 @@ export type putApiV1EmpregabilidadeCandidaturasIdStatusResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeCandidaturasIdStatusResponse403 = {
+  data: PutApiV1EmpregabilidadeCandidaturasIdStatus403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeCandidaturasIdStatusResponse500 = {
   data: PutApiV1EmpregabilidadeCandidaturasIdStatus500
   status: 500
@@ -837,6 +945,7 @@ export type putApiV1EmpregabilidadeCandidaturasIdStatusResponseSuccess =
   }
 export type putApiV1EmpregabilidadeCandidaturasIdStatusResponseError = (
   | putApiV1EmpregabilidadeCandidaturasIdStatusResponse400
+  | putApiV1EmpregabilidadeCandidaturasIdStatusResponse403
   | putApiV1EmpregabilidadeCandidaturasIdStatusResponse500
 ) & {
   headers: Headers
@@ -853,7 +962,7 @@ export const getPutApiV1EmpregabilidadeCandidaturasIdStatusUrl = (
 }
 
 /**
- * Atualiza o status de uma candidatura
+ * Atualiza o status de uma candidatura. Com status aprovada exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a candidatura. Os demais status seguem liberados ao editor do órgão.
  * @summary Atualizar status da candidatura
  */
 export const putApiV1EmpregabilidadeCandidaturasIdStatus = async (

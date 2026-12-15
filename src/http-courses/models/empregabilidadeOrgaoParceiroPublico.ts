@@ -6,4 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 
-export type PostApiV1EmpregabilidadeVagasDraft400 = { [key: string]: string }
+export interface EmpregabilidadeOrgaoParceiroPublico {
+  cd_ua?: string
+  id?: number
+  name?: string
+  orgao_id?: string
+  sigla?: string
+}

@@ -6,6 +6,8 @@
  * OpenAPI spec version: 1.0
  */
 import type { GetApiV1EmpregabilidadeCandidaturasExperienciaCarteira } from './getApiV1EmpregabilidadeCandidaturasExperienciaCarteira'
+import type { GetApiV1EmpregabilidadeCandidaturasFaixaEtaria } from './getApiV1EmpregabilidadeCandidaturasFaixaEtaria'
+import type { GetApiV1EmpregabilidadeCandidaturasOrdenar } from './getApiV1EmpregabilidadeCandidaturasOrdenar'
 import type { GetApiV1EmpregabilidadeCandidaturasPcd } from './getApiV1EmpregabilidadeCandidaturasPcd'
 import type { GetApiV1EmpregabilidadeCandidaturasTempoExperiencia } from './getApiV1EmpregabilidadeCandidaturasTempoExperiencia'
 
@@ -26,10 +28,8 @@ export type GetApiV1EmpregabilidadeCandidaturasParams = {
   etapa_id?: string
   /** Gêneros autodeclarados (repetível ou separado por vírgula) */
   genero?: string[]
-  /** Idade mínima */
-  idade_min?: number
-  /** Idade máxima */
-  idade_max?: number
+  /** Faixa etária pela data de nascimento do cadastro: maiores_de_18 (18 anos ou mais) ou jovem_aprendiz (14 a 24 anos); sem data de nascimento fica de fora */
+  faixa_etaria?: GetApiV1EmpregabilidadeCandidaturasFaixaEtaria
   /** Soma das experiências */
   tempo_experiencia?: GetApiV1EmpregabilidadeCandidaturasTempoExperiencia
   /** Experiência comprovada em carteira */
@@ -44,4 +44,6 @@ export type GetApiV1EmpregabilidadeCandidaturasParams = {
   bairro?: string
   /** Pessoa com deficiência */
   pcd?: GetApiV1EmpregabilidadeCandidaturasPcd
+  /** Ordem da lista: recentes (default, candidatura mais nova primeiro) ou pontuacao (nota do candidato na vaga, maior primeiro; exige vagaId e devolve a nota com o detalhamento em pontuacao) */
+  ordenar?: GetApiV1EmpregabilidadeCandidaturasOrdenar
 }

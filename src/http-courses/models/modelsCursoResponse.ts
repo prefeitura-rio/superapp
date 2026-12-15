@@ -56,6 +56,8 @@ export interface ModelsCursoResponse {
   facilitator?: string
   formacao_link?: string
   formato_aula?: ModelsFormatoAula
+  /** Gratuito informa se o curso é gratuito (true) ou pago (false). Na criação, ausente vale true; no PUT, ausente preserva o valor gravado. As respostas sempre trazem o campo. */
+  gratuito?: boolean
   /** Optional fields matching specification */
   has_certificate?: boolean
   id?: number

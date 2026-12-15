@@ -6,4 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 
-export type PostApiV1EmpregabilidadeVagas400 = { [key: string]: string }
+export type PutApiV1EmpregabilidadeVagasIdUnfreeze403 = {
+  [key: string]: string
+}

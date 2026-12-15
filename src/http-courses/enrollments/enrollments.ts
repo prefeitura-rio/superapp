@@ -10,9 +10,9 @@ import { customFetch } from '../../../custom-fetch-course'
 import type {
   GetApiV1EnrollmentsUserCpf200,
   GetApiV1EnrollmentsUserCpfParams,
-  ModelsErrorResponse,
   ModelsInscricao,
   ModelsScheduleChangeRequest,
+  ResponseErrorResponse,
 } from '../models'
 
 export type getApiV1EnrollmentsUserCpfResponse200 = {
@@ -21,17 +21,17 @@ export type getApiV1EnrollmentsUserCpfResponse200 = {
 }
 
 export type getApiV1EnrollmentsUserCpfResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type getApiV1EnrollmentsUserCpfResponse403 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 403
 }
 
 export type getApiV1EnrollmentsUserCpfResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -94,22 +94,22 @@ export type putApiV1EnrollmentsEnrollmentIdScheduleResponse200 = {
 }
 
 export type putApiV1EnrollmentsEnrollmentIdScheduleResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type putApiV1EnrollmentsEnrollmentIdScheduleResponse403 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 403
 }
 
 export type putApiV1EnrollmentsEnrollmentIdScheduleResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type putApiV1EnrollmentsEnrollmentIdScheduleResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 

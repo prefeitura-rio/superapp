@@ -6,8 +6,8 @@ import {
   putApiV1EmpregabilidadeCurriculoCpfBancoCurriculos,
 } from '@/http-courses/empregabilidade-curriculo-banco/empregabilidade-curriculo-banco'
 import type {
+  EmpregabilidadeParticipacaoBancoRecusadaResponse,
   EmpregabilidadeParticipacaoBancoStatus,
-  PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos422,
 } from '@/http-courses/models'
 import { getDalCitizenCpf } from '@/lib/dal'
 import { isTimeoutError, upstreamTimeoutResponse } from '@/lib/upstream-timeout'
@@ -130,7 +130,7 @@ export async function PUT(request: NextRequest) {
     // Quem ainda não salvou nenhuma parte do currículo não tem o que ocultar.
     if (res.status === 422) {
       const recusa =
-        res.data as PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos422
+        res.data as EmpregabilidadeParticipacaoBancoRecusadaResponse
       return NextResponse.json(
         { error: recusa.error },
         { status: 422, headers: NO_CACHE_HEADERS }

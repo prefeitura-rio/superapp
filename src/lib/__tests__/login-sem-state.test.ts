@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
@@ -24,7 +24,8 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
-const rel = (path: string) => relative(process.cwd(), path)
+// Sempre com `/`, para a comparação valer também no Windows (que usa `\`).
+const rel = (path: string) => relative(process.cwd(), path).split(sep).join('/')
 
 // Monta a URL de autorização (`/auth` + `response_type`) de um jeito ou de outro.
 const AUTH_URL_BUILDERS = [

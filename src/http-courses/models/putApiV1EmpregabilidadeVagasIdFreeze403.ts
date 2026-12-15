@@ -6,6 +6,4 @@
  * OpenAPI spec version: 1.0
  */
 
-export type PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos422 = {
-  [key: string]: string
-}
+export type PutApiV1EmpregabilidadeVagasIdFreeze403 = { [key: string]: string }

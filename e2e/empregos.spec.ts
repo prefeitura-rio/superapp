@@ -266,6 +266,20 @@ test.describe('Empregos — home (público)', () => {
     await expect(page.getByRole('switch')).toHaveCount(0)
   })
 
+  // As recomendadas dependem do currículo: sem login a seção nunca aparece.
+  test('deslogado não exibe a seção "Vagas com o seu perfil"', async ({
+    page,
+  }) => {
+    await page.goto('/servicos/trabalho')
+    await expect(
+      page.getByRole('heading', { name: 'Encontre seu trabalho' })
+    ).toBeVisible({ timeout: 20000 })
+
+    await expect(
+      page.getByRole('heading', { name: 'Vagas com o seu perfil' })
+    ).toHaveCount(0)
+  })
+
   test('ao clicar no primeiro card de vaga, navega para página da vaga', async ({
     page,
   }) => {
@@ -350,6 +364,52 @@ test.describe('Empregos — home (autenticado)', () => {
       'header a[href="/servicos/trabalho/faq"]'
     )
     await expect(faqHeaderLink).toHaveCount(0)
+  })
+
+  // A lista depende do currículo da conta de teste e das vagas abertas na
+  // staging (habilidades e competências com 75% de compatibilidade). Sem
+  // recomendadas a seção some por regra, e o teste só registra o motivo.
+  test('"Vagas com o seu perfil": quando aparece, vem depois de "Mais recentes" e antes da listagem, leva às vagas e não mostra percentual', async ({
+    page,
+  }) => {
+    await page.goto('/servicos/trabalho')
+    await expect(
+      page.getByRole('heading', { name: 'Encontre seu trabalho' })
+    ).toBeVisible({ timeout: 20000 })
+
+    const paraVoce = page.getByRole('heading', {
+      name: 'Vagas com o seu perfil',
+    })
+    if (!(await isVisibleWithin(paraVoce, 5000))) {
+      test.info().annotations.push({
+        type: 'sem recomendadas',
+        description:
+          'A conta de teste não tem vagas recomendadas (currículo sem habilidades ou nenhuma vaga compatível); a seção some por regra.',
+      })
+      await expect(paraVoce).toHaveCount(0)
+      return
+    }
+
+    const yParaVoce = (await paraVoce.boundingBox())?.y ?? 0
+    const recentes = page.getByRole('heading', { name: 'Mais recentes' })
+    if (await isVisibleWithin(recentes, 5000)) {
+      const yRecentes = (await recentes.boundingBox())?.y ?? 0
+      expect(yRecentes).toBeLessThan(yParaVoce)
+    }
+    const listagem = page.getByRole('heading', {
+      name: 'Encontre seu trabalho',
+    })
+    expect(yParaVoce).toBeLessThan((await listagem.boundingBox())?.y ?? 0)
+
+    // A faixa de cards é o bloco logo depois do título.
+    const faixa = paraVoce.locator('xpath=../following-sibling::div[1]')
+    const cards = faixa.getByRole('link')
+    await expect(cards.first()).toHaveAttribute(
+      'href',
+      /^\/servicos\/trabalho\/[^/]+$/
+    )
+    expect(await cards.count()).toBeLessThanOrEqual(10)
+    await expect(faixa).not.toContainText('%')
   })
 
   test('exibe os cards "Meu Currículo" e "Minhas candidaturas" e o controle do Banco de Currículos', async ({

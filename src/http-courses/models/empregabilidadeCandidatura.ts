@@ -8,6 +8,7 @@
 import type { EmpregabilidadeCurriculoCompleto } from './empregabilidadeCurriculoCompleto'
 import type { EmpregabilidadeEtapa } from './empregabilidadeEtapa'
 import type { EmpregabilidadeOrigemCandidatura } from './empregabilidadeOrigemCandidatura'
+import type { EmpregabilidadePontuacaoCandidato } from './empregabilidadePontuacaoCandidato'
 import type { EmpregabilidadeRespostaInfoComplementar } from './empregabilidadeRespostaInfoComplementar'
 import type { EmpregabilidadeStatusCandidatura } from './empregabilidadeStatusCandidatura'
 import type { EmpregabilidadeVaga } from './empregabilidadeVaga'
@@ -29,6 +30,11 @@ export interface EmpregabilidadeCandidatura {
   origem?: EmpregabilidadeOrigemCandidatura
   /** Computed field (not stored in DB) - populated from CitizenSnapshot */
   personal_info?: ModelsCitizenPersonalInfo
+  /**
+   * Pontuacao é a nota do candidato na vaga; só vem na listagem ordenada por
+   * pontuação (ordenar=pontuacao).
+   */
+  pontuacao?: EmpregabilidadePontuacaoCandidato
   respostas_info_complementares?: EmpregabilidadeRespostaInfoComplementar[]
   status?: EmpregabilidadeStatusCandidatura
   status_anterior?: EmpregabilidadeStatusCandidatura

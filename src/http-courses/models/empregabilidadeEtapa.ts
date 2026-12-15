@@ -5,6 +5,7 @@
  * API de serviços para aplicativos da Prefeitura do Rio
  * OpenAPI spec version: 1.0
  */
+import type { EmpregabilidadeEtapaTipoEtapa } from './empregabilidadeEtapaTipoEtapa'
 import type { EmpregabilidadeVaga } from './empregabilidadeVaga'
 
 export interface EmpregabilidadeEtapa {
@@ -13,6 +14,13 @@ export interface EmpregabilidadeEtapa {
   id?: string
   id_vaga?: string
   ordem?: number
+  /**
+   * TipoEtapa classifica a etapa (analise_curriculo, entrevista, teste,
+   * proposta ou outro) para comparar o funil do histórico de candidaturas
+   * entre vagas; o título continua livre. Ausente (ou vazio) na criação é
+   * inferido do título; numa atualização, mantém o valor gravado.
+   */
+  tipo_etapa?: EmpregabilidadeEtapaTipoEtapa
   titulo?: string
   updated_at?: string
   /** Relationships */

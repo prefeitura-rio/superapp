@@ -9,6 +9,7 @@
 import { customFetch } from '../../../custom-fetch-course'
 import type {
   EmpregabilidadeAtualizarParticipacaoBancoRequest,
+  EmpregabilidadeParticipacaoBancoRecusadaResponse,
   EmpregabilidadeParticipacaoBancoStatus,
   GetApiV1EmpregabilidadeCurriculoCpfBancoCurriculos401,
   GetApiV1EmpregabilidadeCurriculoCpfBancoCurriculos403,
@@ -16,7 +17,6 @@ import type {
   PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos400,
   PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos401,
   PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos403,
-  PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos422,
   PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos500,
 } from '../models'
 
@@ -100,7 +100,7 @@ export type putApiV1EmpregabilidadeCurriculoCpfBancoCurriculosResponse403 = {
 }
 
 export type putApiV1EmpregabilidadeCurriculoCpfBancoCurriculosResponse422 = {
-  data: PutApiV1EmpregabilidadeCurriculoCpfBancoCurriculos422
+  data: EmpregabilidadeParticipacaoBancoRecusadaResponse
   status: 422
 }
 
@@ -134,7 +134,7 @@ export const getPutApiV1EmpregabilidadeCurriculoCpfBancoCurriculosUrl = (
 }
 
 /**
- * O cidadão escolhe se os recrutadores podem consultar o currículo no banco de currículos. Vale para qualquer currículo, completo ou não (422 quando a pessoa ainda não salvou nenhuma parte). Só o próprio cidadão.
+ * O cidadão escolhe se os recrutadores podem consultar o currículo no banco de currículos. Só entra no banco o currículo com o mínimo para se candidatar (422 com as pendências; 422 também quando a pessoa ainda não salvou nenhuma parte). Sair do banco vale sempre. Só o próprio cidadão.
  * @summary Ativar ou desativar o currículo no banco de currículos
  */
 export const putApiV1EmpregabilidadeCurriculoCpfBancoCurriculos = async (

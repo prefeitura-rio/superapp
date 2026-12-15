@@ -15,13 +15,13 @@ import type {
   ModelsCertificateUpdateResponse,
   ModelsEnrollmentStatusUpdateRequest,
   ModelsEnrollmentStatusUpdateResponse,
-  ModelsErrorResponse,
   ModelsInscricao,
   ModelsInscricaoUpdateRequest,
   PostApiV1CoursesCourseIdEnrollmentsImport202,
   PostApiV1CoursesCourseIdEnrollmentsImportBody,
   PutApiV1CoursesCourseIdEnrollmentsEnrollmentIdStatus200,
   PutApiV1CoursesCourseIdEnrollmentsEnrollmentIdStatusBody,
+  ResponseErrorResponse,
 } from '../models'
 
 export type getApiV1CoursesCourseIdEnrollmentsResponse200 = {
@@ -30,12 +30,17 @@ export type getApiV1CoursesCourseIdEnrollmentsResponse200 = {
 }
 
 export type getApiV1CoursesCourseIdEnrollmentsResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type getApiV1CoursesCourseIdEnrollmentsResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type getApiV1CoursesCourseIdEnrollmentsResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -45,6 +50,7 @@ export type getApiV1CoursesCourseIdEnrollmentsResponseSuccess =
   }
 export type getApiV1CoursesCourseIdEnrollmentsResponseError = (
   | getApiV1CoursesCourseIdEnrollmentsResponse400
+  | getApiV1CoursesCourseIdEnrollmentsResponse403
   | getApiV1CoursesCourseIdEnrollmentsResponse500
 ) & {
   headers: Headers
@@ -74,7 +80,7 @@ export const getGetApiV1CoursesCourseIdEnrollmentsUrl = (
 }
 
 /**
- * Retorna lista paginada de inscrições de um curso específico
+ * Retorna lista paginada de inscrições de um curso específico. Só admin total, go:cursos:casa_civil e go:cursos:editor (do órgão do curso, com o RBAC ligado) listam as inscrições do curso; o cidadão só lê o próprio registro, com search igual ao próprio CPF. Os demais recebem 403, com o RBAC ligado ou desligado.
  * @summary Listar inscrições de um curso
  */
 export const getApiV1CoursesCourseIdEnrollments = async (
@@ -97,17 +103,17 @@ export type postApiV1CoursesCourseIdEnrollmentsResponse201 = {
 }
 
 export type postApiV1CoursesCourseIdEnrollmentsResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type postApiV1CoursesCourseIdEnrollmentsResponse409 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 409
 }
 
 export type postApiV1CoursesCourseIdEnrollmentsResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -181,12 +187,17 @@ export type postApiV1CoursesCourseIdEnrollmentsImportResponse202 = {
 }
 
 export type postApiV1CoursesCourseIdEnrollmentsImportResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type postApiV1CoursesCourseIdEnrollmentsImportResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type postApiV1CoursesCourseIdEnrollmentsImportResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -196,6 +207,7 @@ export type postApiV1CoursesCourseIdEnrollmentsImportResponseSuccess =
   }
 export type postApiV1CoursesCourseIdEnrollmentsImportResponseError = (
   | postApiV1CoursesCourseIdEnrollmentsImportResponse400
+  | postApiV1CoursesCourseIdEnrollmentsImportResponse403
   | postApiV1CoursesCourseIdEnrollmentsImportResponse500
 ) & {
   headers: Headers
@@ -212,7 +224,7 @@ export const getPostApiV1CoursesCourseIdEnrollmentsImportUrl = (
 }
 
 /**
- * Faz upload de arquivo CSV ou XLSX para importar inscrições em lote. Processamento assíncrono.
+ * Faz upload de arquivo CSV ou XLSX para importar inscrições em lote. Processamento assíncrono. Só admin total, go:cursos:casa_civil e go:cursos:editor (do órgão do curso, com o RBAC ligado); os demais recebem 403, com o RBAC ligado ou desligado.
  * @summary Importar inscrições via CSV/XLSX
  */
 export const postApiV1CoursesCourseIdEnrollmentsImport = async (
@@ -241,17 +253,22 @@ export type postApiV1CoursesCourseIdEnrollmentsManualResponse201 = {
 }
 
 export type postApiV1CoursesCourseIdEnrollmentsManualResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type postApiV1CoursesCourseIdEnrollmentsManualResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type postApiV1CoursesCourseIdEnrollmentsManualResponse409 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 409
 }
 
 export type postApiV1CoursesCourseIdEnrollmentsManualResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -261,6 +278,7 @@ export type postApiV1CoursesCourseIdEnrollmentsManualResponseSuccess =
   }
 export type postApiV1CoursesCourseIdEnrollmentsManualResponseError = (
   | postApiV1CoursesCourseIdEnrollmentsManualResponse400
+  | postApiV1CoursesCourseIdEnrollmentsManualResponse403
   | postApiV1CoursesCourseIdEnrollmentsManualResponse409
   | postApiV1CoursesCourseIdEnrollmentsManualResponse500
 ) & {
@@ -278,7 +296,7 @@ export const getPostApiV1CoursesCourseIdEnrollmentsManualUrl = (
 }
 
 /**
- * Cria uma inscrição manual no curso (para uso do admin). Aplica mesmas validações do endpoint regular.
+ * Cria uma inscrição manual no curso (para uso do admin). Aplica mesmas validações do endpoint regular. Só admin total, go:cursos:casa_civil e go:cursos:editor (do órgão do curso, com o RBAC ligado); os demais recebem 403, com o RBAC ligado ou desligado.
  * @summary Criar inscrição manual
  */
 export const postApiV1CoursesCourseIdEnrollmentsManual = async (
@@ -327,12 +345,17 @@ export type putApiV1CoursesCourseIdEnrollmentsStatusResponse200 = {
 }
 
 export type putApiV1CoursesCourseIdEnrollmentsStatusResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type putApiV1CoursesCourseIdEnrollmentsStatusResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type putApiV1CoursesCourseIdEnrollmentsStatusResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -342,6 +365,7 @@ export type putApiV1CoursesCourseIdEnrollmentsStatusResponseSuccess =
   }
 export type putApiV1CoursesCourseIdEnrollmentsStatusResponseError = (
   | putApiV1CoursesCourseIdEnrollmentsStatusResponse400
+  | putApiV1CoursesCourseIdEnrollmentsStatusResponse403
   | putApiV1CoursesCourseIdEnrollmentsStatusResponse500
 ) & {
   headers: Headers
@@ -358,7 +382,7 @@ export const getPutApiV1CoursesCourseIdEnrollmentsStatusUrl = (
 }
 
 /**
- * Atualiza o status de várias inscrições de uma vez (aprovação em lote)
+ * Atualiza o status de várias inscrições de uma vez (aprovação em lote). Só admin total, casa civil e editor de cursos (este do órgão do curso, com o RBAC ligado); os demais recebem 403, com o RBAC ligado ou desligado, e o cidadão cancela a própria inscrição pela rota individual. Só altera inscrições do curso do caminho: o ID de uma inscrição de outro curso é ignorado e não entra em updated_count.
  * @summary Atualizar status de múltiplas inscrições
  */
 export const putApiV1CoursesCourseIdEnrollmentsStatus = async (
@@ -407,22 +431,22 @@ export type getApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse200 = {
 }
 
 export type getApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type getApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse403 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 403
 }
 
 export type getApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type getApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -451,7 +475,7 @@ export const getGetApiV1CoursesCourseIdEnrollmentsEnrollmentIdUrl = (
 }
 
 /**
- * Retorna dados completos de uma inscrição específica
+ * Retorna dados completos de uma inscrição específica. Lê a inscrição o cidadão dono dela (CPF do token) e, com perfil de Cursos, admin total, go:cursos:casa_civil e go:cursos:editor (do órgão do curso, com o RBAC ligado); os demais recebem 403, com o RBAC ligado ou desligado.
  * @summary Obter inscrição por ID
  */
 export const getApiV1CoursesCourseIdEnrollmentsEnrollmentId = async (
@@ -477,17 +501,17 @@ export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse200 = {
 }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -568,17 +592,22 @@ export type deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse200 = {
 }
 
 export type deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
+export type deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse403 = {
+  data: ResponseErrorResponse
+  status: 403
+}
+
 export type deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 
@@ -588,6 +617,7 @@ export type deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponseSuccess =
   }
 export type deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponseError = (
   | deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse400
+  | deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse403
   | deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse404
   | deleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdResponse500
 ) & {
@@ -606,7 +636,7 @@ export const getDeleteApiV1CoursesCourseIdEnrollmentsEnrollmentIdUrl = (
 }
 
 /**
- * Remove uma inscrição específica
+ * Remove uma inscrição específica (exclusão definitiva). Exclui a inscrição o cidadão dono dela (CPF do token, que a cancela assim) e, com perfil de Cursos, admin total, go:cursos:casa_civil e go:cursos:editor (do órgão do curso, com o RBAC ligado); os demais recebem 403, com o RBAC ligado ou desligado.
  * @summary Excluir inscrição
  */
 export const deleteApiV1CoursesCourseIdEnrollmentsEnrollmentId = async (
@@ -634,25 +664,25 @@ export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdCertificateResponse200
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdCertificateResponse400 =
   {
-    data: ModelsErrorResponse
+    data: ResponseErrorResponse
     status: 400
   }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdCertificateResponse403 =
   {
-    data: ModelsErrorResponse
+    data: ResponseErrorResponse
     status: 403
   }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdCertificateResponse404 =
   {
-    data: ModelsErrorResponse
+    data: ResponseErrorResponse
     status: 404
   }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdCertificateResponse500 =
   {
-    data: ModelsErrorResponse
+    data: ResponseErrorResponse
     status: 500
   }
 
@@ -735,27 +765,27 @@ export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdStatusResponse200 = {
 }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdStatusResponse400 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 400
 }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdStatusResponse403 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 403
 }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdStatusResponse404 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 404
 }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdStatusResponse409 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 409
 }
 
 export type putApiV1CoursesCourseIdEnrollmentsEnrollmentIdStatusResponse500 = {
-  data: ModelsErrorResponse
+  data: ResponseErrorResponse
   status: 500
 }
 

@@ -10,11 +10,13 @@ import { customFetch } from '../../../custom-fetch-course'
 import type {
   DeleteApiV1EmpregabilidadeVagasId200,
   DeleteApiV1EmpregabilidadeVagasId400,
+  DeleteApiV1EmpregabilidadeVagasId403,
   DeleteApiV1EmpregabilidadeVagasId500,
   EmpregabilidadeUpdateIdiomasRequisitoRequest,
   EmpregabilidadeUpdateTiposPCDRequest,
   EmpregabilidadeUpdateZonasRequest,
   EmpregabilidadeVaga,
+  EmpregabilidadeVagasRecomendadasResponse,
   GetApiV1EmpregabilidadeVagas200,
   GetApiV1EmpregabilidadeVagas400,
   GetApiV1EmpregabilidadeVagas500,
@@ -23,38 +25,44 @@ import type {
   GetApiV1EmpregabilidadeVagasId404,
   GetApiV1EmpregabilidadeVagasId500,
   GetApiV1EmpregabilidadeVagasParams,
-  PostApiV1EmpregabilidadeVagas400,
+  GetApiV1EmpregabilidadeVagasRecomendadas400,
+  GetApiV1EmpregabilidadeVagasRecomendadas401,
+  GetApiV1EmpregabilidadeVagasRecomendadas500,
+  GetApiV1EmpregabilidadeVagasRecomendadas503,
+  GetApiV1EmpregabilidadeVagasRecomendadasParams,
   PostApiV1EmpregabilidadeVagas500,
-  PostApiV1EmpregabilidadeVagasDraft400,
   PostApiV1EmpregabilidadeVagasDraft500,
-  PutApiV1EmpregabilidadeVagasId400,
   PutApiV1EmpregabilidadeVagasId403,
   PutApiV1EmpregabilidadeVagasId500,
   PutApiV1EmpregabilidadeVagasIdDiscontinue200,
   PutApiV1EmpregabilidadeVagasIdDiscontinue400,
+  PutApiV1EmpregabilidadeVagasIdDiscontinue403,
   PutApiV1EmpregabilidadeVagasIdDiscontinue404,
   PutApiV1EmpregabilidadeVagasIdDiscontinue409,
   PutApiV1EmpregabilidadeVagasIdDiscontinue500,
   PutApiV1EmpregabilidadeVagasIdFreeze200,
   PutApiV1EmpregabilidadeVagasIdFreeze400,
+  PutApiV1EmpregabilidadeVagasIdFreeze403,
   PutApiV1EmpregabilidadeVagasIdFreeze404,
   PutApiV1EmpregabilidadeVagasIdFreeze409,
   PutApiV1EmpregabilidadeVagasIdFreeze500,
   PutApiV1EmpregabilidadeVagasIdIdiomasRequisito200,
   PutApiV1EmpregabilidadeVagasIdIdiomasRequisito400,
+  PutApiV1EmpregabilidadeVagasIdIdiomasRequisito403,
+  PutApiV1EmpregabilidadeVagasIdIdiomasRequisito404,
   PutApiV1EmpregabilidadeVagasIdIdiomasRequisito500,
   PutApiV1EmpregabilidadeVagasIdPublish200,
-  PutApiV1EmpregabilidadeVagasIdPublish400,
+  PutApiV1EmpregabilidadeVagasIdPublish403,
   PutApiV1EmpregabilidadeVagasIdPublish404,
   PutApiV1EmpregabilidadeVagasIdPublish409,
   PutApiV1EmpregabilidadeVagasIdPublish500,
   PutApiV1EmpregabilidadeVagasIdReactivate200,
   PutApiV1EmpregabilidadeVagasIdReactivate400,
+  PutApiV1EmpregabilidadeVagasIdReactivate403,
   PutApiV1EmpregabilidadeVagasIdReactivate404,
   PutApiV1EmpregabilidadeVagasIdReactivate409,
   PutApiV1EmpregabilidadeVagasIdReactivate500,
   PutApiV1EmpregabilidadeVagasIdSendToApproval200,
-  PutApiV1EmpregabilidadeVagasIdSendToApproval400,
   PutApiV1EmpregabilidadeVagasIdSendToApproval404,
   PutApiV1EmpregabilidadeVagasIdSendToApproval409,
   PutApiV1EmpregabilidadeVagasIdSendToApproval500,
@@ -65,15 +73,21 @@ import type {
   PutApiV1EmpregabilidadeVagasIdSendToDraft500,
   PutApiV1EmpregabilidadeVagasIdTiposPcd200,
   PutApiV1EmpregabilidadeVagasIdTiposPcd400,
+  PutApiV1EmpregabilidadeVagasIdTiposPcd403,
+  PutApiV1EmpregabilidadeVagasIdTiposPcd404,
   PutApiV1EmpregabilidadeVagasIdTiposPcd500,
   PutApiV1EmpregabilidadeVagasIdUnfreeze200,
   PutApiV1EmpregabilidadeVagasIdUnfreeze400,
+  PutApiV1EmpregabilidadeVagasIdUnfreeze403,
   PutApiV1EmpregabilidadeVagasIdUnfreeze404,
   PutApiV1EmpregabilidadeVagasIdUnfreeze409,
   PutApiV1EmpregabilidadeVagasIdUnfreeze500,
   PutApiV1EmpregabilidadeVagasIdZonas200,
   PutApiV1EmpregabilidadeVagasIdZonas400,
+  PutApiV1EmpregabilidadeVagasIdZonas403,
+  PutApiV1EmpregabilidadeVagasIdZonas404,
   PutApiV1EmpregabilidadeVagasIdZonas500,
+  ResponseErrorWithFields,
 } from '../models'
 
 export type getApiV1EmpregabilidadeVagasResponse200 = {
@@ -125,7 +139,7 @@ export const getGetApiV1EmpregabilidadeVagasUrl = (
 }
 
 /**
- * Retorna lista paginada de vagas com filtros opcionais
+ * Retorna lista paginada de vagas com filtros opcionais. orgao_parceiro completo, com o diagnóstico da sincronização com a RMI (sync_status, sync_error, last_synced_at, metadata), só para os perfis de gestão (admin ou go:empregabilidade:*); os demais recebem só id, orgao_id, cd_ua, name e sigla, como nas rotas públicas.
  * @summary Listar vagas
  */
 export const getApiV1EmpregabilidadeVagas = async (
@@ -147,7 +161,7 @@ export type postApiV1EmpregabilidadeVagasResponse201 = {
 }
 
 export type postApiV1EmpregabilidadeVagasResponse400 = {
-  data: PostApiV1EmpregabilidadeVagas400
+  data: ResponseErrorWithFields
   status: 400
 }
 
@@ -177,6 +191,10 @@ export const getPostApiV1EmpregabilidadeVagasUrl = () => {
 
 /**
  * Cria uma nova vaga
+ * PcD: opcao_pcd (aberta, preferencial ou exclusiva; ausente = aberta) com os tipos em tipos_pcd; exclusiva sem nenhum tipo retorna 400 "Selecione ao menos um tipo de deficiência.". O bloqueio de candidatura PcD é a chave "pcd" de criterios_bloqueio. acessibilidade_pcd está descontinuado: é preenchido a partir de opcao_pcd e só vale como entrada quando opcao_pcd não é enviada.
+ * Experiência em carteira: experiencia_carteira (qualquer_tempo ou minimo_6_meses; ausente, null ou "" = sem exigência). O bloqueio de candidatura é a chave "experiencia_carteira" de criterios_bloqueio; ligado sem experiencia_carteira retorna 400.
+ * Idade: Maiores de 18 é idade_minima (como hoje); Jovem Aprendiz é jovem_aprendiz (booleano, faixa fixa de 14 a 24 anos, sem número livre; ausente = false). O bloqueio de candidatura é a chave "jovem_aprendiz" de criterios_bloqueio; ligado sem jovem_aprendiz true retorna 400. Um critério de idade por vez: idade_minima junto de jovem_aprendiz true com a chave "jovem_aprendiz" ligada retorna 400.
+ * Habilidades e competências: areas_atuacao (lista de {id_area_atuacao, conhecimento_ids}, cada área uma vez, cada conhecimento da área em que foi marcado) e comportamento_atitudes_ids. Opcionais no rascunho. Área repetida, área, conhecimento ou comportamento fora do catálogo, conhecimento de outra área e lista acima do limite (50 áreas, 300 conhecimentos por área, 100 comportamentos) retornam 400 com o erro do campo em "fields" (areas_atuacao, areas_atuacao.conhecimento_ids, comportamento_atitudes_ids). A resposta traz as listas com os nomes (nome, conhecimentos, comportamentos_atitudes), que são ignorados na entrada: para duplicar uma vaga, areas_atuacao e comportamento_atitudes_ids devolvidos pelo GET podem ser enviados como estão no POST do rascunho (sem o id da vaga).
  * @summary Criar vaga
  */
 export const postApiV1EmpregabilidadeVagas = async (
@@ -224,7 +242,7 @@ export type postApiV1EmpregabilidadeVagasDraftResponse201 = {
 }
 
 export type postApiV1EmpregabilidadeVagasDraftResponse400 = {
-  data: PostApiV1EmpregabilidadeVagasDraft400
+  data: ResponseErrorWithFields
   status: 400
 }
 
@@ -254,6 +272,10 @@ export const getPostApiV1EmpregabilidadeVagasDraftUrl = () => {
 
 /**
  * Cria uma nova vaga
+ * PcD: opcao_pcd (aberta, preferencial ou exclusiva; ausente = aberta) com os tipos em tipos_pcd; exclusiva sem nenhum tipo retorna 400 "Selecione ao menos um tipo de deficiência.". O bloqueio de candidatura PcD é a chave "pcd" de criterios_bloqueio. acessibilidade_pcd está descontinuado: é preenchido a partir de opcao_pcd e só vale como entrada quando opcao_pcd não é enviada.
+ * Experiência em carteira: experiencia_carteira (qualquer_tempo ou minimo_6_meses; ausente, null ou "" = sem exigência). O bloqueio de candidatura é a chave "experiencia_carteira" de criterios_bloqueio; ligado sem experiencia_carteira retorna 400.
+ * Idade: Maiores de 18 é idade_minima (como hoje); Jovem Aprendiz é jovem_aprendiz (booleano, faixa fixa de 14 a 24 anos, sem número livre; ausente = false). O bloqueio de candidatura é a chave "jovem_aprendiz" de criterios_bloqueio; ligado sem jovem_aprendiz true retorna 400. Um critério de idade por vez: idade_minima junto de jovem_aprendiz true com a chave "jovem_aprendiz" ligada retorna 400.
+ * Habilidades e competências: areas_atuacao (lista de {id_area_atuacao, conhecimento_ids}, cada área uma vez, cada conhecimento da área em que foi marcado) e comportamento_atitudes_ids. Opcionais no rascunho. Área repetida, área, conhecimento ou comportamento fora do catálogo, conhecimento de outra área e lista acima do limite (50 áreas, 300 conhecimentos por área, 100 comportamentos) retornam 400 com o erro do campo em "fields" (areas_atuacao, areas_atuacao.conhecimento_ids, comportamento_atitudes_ids). A resposta traz as listas com os nomes (nome, conhecimentos, comportamentos_atitudes), que são ignorados na entrada: para duplicar uma vaga, areas_atuacao e comportamento_atitudes_ids devolvidos pelo GET podem ser enviados como estão no POST do rascunho (sem o id da vaga).
  * @summary Criar vaga
  */
 export const postApiV1EmpregabilidadeVagasDraft = async (
@@ -291,6 +313,83 @@ export const postApiV1EmpregabilidadeVagasDraft = async (
         ...getHeaders(options?.headers),
       },
       body: JSON.stringify(empregabilidadeVaga),
+    }
+  )
+}
+
+export type getApiV1EmpregabilidadeVagasRecomendadasResponse200 = {
+  data: EmpregabilidadeVagasRecomendadasResponse
+  status: 200
+}
+
+export type getApiV1EmpregabilidadeVagasRecomendadasResponse400 = {
+  data: GetApiV1EmpregabilidadeVagasRecomendadas400
+  status: 400
+}
+
+export type getApiV1EmpregabilidadeVagasRecomendadasResponse401 = {
+  data: GetApiV1EmpregabilidadeVagasRecomendadas401
+  status: 401
+}
+
+export type getApiV1EmpregabilidadeVagasRecomendadasResponse500 = {
+  data: GetApiV1EmpregabilidadeVagasRecomendadas500
+  status: 500
+}
+
+export type getApiV1EmpregabilidadeVagasRecomendadasResponse503 = {
+  data: GetApiV1EmpregabilidadeVagasRecomendadas503
+  status: 503
+}
+
+export type getApiV1EmpregabilidadeVagasRecomendadasResponseSuccess =
+  getApiV1EmpregabilidadeVagasRecomendadasResponse200 & {
+    headers: Headers
+  }
+export type getApiV1EmpregabilidadeVagasRecomendadasResponseError = (
+  | getApiV1EmpregabilidadeVagasRecomendadasResponse400
+  | getApiV1EmpregabilidadeVagasRecomendadasResponse401
+  | getApiV1EmpregabilidadeVagasRecomendadasResponse500
+  | getApiV1EmpregabilidadeVagasRecomendadasResponse503
+) & {
+  headers: Headers
+}
+
+export type getApiV1EmpregabilidadeVagasRecomendadasResponse =
+  | getApiV1EmpregabilidadeVagasRecomendadasResponseSuccess
+  | getApiV1EmpregabilidadeVagasRecomendadasResponseError
+
+export const getGetApiV1EmpregabilidadeVagasRecomendadasUrl = (
+  params?: GetApiV1EmpregabilidadeVagasRecomendadasParams
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/empregabilidade/vagas/recomendadas?${stringifiedParams}`
+    : `/api/v1/empregabilidade/vagas/recomendadas`
+}
+
+/**
+ * Vagas abertas recomendadas ao usuário do token, pela compatibilidade entre as habilidades e competências do currículo e as da vaga: área de atuação em comum vale 1 e cada conhecimento ou comportamento em comum vale 0,25; a vaga entra quando a nota do candidato chega a 75% da nota da vaga. Exige a área de atuação em comum. Ordem: maior compatibilidade primeiro; no empate, a vaga mais recente. Ficam de fora as vagas em que o usuário já se candidatou e a informada em excluir_vaga_id. curriculo_sem_habilidades é true quando o currículo não tem nenhuma habilidade ou competência (data vem vazio).
+ * @summary Listar vagas recomendadas ao cidadão
+ */
+export const getApiV1EmpregabilidadeVagasRecomendadas = async (
+  params?: GetApiV1EmpregabilidadeVagasRecomendadasParams,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<getApiV1EmpregabilidadeVagasRecomendadasResponse> => {
+  return customFetch<getApiV1EmpregabilidadeVagasRecomendadasResponse>(
+    getGetApiV1EmpregabilidadeVagasRecomendadasUrl(params),
+    {
+      ...options,
+      method: 'GET',
     }
   )
 }
@@ -342,7 +441,8 @@ export const getGetApiV1EmpregabilidadeVagasIdUrl = (id: string) => {
 }
 
 /**
- * Retorna uma vaga pelo ID
+ * Retorna uma vaga pelo ID, com as habilidades e competências cadastradas: areas_atuacao (cada área com id_area_atuacao, nome, conhecimento_ids e conhecimentos), comportamento_atitudes_ids e comportamentos_atitudes. Vaga sem registro devolve listas vazias. As rotas públicas não trazem esses campos.
+ * orgao_parceiro completo, com o diagnóstico da sincronização com a RMI (sync_status, sync_error, last_synced_at, metadata), só para os perfis de gestão (admin ou go:empregabilidade:*); os demais recebem só id, orgao_id, cd_ua, name e sigla, como nas rotas públicas.
  * @summary Buscar vaga
  */
 export const getApiV1EmpregabilidadeVagasId = async (
@@ -364,7 +464,7 @@ export type putApiV1EmpregabilidadeVagasIdResponse200 = {
 }
 
 export type putApiV1EmpregabilidadeVagasIdResponse400 = {
-  data: PutApiV1EmpregabilidadeVagasId400
+  data: ResponseErrorWithFields
   status: 400
 }
 
@@ -399,7 +499,12 @@ export const getPutApiV1EmpregabilidadeVagasIdUrl = (id: string) => {
 }
 
 /**
- * Atualiza uma vaga existente
+ * Atualiza uma vaga existente. O corpo substitui a vaga inteira: campos de texto e opcionais ausentes são gravados vazios (as exceções, que mantêm o gravado quando ausentes, estão abaixo e em id_orgao_parceiro, id_contratante, id_regime_contratacao e id_modelo_trabalho).
+ * Campos obrigatórios fora do rascunho: em vaga em aprovação, publicada, congelada ou descontinuada (qualquer status diferente de em_edicao), titulo, descricao, bairro, requisitos e responsabilidades vazios (ou só com espaços) e data_limite ausente ou null retornam 400 com o erro de cada campo em "fields", sem gravar nada. O rascunho (em_edicao) não exige esses campos.
+ * PcD: opcao_pcd (aberta, preferencial ou exclusiva) vale sobre acessibilidade_pcd (descontinuado); sem nenhum dos dois a vaga fica aberta. tipos_pcd ausente mantém os tipos gravados e [] remove todos; exclusiva sem nenhum tipo retorna 400 "Selecione ao menos um tipo de deficiência.".
+ * Experiência em carteira: experiencia_carteira (qualquer_tempo ou minimo_6_meses) ausente ou null mantém o valor gravado e "" remove a exigência; com a chave "experiencia_carteira" ligada em criterios_bloqueio (enviada ou mantida), a vaga sem experiencia_carteira retorna 400.
+ * Idade: jovem_aprendiz (Jovem Aprendiz, faixa fixa de 14 a 24 anos) ausente ou null mantém o valor gravado; com a chave "jovem_aprendiz" ligada em criterios_bloqueio (enviada ou mantida), a vaga sem jovem_aprendiz true retorna 400. Maiores de 18 segue em idade_minima; um critério de idade por vez: idade_minima junto de jovem_aprendiz true com a chave "jovem_aprendiz" ligada (enviados ou mantidos) retorna 400.
+ * Habilidades e competências: areas_atuacao e comportamento_atitudes_ids ausentes ou null mantêm o gravado; a lista enviada substitui o conjunto inteiro (apaga o que saiu, insere o que entrou; [] apaga tudo no rascunho, em_edicao). Em vaga em aprovação ou já publicada, lista enviada vazia (areas_atuacao [], área com conhecimento_ids [] ou comportamento_atitudes_ids []) retorna 400 com o erro do campo, como ao publicar. Mesmas regras e erros por campo do POST. A resposta é a vaga relida, com as listas e os nomes.
  * @summary Atualizar vaga
  */
 export const putApiV1EmpregabilidadeVagasId = async (
@@ -452,6 +557,11 @@ export type deleteApiV1EmpregabilidadeVagasIdResponse400 = {
   status: 400
 }
 
+export type deleteApiV1EmpregabilidadeVagasIdResponse403 = {
+  data: DeleteApiV1EmpregabilidadeVagasId403
+  status: 403
+}
+
 export type deleteApiV1EmpregabilidadeVagasIdResponse500 = {
   data: DeleteApiV1EmpregabilidadeVagasId500
   status: 500
@@ -463,6 +573,7 @@ export type deleteApiV1EmpregabilidadeVagasIdResponseSuccess =
   }
 export type deleteApiV1EmpregabilidadeVagasIdResponseError = (
   | deleteApiV1EmpregabilidadeVagasIdResponse400
+  | deleteApiV1EmpregabilidadeVagasIdResponse403
   | deleteApiV1EmpregabilidadeVagasIdResponse500
 ) & {
   headers: Headers
@@ -477,7 +588,7 @@ export const getDeleteApiV1EmpregabilidadeVagasIdUrl = (id: string) => {
 }
 
 /**
- * Remove uma vaga pelo ID
+ * Remove uma vaga pelo ID. Vaga publicada, pausada, encerrada ou expirada só é excluída por admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem excluir. Rascunho e vaga em aprovação seguem liberados ao editor do órgão.
  * @summary Excluir vaga
  */
 export const deleteApiV1EmpregabilidadeVagasId = async (
@@ -503,6 +614,11 @@ export type putApiV1EmpregabilidadeVagasIdDiscontinueResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeVagasIdDiscontinueResponse403 = {
+  data: PutApiV1EmpregabilidadeVagasIdDiscontinue403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeVagasIdDiscontinueResponse404 = {
   data: PutApiV1EmpregabilidadeVagasIdDiscontinue404
   status: 404
@@ -524,6 +640,7 @@ export type putApiV1EmpregabilidadeVagasIdDiscontinueResponseSuccess =
   }
 export type putApiV1EmpregabilidadeVagasIdDiscontinueResponseError = (
   | putApiV1EmpregabilidadeVagasIdDiscontinueResponse400
+  | putApiV1EmpregabilidadeVagasIdDiscontinueResponse403
   | putApiV1EmpregabilidadeVagasIdDiscontinueResponse404
   | putApiV1EmpregabilidadeVagasIdDiscontinueResponse409
   | putApiV1EmpregabilidadeVagasIdDiscontinueResponse500
@@ -541,6 +658,7 @@ export const getPutApiV1EmpregabilidadeVagasIdDiscontinueUrl = (id: string) => {
 
 /**
  * Descontinua uma vaga publicada ou congelada e atualiza o status de todas as candidaturas para vaga_descontinuada
+ * Exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga.
  * @summary Descontinuar vaga
  */
 export const putApiV1EmpregabilidadeVagasIdDiscontinue = async (
@@ -566,6 +684,11 @@ export type putApiV1EmpregabilidadeVagasIdFreezeResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeVagasIdFreezeResponse403 = {
+  data: PutApiV1EmpregabilidadeVagasIdFreeze403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeVagasIdFreezeResponse404 = {
   data: PutApiV1EmpregabilidadeVagasIdFreeze404
   status: 404
@@ -587,6 +710,7 @@ export type putApiV1EmpregabilidadeVagasIdFreezeResponseSuccess =
   }
 export type putApiV1EmpregabilidadeVagasIdFreezeResponseError = (
   | putApiV1EmpregabilidadeVagasIdFreezeResponse400
+  | putApiV1EmpregabilidadeVagasIdFreezeResponse403
   | putApiV1EmpregabilidadeVagasIdFreezeResponse404
   | putApiV1EmpregabilidadeVagasIdFreezeResponse409
   | putApiV1EmpregabilidadeVagasIdFreezeResponse500
@@ -604,6 +728,7 @@ export const getPutApiV1EmpregabilidadeVagasIdFreezeUrl = (id: string) => {
 
 /**
  * Congela uma vaga publicada e atualiza o status de todas as candidaturas vinculadas para vaga_congelada
+ * Exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga.
  * @summary Congelar vaga
  */
 export const putApiV1EmpregabilidadeVagasIdFreeze = async (
@@ -629,6 +754,16 @@ export type putApiV1EmpregabilidadeVagasIdIdiomasRequisitoResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeVagasIdIdiomasRequisitoResponse403 = {
+  data: PutApiV1EmpregabilidadeVagasIdIdiomasRequisito403
+  status: 403
+}
+
+export type putApiV1EmpregabilidadeVagasIdIdiomasRequisitoResponse404 = {
+  data: PutApiV1EmpregabilidadeVagasIdIdiomasRequisito404
+  status: 404
+}
+
 export type putApiV1EmpregabilidadeVagasIdIdiomasRequisitoResponse500 = {
   data: PutApiV1EmpregabilidadeVagasIdIdiomasRequisito500
   status: 500
@@ -640,6 +775,8 @@ export type putApiV1EmpregabilidadeVagasIdIdiomasRequisitoResponseSuccess =
   }
 export type putApiV1EmpregabilidadeVagasIdIdiomasRequisitoResponseError = (
   | putApiV1EmpregabilidadeVagasIdIdiomasRequisitoResponse400
+  | putApiV1EmpregabilidadeVagasIdIdiomasRequisitoResponse403
+  | putApiV1EmpregabilidadeVagasIdIdiomasRequisitoResponse404
   | putApiV1EmpregabilidadeVagasIdIdiomasRequisitoResponse500
 ) & {
   headers: Headers
@@ -657,6 +794,7 @@ export const getPutApiV1EmpregabilidadeVagasIdIdiomasRequisitoUrl = (
 
 /**
  * Atualiza os idiomas e níveis mínimos exigidos como critério de elegibilidade da vaga
+ * Em vaga já publicada, pausada ou encerrada exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga. Rascunho e vaga em aprovação seguem liberados.
  * @summary Atualizar requisitos de idioma da vaga
  */
 export const putApiV1EmpregabilidadeVagasIdIdiomasRequisito = async (
@@ -705,8 +843,13 @@ export type putApiV1EmpregabilidadeVagasIdPublishResponse200 = {
 }
 
 export type putApiV1EmpregabilidadeVagasIdPublishResponse400 = {
-  data: PutApiV1EmpregabilidadeVagasIdPublish400
+  data: ResponseErrorWithFields
   status: 400
+}
+
+export type putApiV1EmpregabilidadeVagasIdPublishResponse403 = {
+  data: PutApiV1EmpregabilidadeVagasIdPublish403
+  status: 403
 }
 
 export type putApiV1EmpregabilidadeVagasIdPublishResponse404 = {
@@ -730,6 +873,7 @@ export type putApiV1EmpregabilidadeVagasIdPublishResponseSuccess =
   }
 export type putApiV1EmpregabilidadeVagasIdPublishResponseError = (
   | putApiV1EmpregabilidadeVagasIdPublishResponse400
+  | putApiV1EmpregabilidadeVagasIdPublishResponse403
   | putApiV1EmpregabilidadeVagasIdPublishResponse404
   | putApiV1EmpregabilidadeVagasIdPublishResponse409
   | putApiV1EmpregabilidadeVagasIdPublishResponse500
@@ -746,7 +890,8 @@ export const getPutApiV1EmpregabilidadeVagasIdPublishUrl = (id: string) => {
 }
 
 /**
- * Publica uma vaga em edição
+ * Publica uma vaga em edição ou em aprovação. Exige ao menos uma área de atuação, ao menos um conhecimento em cada área e ao menos um comportamento ou atitude: sem eles retorna 400 com o erro de cada campo em "fields" (areas_atuacao, areas_atuacao.conhecimento_ids, comportamento_atitudes_ids).
+ * Exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga.
  * @summary Publicar vaga
  */
 export const putApiV1EmpregabilidadeVagasIdPublish = async (
@@ -772,6 +917,11 @@ export type putApiV1EmpregabilidadeVagasIdReactivateResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeVagasIdReactivateResponse403 = {
+  data: PutApiV1EmpregabilidadeVagasIdReactivate403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeVagasIdReactivateResponse404 = {
   data: PutApiV1EmpregabilidadeVagasIdReactivate404
   status: 404
@@ -793,6 +943,7 @@ export type putApiV1EmpregabilidadeVagasIdReactivateResponseSuccess =
   }
 export type putApiV1EmpregabilidadeVagasIdReactivateResponseError = (
   | putApiV1EmpregabilidadeVagasIdReactivateResponse400
+  | putApiV1EmpregabilidadeVagasIdReactivateResponse403
   | putApiV1EmpregabilidadeVagasIdReactivateResponse404
   | putApiV1EmpregabilidadeVagasIdReactivateResponse409
   | putApiV1EmpregabilidadeVagasIdReactivateResponse500
@@ -810,6 +961,7 @@ export const getPutApiV1EmpregabilidadeVagasIdReactivateUrl = (id: string) => {
 
 /**
  * Reativa uma vaga descontinuada e restaura o status anterior das candidaturas
+ * Exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga.
  * @summary Reativar vaga
  */
 export const putApiV1EmpregabilidadeVagasIdReactivate = async (
@@ -831,7 +983,7 @@ export type putApiV1EmpregabilidadeVagasIdSendToApprovalResponse200 = {
 }
 
 export type putApiV1EmpregabilidadeVagasIdSendToApprovalResponse400 = {
-  data: PutApiV1EmpregabilidadeVagasIdSendToApproval400
+  data: ResponseErrorWithFields
   status: 400
 }
 
@@ -874,7 +1026,7 @@ export const getPutApiV1EmpregabilidadeVagasIdSendToApprovalUrl = (
 }
 
 /**
- * Envia uma vaga em edição para o fluxo de aprovação
+ * Envia uma vaga em edição para o fluxo de aprovação. Exige ao menos uma área de atuação, ao menos um conhecimento em cada área e ao menos um comportamento ou atitude: sem eles retorna 400 com o erro de cada campo em "fields" (areas_atuacao, areas_atuacao.conhecimento_ids, comportamento_atitudes_ids).
  * @summary Enviar vaga para aprovação
  */
 export const putApiV1EmpregabilidadeVagasIdSendToApproval = async (
@@ -963,6 +1115,16 @@ export type putApiV1EmpregabilidadeVagasIdTiposPcdResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeVagasIdTiposPcdResponse403 = {
+  data: PutApiV1EmpregabilidadeVagasIdTiposPcd403
+  status: 403
+}
+
+export type putApiV1EmpregabilidadeVagasIdTiposPcdResponse404 = {
+  data: PutApiV1EmpregabilidadeVagasIdTiposPcd404
+  status: 404
+}
+
 export type putApiV1EmpregabilidadeVagasIdTiposPcdResponse500 = {
   data: PutApiV1EmpregabilidadeVagasIdTiposPcd500
   status: 500
@@ -974,6 +1136,8 @@ export type putApiV1EmpregabilidadeVagasIdTiposPcdResponseSuccess =
   }
 export type putApiV1EmpregabilidadeVagasIdTiposPcdResponseError = (
   | putApiV1EmpregabilidadeVagasIdTiposPcdResponse400
+  | putApiV1EmpregabilidadeVagasIdTiposPcdResponse403
+  | putApiV1EmpregabilidadeVagasIdTiposPcdResponse404
   | putApiV1EmpregabilidadeVagasIdTiposPcdResponse500
 ) & {
   headers: Headers
@@ -988,7 +1152,8 @@ export const getPutApiV1EmpregabilidadeVagasIdTiposPcdUrl = (id: string) => {
 }
 
 /**
- * Atualiza os tipos de PCD aceitos na vaga
+ * Atualiza os tipos de PCD aceitos na vaga. Vaga exclusiva (opcao_pcd = exclusiva) não pode ficar sem tipo: lista vazia retorna 400 "Selecione ao menos um tipo de deficiência.".
+ * Em vaga já publicada, pausada ou encerrada exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga. Rascunho e vaga em aprovação seguem liberados.
  * @summary Atualizar tipos PCD da vaga
  */
 export const putApiV1EmpregabilidadeVagasIdTiposPcd = async (
@@ -1041,6 +1206,11 @@ export type putApiV1EmpregabilidadeVagasIdUnfreezeResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeVagasIdUnfreezeResponse403 = {
+  data: PutApiV1EmpregabilidadeVagasIdUnfreeze403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeVagasIdUnfreezeResponse404 = {
   data: PutApiV1EmpregabilidadeVagasIdUnfreeze404
   status: 404
@@ -1062,6 +1232,7 @@ export type putApiV1EmpregabilidadeVagasIdUnfreezeResponseSuccess =
   }
 export type putApiV1EmpregabilidadeVagasIdUnfreezeResponseError = (
   | putApiV1EmpregabilidadeVagasIdUnfreezeResponse400
+  | putApiV1EmpregabilidadeVagasIdUnfreezeResponse403
   | putApiV1EmpregabilidadeVagasIdUnfreezeResponse404
   | putApiV1EmpregabilidadeVagasIdUnfreezeResponse409
   | putApiV1EmpregabilidadeVagasIdUnfreezeResponse500
@@ -1079,6 +1250,7 @@ export const getPutApiV1EmpregabilidadeVagasIdUnfreezeUrl = (id: string) => {
 
 /**
  * Descongela uma vaga congelada e restaura o status anterior das candidaturas
+ * Exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga.
  * @summary Descongelar vaga
  */
 export const putApiV1EmpregabilidadeVagasIdUnfreeze = async (
@@ -1104,6 +1276,16 @@ export type putApiV1EmpregabilidadeVagasIdZonasResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeVagasIdZonasResponse403 = {
+  data: PutApiV1EmpregabilidadeVagasIdZonas403
+  status: 403
+}
+
+export type putApiV1EmpregabilidadeVagasIdZonasResponse404 = {
+  data: PutApiV1EmpregabilidadeVagasIdZonas404
+  status: 404
+}
+
 export type putApiV1EmpregabilidadeVagasIdZonasResponse500 = {
   data: PutApiV1EmpregabilidadeVagasIdZonas500
   status: 500
@@ -1115,6 +1297,8 @@ export type putApiV1EmpregabilidadeVagasIdZonasResponseSuccess =
   }
 export type putApiV1EmpregabilidadeVagasIdZonasResponseError = (
   | putApiV1EmpregabilidadeVagasIdZonasResponse400
+  | putApiV1EmpregabilidadeVagasIdZonasResponse403
+  | putApiV1EmpregabilidadeVagasIdZonasResponse404
   | putApiV1EmpregabilidadeVagasIdZonasResponse500
 ) & {
   headers: Headers
@@ -1130,6 +1314,7 @@ export const getPutApiV1EmpregabilidadeVagasIdZonasUrl = (id: string) => {
 
 /**
  * Atualiza as zonas geográficas de elegibilidade da vaga
+ * Em vaga já publicada, pausada ou encerrada exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga. Rascunho e vaga em aprovação seguem liberados.
  * @summary Atualizar zonas de elegibilidade da vaga
  */
 export const putApiV1EmpregabilidadeVagasIdZonas = async (

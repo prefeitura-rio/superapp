@@ -10,6 +10,7 @@ import { customFetch } from '../../../custom-fetch-course'
 import type {
   DeleteApiV1EmpregabilidadeVagasIdEtapasEtapaId200,
   DeleteApiV1EmpregabilidadeVagasIdEtapasEtapaId400,
+  DeleteApiV1EmpregabilidadeVagasIdEtapasEtapaId403,
   DeleteApiV1EmpregabilidadeVagasIdEtapasEtapaId404,
   DeleteApiV1EmpregabilidadeVagasIdEtapasEtapaId500,
   EmpregabilidadeEtapa,
@@ -23,9 +24,12 @@ import type {
   GetApiV1EmpregabilidadeVagasIdEtapasEtapaId404,
   GetApiV1EmpregabilidadeVagasIdEtapasEtapaId500,
   PostApiV1EmpregabilidadeVagasIdEtapas400,
+  PostApiV1EmpregabilidadeVagasIdEtapas403,
+  PostApiV1EmpregabilidadeVagasIdEtapas404,
   PostApiV1EmpregabilidadeVagasIdEtapas409,
   PostApiV1EmpregabilidadeVagasIdEtapas500,
   PutApiV1EmpregabilidadeVagasIdEtapasEtapaId400,
+  PutApiV1EmpregabilidadeVagasIdEtapasEtapaId403,
   PutApiV1EmpregabilidadeVagasIdEtapasEtapaId404,
   PutApiV1EmpregabilidadeVagasIdEtapasEtapaId500,
 } from '../models'
@@ -103,6 +107,16 @@ export type postApiV1EmpregabilidadeVagasIdEtapasResponse400 = {
   status: 400
 }
 
+export type postApiV1EmpregabilidadeVagasIdEtapasResponse403 = {
+  data: PostApiV1EmpregabilidadeVagasIdEtapas403
+  status: 403
+}
+
+export type postApiV1EmpregabilidadeVagasIdEtapasResponse404 = {
+  data: PostApiV1EmpregabilidadeVagasIdEtapas404
+  status: 404
+}
+
 export type postApiV1EmpregabilidadeVagasIdEtapasResponse409 = {
   data: PostApiV1EmpregabilidadeVagasIdEtapas409
   status: 409
@@ -119,6 +133,8 @@ export type postApiV1EmpregabilidadeVagasIdEtapasResponseSuccess =
   }
 export type postApiV1EmpregabilidadeVagasIdEtapasResponseError = (
   | postApiV1EmpregabilidadeVagasIdEtapasResponse400
+  | postApiV1EmpregabilidadeVagasIdEtapasResponse403
+  | postApiV1EmpregabilidadeVagasIdEtapasResponse404
   | postApiV1EmpregabilidadeVagasIdEtapasResponse409
   | postApiV1EmpregabilidadeVagasIdEtapasResponse500
 ) & {
@@ -135,6 +151,7 @@ export const getPostApiV1EmpregabilidadeVagasIdEtapasUrl = (id: string) => {
 
 /**
  * Cria uma nova etapa para uma vaga
+ * Em vaga já publicada, pausada ou encerrada exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga. Rascunho e vaga em aprovação seguem liberados.
  * @summary Criar etapa
  */
 export const postApiV1EmpregabilidadeVagasIdEtapas = async (
@@ -254,6 +271,11 @@ export type putApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse400 = {
   status: 400
 }
 
+export type putApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse403 = {
+  data: PutApiV1EmpregabilidadeVagasIdEtapasEtapaId403
+  status: 403
+}
+
 export type putApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse404 = {
   data: PutApiV1EmpregabilidadeVagasIdEtapasEtapaId404
   status: 404
@@ -270,6 +292,7 @@ export type putApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponseSuccess =
   }
 export type putApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponseError = (
   | putApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse400
+  | putApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse403
   | putApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse404
   | putApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse500
 ) & {
@@ -289,6 +312,7 @@ export const getPutApiV1EmpregabilidadeVagasIdEtapasEtapaIdUrl = (
 
 /**
  * Atualiza uma etapa existente
+ * Em vaga já publicada, pausada ou encerrada exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga. Rascunho e vaga em aprovação seguem liberados.
  * @summary Atualizar etapa
  */
 export const putApiV1EmpregabilidadeVagasIdEtapasEtapaId = async (
@@ -342,6 +366,11 @@ export type deleteApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse400 = {
   status: 400
 }
 
+export type deleteApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse403 = {
+  data: DeleteApiV1EmpregabilidadeVagasIdEtapasEtapaId403
+  status: 403
+}
+
 export type deleteApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse404 = {
   data: DeleteApiV1EmpregabilidadeVagasIdEtapasEtapaId404
   status: 404
@@ -358,6 +387,7 @@ export type deleteApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponseSuccess =
   }
 export type deleteApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponseError = (
   | deleteApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse400
+  | deleteApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse403
   | deleteApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse404
   | deleteApiV1EmpregabilidadeVagasIdEtapasEtapaIdResponse500
 ) & {
@@ -377,6 +407,7 @@ export const getDeleteApiV1EmpregabilidadeVagasIdEtapasEtapaIdUrl = (
 
 /**
  * Remove uma etapa pelo ID
+ * Em vaga já publicada, pausada ou encerrada exige admin, go:empregabilidade:admin ou go:empregabilidade:editor_sem_curadoria (os papéis somam): quem só tem go:empregabilidade:editor_com_curadoria (ou o legado go:empregabilidade:editor) recebe 403 sem alterar a vaga. Rascunho e vaga em aprovação seguem liberados.
  * @summary Excluir etapa
  */
 export const deleteApiV1EmpregabilidadeVagasIdEtapasEtapaId = async (
