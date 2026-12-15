@@ -106,8 +106,9 @@ jobs:
       #    os de Actions. `github.actor` continua dependabot[bot] num re-run manual,
       #    e o re-run segue sem os secrets de Actions.
       #  - Push / PR same-repo → E2E_REQUIRE_AUTH=true e exige:
-      #      • Token de auth: MINTADO na hora a partir de um refresh_token (não
-      #        expira) com fallback ao token estático.
+      #      • Token de auth: MINTADO na hora a partir do E2E_REFRESH_TOKEN. Se o
+      #        Keycloak recusar, o passo falha com o motivo (sem cair no estático).
+      #        O estático só vale sem refresh token, da v2 e dentro da validade.
       #      • GOOGLE_MAPS_API_KEY: autocomplete de endereço em /meu-perfil.
       #      • API_KEY_SUBPAV_OSA_SMS: dados de unidade de saúde em /carteira.
       #    Faltando qualquer uma → falha o passo com ::error:: consolidado.
@@ -139,23 +140,66 @@ jobs:
           MISSING=""
 
           # --- Credencial 1: token de auth (mint a partir do refresh_token > estático) ---
+          # O access token da Identidade Carioca v2 vale 5 minutos e os serviços de
+          # staging só aceitam token desse emissor. Por isso:
+          #  - com E2E_REFRESH_TOKEN, o mint TEM de dar certo. Se o Keycloak recusar,
+          #    o passo falha com o motivo, sem cair no token estático: um token
+          #    estático antigo passa no middleware (que só olha o `exp`), mas os
+          #    serviços o recusam, e a suíte autenticada morre em timeouts.
+          #  - o E2E_ACCESS_TOKEN estático só vale sem refresh token, e precisa ser
+          #    do emissor da v2 e não estar vencido.
           TOKEN=""
+          KC_ISSUER="${KC_BASE%/protocol/openid-connect}"
+          jwt_claim() {
+            local payload
+            payload=$(printf '%s' "$1" | cut -d. -f2 | tr '_-' '/+')
+            case $(( ${#payload} % 4 )) in
+              2) payload="${payload}==" ;;
+              3) payload="${payload}=" ;;
+            esac
+            printf '%s' "$payload" | base64 -d 2>/dev/null | jq -r ".$2 // empty" 2>/dev/null
+          }
           if [ -n "${E2E_REFRESH_TOKEN:-}" ] && [ -n "${KC_CLIENT_SECRET:-}" ]; then
-            TOKEN=$(curl -sf -X POST "$KC_BASE/token" \
+            KC_RESP=$(mktemp)
+            KC_STATUS=$(curl -s --max-time 30 -o "$KC_RESP" -w '%{http_code}' -X POST "$KC_BASE/token" \
               -H "Content-Type: application/x-www-form-urlencoded" \
               --data-urlencode "client_id=$KC_CLIENT_ID" \
               --data-urlencode "client_secret=$KC_CLIENT_SECRET" \
               --data-urlencode "grant_type=refresh_token" \
-              --data-urlencode "refresh_token=$E2E_REFRESH_TOKEN" \
-              | jq -r '.access_token // empty' 2>/dev/null || true)
-            [ -n "$TOKEN" ] && echo "Access token mintado a partir do refresh_token."
-          fi
-          if [ -z "$TOKEN" ] && [ -n "${E2E_ACCESS_TOKEN_STATIC:-}" ]; then
-            TOKEN="$E2E_ACCESS_TOKEN_STATIC"
-            echo "Usando E2E_ACCESS_TOKEN estático (fallback)."
+              --data-urlencode "refresh_token=$E2E_REFRESH_TOKEN") || KC_STATUS="000"
+            if [ "$KC_STATUS" = "200" ]; then
+              TOKEN=$(jq -r '.access_token // empty' "$KC_RESP" 2>/dev/null || true)
+            fi
+            # Só o código e a descrição do erro OAuth, nunca o corpo inteiro.
+            KC_ERROR=$(jq -r '[.error, .error_description] | map(select(. != null and . != "")) | join(": ")' "$KC_RESP" 2>/dev/null || true)
+            rm -f "$KC_RESP"
+            if [ -z "$TOKEN" ]; then
+              if [ "$KC_STATUS" = "000" ]; then
+                KC_TITLE="o Keycloak não respondeu"
+                KC_WHAT="$KC_ISSUER não respondeu"
+              else
+                KC_TITLE="o Keycloak recusou o E2E_REFRESH_TOKEN"
+                KC_WHAT="$KC_ISSUER respondeu HTTP $KC_STATUS${KC_ERROR:+ ($KC_ERROR)}"
+              fi
+              echo "::error title=E2E: $KC_TITLE::$KC_WHAT ao trocar o E2E_REFRESH_TOKEN por um access token. A suíte não roda com o E2E_ACCESS_TOKEN estático no lugar: os serviços de staging recusariam o token e os testes autenticados cairiam por timeout. Gere um refresh token novo da conta de teste e atualize o secret (docs/e2e-playwright.md, seção 'Renovar o E2E_REFRESH_TOKEN')."
+              exit 1
+            fi
+            echo "Access token mintado a partir do refresh_token."
+          elif [ -n "${E2E_ACCESS_TOKEN_STATIC:-}" ]; then
+            STATIC_ISS=$(jwt_claim "$E2E_ACCESS_TOKEN_STATIC" iss)
+            STATIC_EXP=$(jwt_claim "$E2E_ACCESS_TOKEN_STATIC" exp)
+            NOW=$(date +%s)
+            if [ "$STATIC_ISS" != "$KC_ISSUER" ]; then
+              MISSING="$MISSING%0A- E2E_ACCESS_TOKEN estático é de outro emissor (${STATIC_ISS:-ilegível}); os serviços de staging só aceitam $KC_ISSUER. Prefira E2E_REFRESH_TOKEN + IDENTIDADE_CARIOCA_CLIENT_SECRET."
+            elif [ -z "$STATIC_EXP" ] || [ "$STATIC_EXP" -le "$NOW" ]; then
+              MISSING="$MISSING%0A- E2E_ACCESS_TOKEN estático vencido. Prefira E2E_REFRESH_TOKEN + IDENTIDADE_CARIOCA_CLIENT_SECRET."
+            else
+              TOKEN="$E2E_ACCESS_TOKEN_STATIC"
+              echo "::warning title=E2E com token estático::Sem E2E_REFRESH_TOKEN, a suíte usa o E2E_ACCESS_TOKEN estático, que vence em $(( (STATIC_EXP - NOW) / 60 )) min e não é renovado. Os testes autenticados que rodarem depois disso vão falhar."
+            fi
           fi
           if [ -z "$TOKEN" ]; then
-            MISSING="$MISSING%0A- Token de auth: E2E_REFRESH_TOKEN + IDENTIDADE_CARIOCA_CLIENT_SECRET (mint, recomendado) OU E2E_ACCESS_TOKEN (estático)"
+            [ -z "$MISSING" ] && MISSING="$MISSING%0A- Token de auth: E2E_REFRESH_TOKEN + IDENTIDADE_CARIOCA_CLIENT_SECRET (mint, recomendado) OU E2E_ACCESS_TOKEN (estático)"
           else
             echo "::add-mask::$TOKEN"
             echo "E2E_ACCESS_TOKEN=$TOKEN" >> "$GITHUB_ENV"
