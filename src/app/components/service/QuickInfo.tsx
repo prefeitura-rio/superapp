@@ -29,7 +29,7 @@ function QuickInfoItem({
     <Component
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`flex items-center gap-4 bg-background border border-border rounded-2xl p-4 w-full ${interactiveClasses}`}
+      className={`flex items-start gap-4 min-[896px]:gap-6 bg-background border border-border rounded-2xl p-4 w-full ${interactiveClasses}`}
     >
       <div className="shrink-0 flex w-10 h-10 items-center justify-center rounded-full bg-card aspect-square">
         <span className="text-foreground-light">{icon}</span>
@@ -43,7 +43,10 @@ function QuickInfoItem({
       </div>
 
       {showArrow && (
-        <ChevronDown className="w-5 h-5 text-foreground-light shrink-0" />
+        <ChevronDown
+          className="w-5 h-5 text-foreground-light shrink-0"
+          strokeWidth={1.4}
+        />
       )}
     </Component>
   )
@@ -70,7 +73,9 @@ interface QuickInfoTimeProps {
 export function QuickInfoTime({ value }: QuickInfoTimeProps) {
   return (
     <QuickInfoItem
-      icon={<Clock className="w-5 h-5 text-foreground-light" />}
+      icon={
+        <Clock className="w-5 h-5 text-foreground-light" strokeWidth={1.4} />
+      }
       label="Tempo de atendimento"
       value={value}
     />
@@ -84,7 +89,7 @@ interface QuickInfoCategoryProps {
 export function QuickInfoCategory({ value }: QuickInfoCategoryProps) {
   return (
     <QuickInfoItem
-      icon={<Tag className="w-5 h-5 text-foreground-light" />}
+      icon={<Tag className="w-5 h-5 text-foreground-light" strokeWidth={1.4} />}
       label="Categoria"
       value={value}
     />

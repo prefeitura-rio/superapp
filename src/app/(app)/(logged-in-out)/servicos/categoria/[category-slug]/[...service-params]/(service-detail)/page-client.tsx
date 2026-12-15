@@ -31,6 +31,9 @@ import { MarkdownRenderer } from './components/markdown-renderer'
 
 const MD_LINK_RE = /^\[([^\]]+)\]\(([^)]+)\)$/
 
+const primaryCtaClass =
+  'rounded-full text-background h-13 hover:bg-primary-focused active:bg-primary-focused'
+
 function parseLegislationText(raw: string): {
   label: string
   url: string | null
@@ -211,7 +214,7 @@ export function PageClient({
             <div className="flex flex-col gap-1">
               {renderContent(
                 serviceData.resumo,
-                'text-sm font-normal text-foreground-light leading-5'
+                'text-sm font-normal text-foreground leading-5 prose-p:text-foreground prose-p:font-normal prose-p:leading-5'
               )}
               {updatedAtFormatted && (
                 <p className="text-xs text-foreground-light leading-4 font-normal">
@@ -226,7 +229,7 @@ export function PageClient({
             <div
               className={
                 ticketFlags?.allowsAnonymity
-                  ? 'flex flex-col md:flex-row gap-2'
+                  ? 'flex flex-col min-[896px]:flex-row gap-2'
                   : 'flex'
               }
             >
@@ -234,8 +237,8 @@ export function PageClient({
                 asChild
                 className={
                   ticketFlags?.allowsAnonymity
-                    ? 'w-full md:flex-1 rounded-full text-background h-13'
-                    : 'w-40 rounded-full text-background h-13'
+                    ? `w-full min-[896px]:flex-1 ${primaryCtaClass}`
+                    : `w-full min-[896px]:w-40 ${primaryCtaClass}`
                 }
                 size="lg"
               >
@@ -253,7 +256,7 @@ export function PageClient({
                 <Button
                   asChild
                   variant="ghost"
-                  className="w-full md:flex-1 rounded-full h-13 bg-card text-foreground hover:bg-card/80 hover:text-foreground"
+                  className="w-full min-[896px]:flex-1 rounded-full h-13 bg-card text-foreground hover:bg-card/80 hover:text-foreground"
                   size="lg"
                 >
                   <a
@@ -274,7 +277,7 @@ export function PageClient({
             (enabledButtons.length === 1 ? (
               <Button
                 asChild
-                className="w-full md:w-40 rounded-full text-background h-13"
+                className={`w-full min-[896px]:w-40 ${primaryCtaClass}`}
                 size="lg"
               >
                 <a
@@ -287,7 +290,7 @@ export function PageClient({
               </Button>
             ) : enabledButtons.length <= 3 ? (
               /* 2–3 botões: lado a lado */
-              <div className="flex flex-col md:flex-row gap-2">
+              <div className="flex flex-col min-[896px]:flex-row gap-2">
                 {enabledButtons.map((button, index) => (
                   <div
                     key={index}
@@ -300,7 +303,7 @@ export function PageClient({
                     )}
                     <Button
                       asChild
-                      className="w-full rounded-full h-13 text-background mt-auto"
+                      className={`w-full mt-auto ${primaryCtaClass}`}
                       size="lg"
                     >
                       <a
@@ -316,7 +319,7 @@ export function PageClient({
               </div>
             ) : (
               /* 4+ botões: grid 2 colunas */
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-x-2 md:gap-y-4">
+              <div className="grid grid-cols-1 min-[896px]:grid-cols-2 gap-2 min-[896px]:gap-x-2 min-[896px]:gap-y-4">
                 {enabledButtons.map((button, index) => (
                   <div
                     key={index}
@@ -329,7 +332,7 @@ export function PageClient({
                     )}
                     <Button
                       asChild
-                      className="w-full rounded-full h-13 text-background mt-auto"
+                      className={`w-full mt-auto ${primaryCtaClass}`}
                       size="lg"
                     >
                       <a
