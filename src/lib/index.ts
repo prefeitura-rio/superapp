@@ -1,6 +1,13 @@
 export { isJwtExpired } from './jwt-utils'
 export {
   applySecurityHeaders,
-  handleExpiredToken,
+  evaluateSessionRenewal,
+  redirectToSessionExpired,
 } from './middleware-helpers'
-export { refreshAccessToken, type TokenRefreshResult } from './token-refresh'
+export {
+  accessNeedsRefresh,
+  refreshAccessToken,
+  refreshStillValid,
+  sessionCookieMaxAge,
+  type TokenRefreshResult,
+} from './token-refresh'

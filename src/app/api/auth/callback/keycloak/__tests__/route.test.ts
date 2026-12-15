@@ -117,7 +117,7 @@ describe('callback do Keycloak — marcador de login para o GA', () => {
 })
 
 describe('callback do Keycloak — id_token do logout (PREF-755)', () => {
-  it('guarda o id_token em cookie httpOnly com a vida do access_token', async () => {
+  it('guarda o id_token em cookie httpOnly com a vida do refresh (1 dia se o refresh não tiver exp)', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
@@ -134,7 +134,7 @@ describe('callback do Keycloak — id_token do logout (PREF-755)', () => {
     const cookie = res.cookies.get('id_token')
     expect(cookie?.value).toBe('id.token.sintetico')
     expect(cookie?.httpOnly).toBe(true)
-    expect(cookie?.maxAge).toBe(10 * 60 * 60)
+    expect(cookie?.maxAge).toBe(24 * 60 * 60)
     expect(cookie?.path).toBe('/')
   })
 

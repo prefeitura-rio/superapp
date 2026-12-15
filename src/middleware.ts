@@ -6,7 +6,11 @@ import {
 } from 'next/server'
 import { isPreviewCartaServicosEnabled } from '@/constants/venvs'
 import { TICKET_FORM_BASE_URL } from './constants/url'
-import { applySecurityHeaders, handleExpiredToken, isJwtExpired } from './lib'
+import {
+  applySecurityHeaders,
+  evaluateSessionRenewal,
+  redirectToSessionExpired,
+} from './lib'
 import { get1746LogoutOrigin } from './lib/1746-logout'
 import {
   isSalesforceServicesEnabled,
@@ -439,6 +443,35 @@ export async function middleware(request: NextRequest) {
         return response
       }
 
+      // Access vencido (ou a menos de 60 s) com refresh ainda válido: 307
+      // para a mesma URL com os cookies novos. Falha de rede segue a
+      // request. Sessão morta só tira o cidadão de rota protegida, da home
+      // e de /servicos/cursos — página pública continua no ar.
+      const renewal = await evaluateSessionRenewal(
+        request,
+        contentSecurityPolicyHeaderValue
+      )
+      if (renewal.action === 'redirect') {
+        span.addEvent('session.refreshed')
+        span.setStatus({ code: SpanStatusCode.OK })
+        span.end()
+        return renewal.response
+      }
+      if (renewal.action === 'dead') {
+        const endsSession =
+          !publicRoute || path === '/' || path.startsWith('/servicos/cursos')
+        if (endsSession) {
+          span.addEvent('session.dead')
+          const response = redirectToSessionExpired(
+            request,
+            contentSecurityPolicyHeaderValue
+          )
+          span.setStatus({ code: SpanStatusCode.OK })
+          span.end()
+          return response
+        }
+      }
+
       // Special handling for wallet routes
       if (path === '/carteira') {
         span.addEvent('wallet.route.check')
@@ -505,44 +538,7 @@ export async function middleware(request: NextRequest) {
         return response
       }
 
-      // logged-in-out pages (home, courses and jobs)
-      if (
-        authToken &&
-        publicRoute &&
-        (path === '/' || path.startsWith('/servicos/cursos'))
-      ) {
-        // Checar se o JWT está EXPIRADO
-        span.addEvent('jwt.expiration.check')
-        if (isJwtExpired(authToken.value)) {
-          span.addEvent('jwt.expired')
-          const result = await handleExpiredToken(
-            request,
-            refreshToken?.value,
-            requestHeaders,
-            contentSecurityPolicyHeaderValue
-          )
-          span.setStatus({ code: SpanStatusCode.OK })
-          span.end()
-          return result
-        }
-      }
-
       if (authToken && !publicRoute) {
-        // Check if JWT is expired
-        span.addEvent('protected.route.jwt.check')
-        if (isJwtExpired(authToken.value)) {
-          span.addEvent('jwt.expired')
-          const result = await handleExpiredToken(
-            request,
-            refreshToken?.value,
-            requestHeaders,
-            contentSecurityPolicyHeaderValue
-          )
-          span.setStatus({ code: SpanStatusCode.OK })
-          span.end()
-          return result
-        }
-
         span.addEvent('protected.route.allowed')
         const response = NextResponse.next({
           request: {
