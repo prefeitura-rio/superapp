@@ -19,7 +19,12 @@ import {
 } from '@/lib/cadmicro/types'
 import { cn } from '@/lib/utils'
 
-export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
+export function VehicleCard({
+  vehicle,
+  href,
+  className,
+  squaresAnimate,
+}: VehicleCardProps) {
   const card = (
     <article
       className={cn(
@@ -32,11 +37,15 @@ export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
       {/* Centro compartilhado: 63.9% da esquerda, 50% do topo */}
       <div
         aria-hidden
-        className="pointer-events-none absolute"
+        className={cn(
+          'pointer-events-none absolute',
+          squaresAnimate && 'card-squares-animate'
+        )}
         style={{ left: '110%', top: '50%' }}
       >
         {/* Quadrado maior — 304px */}
         <div
+          className="card-sq-lg"
           style={{
             position: 'absolute',
             width: 304,
@@ -48,6 +57,7 @@ export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
         />
         {/* Quadrado médio — 224px */}
         <div
+          className="card-sq-md"
           style={{
             position: 'absolute',
             width: 224,
@@ -59,6 +69,7 @@ export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
         />
         {/* Quadrado menor — 125px */}
         <div
+          className="card-sq-sm"
           style={{
             position: 'absolute',
             width: 125,
@@ -108,21 +119,21 @@ export function VehicleCardSkeleton({ className }: { className?: string }) {
   return (
     <article
       className={cn(
-        'flex h-50 w-full flex-col justify-between overflow-hidden rounded-2xl bg-muted p-6 md:w-90.75',
+        'flex h-50 w-full flex-col justify-between overflow-hidden rounded-2xl bg-skeleton p-6 md:w-90.75',
         className
       )}
       aria-hidden
     >
       <div className="flex flex-col gap-1">
-        <Skeleton className="h-3 w-40 bg-background/70" />
-        <Skeleton className="h-5 w-32 bg-background/70" />
+        <Skeleton className="h-3 w-40" />
+        <Skeleton className="h-5 w-32" />
       </div>
       <div className="flex w-full items-center gap-4">
-        <Skeleton className="size-17.5 shrink-0 rounded-lg bg-background/70" />
+        <Skeleton className="size-17.5 shrink-0 rounded-lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <Skeleton className="h-3.5 w-3/4 bg-background/70" />
-          <Skeleton className="h-3.5 w-1/2 bg-background/70" />
-          <Skeleton className="h-3.5 w-2/3 bg-background/70" />
+          <Skeleton className="h-3.5 w-3/4" />
+          <Skeleton className="h-3.5 w-1/2" />
+          <Skeleton className="h-3.5 w-2/3" />
         </div>
       </div>
     </article>
@@ -231,6 +242,7 @@ interface VehicleCardProps {
   vehicle: WalletVehicle
   href?: string
   className?: string
+  squaresAnimate?: boolean
 }
 
 interface VehicleCardThumbnailProps {
