@@ -26,7 +26,8 @@ export default async function AdicionarVeiculoPage() {
   }
 
   const userInfoResponse = await getDalCitizenCpf(userAuthInfo.cpf)
-  const userInfo = userInfoResponse.status === 200 ? userInfoResponse.data : null
+  const userInfo =
+    userInfoResponse.status === 200 ? userInfoResponse.data : null
 
   const phone = normalizePhoneData(userInfo?.telefone)
   const email = normalizeEmailData(userInfo?.email)

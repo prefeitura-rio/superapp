@@ -2,7 +2,10 @@
  * ARQUIVO TEMPORÁRIO — DELETAR ANTES DO MERGE
  * Dados fake para visualização do redesign CadMicro na carteira.
  */
-import type { PendingConductorInvite, WalletVehicle } from '@/lib/cadmicro/types'
+import type {
+  PendingConductorInvite,
+  WalletVehicle,
+} from '@/lib/cadmicro/types'
 
 export const MOCK_VEHICLES: WalletVehicle[] = [
   {

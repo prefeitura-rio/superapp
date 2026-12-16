@@ -4,13 +4,16 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { Breadcrumb } from '@/app/components/breadcrumb'
+import { MOCK_VEHICLES } from '@/app/components/cadmicro/__DELETAR__mock-data'
 import { DeclineInviteDrawer } from '@/app/components/cadmicro/decline-invite-drawer'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
-import { VehicleCard, VehicleCardSkeleton } from '@/app/components/wallet-cards/vehicle-card'
+import {
+  VehicleCard,
+  VehicleCardSkeleton,
+} from '@/app/components/wallet-cards/vehicle-card'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { useRespondInvitationMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
 import { useCadmicroVehicle } from '@/hooks/cadmicro/use-cadmicro-vehicle'
-import { MOCK_VEHICLES } from '@/app/components/cadmicro/__DELETAR__mock-data'
 
 interface InvitePageProps {
   conductorId: string
@@ -18,7 +21,11 @@ interface InvitePageProps {
   inviterDisplayName: string
 }
 
-export function InvitePage({ conductorId, vehicleId, inviterDisplayName }: InvitePageProps) {
+export function InvitePage({
+  conductorId,
+  vehicleId,
+  inviterDisplayName,
+}: InvitePageProps) {
   const router = useRouter()
   const respondMutation = useRespondInvitationMutation()
   const [isDeclineOpen, setIsDeclineOpen] = useState(false)
@@ -28,23 +35,33 @@ export function InvitePage({ conductorId, vehicleId, inviterDisplayName }: Invit
     enabled: !mockVehicle,
   })
 
-  const walletVehicle = mockVehicle ?? (vehicleDetail
-    ? {
-        id: vehicleDetail.id,
-        displayName: vehicleDetail.displayName,
-        vehicleType: vehicleDetail.vehicleType,
-        registrationNumber: vehicleDetail.registrationNumber,
-        category: vehicleDetail.category,
-        photoUrl: vehicleDetail.photoUrl,
-      }
-    : null)
+  const walletVehicle =
+    mockVehicle ??
+    (vehicleDetail
+      ? {
+          id: vehicleDetail.id,
+          displayName: vehicleDetail.displayName,
+          vehicleType: vehicleDetail.vehicleType,
+          registrationNumber: vehicleDetail.registrationNumber,
+          category: vehicleDetail.category,
+          photoUrl: vehicleDetail.photoUrl,
+        }
+      : null)
 
-  const isAccepting = respondMutation.isPending && respondMutation.variables?.status === 'accepted'
-  const isDeclining = respondMutation.isPending && respondMutation.variables?.status === 'rejected'
+  const isAccepting =
+    respondMutation.isPending &&
+    respondMutation.variables?.status === 'accepted'
+  const isDeclining =
+    respondMutation.isPending &&
+    respondMutation.variables?.status === 'rejected'
 
   async function handleAccept() {
     try {
-      const result = await respondMutation.mutateAsync({ conductorId, status: 'accepted', vehicleId })
+      const result = await respondMutation.mutateAsync({
+        conductorId,
+        status: 'accepted',
+        vehicleId,
+      })
       if (!result.success) {
         toast.error(result.error || 'Não foi possível aceitar o convite')
         return
@@ -57,7 +74,11 @@ export function InvitePage({ conductorId, vehicleId, inviterDisplayName }: Invit
 
   async function handleDeclineConfirm() {
     try {
-      const result = await respondMutation.mutateAsync({ conductorId, status: 'rejected', vehicleId })
+      const result = await respondMutation.mutateAsync({
+        conductorId,
+        status: 'rejected',
+        vehicleId,
+      })
       if (!result.success) {
         toast.error(result.error || 'Não foi possível recusar o convite')
         return
@@ -83,7 +104,10 @@ export function InvitePage({ conductorId, vehicleId, inviterDisplayName }: Invit
           ]}
         />
 
-        <div className="flex flex-col px-4 pt-2 sm:flex-row" style={{ gap: '16px' }}>
+        <div
+          className="flex flex-col px-4 pt-2 sm:flex-row"
+          style={{ gap: '16px' }}
+        >
           {/* Card do veículo */}
           <div className="w-full sm:flex-1">
             {showSkeleton ? (

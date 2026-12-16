@@ -145,7 +145,8 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
     name: K,
     val: VehicleFormData[K]
   ) {
-    setValue(name, val, { shouldValidate: true })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    setValue(name, val as any, { shouldValidate: true })
   }
 
   const resetModelAndType = () => {

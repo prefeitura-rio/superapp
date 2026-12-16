@@ -67,7 +67,12 @@ export function VerifiedDocumentSection({
     <FileText className="size-5 stroke-[1.5] text-foreground" />
   ) : signedUrl ? (
     // biome-ignore lint/performance/noImgElement: signed GCS URL dinâmica sem domínio configurado no next/image
-    <img src={signedUrl} alt="" className="size-full object-cover" onError={handleImageError} />
+    <img
+      src={signedUrl}
+      alt=""
+      className="size-full object-cover"
+      onError={handleImageError}
+    />
   ) : (
     <ImageIcon className="size-5 stroke-[1.5] text-foreground" />
   )

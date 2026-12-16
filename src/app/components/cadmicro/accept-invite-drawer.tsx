@@ -1,6 +1,9 @@
 'use client'
 
-import { VehicleCard, VehicleCardSkeleton } from '@/app/components/wallet-cards/vehicle-card'
+import {
+  VehicleCard,
+  VehicleCardSkeleton,
+} from '@/app/components/wallet-cards/vehicle-card'
 import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { useCadmicroVehicle } from '@/hooks/cadmicro/use-cadmicro-vehicle'

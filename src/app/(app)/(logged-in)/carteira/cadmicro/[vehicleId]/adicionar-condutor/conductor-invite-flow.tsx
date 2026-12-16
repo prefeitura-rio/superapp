@@ -26,7 +26,8 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
   const detailPath = `/carteira/cadmicro/${vehicleId}`
   const inviteMutation = useInviteConductorMutation(vehicleId)
   const [invitedName, setInvitedName] = useState<string | null>(
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('success') === '1'
+    typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('success') === '1'
       ? 'João da Silva'
       : null
   )
@@ -96,10 +97,20 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
             </p>
           </div>
           <div className="mt-auto sm:mt-16 pt-0 flex flex-col gap-2 sm:flex-row">
-            <CustomButton onClick={handleAddAnother} size="xl" variant="card" className="flex-1 shrink">
+            <CustomButton
+              onClick={handleAddAnother}
+              size="xl"
+              variant="card"
+              className="flex-1 shrink"
+            >
               Adicionar condutor
             </CustomButton>
-            <CustomButton onClick={handleFinish} size="xl" variant="primary" className="flex-1 shrink">
+            <CustomButton
+              onClick={handleFinish}
+              size="xl"
+              variant="primary"
+              className="flex-1 shrink"
+            >
               Finalizar
             </CustomButton>
           </div>
@@ -119,9 +130,9 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
               Outros condutores
             </h1>
             <p className="text-sm font-normal leading-5 text-foreground-light">
-              Informe quem, além de você, está autorizado a utilizar esse veículo.
-              Os condutores indicados receberão um convite para que o uso do
-              equipamento seja habilitado.
+              Informe quem, além de você, está autorizado a utilizar esse
+              veículo. Os condutores indicados receberão um convite para que o
+              uso do equipamento seja habilitado.
             </p>
           </div>
 
@@ -149,7 +160,9 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
                   error={errors.cpf?.message}
                   disabled={isPending}
                   value={field.value}
-                  onChange={e => field.onChange(applyMask(e.target.value, 'cpf'))}
+                  onChange={e =>
+                    field.onChange(applyMask(e.target.value, 'cpf'))
+                  }
                   onBlur={field.onBlur}
                   name={field.name}
                   ref={field.ref}
@@ -170,7 +183,9 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
                   error={errors.phone?.message}
                   disabled={isPending}
                   value={field.value ?? ''}
-                  onChange={e => field.onChange(applyMask(e.target.value, 'phone'))}
+                  onChange={e =>
+                    field.onChange(applyMask(e.target.value, 'phone'))
+                  }
                   onBlur={field.onBlur}
                   name={field.name}
                   ref={field.ref}

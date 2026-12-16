@@ -36,32 +36,38 @@ export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
         style={{ left: '110%', top: '50%' }}
       >
         {/* Quadrado maior — 304px */}
-        <div style={{
-          position: 'absolute',
-          width: 304,
-          height: 304,
-          borderRadius: 40,
-          background: 'rgba(255,255,255,0.03)',
-          transform: 'translate(-50%,-50%) rotate(45deg)',
-        }} />
+        <div
+          style={{
+            position: 'absolute',
+            width: 304,
+            height: 304,
+            borderRadius: 40,
+            background: 'rgba(255,255,255,0.03)',
+            transform: 'translate(-50%,-50%) rotate(45deg)',
+          }}
+        />
         {/* Quadrado médio — 224px */}
-        <div style={{
-          position: 'absolute',
-          width: 224,
-          height: 224,
-          borderRadius: 24,
-          background: 'rgba(255,255,255,0.05)',
-          transform: 'translate(-50%,-50%) rotate(45deg)',
-        }} />
+        <div
+          style={{
+            position: 'absolute',
+            width: 224,
+            height: 224,
+            borderRadius: 24,
+            background: 'rgba(255,255,255,0.05)',
+            transform: 'translate(-50%,-50%) rotate(45deg)',
+          }}
+        />
         {/* Quadrado menor — 125px */}
-        <div style={{
-          position: 'absolute',
-          width: 125,
-          height: 125,
-          borderRadius: 16,
-          background: 'rgba(255,255,255,0.06)',
-          transform: 'translate(-50%,-50%) rotate(45deg)',
-        }} />
+        <div
+          style={{
+            position: 'absolute',
+            width: 125,
+            height: 125,
+            borderRadius: 16,
+            background: 'rgba(255,255,255,0.06)',
+            transform: 'translate(-50%,-50%) rotate(45deg)',
+          }}
+        />
       </div>
 
       {/* Topo: label + nome */}

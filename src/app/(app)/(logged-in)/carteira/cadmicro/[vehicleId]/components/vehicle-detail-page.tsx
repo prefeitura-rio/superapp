@@ -84,11 +84,20 @@ export function VehicleDetailPage({
             </div>
           </>
         ) : (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch" style={{ gap: '16px' }}>
+          <div
+            className="flex flex-col gap-4 sm:flex-row sm:items-stretch"
+            style={{ gap: '16px' }}
+          >
             <div style={{ flex: '1 1 0' }}>
               <VehicleCardPhotoGallery vehicle={vehicle} />
             </div>
-            <div style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column' }}>
+            <div
+              style={{
+                flex: '1 1 0',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
               <VehicleActionTiles
                 vehicleId={vehicle.id}
                 onDeleteClick={openDeleteDrawer}
