@@ -33,6 +33,7 @@ export async function inviteConductor(
         cpf: validated.data.cpf,
         email: validated.data.email,
         name: validated.data.name,
+        ...(validated.data.phone ? { phone: validated.data.phone } : {}),
       }
     )
 

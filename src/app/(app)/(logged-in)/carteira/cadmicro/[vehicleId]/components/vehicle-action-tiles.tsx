@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { SquarePenIcon } from '@/assets/icons'
-import { EditIcon } from '@/assets/icons/edit-icon'
 import { TrashIcon } from '@/assets/icons/trash-icon'
 import { UsersIcon } from '@/assets/icons/users-icon'
 
@@ -41,7 +40,7 @@ export function VehicleActionTiles({
   ] as const
 
   return (
-    <div className="flex w-full gap-1">
+    <div className="flex w-full gap-2 sm:h-full sm:flex-col">
       {actionTiles.map(tile => (
         <ActionTile
           key={tile.id}
@@ -64,23 +63,15 @@ function ActionTile({
   onClick,
 }: ActionTileProps) {
   const content = (
-    <>
-      <div className="flex stroke-[0.8] h-16 w-full items-center justify-center rounded-2xl bg-card transition-colors group-hover:bg-secondary">
-        {icon}
-      </div>
-      <div className="flex w-full flex-col items-center">
-        <span className="text-center text-sm leading-5 text-card-foreground">
-          {primaryLabel}
-        </span>
-        <span className="text-center text-sm leading-5 text-foreground-light">
-          {secondaryLabel}
-        </span>
-      </div>
-    </>
+    <div className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-2xl bg-card px-3 py-4 transition-colors group-hover:bg-secondary sm:flex-row sm:justify-start sm:gap-4 sm:rounded-2xl sm:border sm:border-border sm:px-6 sm:py-4">
+      <div className="shrink-0">{icon}</div>
+      <span className="text-center text-sm leading-5 text-foreground sm:text-left">
+        {primaryLabel} {secondaryLabel}
+      </span>
+    </div>
   )
 
-  const className =
-    'group flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-1'
+  const className = 'group flex min-w-0 flex-1 cursor-pointer'
 
   if (href) {
     return (
