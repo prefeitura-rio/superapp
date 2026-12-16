@@ -4,6 +4,7 @@ import type { FieldErrors, Path, UseFormReturn } from 'react-hook-form'
 import { useWatch } from 'react-hook-form'
 import { ActionDiv } from '@/app/components/action-div'
 import { ChevronDownIcon } from '@/assets/icons/chevron-down-icon'
+import { CustomInput } from '@/components/ui/custom/custom-input'
 import { RadioList } from '@/components/ui/custom/radio-list'
 import {
   useCadmicroVehicleBrands,
@@ -217,12 +218,7 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
   }
 
   const handleBrandConfirmOther = (text: string) => {
-    const wasOther = isOtherBrand(values.brand_id)
-    setValue('brand_id' as never, OTHER_BRAND_ID as never, {
-      shouldValidate: true,
-    })
     setValue('brand_other' as never, text as never, { shouldValidate: true })
-    if (!wasOther) resetModelAndType()
   }
 
   const handleModelSelect = (id: string) => {
@@ -245,18 +241,21 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
   }
 
   const handleModelConfirmOther = (text: string) => {
-    setValue('model_id' as never, OTHER_MODEL_ID as never, {
-      shouldValidate: true,
-    })
     setValue('model_other' as never, text as never, { shouldValidate: true })
-    setValue('vehicle_type' as never, undefined as never, {
-      shouldValidate: true,
-    })
   }
 
   return (
     <div className="w-full px-4 pb-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/*
+        Grid com subgrid nas rows: cada "linha lógica" (Cor+Marca, Modelo+Tipo, Foto)
+        ocupa um grupo de rows do pai. Os campos extras (Nome da Marca, Nome do Modelo)
+        ficam dentro da mesma célula e esticam apenas a sua row, sem deslocar as outras.
+        Usamos grid-rows-[auto_auto_auto] e cada par de campos compartilha uma row via
+        display:contents no wrapper — mas como Tailwind não tem subgrid, usamos a
+        abordagem de wrapper com `contents` via style inline para cada linha.
+      */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
+        {/* Row 1: Cor (col 1) | Marca (col 2) */}
         {/* Cor predominante */}
         <ActionDiv
           label="Cor predominante*"
@@ -282,90 +281,113 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
         />
 
         {/* Marca do Equipamento */}
-        <ActionDiv
-          label="Marca do Equipamento*"
-          content={selectContent(brandDisplay, brandHasValue)}
-          disabled
-          rightIcon={chevronIcon}
-          drawerTitle="Marca do Equipamento"
-          error={
-            fieldError(errors, 'brand_id') || fieldError(errors, 'brand_other')
-          }
-          drawerContent={
-            <SelectOptionDrawerContent
-              name="vehicle-brand"
-              options={brands.map(item => ({
-                label: item.name,
-                value: item.id,
-              }))}
-              value={values.brand_id}
-              errorMessage={brandsErrorMessage}
-              emptyMessage={brandsEmptyMessage}
-              onSelect={handleBrandSelect}
-              searchPlaceholder="Encontre a marca desejada"
-              emptySearchMessage="Não encontramos nenhuma marca com o nome informado."
-              otherOptionValue={OTHER_BRAND_ID}
-              otherInputPlaceholder="Escreva a marca do equipamento"
-              initialOtherText={values.brand_other || ''}
-              onConfirmOther={handleBrandConfirmOther}
-            />
-          }
-        />
-
-        {/* Modelo do Equipamento */}
-        {brandHasValue ? (
+        <div className="flex flex-col gap-1">
           <ActionDiv
-            label="Modelo do Equipamento*"
-            content={selectContent(modelDisplay, modelHasValue)}
+            label="Marca do Equipamento*"
+            content={selectContent(brandDisplay, brandHasValue)}
             disabled
             rightIcon={chevronIcon}
-            drawerTitle="Modelo do Equipamento"
+            drawerTitle="Marca do Equipamento"
             error={
-              fieldError(errors, 'model_id') ||
-              fieldError(errors, 'model_other')
+              fieldError(errors, 'brand_id') || fieldError(errors, 'brand_other')
             }
             drawerContent={
               <SelectOptionDrawerContent
-                name="vehicle-model"
-                options={models.map(item => ({
+                name="vehicle-brand"
+                options={brands.map(item => ({
                   label: item.name,
                   value: item.id,
                 }))}
-                value={
-                  brandIsOther
-                    ? values.model_id || OTHER_MODEL_ID
-                    : values.model_id
-                }
-                errorMessage={modelsErrorMessage}
-                emptyMessage={modelsEmptyMessage}
-                onSelect={handleModelSelect}
-                searchPlaceholder={
-                  brandIsOther ? undefined : 'Encontre o modelo desejado'
-                }
-                emptySearchMessage={
-                  brandIsOther
-                    ? undefined
-                    : 'Não encontramos nenhum modelo com o nome informado.'
-                }
-                otherOptionValue={OTHER_MODEL_ID}
-                otherInputPlaceholder="Escreva o modelo do equipamento"
-                initialOtherText={values.model_other || ''}
-                onConfirmOther={handleModelConfirmOther}
+                value={values.brand_id}
+                errorMessage={brandsErrorMessage}
+                emptyMessage={brandsEmptyMessage}
+                onSelect={handleBrandSelect}
+                searchPlaceholder="Encontre a marca desejada"
+                emptySearchMessage="Não encontramos nenhuma marca com o nome informado."
+                otherOptionValue={OTHER_BRAND_ID}
               />
             }
           />
-        ) : (
-          <ActionDiv
-            label="Modelo do Equipamento*"
-            content={
-              <span className="text-muted-foreground">
-                Selecione a marca primeiro
-              </span>
-            }
-            disabled
-            rightIcon={chevronIcon}
-          />
-        )}
+          {brandIsOther && (
+            <CustomInput
+              id="brand-other"
+              label="Nome da Marca*"
+              placeholder="Dê um nome ou apelido"
+              value={values.brand_other ?? ''}
+              maxLength={50}
+              onChange={event =>
+                handleBrandConfirmOther(event.target.value)
+              }
+            />
+          )}
+        </div>
+
+        {/* Row 2: Modelo (col 1) | Tipo (col 2) */}
+        {/* Modelo do Equipamento */}
+        <div className="flex flex-col gap-1">
+          {brandHasValue ? (
+            <ActionDiv
+              label="Modelo do Equipamento*"
+              content={selectContent(modelDisplay, modelHasValue)}
+              disabled
+              rightIcon={chevronIcon}
+              drawerTitle="Modelo do Equipamento"
+              error={
+                fieldError(errors, 'model_id') ||
+                fieldError(errors, 'model_other')
+              }
+              drawerContent={
+                <SelectOptionDrawerContent
+                  name="vehicle-model"
+                  options={models.map(item => ({
+                    label: item.name,
+                    value: item.id,
+                  }))}
+                  value={
+                    brandIsOther
+                      ? values.model_id || OTHER_MODEL_ID
+                      : values.model_id
+                  }
+                  errorMessage={modelsErrorMessage}
+                  emptyMessage={modelsEmptyMessage}
+                  onSelect={handleModelSelect}
+                  searchPlaceholder={
+                    brandIsOther ? undefined : 'Encontre o modelo desejado'
+                  }
+                  emptySearchMessage={
+                    brandIsOther
+                      ? undefined
+                      : 'Não encontramos nenhum modelo com o nome informado.'
+                  }
+                  otherOptionValue={OTHER_MODEL_ID}
+                />
+              }
+            />
+          ) : (
+            <ActionDiv
+              label="Modelo do Equipamento*"
+              content={
+                <span className="text-muted-foreground">
+                  Selecione a marca primeiro
+                </span>
+              }
+              disabled
+              rightIcon={chevronIcon}
+            />
+          )}
+          {modelIsOther && (
+            <CustomInput
+              id="model-other"
+              label="Nome do Modelo*"
+              placeholder="Dê um nome ou apelido"
+              value={values.model_other ?? ''}
+              maxLength={50}
+              onChange={event =>
+                handleModelConfirmOther(event.target.value)
+              }
+            />
+          )}
+        </div>
 
         {/* Tipo de Equipamento */}
         {typeIsSelectable ? (
@@ -406,43 +428,41 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
           />
         )}
 
-        {/* Foto do equipamento — full width */}
-        <div className="sm:col-span-2">
-          <FileUploadField
-            label="Foto do equipamento*"
-            kind="vehicle"
-            variant="dropzone"
-            description="O envio de uma foto do equipamento é obrigatório. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
-            buttonLabel="Enviar foto"
-            fileName={values.vehicle_photo_name}
-            fileSize={values.vehicle_photo_size}
-            fileUrl={values.vehicle_photo_url}
-            error={fieldError(errors, 'vehicle_photo_url')}
-            onUploadingChange={onUploadingChange}
-            onFileSelect={(file, objectUrl) => {
-              setValue('vehicle_photo_url' as never, objectUrl as never, {
-                shouldValidate: true,
-              })
-              setValue('vehicle_photo_name' as never, file.name as never, {
-                shouldValidate: true,
-              })
-              setValue('vehicle_photo_size' as never, file.size as never, {
-                shouldValidate: true,
-              })
-            }}
-            onFileRemove={() => {
-              setValue('vehicle_photo_url' as never, '' as never, {
-                shouldValidate: true,
-              })
-              setValue('vehicle_photo_name' as never, '' as never, {
-                shouldValidate: true,
-              })
-              setValue('vehicle_photo_size' as never, undefined as never, {
-                shouldValidate: true,
-              })
-            }}
-          />
-        </div>
+        {/* Row 3: Foto (col 1 apenas) */}
+        <FileUploadField
+          label="Foto do equipamento*"
+          kind="vehicle"
+          variant="dropzone"
+          description="O envio de uma foto do equipamento é obrigatório. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
+          buttonLabel="Enviar foto"
+          fileName={values.vehicle_photo_name}
+          fileSize={values.vehicle_photo_size}
+          fileUrl={values.vehicle_photo_url}
+          error={fieldError(errors, 'vehicle_photo_url')}
+          onUploadingChange={onUploadingChange}
+          onFileSelect={(file, objectUrl) => {
+            setValue('vehicle_photo_url' as never, objectUrl as never, {
+              shouldValidate: true,
+            })
+            setValue('vehicle_photo_name' as never, file.name as never, {
+              shouldValidate: true,
+            })
+            setValue('vehicle_photo_size' as never, file.size as never, {
+              shouldValidate: true,
+            })
+          }}
+          onFileRemove={() => {
+            setValue('vehicle_photo_url' as never, '' as never, {
+              shouldValidate: true,
+            })
+            setValue('vehicle_photo_name' as never, '' as never, {
+              shouldValidate: true,
+            })
+            setValue('vehicle_photo_size' as never, undefined as never, {
+              shouldValidate: true,
+            })
+          }}
+        />
       </div>
     </div>
   )

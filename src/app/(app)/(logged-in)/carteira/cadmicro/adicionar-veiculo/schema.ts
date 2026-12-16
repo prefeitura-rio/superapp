@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { birthDateFormSchema } from '@/lib/birth-date'
 import {
   isOtherBrand,
   isOtherModel,
@@ -178,6 +179,7 @@ export const vehicleFormSchema = step1FieldsObject
   .extend({
     owner_phone: z.string().optional(),
     owner_email: z.string().optional(),
+    birth_date: birthDateFormSchema.shape.birthDate.optional(),
   })
   .superRefine((data, ctx) => {
     refineStep1Fields(data, ctx)

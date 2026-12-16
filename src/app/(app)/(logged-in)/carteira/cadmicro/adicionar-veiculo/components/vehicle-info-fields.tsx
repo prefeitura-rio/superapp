@@ -9,6 +9,8 @@ import { SquarePenIcon } from '@/assets/icons/square-pen-icon'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { CustomInput } from '@/components/ui/custom/custom-input'
+import { DateInput } from '@/components/ui/custom/date-input'
+import { minBirthDateInputValue, todayDateInputValue } from '@/lib/birth-date'
 import { formatTitleCase } from '@/lib/utils'
 import { SelectOptionDrawerContent } from '../drawers/select-option-drawer-content'
 import { SerialNumberInfoDrawer } from '../drawers/serial-number-info-drawer'
@@ -25,6 +27,7 @@ export interface VehicleInfoFormValues {
   invoice_photo_name?: string
   invoice_photo_size?: number
   self_declaration: boolean
+  birth_date?: string
 }
 
 interface VehicleInfoFieldsProps<T extends VehicleInfoFormValues> {
@@ -33,8 +36,11 @@ interface VehicleInfoFieldsProps<T extends VehicleInfoFormValues> {
   phoneDisplay: string
   emailDisplay: string
   returnUrl: string
+  phoneHasData?: boolean
+  emailHasData?: boolean
   phoneNeedsUpdate?: boolean
   emailNeedsUpdate?: boolean
+  requiresBirthDate?: boolean
   onUploadingChange?: (isUploading: boolean) => void
   onBack?: () => void
   onContinue?: () => void
@@ -62,8 +68,11 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
   phoneDisplay,
   emailDisplay,
   returnUrl,
+  phoneHasData = false,
+  emailHasData = false,
   phoneNeedsUpdate = false,
   emailNeedsUpdate = false,
+  requiresBirthDate = false,
   onUploadingChange,
   onBack,
   onContinue,
@@ -102,40 +111,52 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
         />
 
         {/* Nome do Equipamento — sempre col direita */}
-        <div className="flex flex-col gap-1">
-          <CustomInput
-            id="display-name"
-            label="Nome do Equipamento*"
-            placeholder="Dê um nome ou apelido"
-            value={values.display_name}
-            maxLength={50}
-            error={fieldError(errors, 'display_name')}
-            onChange={event =>
-              setValue('display_name' as never, event.target.value as never, {
-                shouldValidate: true,
-              })
-            }
-          />
-          <p className="text-xs font-normal leading-4 text-muted-foreground">
-            Sugestões: Bike da Maria, Patinete do trabalho, Bicicleta elétrica
-          </p>
-        </div>
+        <CustomInput
+          id="display-name"
+          label="Nome do Equipamento*"
+          placeholder="Dê um nome ou apelido"
+          value={values.display_name}
+          maxLength={50}
+          error={fieldError(errors, 'display_name')}
+          hint="Sugestões: Bike da Maria, Patinete do trabalho, Bicicleta elétrica"
+          onChange={event =>
+            setValue('display_name' as never, event.target.value as never, {
+              shouldValidate: true,
+            })
+          }
+        />
+
+        {/* Data de nascimento — só quando o cidadão não tem data salva */}
+        {requiresBirthDate && (
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <label htmlFor="birth-date" className="text-sm font-normal text-primary">
+              Data de nascimento*
+            </label>
+            <DateInput
+              id="birth-date"
+              min={minBirthDateInputValue()}
+              max={todayDateInputValue()}
+              value={values.birth_date ?? ''}
+              error={fieldError(errors, 'birth_date')}
+              onChange={event =>
+                setValue('birth_date' as never, event.target.value as never, {
+                  shouldValidate: true,
+                })
+              }
+            />
+          </div>
+        )}
 
         {/* Celular */}
         <ActionDiv
           label="Celular"
           content={
-            <span
-              className={
-                phoneDisplay.startsWith('Informe')
-                  ? 'text-muted-foreground'
-                  : undefined
-              }
-            >
+            <span className={!phoneHasData ? 'text-muted-foreground' : undefined}>
               {phoneDisplay}
             </span>
           }
-          optionalLabel={phoneNeedsUpdate ? 'Atualizar' : undefined}
+          disabled={!phoneHasData}
+          optionalLabel={phoneHasData && phoneNeedsUpdate ? 'Atualizar' : undefined}
           optionalLabelVariant="destructive"
           rightIcon={<SquarePenIcon className="text-foreground-light" />}
           redirectLink={`/meu-perfil/informacoes-pessoais/atualizar-telefone?returnUrl=${encodedReturnUrl}`}
@@ -145,43 +166,33 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
         <ActionDiv
           label="Email"
           content={
-            <span
-              className={
-                emailDisplay.startsWith('Informe')
-                  ? 'text-muted-foreground'
-                  : undefined
-              }
-            >
+            <span className={!emailHasData ? 'text-muted-foreground' : undefined}>
               {emailDisplay}
             </span>
           }
-          optionalLabel={emailNeedsUpdate ? 'Atualizar' : undefined}
+          disabled={!emailHasData}
+          optionalLabel={emailHasData && emailNeedsUpdate ? 'Atualizar' : undefined}
           optionalLabelVariant="destructive"
           rightIcon={<SquarePenIcon className="text-foreground-light" />}
           redirectLink={`/meu-perfil/informacoes-pessoais/atualizar-email?returnUrl=${encodedReturnUrl}`}
         />
 
         {/* Nº série (esq) | Possui NF (dir) */}
-        <div className="flex flex-col gap-1">
-          <CustomInput
-            id="serial-number"
-            label="Número de série"
-            isRequired
-            placeholder="Escreva o número de série"
-            value={values.serial_number}
-            maxLength={40}
-            error={fieldError(errors, 'serial_number')}
-            tooltip="Onde encontrar o número de série"
-            onChange={event =>
-              setValue('serial_number' as never, event.target.value as never, {
-                shouldValidate: true,
-              })
-            }
-          />
-          <p className="text-xs font-normal leading-4 text-muted-foreground">
-            Não encontrou o número de série? Entre em contato com a SEOP
-          </p>
-        </div>
+        <CustomInput
+          id="serial-number"
+          label="Número de série*"
+          placeholder="Escreva o número de série"
+          value={values.serial_number}
+          maxLength={40}
+          error={fieldError(errors, 'serial_number')}
+          hint="Não encontrou o número de série? Entre em contato com a SEOP"
+          tooltip="Onde encontrar o número de série"
+          onChange={event =>
+            setValue('serial_number' as never, event.target.value as never, {
+              shouldValidate: true,
+            })
+          }
+        />
 
         <ActionDiv
           label="Possui a Nota Fiscal?*"
@@ -357,8 +368,8 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
       </div>
 
       {onBack !== undefined && onContinue !== undefined && (
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <CustomButton onClick={onBack} size="lg" fullWidth variant="card">
+        <div className="mt-4 flex gap-2">
+          <CustomButton onClick={onBack} size="lg" fullWidth variant="card" className="flex-1 sm:flex-none sm:w-auto">
             Voltar
           </CustomButton>
           <CustomButton
@@ -367,7 +378,8 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
             loading={continueLoading}
             size="lg"
             fullWidth
-            variant="primary"
+            variant={continueDisabled ? 'card' : 'primary'}
+            className="flex-1 sm:flex-none sm:w-auto"
           >
             Continuar
           </CustomButton>

@@ -52,15 +52,18 @@ export default async function AdicionarVeiculoPage({
   const phonePrincipal = phone.principal as ModelsTelefonePrincipal | null
   const emailPrincipal = email.principal as ModelsEmailPrincipal | null
 
+  const phoneHasData = hasValidPhone(phone)
+  const emailHasData = hasValidEmail(email)
+
   const phoneOk =
-    hasValidPhone(phone) &&
+    phoneHasData &&
     isUpdatedWithin({
       updatedAt: phonePrincipal?.updated_at || null,
       months: 6,
     })
 
   const emailOk =
-    hasValidEmail(email) &&
+    emailHasData &&
     isUpdatedWithin({
       updatedAt: emailPrincipal?.updated_at || null,
       months: 6,
@@ -84,6 +87,8 @@ export default async function AdicionarVeiculoPage({
       ? `${phonePrincipal.ddd}${phonePrincipal.valor}`
       : undefined
 
+  const requiresBirthDate = !userInfo?.nascimento?.data
+
   return (
     <VehicleRegistrationFlow
       ownerInfo={{
@@ -93,8 +98,11 @@ export default async function AdicionarVeiculoPage({
         emailDisplay,
         ownerPhone,
         ownerEmail: emailValue,
+        phoneHasData,
+        emailHasData,
         phoneNeedsUpdate: !phoneOk,
         emailNeedsUpdate: !emailOk,
+        requiresBirthDate,
       }}
       initialDrawer={
         isUnderage ? 'underage' : successParam === '1' ? 'success' : undefined

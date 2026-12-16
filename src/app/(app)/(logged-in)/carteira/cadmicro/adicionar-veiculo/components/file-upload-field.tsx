@@ -306,7 +306,7 @@ export function FileUploadField({
 
   if (variant === 'dropzone') {
     return (
-      <div className="flex flex-col gap-3 w-full">
+      <div className="flex flex-col gap-1 w-full">
         {labelRow}
 
         {/* Área dashed — sempre visível; quando há arquivo mostra o fileCard dentro */}

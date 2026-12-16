@@ -210,7 +210,7 @@ function VehicleCardField({ label, value }: VehicleCardFieldProps) {
       <span className="shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70">
         {label}
       </span>
-      <span className="min-w-0 truncate text-sm font-semibold leading-5 tracking-normal text-white">
+      <span className="min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white">
         {value}
       </span>
     </div>

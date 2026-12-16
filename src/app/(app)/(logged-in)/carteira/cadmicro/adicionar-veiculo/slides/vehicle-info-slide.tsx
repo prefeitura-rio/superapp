@@ -11,8 +11,11 @@ interface VehicleInfoSlideProps {
   ownerName: string
   phoneDisplay: string
   emailDisplay: string
+  phoneHasData?: boolean
+  emailHasData?: boolean
   phoneNeedsUpdate?: boolean
   emailNeedsUpdate?: boolean
+  requiresBirthDate?: boolean
   onUploadingChange?: (isUploading: boolean) => void
   onBack?: () => void
   onContinue?: () => void
@@ -25,8 +28,11 @@ export function VehicleInfoSlide({
   ownerName,
   phoneDisplay,
   emailDisplay,
+  phoneHasData = false,
+  emailHasData = false,
   phoneNeedsUpdate = false,
   emailNeedsUpdate = false,
+  requiresBirthDate = false,
   onUploadingChange,
   onBack,
   onContinue,
@@ -40,8 +46,11 @@ export function VehicleInfoSlide({
       phoneDisplay={phoneDisplay}
       emailDisplay={emailDisplay}
       returnUrl={RETURN_URL}
+      phoneHasData={phoneHasData}
+      emailHasData={emailHasData}
       phoneNeedsUpdate={phoneNeedsUpdate}
       emailNeedsUpdate={emailNeedsUpdate}
+      requiresBirthDate={requiresBirthDate}
       onUploadingChange={onUploadingChange}
       onBack={onBack}
       onContinue={onContinue}

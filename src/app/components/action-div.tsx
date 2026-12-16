@@ -160,7 +160,7 @@ export const ActionDiv = forwardRef<HTMLDivElement, ActionDivProps>(
 
     return (
       <>
-        <div className={cn('space-y-2', containerClassName)}>
+        <div className={cn('flex flex-col gap-1', containerClassName)}>
           {label && (
             <div className="flex items-center gap-2">
               <div
@@ -188,9 +188,9 @@ export const ActionDiv = forwardRef<HTMLDivElement, ActionDivProps>(
             </div>
           )}
           {redirectLink ? <Link href={redirectLink}>{Content}</Link> : Content}
-          {error && <p className="text-sm text-destructive mt-1">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
           {hint && !error && (
-            <p className="text-xs text-muted-foreground mt-1">{hint}</p>
+            <p className="text-xs text-muted-foreground">{hint}</p>
           )}
         </div>
         {drawerType !== null && (

@@ -7,6 +7,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
+import { updateUserBirthDate } from '@/actions/update-user-birth-date'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { useCreateVehicleMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
@@ -31,8 +32,11 @@ export interface VehicleRegistrationOwnerInfo {
   emailDisplay: string
   ownerPhone?: string
   ownerEmail?: string
+  phoneHasData?: boolean
+  emailHasData?: boolean
   phoneNeedsUpdate?: boolean
   emailNeedsUpdate?: boolean
+  requiresBirthDate?: boolean
 }
 
 interface VehicleRegistrationFlowProps {
@@ -137,6 +141,16 @@ export function VehicleRegistrationFlow({
     if (!isValid) return
 
     const data = form.getValues()
+
+    if (ownerInfo.requiresBirthDate && data.birth_date) {
+      try {
+        await updateUserBirthDate(data.birth_date)
+      } catch {
+        toast.error('Não foi possível salvar a data de nascimento')
+        return
+      }
+    }
+
     const payload = toCreateVehiclePayload(data)
 
     try {
@@ -160,7 +174,7 @@ export function VehicleRegistrationFlow({
     } catch {
       toast.error('Não foi possível cadastrar o equipamento')
     }
-  }, [form, createMutation])
+  }, [form, createMutation, ownerInfo.requiresBirthDate])
 
   const STEP_LABELS = ['Adicionar Equipamento', 'Informações do Equipamento']
 
@@ -180,6 +194,7 @@ export function VehicleRegistrationFlow({
 
         <Swiper
           allowTouchMove={false}
+          initialSlide={0}
           autoHeight
           onSwiper={swiper => {
             swiperRef.current = swiper
@@ -194,8 +209,11 @@ export function VehicleRegistrationFlow({
               ownerName={ownerInfo.name}
               phoneDisplay={ownerInfo.phoneDisplay}
               emailDisplay={ownerInfo.emailDisplay}
+              phoneHasData={ownerInfo.phoneHasData}
+              emailHasData={ownerInfo.emailHasData}
               phoneNeedsUpdate={ownerInfo.phoneNeedsUpdate}
               emailNeedsUpdate={ownerInfo.emailNeedsUpdate}
+              requiresBirthDate={ownerInfo.requiresBirthDate}
               onUploadingChange={setIsUploadingFiles}
               onBack={handleBack}
               onContinue={goToNext}
@@ -220,6 +238,7 @@ export function VehicleRegistrationFlow({
               size="xl"
               fullWidth
               variant="card"
+              className="flex-1 sm:flex-none sm:w-auto"
             >
               Voltar
             </CustomButton>
@@ -229,9 +248,10 @@ export function VehicleRegistrationFlow({
               loading={isPending}
               size="xl"
               fullWidth
-              variant="primary"
+              variant={!isSlide2Valid() || isPending || isUploadingFiles ? 'card' : 'primary'}
+              className="flex-1 sm:flex-none sm:w-auto"
             >
-              Concluir cadastro
+              Continuar
             </CustomButton>
           </div>
         )}
