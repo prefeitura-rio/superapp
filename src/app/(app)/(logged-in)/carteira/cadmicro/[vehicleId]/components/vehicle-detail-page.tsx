@@ -72,21 +72,29 @@ export function VehicleDetailPage({
         ]}
       />
       <div className="flex flex-col gap-6 px-4 pt-2">
-        {isConductor && (
-          <div className="flex justify-end">
-            <IconButton
-              icon={TrashIcon}
-              aria-label="Excluir veículo"
-              onClick={openDeleteDrawer}
-            />
+        {isConductor ? (
+          <>
+            <VehicleCardPhotoGallery vehicle={vehicle} />
+            <div className="flex justify-end">
+              <IconButton
+                icon={TrashIcon}
+                aria-label="Excluir veículo"
+                onClick={openDeleteDrawer}
+              />
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch" style={{ gap: '16px' }}>
+            <div style={{ flex: '1 1 0' }}>
+              <VehicleCardPhotoGallery vehicle={vehicle} />
+            </div>
+            <div style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column' }}>
+              <VehicleActionTiles
+                vehicleId={vehicle.id}
+                onDeleteClick={openDeleteDrawer}
+              />
+            </div>
           </div>
-        )}
-        <VehicleCardPhotoGallery vehicle={vehicle} />
-        {!isConductor && (
-          <VehicleActionTiles
-            vehicleId={vehicle.id}
-            onDeleteClick={openDeleteDrawer}
-          />
         )}
         <VehicleDetailAccordion
           vehicle={vehicle}
