@@ -23,12 +23,13 @@ export function DeclineInviteDrawer({
       open={open}
       onOpenChange={onOpenChange}
       showHandle
-      title="Recusar veículo?"
+      title="Recusar convite?"
+      className="px-4 pb-6"
     >
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">
-          <p className="text-base font-medium leading-5 text-card-foreground">
-            Recusar veículo?
+          <p className="text-base font-medium leading-5 text-foreground">
+            Recusar convite?
           </p>
           <p className="text-sm leading-5 text-foreground-light">
             Você não será cadastrado como condutor de {vehicleDisplayName} e
@@ -40,7 +41,7 @@ export function DeclineInviteDrawer({
           <CustomButton
             size="lg"
             variant="card"
-            className="flex-1"
+            className="flex-1 shrink"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
           >
@@ -49,11 +50,11 @@ export function DeclineInviteDrawer({
           <CustomButton
             size="lg"
             variant="primary"
-            className="flex-1"
+            className="flex-1 shrink"
             onClick={onConfirm}
             loading={isPending}
           >
-            Confirmar
+            Recusar
           </CustomButton>
         </div>
       </div>
