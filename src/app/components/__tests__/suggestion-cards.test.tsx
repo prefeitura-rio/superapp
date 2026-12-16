@@ -31,9 +31,12 @@ vi.mock('swiper/css', () => ({}))
 vi.mock('swiper/css/navigation', () => ({}))
 vi.mock('swiper/css/pagination', () => ({}))
 
-const FIRST_BANNER_ALT =
-  'Cadastre seu veículo para habilitar o uso em toda a cidade.'
 const LOGIN_BANNER_ALT = 'Acesse sua carteira e os serviços municipais.'
+
+function firstBannerImg() {
+  // CadMicroBanner usa alt="" na imagem decorativa; localizamos pela src.
+  return document.querySelector('img[src*="cadmicro.png"]') as HTMLImageElement
+}
 
 afterEach(() => {
   vi.mocked(useAuthStatus).mockReturnValue({
@@ -46,7 +49,7 @@ describe('SuggestionCards', () => {
   it('com o login ainda carregando, mostra os banners fixos e só a vaga de login fica em skeleton', () => {
     render(<SuggestionCards />)
 
-    expect(screen.getByAltText(FIRST_BANNER_ALT)).toBeInTheDocument()
+    expect(firstBannerImg()).toBeInTheDocument()
     expect(
       screen.getByAltText('Pessoa sentada com livros estudando.')
     ).toBeInTheDocument()
@@ -57,7 +60,7 @@ describe('SuggestionCards', () => {
   it('o primeiro banner carrega sem lazy e com prioridade alta; os demais ficam lazy', () => {
     render(<SuggestionCards />)
 
-    const first = screen.getByAltText(FIRST_BANNER_ALT)
+    const first = firstBannerImg()
     expect(first).toHaveAttribute('loading', 'eager')
     expect(first).toHaveAttribute('fetchpriority', 'high')
 
@@ -94,7 +97,7 @@ describe('HomeSuggestionBanners', () => {
     const html = renderToString(<HomeSuggestionBanners />)
 
     expect(html).toContain('class="sm:hidden"')
-    expect(html).toContain(`alt="${FIRST_BANNER_ALT}"`)
+    expect(html).toContain('cadmicro.png')
     expect(html).toMatch(/fetchPriority="high"|fetchpriority="high"/i)
   })
 })

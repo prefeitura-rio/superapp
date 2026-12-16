@@ -45,7 +45,7 @@ describe('CadMicro: SSR sem react-pdf', () => {
       </QueryClientProvider>
     )
 
-    expect(html).toContain('Informações do Veículo')
+    expect(html).toContain('Adicionar Equipamento')
   })
 
   it('renderiza o PdfPreviewDialog aberto no servidor', () => {
