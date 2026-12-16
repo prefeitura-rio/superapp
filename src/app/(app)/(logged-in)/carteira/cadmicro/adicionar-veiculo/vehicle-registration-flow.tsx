@@ -20,6 +20,7 @@ import {
 import { SerialPhotosSlide } from './slides/serial-photos-slide'
 import { VehicleInfoSlide } from './slides/vehicle-info-slide'
 import { VehicleRegisteredDrawer } from './vehicle-registered-drawer'
+import { VehicleUnderageDrawer } from './vehicle-underage-drawer'
 
 import 'swiper/css'
 
@@ -36,16 +37,21 @@ export interface VehicleRegistrationOwnerInfo {
 
 interface VehicleRegistrationFlowProps {
   ownerInfo: VehicleRegistrationOwnerInfo
+  initialDrawer?: 'success' | 'underage'
 }
 
 export function VehicleRegistrationFlow({
   ownerInfo,
+  initialDrawer,
 }: VehicleRegistrationFlowProps) {
   const router = useRouter()
   const swiperRef = useRef<SwiperType | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [swiperReady, setSwiperReady] = useState(false)
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(initialDrawer === 'success')
+  const [underageDrawerOpen, setUnderageDrawerOpen] = useState(
+    initialDrawer === 'underage'
+  )
   const [createdVehicleId, setCreatedVehicleId] = useState('')
   const [isUploadingFiles, setIsUploadingFiles] = useState(false)
   const createMutation = useCreateVehicleMutation()
@@ -136,7 +142,16 @@ export function VehicleRegistrationFlow({
     try {
       const result = await createMutation.mutateAsync(payload)
       if (!result.success || !result.data?.id) {
-        toast.error(result.error || 'Não foi possível cadastrar o equipamento')
+        const msg = result.error ?? ''
+        if (
+          msg.includes('18') ||
+          msg.toLowerCase().includes('menor') ||
+          msg.toLowerCase().includes('idade')
+        ) {
+          setUnderageDrawerOpen(true)
+          return
+        }
+        toast.error(msg || 'Não foi possível cadastrar o equipamento')
         return
       }
 
@@ -226,6 +241,10 @@ export function VehicleRegistrationFlow({
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
         vehicleId={createdVehicleId}
+      />
+      <VehicleUnderageDrawer
+        open={underageDrawerOpen}
+        onOpenChange={setUnderageDrawerOpen}
       />
     </div>
   )

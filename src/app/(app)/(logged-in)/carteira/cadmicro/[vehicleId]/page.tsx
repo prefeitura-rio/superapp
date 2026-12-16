@@ -76,8 +76,22 @@ export default async function VehicleDetailRoute({
     redirect(buildAuthUrl(`/carteira/cadmicro/${vehicleId}`))
   }
 
+  // DELETAR — mocks para teste local sem API
   if (vehicleId === 'mock-vehicle-1') {
     return <VehicleDetailPage vehicle={MOCK_VEHICLE_DETAIL} />
+  }
+
+  if (vehicleId === 'mock-vehicle-2') {
+    const mock2: VehicleDetail = {
+      ...MOCK_VEHICLE_DETAIL,
+      id: 'mock-vehicle-2',
+      displayName: 'Scooter Elétrica',
+      vehicleType: 'bicicleta_eletrica',
+      registrationNumber: 'RJ-E-005678',
+      category: 'condutor',
+      authorizedConductors: [],
+    }
+    return <VehicleDetailPage vehicle={mock2} />
   }
 
   const vehicle = await getCadmicroVehicle(user.cpf, vehicleId)

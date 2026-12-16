@@ -10,6 +10,7 @@ import type {
   ModelsEmailPrincipal,
   ModelsTelefonePrincipal,
 } from '@/http/models'
+import { calculateAge } from '@/lib/calculate-age'
 import { getDalCitizenCpf } from '@/lib/dal'
 import { isUpdatedWithin } from '@/lib/date'
 import { formatPhone } from '@/lib/format-phone'
@@ -18,7 +19,16 @@ import { VehicleRegistrationFlow } from './vehicle-registration-flow'
 
 export const dynamic = 'force-dynamic'
 
-export default async function AdicionarVeiculoPage() {
+interface PageProps {
+  searchParams: Promise<{ success?: string; underage?: string }>
+}
+
+export default async function AdicionarVeiculoPage({
+  searchParams,
+}: PageProps) {
+  // DELETAR — params de teste local
+  const { success: successParam, underage: underageParam } = await searchParams
+
   const userAuthInfo = await getUserInfoFromToken()
 
   if (!userAuthInfo.cpf) {
@@ -28,6 +38,14 @@ export default async function AdicionarVeiculoPage() {
   const userInfoResponse = await getDalCitizenCpf(userAuthInfo.cpf)
   const userInfo =
     userInfoResponse.status === 200 ? userInfoResponse.data : null
+
+  // DELETAR — overrides de teste local
+  const isUnderage =
+    underageParam === '1' ||
+    (() => {
+      const age = calculateAge(userInfo?.nascimento?.data)
+      return age !== null && age < 18
+    })()
 
   const phone = normalizePhoneData(userInfo?.telefone)
   const email = normalizeEmailData(userInfo?.email)
@@ -78,6 +96,9 @@ export default async function AdicionarVeiculoPage() {
         phoneNeedsUpdate: !phoneOk,
         emailNeedsUpdate: !emailOk,
       }}
+      initialDrawer={
+        isUnderage ? 'underage' : successParam === '1' ? 'success' : undefined
+      }
     />
   )
 }

@@ -4,7 +4,6 @@ import confetti from 'canvas-confetti'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
-import vehicleSuccessImage from '@/assets/cadmicro-vehicle-success.svg'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import {
   Drawer,
@@ -12,6 +11,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer'
+import { cadmicroPersonIcon } from '@/constants/bucket/banners'
 
 interface VehicleRegisteredDrawerProps {
   open: boolean
@@ -28,71 +28,66 @@ export function VehicleRegisteredDrawer({
 
   useEffect(() => {
     if (!open) return
-
-    const timerConfetti = setTimeout(() => {
-      confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.7 },
-      })
+    const timer = setTimeout(() => {
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.7 } })
     }, 1000)
-
-    return () => clearTimeout(timerConfetti)
+    return () => clearTimeout(timer)
   }, [open])
-
-  const handleViewWallet = () => {
-    onOpenChange(false)
-    router.push('/carteira?mobilidade=true')
-  }
 
   const handleAddConductor = () => {
     onOpenChange(false)
     router.push(`/carteira/cadmicro/${vehicleId}/adicionar-condutor`)
   }
 
+  const handleFinish = () => {
+    onOpenChange(false)
+    router.push('/carteira?mobilidade=true')
+  }
+
   return (
     <Drawer open={open} onOpenChange={onOpenChange} modal dismissible={false}>
       <DrawerHeader className="sr-only">
-        <DrawerTitle className="sr-only">
-          Veículo cadastrado com sucesso
-        </DrawerTitle>
+        <DrawerTitle>Equipamento cadastrado com sucesso</DrawerTitle>
       </DrawerHeader>
-      <DrawerContent className="max-w-none mx-auto rounded-t-none min-h-screen 3xl:justify-center flex flex-col">
-        <div className="flex flex-col min-h-screen 3xl:min-h-[70vh] justify-between bg-background px-4 py-12 max-w-4xl mx-auto w-full">
-          <div className="flex flex-col flex-1 gap-6 justify-center items-center text-center">
-            <Image
-              src={vehicleSuccessImage}
-              alt="Ilustração de veículo cadastrado com sucesso"
-              width={254}
-              height={320}
-              className="mx-auto object-contain max-h-[320px]"
-              priority
-            />
-
-            <h2 className="text-foreground text-3xl font-medium leading-9 tracking-tight">
-              Veículo cadastrado
-              <br />
-              com sucesso!
-            </h2>
-          </div>
-
-          <div className="flex flex-col gap-3 w-full">
-            <CustomButton
-              size="xl"
-              fullWidth
-              variant="primary"
-              onClick={handleViewWallet}
-            >
-              Ver carteira
-            </CustomButton>
-            <CustomButton
-              size="xl"
-              fullWidth
-              variant="secondary"
-              onClick={handleAddConductor}
-            >
-              Adicionar condutor
-            </CustomButton>
+      <DrawerContent className="mx-auto max-w-none rounded-t-none">
+        <div className="flex min-h-svh w-full flex-col bg-background">
+          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-12">
+            <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+              <div className="shrink-0" style={{ width: 287, height: 360 }}>
+                <Image
+                  src={cadmicroPersonIcon}
+                  alt=""
+                  width={287}
+                  height={360}
+                  className="h-full w-full object-contain"
+                  priority
+                  unoptimized
+                />
+              </div>
+              <h2 className="text-3xl font-medium leading-9 text-foreground">
+                Equipamento cadastrado
+                <br />
+                com sucesso!
+              </h2>
+            </div>
+            <div className="mt-auto grid grid-cols-1 gap-2 sm:mt-16 sm:grid-cols-2">
+              <CustomButton
+                size="xl"
+                fullWidth
+                variant="card"
+                onClick={handleAddConductor}
+              >
+                Adicionar condutor
+              </CustomButton>
+              <CustomButton
+                size="xl"
+                fullWidth
+                variant="primary"
+                onClick={handleFinish}
+              >
+                Finalizar
+              </CustomButton>
+            </div>
           </div>
         </div>
       </DrawerContent>
