@@ -96,6 +96,9 @@ async function medir<T>(acao: () => Promise<T>) {
 describe('Go API sem responder', () => {
   beforeEach(() => {
     goApiSemResposta()
+    // Liga a recomendação para o teste de paralelismo em /servicos/trabalho
+    // ainda exercitar as duas leituras (recentes + recomendadas).
+    vi.stubEnv('FEATURE_RECOMENDACAO_VAGA', 'true')
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     vi.spyOn(console, 'log').mockImplementation(() => {})
@@ -103,6 +106,7 @@ describe('Go API sem responder', () => {
 
   afterEach(() => {
     restauraTempoLimiteDoGoApi()
+    vi.unstubAllEnvs()
     vi.restoreAllMocks()
   })
 

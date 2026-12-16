@@ -30,10 +30,12 @@ describe('getVagasParaVoce', () => {
 
   beforeEach(() => {
     pedidos = []
+    vi.stubEnv('FEATURE_RECOMENDACAO_VAGA', 'true')
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   afterEach(() => {
+    vi.unstubAllEnvs()
     vi.restoreAllMocks()
   })
 
@@ -45,6 +47,17 @@ describe('getVagasParaVoce', () => {
       })
     )
   }
+
+  it('FEATURE_RECOMENDACAO_VAGA desligada: não chama a API e devolve lista vazia', async () => {
+    vi.stubEnv('FEATURE_RECOMENDACAO_VAGA', undefined)
+    responde(200, {
+      data: [vaga('a', 'Não deveria vir', 100)],
+      curriculo_sem_habilidades: false,
+    })
+
+    await expect(getVagasParaVoce()).resolves.toEqual([])
+    expect(pedidos).toHaveLength(0)
+  })
 
   it('logado: devolve os cards na ordem da API, com o token e o limite da seção', async () => {
     responde(200, {

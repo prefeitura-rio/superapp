@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import type { VagaCardData } from '@/app/components/empregos/vaga-card'
 import { transformVagaToCardData } from '@/app/components/empregos/vagas-utils'
 import { getApiV1EmpregabilidadeVagasRecomendadas } from '@/http-courses/empregabilidade-vagas/empregabilidade-vagas'
+import { isRecomendacaoVagaEnabled } from '@/lib/feature-flags'
 
 /** Quantas vagas a seção "Vagas com o seu perfil" mostra (o padrão da API). */
 export const LIMITE_VAGAS_PARA_VOCE = 10
@@ -17,12 +18,15 @@ export const LIMITE_VAGAS_PARA_VOCE = 10
  * daqui: o card não mostra a compatibilidade nesta versão, e o dado nem chega
  * ao HTML da página.
  *
- * Devolve lista vazia — e a seção fica escondida — para quem não está logado,
- * para o currículo sem habilidades e competências, quando nenhuma vaga passa
- * do corte e quando a API falha ou não responde: a seção é um extra da página
- * e nunca a quebra.
+ * Devolve lista vazia — e a seção fica escondida — quando
+ * `FEATURE_RECOMENDACAO_VAGA` está desligada, para quem não está logado, para
+ * o currículo sem habilidades e competências, quando nenhuma vaga passa do
+ * corte e quando a API falha ou não responde: a seção é um extra da página e
+ * nunca a quebra.
  */
 export async function getVagasParaVoce(): Promise<VagaCardData[]> {
+  if (!isRecomendacaoVagaEnabled()) return []
+
   const cookieStore = await cookies()
   // Sem sessão não há currículo para comparar; nem chama a API.
   if (!cookieStore.get('access_token')?.value) return []

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
   isAccessibilityPluginEnabled,
   isHomeBannersV3Enabled,
+  isRecomendacaoVagaEnabled,
   isSalesforceServicesEnabled,
   isSapucaiAcessivelEnabled,
   isServiceRatingEnabled,
@@ -136,6 +137,26 @@ describe('isHomeBannersV3Enabled', () => {
       vi.stubEnv('FEATURE_HOME_BANNERS_V3', value)
 
       expect(isHomeBannersV3Enabled()).toBe(false)
+    }
+  })
+})
+
+describe('isRecomendacaoVagaEnabled', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  test('is enabled only when the flag is exactly "true"', () => {
+    vi.stubEnv('FEATURE_RECOMENDACAO_VAGA', 'true')
+
+    expect(isRecomendacaoVagaEnabled()).toBe(true)
+  })
+
+  test('is disabled when the flag is absent or not exactly "true" (production default)', () => {
+    for (const value of [undefined, 'false', '', 'TRUE', '1', ' true']) {
+      vi.stubEnv('FEATURE_RECOMENDACAO_VAGA', value)
+
+      expect(isRecomendacaoVagaEnabled()).toBe(false)
     }
   })
 })

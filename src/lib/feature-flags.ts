@@ -89,6 +89,22 @@ export function isHomeBannersV3Enabled(): boolean {
 }
 
 /**
+ * Controls the "Vagas com o seu perfil" section on `/servicos/trabalho`:
+ * recommended jobs for the logged-in citizen based on curriculum skills.
+ * Off: the section is hidden and the recommendations API is not called.
+ *
+ * Strict boolean: an unset flag is safely disabled (production until the
+ * feature is homologated).
+ *
+ * Server-side only (`FEATURE_RECOMENDACAO_VAGA`). Read at runtime from
+ * `process.env` by `getVagasParaVoce`, so changes in Infisical take effect
+ * after a pod restart without requiring a new build or deploy.
+ */
+export function isRecomendacaoVagaEnabled(): boolean {
+  return process.env.FEATURE_RECOMENDACAO_VAGA === 'true'
+}
+
+/**
  * Controls the whole Sapucaí Acessível feature: the `/sapucai-acessivel` routes
  * (blocked in the middleware), their cards and the home banner. Off: the routes
  * are rewritten to not-found, for logged-in and anonymous citizens alike.
