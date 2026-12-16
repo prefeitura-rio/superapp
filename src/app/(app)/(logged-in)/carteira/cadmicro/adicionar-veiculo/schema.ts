@@ -12,8 +12,6 @@ const vehicleTypeSchema = z.enum([
   'ciclomotor',
 ])
 
-const vehicleColorSchema = z.string().min(1, 'Selecione a cor')
-
 /** Letras/números Unicode + espaço/hífen/apóstrofo/ponto/& — sem emoji/URL. */
 const FREE_TEXT_50_RE = /^[\p{L}\p{N}](?:[\p{L}\p{N}\s\-'.&]*[\p{L}\p{N}])?$/u
 const SERIAL_NUMBER_RE = /^[A-Za-z0-9-]+$/
@@ -49,51 +47,24 @@ function gcsPhotoUrlSchema(requiredMessage: string) {
   })
 }
 
-function refineVehicleInfoFields(
-  data: {
-    brand_id: string
-    brand_other?: string
-    model_id: string
-    model_other?: string
-    vehicle_type?: VehicleType
-  },
-  ctx: z.RefinementCtx
-) {
-  if (isOtherBrand(data.brand_id)) {
-    const brandOther = freeText50('Informe a marca do veículo').safeParse(
-      data.brand_other ?? ''
-    )
-    if (!brandOther.success) {
-      for (const issue of brandOther.error.issues) {
-        ctx.addIssue({ ...issue, path: ['brand_other'] })
-      }
-    }
-  }
+// ---------------------------------------------------------------------------
+// Passo 1: dados do equipamento + número de série + NF/declaração
+// ---------------------------------------------------------------------------
 
-  if (isOtherModel(data.model_id)) {
-    const modelOther = freeText50('Informe o modelo do veículo').safeParse(
-      data.model_other ?? ''
-    )
-    if (!modelOther.success) {
-      for (const issue of modelOther.error.issues) {
-        ctx.addIssue({ ...issue, path: ['model_other'] })
-      }
-    }
-  }
+const step1FieldsObject = z.object({
+  display_name: freeText50('Nome do equipamento é obrigatório'),
+  serial_number: serialNumberSchema(),
+  serial_number_photo_url: gcsPhotoUrlSchema('Envie a foto do número de série'),
+  serial_number_photo_name: z.string().optional(),
+  serial_number_photo_size: z.number().optional(),
+  has_invoice: z.boolean().nullable(),
+  invoice_photo_url: z.string().optional(),
+  invoice_photo_name: z.string().optional(),
+  invoice_photo_size: z.number().optional(),
+  self_declaration: z.boolean(),
+})
 
-  if (
-    (isOtherBrand(data.brand_id) || isOtherModel(data.model_id)) &&
-    !data.vehicle_type
-  ) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['vehicle_type'],
-      message: 'Selecione o tipo de veículo',
-    })
-  }
-}
-
-function refineSerialPhotosFields(
+function refineStep1Fields(
   data: {
     has_invoice: boolean | null
     invoice_photo_url?: string
@@ -125,74 +96,105 @@ function refineSerialPhotosFields(
     }
   }
 
-  if (!data.self_declaration) {
+  if (data.has_invoice === false && !data.self_declaration) {
     ctx.addIssue({
       code: 'custom',
       path: ['self_declaration'],
-      message: 'Confirme a autodeclaração',
+      message: 'Confirme a declaração de propriedade',
     })
   }
 }
 
-const vehicleInfoFieldsObject = z.object({
-  display_name: freeText50('Nome do veículo é obrigatório'),
+// ---------------------------------------------------------------------------
+// Passo 2: catálogo (cor, marca, modelo, tipo) + foto do veículo
+// ---------------------------------------------------------------------------
+
+const step2FieldsObject = z.object({
+  color: z.string().min(1, 'Selecione a cor'),
   brand_id: z.string().min(1, 'Selecione a marca'),
   brand_other: z.string().optional(),
   model_id: z.string().min(1, 'Selecione o modelo'),
   model_other: z.string().optional(),
   vehicle_type: vehicleTypeSchema.optional(),
-  color: vehicleColorSchema,
-})
-
-const serialPhotosFieldsObject = z.object({
-  serial_number: serialNumberSchema(),
-  serial_number_photo_url: gcsPhotoUrlSchema('Envie a foto do número de série'),
-  serial_number_photo_name: z.string().optional(),
-  serial_number_photo_size: z.number().optional(),
-  vehicle_photo_url: gcsPhotoUrlSchema('Envie a foto do veículo'),
+  vehicle_photo_url: gcsPhotoUrlSchema('Envie a foto do equipamento'),
   vehicle_photo_name: z.string().optional(),
   vehicle_photo_size: z.number().optional(),
-  has_invoice: z.boolean().nullable(),
-  invoice_photo_url: z.string().optional(),
-  invoice_photo_name: z.string().optional(),
-  invoice_photo_size: z.number().optional(),
-  self_declaration: z.boolean(),
 })
 
-export const vehicleInfoSlideSchema = vehicleInfoFieldsObject.superRefine(
-  refineVehicleInfoFields
-)
+function refineStep2Fields(
+  data: {
+    brand_id: string
+    brand_other?: string
+    model_id: string
+    model_other?: string
+    vehicle_type?: VehicleType
+  },
+  ctx: z.RefinementCtx
+) {
+  if (isOtherBrand(data.brand_id)) {
+    const brandOther = freeText50('Informe a marca do equipamento').safeParse(
+      data.brand_other ?? ''
+    )
+    if (!brandOther.success) {
+      for (const issue of brandOther.error.issues) {
+        ctx.addIssue({ ...issue, path: ['brand_other'] })
+      }
+    }
+  }
 
-export const serialPhotosSlideSchema = serialPhotosFieldsObject.superRefine(
-  refineSerialPhotosFields
-)
+  if (isOtherModel(data.model_id)) {
+    const modelOther = freeText50('Informe o modelo do equipamento').safeParse(
+      data.model_other ?? ''
+    )
+    if (!modelOther.success) {
+      for (const issue of modelOther.error.issues) {
+        ctx.addIssue({ ...issue, path: ['model_other'] })
+      }
+    }
+  }
 
-export const vehicleFormSchema = vehicleInfoFieldsObject
-  .merge(serialPhotosFieldsObject)
+  if (
+    (isOtherBrand(data.brand_id) || isOtherModel(data.model_id)) &&
+    !data.vehicle_type
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['vehicle_type'],
+      message: 'Selecione o tipo de equipamento',
+    })
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Schema completo do form
+// ---------------------------------------------------------------------------
+
+export const step1SlideSchema = step1FieldsObject.superRefine(refineStep1Fields)
+
+export const step2SlideSchema = step2FieldsObject.superRefine(refineStep2Fields)
+
+export const vehicleFormSchema = step1FieldsObject
+  .merge(step2FieldsObject)
   .extend({
     owner_phone: z.string().optional(),
     owner_email: z.string().optional(),
   })
   .superRefine((data, ctx) => {
-    refineVehicleInfoFields(data, ctx)
-    refineSerialPhotosFields(data, ctx)
+    refineStep1Fields(data, ctx)
+    refineStep2Fields(data, ctx)
   })
 
 export type VehicleFormData = z.infer<typeof vehicleFormSchema>
 
-export function isVehicleInfoSlideValid(
-  values: Partial<VehicleFormData>
-): boolean {
-  return vehicleInfoSlideSchema.safeParse(values).success
+export function isStep1SlideValid(values: Partial<VehicleFormData>): boolean {
+  return step1SlideSchema.safeParse(values).success
 }
 
-export function isSerialPhotosSlideValid(
-  values: Partial<VehicleFormData>
-): boolean {
-  return serialPhotosSlideSchema.safeParse(values).success
+export function isStep2SlideValid(values: Partial<VehicleFormData>): boolean {
+  return step2SlideSchema.safeParse(values).success
 }
 
-/** Shape alinhado ao POST /citizen/{cpf}/vehicles (handoff backend + proposta invoice_photo_url). */
+/** Shape alinhado ao POST /citizen/{cpf}/vehicles */
 export interface CreateVehiclePayload {
   display_name: string
   brand_id: string | null
@@ -265,3 +267,21 @@ export function toCreateVehiclePayload(
       : {}),
   }
 }
+
+// ---------------------------------------------------------------------------
+// Legados exportados para compatibilidade com vehicle-edit-form (usa os campos
+// de catálogo de forma independente — não usa os slide schemas diretamente)
+// ---------------------------------------------------------------------------
+
+/** @deprecated Use step1SlideSchema / step2SlideSchema */
+export const vehicleInfoSlideSchema = step2SlideSchema
+
+/** @deprecated Use isStep1SlideValid / isStep2SlideValid */
+export const isVehicleInfoSlideValid = (
+  values: Partial<VehicleFormData>
+): boolean => step2SlideSchema.safeParse(values).success
+
+/** @deprecated Use isStep1SlideValid / isStep2SlideValid */
+export const isSerialPhotosSlideValid = (
+  values: Partial<VehicleFormData>
+): boolean => step1SlideSchema.safeParse(values).success

@@ -31,6 +31,8 @@ interface FileUploadFieldProps {
   description: string
   buttonLabel: string
   kind: CadmicroFileKind
+  /** "button" (default): label + description + button. "dropzone": dashed area with upload icon. */
+  variant?: 'button' | 'dropzone'
   showInfoIcon?: boolean
   onInfoClick?: () => void
   fileName?: string
@@ -44,6 +46,7 @@ interface FileUploadFieldProps {
 }
 
 export function FileUploadField({
+  variant = 'button',
   label,
   description,
   buttonLabel,
@@ -254,32 +257,122 @@ export function FileUploadField({
     </>
   )
 
-  return (
-    <div className="bg-card flex flex-col gap-4 rounded-xl p-4 w-full">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-start gap-2">
-          <p
-            className={cn(
-              'text-sm font-normal leading-5',
-              error ? 'text-destructive' : 'text-primary'
-            )}
-          >
-            {label}
-          </p>
-          {showInfoIcon && (
+  const labelRow = (
+    <div className="flex items-center gap-2">
+      <p
+        className={cn(
+          'text-sm font-normal leading-5',
+          error ? 'text-destructive' : 'text-primary'
+        )}
+      >
+        {label}
+      </p>
+      {showInfoIcon && (
+        <button
+          type="button"
+          aria-label="Mais informações"
+          className={cn(
+            'shrink-0',
+            error ? 'text-destructive' : 'text-primary'
+          )}
+          onClick={onInfoClick}
+        >
+          <InfoIcon className="size-5" />
+        </button>
+      )}
+    </div>
+  )
+
+  const fileCard = displayName ? (
+    <DocumentFileCard
+      fileName={displayName}
+      sizeLabel={sizeLabel}
+      thumbnail={thumbnail}
+      photoSrc={canPreview && !isPdf && previewUrl ? previewUrl : undefined}
+      onClick={canPreview && isPdf ? handleOpenPdf : undefined}
+      disabled={!canPreview}
+      actions={actions}
+    />
+  ) : null
+
+  const pdfDialog = (
+    <PdfPreviewDialog
+      open={pdfDialogOpen}
+      onOpenChange={setPdfDialogOpen}
+      fileUrl={pdfDialogUrl}
+      title={displayName ?? 'Visualizar PDF'}
+    />
+  )
+
+  if (variant === 'dropzone') {
+    return (
+      <div className="flex flex-col gap-3 w-full">
+        {labelRow}
+
+        {/* Área dashed — sempre visível; quando há arquivo mostra o fileCard dentro */}
+        <div
+          className={cn(
+            'flex min-h-40 w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed p-5',
+            error ? 'border-destructive' : 'border-muted-foreground'
+          )}
+        >
+          {displayName ? (
+            <div className="w-full">{fileCard}</div>
+          ) : (
             <button
               type="button"
-              aria-label="Mais informações"
-              className={cn(
-                'shrink-0',
-                error ? 'text-destructive' : 'text-primary'
-              )}
-              onClick={onInfoClick}
+              onClick={handlePickFile}
+              disabled={isUploading}
+              className="flex h-full w-full flex-col items-center justify-center gap-1.5"
+              style={{ minHeight: '80px' }}
             >
-              <InfoIcon className="size-5" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-muted-foreground"
+                aria-hidden
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span className="text-sm font-normal leading-5 text-muted-foreground">
+                Envie um arquivo ou uma foto
+              </span>
             </button>
           )}
         </div>
+
+        <p className="text-xs font-normal leading-4 text-muted-foreground">
+          {description}
+        </p>
+
+        <input
+          ref={inputRef}
+          type="file"
+          accept={ACCEPTED_EXTENSIONS}
+          className="hidden"
+          onChange={handleChange}
+          disabled={isUploading}
+        />
+
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        {pdfDialog}
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-card flex flex-col gap-4 rounded-xl p-4 w-full">
+      <div className="flex flex-col gap-2">
+        {labelRow}
         <p className="text-sm text-foreground-light font-normal leading-5">
           {description}
         </p>
@@ -307,24 +400,8 @@ export function FileUploadField({
         disabled={isUploading}
       />
 
-      {displayName && (
-        <DocumentFileCard
-          fileName={displayName}
-          sizeLabel={sizeLabel}
-          thumbnail={thumbnail}
-          photoSrc={canPreview && !isPdf && previewUrl ? previewUrl : undefined}
-          onClick={canPreview && isPdf ? handleOpenPdf : undefined}
-          disabled={!canPreview}
-          actions={actions}
-        />
-      )}
-
-      <PdfPreviewDialog
-        open={pdfDialogOpen}
-        onOpenChange={setPdfDialogOpen}
-        fileUrl={pdfDialogUrl}
-        title={displayName ?? 'Visualizar PDF'}
-      />
+      {fileCard}
+      {pdfDialog}
 
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>

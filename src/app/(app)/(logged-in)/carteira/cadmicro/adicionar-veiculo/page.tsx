@@ -26,14 +26,10 @@ export default async function AdicionarVeiculoPage() {
   }
 
   const userInfoResponse = await getDalCitizenCpf(userAuthInfo.cpf)
+  const userInfo = userInfoResponse.status === 200 ? userInfoResponse.data : null
 
-  if (userInfoResponse.status !== 200 || !userInfoResponse.data) {
-    throw new Error('Failed to fetch user data')
-  }
-
-  const userInfo = userInfoResponse.data
-  const phone = normalizePhoneData(userInfo.telefone)
-  const email = normalizeEmailData(userInfo.email)
+  const phone = normalizePhoneData(userInfo?.telefone)
+  const email = normalizeEmailData(userInfo?.email)
   const phonePrincipal = phone.principal as ModelsTelefonePrincipal | null
   const emailPrincipal = email.principal as ModelsEmailPrincipal | null
 
@@ -51,7 +47,7 @@ export default async function AdicionarVeiculoPage() {
       months: 6,
     })
 
-  const emailValue = getEmailValue(userInfo.email)
+  const emailValue = getEmailValue(userInfo?.email)
 
   const phoneDisplay =
     phonePrincipal?.ddi && phonePrincipal?.ddd && phonePrincipal?.valor
@@ -72,8 +68,8 @@ export default async function AdicionarVeiculoPage() {
   return (
     <VehicleRegistrationFlow
       ownerInfo={{
-        cpf: userInfo.cpf || userAuthInfo.cpf,
-        name: userInfo.nome || userAuthInfo.name || '',
+        cpf: userInfo?.cpf || userAuthInfo.cpf,
+        name: userInfo?.nome || userAuthInfo.name || '',
         phoneDisplay,
         emailDisplay,
         ownerPhone,
