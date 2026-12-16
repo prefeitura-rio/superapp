@@ -23,13 +23,49 @@ export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
   const card = (
     <article
       className={cn(
-        'flex h-50 w-full flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-[0px_2px_10px_0px_rgba(0,0,0,0.15)]',
+        'relative flex h-50 w-full flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-[0px_2px_10px_0px_rgba(0,0,0,0.15)]',
         VEHICLE_CARD_BG[vehicle.vehicleType],
         className
       )}
     >
+      {/* Decoração: quadrados concêntricos rotacionados */}
+      {/* Centro compartilhado: 63.9% da esquerda, 50% do topo */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute"
+        style={{ left: '110%', top: '50%' }}
+      >
+        {/* Quadrado maior — 304px */}
+        <div style={{
+          position: 'absolute',
+          width: 304,
+          height: 304,
+          borderRadius: 40,
+          background: 'rgba(255,255,255,0.03)',
+          transform: 'translate(-50%,-50%) rotate(45deg)',
+        }} />
+        {/* Quadrado médio — 224px */}
+        <div style={{
+          position: 'absolute',
+          width: 224,
+          height: 224,
+          borderRadius: 24,
+          background: 'rgba(255,255,255,0.05)',
+          transform: 'translate(-50%,-50%) rotate(45deg)',
+        }} />
+        {/* Quadrado menor — 125px */}
+        <div style={{
+          position: 'absolute',
+          width: 125,
+          height: 125,
+          borderRadius: 16,
+          background: 'rgba(255,255,255,0.06)',
+          transform: 'translate(-50%,-50%) rotate(45deg)',
+        }} />
+      </div>
+
       {/* Topo: label + nome */}
-      <div className="flex flex-col gap-0.5">
+      <div className="relative z-10 flex flex-col gap-0.5">
         <span className="text-xs font-normal leading-4 tracking-normal text-white/80">
           Cadastro de Microequipamentos Eletrificados
         </span>
@@ -39,7 +75,7 @@ export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
       </div>
 
       {/* Base: foto + campos */}
-      <div className="flex items-center gap-4">
+      <div className="relative z-10 flex items-center gap-4">
         <VehicleCardThumbnail
           photoUrl={vehicle.photoUrl}
           displayName={vehicle.displayName}
@@ -58,7 +94,7 @@ export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
     )
   }
 
-  return <div className="max-w-102.75 flex-1">{card}</div>
+  return <div className="w-full flex-1">{card}</div>
 }
 
 /** Mimics [`VehicleCard`] layout for the CadMicro wallet loading state. */
