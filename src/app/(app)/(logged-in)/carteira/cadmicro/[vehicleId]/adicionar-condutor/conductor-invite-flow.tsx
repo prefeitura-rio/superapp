@@ -96,12 +96,12 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
               será notificado.
             </p>
           </div>
-          <div className="mt-auto sm:mt-16 pt-0 flex flex-col gap-2 sm:flex-row">
+          <div className="mt-auto sm:mt-16 pt-0 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <CustomButton
               onClick={handleAddAnother}
               size="xl"
               variant="card"
-              className="flex-1 shrink"
+              fullWidth
             >
               Adicionar condutor
             </CustomButton>
@@ -109,7 +109,7 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
               onClick={handleFinish}
               size="xl"
               variant="primary"
-              className="flex-1 shrink"
+              fullWidth
             >
               Finalizar
             </CustomButton>

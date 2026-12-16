@@ -47,12 +47,14 @@ export function getPhoneValue(
   }
 
   const principal = phone!.principal!
-  const ddi = principal.ddi!.trim()
-  const ddd = principal.ddd!.trim()
-  const valor = principal.valor!.trim()
+  const ddi = principal.ddi?.trim() ?? ''
+  const ddd = principal.ddd?.trim() ?? ''
+  const valor = principal.valor?.trim() ?? ''
 
-  // Double check for "null" strings
   if (
+    !ddi ||
+    !ddd ||
+    !valor ||
     ddi.toLowerCase() === 'null' ||
     ddd.toLowerCase() === 'null' ||
     valor.toLowerCase() === 'null'
