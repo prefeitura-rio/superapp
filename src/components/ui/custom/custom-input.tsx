@@ -10,6 +10,8 @@ interface CustomInputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: string
   tooltip?: string
+  /** When provided, clicking the tooltip icon calls this instead of showing the inline popover. */
+  onTooltipClick?: () => void
   leftIcon?: React.ReactNode
   rightIcon?: React.ReactNode
   variant?: 'default' | 'error' | 'success'
@@ -53,6 +55,7 @@ export const CustomInput = forwardRef<HTMLInputElement, CustomInputProps>(
     {
       label,
       tooltip,
+      onTooltipClick,
       leftIcon,
       rightIcon,
       variant = 'default',
@@ -96,25 +99,42 @@ export const CustomInput = forwardRef<HTMLInputElement, CustomInputProps>(
 
             {tooltip && (
               <div className="relative">
-                <Info
-                  className={cn(
-                    'h-4 w-4 cursor-help',
-                    tooltipIconVariantStyles[effectiveVariant]
-                  )}
-                  onMouseEnter={() => setShowTooltip(true)}
-                  onMouseLeave={() => setShowTooltip(false)}
-                  onClick={() => setShowTooltip(!showTooltip)}
-                />
-
-                {showTooltip && (
-                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 z-50">
-                    <div className="bg-popover border border-border rounded-md px-5 py-5 shadow-md max-w-xs">
-                      <p className="text-sm text-popover-foreground">
-                        {tooltip}
-                      </p>
-                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-popover" />
-                    </div>
-                  </div>
+                {onTooltipClick ? (
+                  <button
+                    type="button"
+                    aria-label={tooltip}
+                    onClick={onTooltipClick}
+                    className="flex items-center"
+                  >
+                    <Info
+                      className={cn(
+                        'h-4 w-4 cursor-pointer',
+                        tooltipIconVariantStyles[effectiveVariant]
+                      )}
+                    />
+                  </button>
+                ) : (
+                  <>
+                    <Info
+                      className={cn(
+                        'h-4 w-4 cursor-help',
+                        tooltipIconVariantStyles[effectiveVariant]
+                      )}
+                      onMouseEnter={() => setShowTooltip(true)}
+                      onMouseLeave={() => setShowTooltip(false)}
+                      onClick={() => setShowTooltip(!showTooltip)}
+                    />
+                    {showTooltip && (
+                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 z-50">
+                        <div className="bg-popover border border-border rounded-md px-5 py-5 shadow-md max-w-xs">
+                          <p className="text-sm text-popover-foreground">
+                            {tooltip}
+                          </p>
+                          <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-popover" />
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             )}

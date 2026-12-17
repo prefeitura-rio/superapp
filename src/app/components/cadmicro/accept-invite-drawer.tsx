@@ -37,6 +37,7 @@ export function AcceptInviteDrawer({
         displayName: vehicle.displayName,
         vehicleType: vehicle.vehicleType,
         registrationNumber: vehicle.registrationNumber,
+        serialNumber: vehicle.serialNumber,
         category: vehicle.category,
         photoUrl: vehicle.photoUrl,
       }
@@ -48,10 +49,10 @@ export function AcceptInviteDrawer({
       onOpenChange={onOpenChange}
       showHandle
       title={`Convite de ${inviterDisplayName}`}
-      className="px-4 pb-6"
+      className="max-h-[85dvh] px-4 pb-6"
     >
-      <div className="flex flex-col gap-4 sm:flex-row" style={{ gap: '16px' }}>
-        <div className="sm:flex-1">
+      <div className="flex flex-col gap-4 sm:flex-row">
+        <div className="shrink-0 sm:flex-1">
           {isLoading || !walletVehicle ? (
             <VehicleCardSkeleton />
           ) : (

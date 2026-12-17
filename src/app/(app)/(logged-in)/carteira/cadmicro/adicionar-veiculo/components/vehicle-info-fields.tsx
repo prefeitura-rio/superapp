@@ -198,6 +198,7 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
           error={fieldError(errors, 'serial_number')}
           hint="Não encontrou o número de série? Entre em contato com a SEOP"
           tooltip="Onde encontrar o número de série"
+          onTooltipClick={() => setSerialInfoOpen(true)}
           onChange={event =>
             setValue('serial_number' as never, event.target.value as never, {
               shouldValidate: true,
@@ -252,8 +253,6 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
         <FileUploadField
           label="Foto do número de série*"
           kind="serial"
-          showInfoIcon
-          onInfoClick={() => setSerialInfoOpen(true)}
           variant="dropzone"
           description="Para realizar o cadastro, é obrigatório o envio de uma foto do número de série. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
           buttonLabel="Enviar número de série"

@@ -50,6 +50,7 @@ export function VehicleRegistrationFlow({
 }: VehicleRegistrationFlowProps) {
   const router = useRouter()
   const swiperRef = useRef<SwiperType | null>(null)
+  const isSubmittingRef = useRef(false)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [swiperReady, setSwiperReady] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(initialDrawer === 'success')
@@ -137,42 +138,49 @@ export function VehicleRegistrationFlow({
   const isPending = createMutation.isPending
 
   const handleSubmit = useCallback(async () => {
-    const isValid = await form.trigger()
-    if (!isValid) return
-
-    const data = form.getValues()
-
-    if (ownerInfo.requiresBirthDate && data.birth_date) {
-      try {
-        await updateUserBirthDate(data.birth_date)
-      } catch {
-        toast.error('Não foi possível salvar a data de nascimento')
-        return
-      }
-    }
-
-    const payload = toCreateVehiclePayload(data)
+    if (isSubmittingRef.current) return
+    isSubmittingRef.current = true
 
     try {
-      const result = await createMutation.mutateAsync(payload)
-      if (!result.success || !result.data?.id) {
-        const msg = result.error ?? ''
-        if (
-          msg.includes('18') ||
-          msg.toLowerCase().includes('menor') ||
-          msg.toLowerCase().includes('idade')
-        ) {
-          setUnderageDrawerOpen(true)
+      const isValid = await form.trigger()
+      if (!isValid) return
+
+      const data = form.getValues()
+
+      if (ownerInfo.requiresBirthDate && data.birth_date) {
+        try {
+          await updateUserBirthDate(data.birth_date)
+        } catch {
+          toast.error('Não foi possível salvar a data de nascimento')
           return
         }
-        toast.error(msg || 'Não foi possível cadastrar o equipamento')
-        return
       }
 
-      setCreatedVehicleId(result.data.id)
-      setDrawerOpen(true)
-    } catch {
-      toast.error('Não foi possível cadastrar o equipamento')
+      const payload = toCreateVehiclePayload(data)
+
+      try {
+        const result = await createMutation.mutateAsync(payload)
+        if (!result.success || !result.data?.id) {
+          const msg = result.error ?? ''
+          if (
+            msg.includes('18') ||
+            msg.toLowerCase().includes('menor') ||
+            msg.toLowerCase().includes('idade')
+          ) {
+            setUnderageDrawerOpen(true)
+            return
+          }
+          toast.error(msg || 'Não foi possível cadastrar o equipamento')
+          return
+        }
+
+        setCreatedVehicleId(result.data.id)
+        setDrawerOpen(true)
+      } catch {
+        toast.error('Não foi possível cadastrar o equipamento')
+      }
+    } finally {
+      isSubmittingRef.current = false
     }
   }, [form, createMutation, ownerInfo.requiresBirthDate])
 

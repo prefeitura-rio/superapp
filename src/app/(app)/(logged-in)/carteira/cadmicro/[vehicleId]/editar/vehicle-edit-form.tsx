@@ -7,8 +7,6 @@ import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { FileUploadField } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/components/file-upload-field'
 import { SelectOptionDrawerContent } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/drawers/select-option-drawer-content'
-import { SerialNumberInfoDrawer } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/drawers/serial-number-info-drawer'
-import type { VehicleFormData } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/schema'
 import { ActionDiv } from '@/app/components/action-div'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
@@ -36,6 +34,7 @@ import { cn, formatTitleCase } from '@/lib/utils'
 import {
   toEditFormDefaults,
   toUpdateVehiclePayload,
+  type VehicleEditFormData,
   vehicleEditFormSchema,
 } from './schema'
 
@@ -59,17 +58,16 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
   const router = useRouter()
   const updateMutation = useUpdateVehicleMutation(vehicle.id)
   const [isUploadingFiles, setIsUploadingFiles] = useState(false)
-  const [serialInfoOpen, setSerialInfoOpen] = useState(false)
   const detailPath = `/carteira/cadmicro/${vehicle.id}`
 
-  const form = useForm<VehicleFormData>({
+  const form = useForm<VehicleEditFormData>({
     resolver: zodResolver(vehicleEditFormSchema),
     defaultValues: toEditFormDefaults(vehicle),
     mode: 'onChange',
   })
 
   const { setValue, handleSubmit, formState, control } = form
-  const values = useWatch({ control }) as VehicleFormData
+  const values = useWatch({ control }) as VehicleEditFormData
 
   // Catalog
   const brandId = values.brand_id ?? ''
@@ -141,9 +139,9 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
 
   const errors = formState.errors
 
-  function set<K extends keyof VehicleFormData>(
+  function set<K extends keyof VehicleEditFormData>(
     name: K,
-    val: VehicleFormData[K]
+    val: VehicleEditFormData[K]
   ) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     setValue(name, val as any, { shouldValidate: true })
@@ -257,8 +255,6 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
             <FileUploadField
               label="Foto do número de série*"
               kind="serial"
-              showInfoIcon
-              onInfoClick={() => setSerialInfoOpen(true)}
               variant="dropzone"
               description="Para realizar o cadastro, é obrigatório o envio de uma foto do número de série. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
               buttonLabel="Enviar número de série"
@@ -630,11 +626,6 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
           </div>
         </form>
       </div>
-
-      <SerialNumberInfoDrawer
-        open={serialInfoOpen}
-        onOpenChange={setSerialInfoOpen}
-      />
     </div>
   )
 }

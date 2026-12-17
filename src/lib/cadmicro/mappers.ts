@@ -98,6 +98,8 @@ export function mapVehicleListItemToWalletVehicle(
     displayName: item.display_name?.trim() || 'Veículo',
     vehicleType: mapVehicleType(item.vehicle_type),
     registrationNumber: item.registration_number?.trim() || '—',
+    serialNumber:
+      (item as { serial_number?: string }).serial_number?.trim() || undefined,
     category,
     photoUrl: item.vehicle_photo_url ?? '',
     ...(category === 'condutor' && item.conductor_id

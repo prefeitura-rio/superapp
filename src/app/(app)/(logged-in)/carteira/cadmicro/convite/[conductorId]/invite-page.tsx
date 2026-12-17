@@ -130,6 +130,7 @@ export function InvitePage({
         displayName: vehicleDetail.displayName,
         vehicleType: vehicleDetail.vehicleType,
         registrationNumber: vehicleDetail.registrationNumber,
+        serialNumber: vehicleDetail.serialNumber,
         category: vehicleDetail.category,
         photoUrl: vehicleDetail.photoUrl,
       }
@@ -221,7 +222,7 @@ export function InvitePage({
     )
   }
 
-  const showSkeleton = isLoading && !walletVehicle
+  const showSkeleton = isLoading || !walletVehicle
 
   return (
     <PageShell>
@@ -231,12 +232,12 @@ export function InvitePage({
           <div className="overflow-hidden rounded-2xl">
             {showSkeleton ? (
               <VehicleCardSkeleton />
-            ) : walletVehicle ? (
+            ) : (
               <VehicleCard
                 vehicle={walletVehicle}
                 squaresAnimate={cardAnimate}
               />
-            ) : null}
+            )}
           </div>
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
             <div

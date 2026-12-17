@@ -2,7 +2,8 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   useCadmicroSignedUrl,
@@ -191,15 +192,53 @@ function VehicleCardThumbnail({
 }
 
 function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
+  const [serialOpen, setSerialOpen] = useState(false)
+  const serialValue = vehicle.serialNumber ?? vehicle.registrationNumber
+
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-      {VEHICLE_CARD_FIELDS.map(field => (
-        <VehicleCardField
-          key={field.label}
-          label={field.label}
-          value={field.getValue(vehicle)}
-        />
-      ))}
+      {VEHICLE_CARD_FIELDS.map(field => {
+        if (field.label === 'Nº de Série') {
+          return (
+            <button
+              key={field.label}
+              type="button"
+              className="flex w-full min-w-0 items-baseline gap-1 text-left"
+              onClick={() => setSerialOpen(true)}
+            >
+              <span className="shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70">
+                {field.label}
+              </span>
+              <span className="min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white underline underline-offset-2">
+                {field.getValue(vehicle)}
+              </span>
+            </button>
+          )
+        }
+        return (
+          <VehicleCardField
+            key={field.label}
+            label={field.label}
+            value={field.getValue(vehicle)}
+          />
+        )
+      })}
+
+      <BottomSheet
+        open={serialOpen}
+        onOpenChange={setSerialOpen}
+        showHandle
+        title="Número de Série"
+      >
+        <div className="flex flex-col gap-3 pb-2">
+          <p className="text-sm font-normal leading-5 text-foreground-light">
+            Número de Série
+          </p>
+          <p className="break-all text-base font-medium leading-6 text-foreground">
+            {serialValue}
+          </p>
+        </div>
+      </BottomSheet>
     </div>
   )
 }
@@ -234,7 +273,7 @@ const VEHICLE_CARD_FIELDS: VehicleCardFieldDef[] = [
   },
   {
     label: 'Nº de Série',
-    getValue: vehicle => vehicle.registrationNumber,
+    getValue: vehicle => vehicle.serialNumber ?? vehicle.registrationNumber,
   },
 ]
 
