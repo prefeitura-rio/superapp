@@ -72,7 +72,7 @@ export function DocumentFileCard({
   return (
     <div
       className={cn(
-        'flex w-full items-center gap-1 rounded-xl bg-secondary p-4',
+        'flex w-full items-center gap-1 rounded-2xl bg-background p-4',
         className
       )}
     >
