@@ -10,6 +10,7 @@ import type {
   ModelsEmailPrincipal,
   ModelsTelefonePrincipal,
 } from '@/http/models'
+import type { VehicleDetail } from '@/lib/cadmicro/types'
 import { getCadmicroVehicle } from '@/lib/cadmicro/vehicle-service'
 import { getDalCitizenCpf } from '@/lib/dal'
 import { isUpdatedWithin } from '@/lib/date'
@@ -18,6 +19,44 @@ import { getUserInfoFromToken } from '@/lib/user-info'
 import { VehicleEditForm } from './vehicle-edit-form'
 
 export const dynamic = 'force-dynamic'
+
+const MOCK_VEHICLE_EDIT: VehicleDetail = {
+  id: 'mock-vehicle-1',
+  displayName: 'Bike do Lucas',
+  vehicleType: 'autopropelido',
+  registrationNumber: 'RJ-E-001234',
+  category: 'proprietaria',
+  photoUrl: '',
+  owner: {
+    name: 'Jéssica Rangel Azevedo',
+    cpf: '398.765.432-60',
+    phone: '(21) 99876-5432',
+    email: 'jessicarangel@gmail.com',
+  },
+  brandModel: 'Caloi E-Vibe City',
+  brandId: 'brand-caloi',
+  brandOther: '',
+  modelId: 'model-evibe',
+  modelOther: '',
+  color: 'Preto',
+  serialNumber: 'AIF9K73P4826',
+  serialNumberDocument: {
+    fileName: 'AB3IF27C',
+    fileSizeLabel: '2,3 MB',
+    fileSizeBytes: 2300000,
+    url: '',
+    verified: true,
+  },
+  invoiceDocument: {
+    fileName: 'nota-fiscal-bike.pdf',
+    fileSizeLabel: '1,1 MB',
+    fileSizeBytes: 1100000,
+    url: 'gs://mock-bucket/nota-fiscal-bike.pdf',
+    verified: true,
+  },
+  vehiclePhoto: { url: '', fileName: 'foto-bike.jpg', fileSizeBytes: 800000 },
+  authorizedConductors: [],
+}
 
 interface EditarVeiculoPageProps {
   params: Promise<{ vehicleId: string }>
@@ -31,6 +70,22 @@ export default async function EditarVeiculoPage({
 
   if (!userAuthInfo.cpf) {
     redirect(buildAuthUrl(`/carteira/cadmicro/${vehicleId}/editar`))
+  }
+
+  if (vehicleId === 'mock-vehicle-1') {
+    return (
+      <VehicleEditForm
+        vehicle={MOCK_VEHICLE_EDIT}
+        ownerInfo={{
+          name: MOCK_VEHICLE_EDIT.owner.name,
+          cpf: MOCK_VEHICLE_EDIT.owner.cpf,
+          phoneDisplay: MOCK_VEHICLE_EDIT.owner.phone,
+          emailDisplay: MOCK_VEHICLE_EDIT.owner.email,
+          phoneNeedsUpdate: false,
+          emailNeedsUpdate: false,
+        }}
+      />
+    )
   }
 
   const vehicle = await getCadmicroVehicle(userAuthInfo.cpf, vehicleId)

@@ -203,7 +203,11 @@ export function HomeBannerCarousel({
                 )}
               >
                 <HomeBannerSlide
-                  banner={banner}
+                  banner={
+                    banner.hrefLoggedOut && !isLoggedIn
+                      ? { ...banner, href: banner.hrefLoggedOut }
+                      : banner
+                  }
                   eager={index === 0}
                   onClick={() => handleBannerClick(banner, index + 1)}
                 />

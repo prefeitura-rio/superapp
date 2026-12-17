@@ -13,6 +13,7 @@ export const conductorInviteFormSchema = z.object({
     .string()
     .min(1, 'CPF é obrigatório')
     .refine(value => digitsOnly(value).length === 11, 'CPF inválido'),
+  phone: z.string().optional(),
   email: z.string().min(1, 'Email é obrigatório').email('Email inválido'),
 })
 
@@ -24,6 +25,7 @@ export interface InviteConductorPayload {
   cpf: string
   name: string
   email: string
+  phone?: string
 }
 
 export function toInviteConductorPayload(
@@ -35,5 +37,6 @@ export function toInviteConductorPayload(
     cpf: digitsOnly(data.cpf),
     name: data.name.trim(),
     email: data.email.trim().toLowerCase(),
+    phone: data.phone ? digitsOnly(data.phone) || undefined : undefined,
   }
 }

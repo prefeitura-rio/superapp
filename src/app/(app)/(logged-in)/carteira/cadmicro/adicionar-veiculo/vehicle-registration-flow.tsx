@@ -7,12 +7,13 @@ import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
+import { updateUserBirthDate } from '@/actions/update-user-birth-date'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { useCreateVehicleMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
 import {
-  isSerialPhotosSlideValid,
-  isVehicleInfoSlideValid,
+  isStep1SlideValid,
+  isStep2SlideValid,
   toCreateVehiclePayload,
   type VehicleFormData,
   vehicleFormSchema,
@@ -20,6 +21,7 @@ import {
 import { SerialPhotosSlide } from './slides/serial-photos-slide'
 import { VehicleInfoSlide } from './slides/vehicle-info-slide'
 import { VehicleRegisteredDrawer } from './vehicle-registered-drawer'
+import { VehicleUnderageDrawer } from './vehicle-underage-drawer'
 
 import 'swiper/css'
 
@@ -30,22 +32,30 @@ export interface VehicleRegistrationOwnerInfo {
   emailDisplay: string
   ownerPhone?: string
   ownerEmail?: string
+  phoneHasData?: boolean
+  emailHasData?: boolean
   phoneNeedsUpdate?: boolean
   emailNeedsUpdate?: boolean
+  requiresBirthDate?: boolean
 }
 
 interface VehicleRegistrationFlowProps {
   ownerInfo: VehicleRegistrationOwnerInfo
+  initialDrawer?: 'success' | 'underage'
 }
 
 export function VehicleRegistrationFlow({
   ownerInfo,
+  initialDrawer,
 }: VehicleRegistrationFlowProps) {
   const router = useRouter()
   const swiperRef = useRef<SwiperType | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [swiperReady, setSwiperReady] = useState(false)
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(initialDrawer === 'success')
+  const [underageDrawerOpen, setUnderageDrawerOpen] = useState(
+    initialDrawer === 'underage'
+  )
   const [createdVehicleId, setCreatedVehicleId] = useState('')
   const [isUploadingFiles, setIsUploadingFiles] = useState(false)
   const createMutation = useCreateVehicleMutation()
@@ -55,24 +65,24 @@ export function VehicleRegistrationFlow({
     mode: 'onChange',
     defaultValues: {
       display_name: '',
-      brand_id: '',
-      brand_other: '',
-      model_id: '',
-      model_other: '',
-      vehicle_type: undefined,
-      color: '',
       serial_number: '',
       serial_number_photo_url: '',
       serial_number_photo_name: '',
       serial_number_photo_size: undefined,
-      vehicle_photo_url: '',
-      vehicle_photo_name: '',
-      vehicle_photo_size: undefined,
       has_invoice: null,
       invoice_photo_url: '',
       invoice_photo_name: '',
       invoice_photo_size: undefined,
       self_declaration: false,
+      color: '',
+      brand_id: '',
+      brand_other: '',
+      model_id: '',
+      model_other: '',
+      vehicle_type: undefined,
+      vehicle_photo_url: '',
+      vehicle_photo_name: '',
+      vehicle_photo_size: undefined,
       owner_phone: ownerInfo.ownerPhone,
       owner_email: ownerInfo.ownerEmail,
     },
@@ -104,7 +114,7 @@ export function VehicleRegistrationFlow({
     window.scrollTo({ top: 0 })
   }, [])
 
-  const goToPrev = useCallback(() => {
+  const handleBack = useCallback(() => {
     if (currentIndex === 0) {
       router.back()
       return
@@ -113,18 +123,15 @@ export function VehicleRegistrationFlow({
     window.scrollTo({ top: 0 })
   }, [currentIndex, router])
 
-  const isSlide1Valid = useCallback(() => {
-    const contactOk = !ownerInfo.phoneNeedsUpdate && !ownerInfo.emailNeedsUpdate
-    return contactOk && isVehicleInfoSlideValid(watchedValues)
-  }, [watchedValues, ownerInfo.phoneNeedsUpdate, ownerInfo.emailNeedsUpdate])
+  const isSlide1Valid = useCallback(
+    () => isStep1SlideValid(watchedValues),
+    [watchedValues]
+  )
 
-  const isSlide2Valid = useCallback(() => {
-    return isSerialPhotosSlideValid(watchedValues)
-  }, [watchedValues])
-
-  const isCurrentSlideValid = useCallback(() => {
-    return currentIndex === 0 ? isSlide1Valid() : isSlide2Valid()
-  }, [currentIndex, isSlide1Valid, isSlide2Valid])
+  const isSlide2Valid = useCallback(
+    () => isStep2SlideValid(watchedValues),
+    [watchedValues]
+  )
 
   const isLastSlide = currentIndex === 1
   const isPending = createMutation.isPending
@@ -134,50 +141,88 @@ export function VehicleRegistrationFlow({
     if (!isValid) return
 
     const data = form.getValues()
+
+    if (ownerInfo.requiresBirthDate && data.birth_date) {
+      try {
+        await updateUserBirthDate(data.birth_date)
+      } catch {
+        toast.error('Não foi possível salvar a data de nascimento')
+        return
+      }
+    }
+
     const payload = toCreateVehiclePayload(data)
 
     try {
       const result = await createMutation.mutateAsync(payload)
       if (!result.success || !result.data?.id) {
-        toast.error(result.error || 'Não foi possível cadastrar o veículo')
+        const msg = result.error ?? ''
+        if (
+          msg.includes('18') ||
+          msg.toLowerCase().includes('menor') ||
+          msg.toLowerCase().includes('idade')
+        ) {
+          setUnderageDrawerOpen(true)
+          return
+        }
+        toast.error(msg || 'Não foi possível cadastrar o equipamento')
         return
       }
 
       setCreatedVehicleId(result.data.id)
       setDrawerOpen(true)
     } catch {
-      toast.error('Não foi possível cadastrar o veículo')
+      toast.error('Não foi possível cadastrar o equipamento')
     }
-  }, [form, createMutation])
+  }, [form, createMutation, ownerInfo.requiresBirthDate])
+
+  const STEP_LABELS = ['Adicionar Equipamento', 'Informações do Equipamento']
 
   return (
     <div className="min-h-screen w-full bg-background">
-      <div className="w-full max-w-4xl mx-auto pb-12">
-        <ProfileHeaderWrapper />
+      <ProfileHeaderWrapper />
+
+      <div className="max-w-4xl mx-auto pb-12">
+        <div className="px-4 pb-6 pt-4">
+          <h1 className="text-2xl font-semibold leading-8 tracking-normal text-foreground">
+            {STEP_LABELS[currentIndex]}
+          </h1>
+          <p className="text-sm font-normal leading-5 text-muted-foreground">
+            Passo {currentIndex + 1} de 2
+          </p>
+        </div>
 
         <Swiper
           allowTouchMove={false}
+          initialSlide={0}
           autoHeight
           onSwiper={swiper => {
             swiperRef.current = swiper
             setSwiperReady(true)
           }}
           onSlideChange={swiper => setCurrentIndex(swiper.activeIndex)}
-          className="w-full"
+          style={{ overflow: 'hidden' }}
         >
           <SwiperSlide key="vehicle-info" className="h-auto!">
             <VehicleInfoSlide
               form={form}
               ownerName={ownerInfo.name}
-              ownerCpf={ownerInfo.cpf}
               phoneDisplay={ownerInfo.phoneDisplay}
               emailDisplay={ownerInfo.emailDisplay}
+              phoneHasData={ownerInfo.phoneHasData}
+              emailHasData={ownerInfo.emailHasData}
               phoneNeedsUpdate={ownerInfo.phoneNeedsUpdate}
               emailNeedsUpdate={ownerInfo.emailNeedsUpdate}
+              requiresBirthDate={ownerInfo.requiresBirthDate}
+              onUploadingChange={setIsUploadingFiles}
+              onBack={handleBack}
+              onContinue={goToNext}
+              continueDisabled={!isSlide1Valid() || isUploadingFiles}
+              continueLoading={false}
             />
           </SwiperSlide>
 
-          <SwiperSlide key="serial-photos" className="h-auto!">
+          <SwiperSlide key="equipment-info" className="h-auto!">
             <SerialPhotosSlide
               form={form}
               onUploadingChange={setIsUploadingFiles}
@@ -185,24 +230,45 @@ export function VehicleRegistrationFlow({
           </SwiperSlide>
         </Swiper>
 
-        <div className="mt-8 px-4">
-          <CustomButton
-            onClick={isLastSlide ? handleSubmit : goToNext}
-            disabled={!isCurrentSlideValid() || isPending || isUploadingFiles}
-            loading={isPending}
-            size="xl"
-            fullWidth
-            variant="primary"
-          >
-            {isLastSlide ? 'Concluir cadastro' : 'Continuar'}
-          </CustomButton>
-        </div>
+        {isLastSlide && (
+          <div className="mt-8 px-4 flex gap-2">
+            <CustomButton
+              onClick={handleBack}
+              disabled={isPending}
+              size="xl"
+              fullWidth
+              variant="card"
+              className="flex-1 sm:flex-none sm:w-auto"
+            >
+              Voltar
+            </CustomButton>
+            <CustomButton
+              onClick={handleSubmit}
+              disabled={!isSlide2Valid() || isPending || isUploadingFiles}
+              loading={isPending}
+              size="xl"
+              fullWidth
+              variant={
+                !isSlide2Valid() || isPending || isUploadingFiles
+                  ? 'card'
+                  : 'primary'
+              }
+              className="flex-1 sm:flex-none sm:w-auto"
+            >
+              Continuar
+            </CustomButton>
+          </div>
+        )}
       </div>
 
       <VehicleRegisteredDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
         vehicleId={createdVehicleId}
+      />
+      <VehicleUnderageDrawer
+        open={underageDrawerOpen}
+        onOpenChange={setUnderageDrawerOpen}
       />
     </div>
   )

@@ -21,7 +21,7 @@ function activeLink() {
 
 function dot(position: number) {
   return screen.getByRole('button', {
-    name: `Mostrar banner ${position} de 3`,
+    name: `Mostrar banner ${position} de 4`,
   })
 }
 
@@ -58,13 +58,16 @@ describe('HomeBannerCarousel', () => {
     vi.clearAllMocks()
   })
 
-  it('começa no banner de boas-vindas, com link para /servicos', () => {
+  it('começa no banner de cadmicro, com link para autenticação quando deslogado', () => {
     render(<HomeBannerCarousel />)
 
     const link = activeLink()
-    expect(link).toHaveTextContent('Carioca Digital e 1746 agora são Pref.Rio')
-    expect(link).toHaveTextContent('Saiba mais')
-    expect(link).toHaveAttribute('href', '/servicos')
+    expect(link).toHaveTextContent('CadMicro, cadastre seu equipamento')
+    expect(link).toHaveTextContent('Cadastrar')
+    expect(link).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
     expect(dot(1)).toHaveAttribute('aria-current', 'true')
   })
 
@@ -72,9 +75,16 @@ describe('HomeBannerCarousel', () => {
     render(<HomeBannerCarousel />)
 
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS - 1))
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
 
     act(() => vi.advanceTimersByTime(1))
+    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveTextContent('Saiba mais')
+
+    act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS))
     expect(activeLink()).toHaveAttribute('href', '/servicos/trabalho')
     expect(activeLink()).toHaveTextContent('Ver vagas')
 
@@ -83,16 +93,19 @@ describe('HomeBannerCarousel', () => {
     expect(activeLink()).toHaveTextContent('Ver cursos')
 
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS))
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
   })
 
   it('o indicador mostra o banner correspondente e reinicia a contagem', () => {
     render(<HomeBannerCarousel />)
 
     act(() => vi.advanceTimersByTime(5000))
-    fireEvent.click(dot(3))
+    fireEvent.click(dot(4))
     expect(activeLink()).toHaveAttribute('href', '/servicos/cursos')
-    expect(dot(3)).toHaveAttribute('aria-current', 'true')
+    expect(dot(4)).toHaveAttribute('aria-current', 'true')
     expect(dot(1)).not.toHaveAttribute('aria-current')
 
     // Os 3s que faltavam na contagem anterior não trocam o banner.
@@ -100,7 +113,10 @@ describe('HomeBannerCarousel', () => {
     expect(activeLink()).toHaveAttribute('href', '/servicos/cursos')
 
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS - 3000))
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
   })
 
   it('pausa com o foco dentro do carrossel e volta a trocar quando o foco sai', () => {
@@ -108,16 +124,22 @@ describe('HomeBannerCarousel', () => {
 
     act(() => activeLink().focus())
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS * 2))
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
 
     // Foco passando de um elemento do carrossel para outro não retoma.
     act(() => dot(1).focus())
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS))
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
 
     act(() => dot(1).blur())
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS))
-    expect(activeLink()).toHaveAttribute('href', '/servicos/trabalho')
+    expect(activeLink()).toHaveAttribute('href', '/servicos')
   })
 
   it('pausa com o mouse em cima e volta a trocar quando o mouse sai', () => {
@@ -126,11 +148,14 @@ describe('HomeBannerCarousel', () => {
 
     fireEvent.pointerEnter(carousel, { pointerType: 'mouse' })
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS * 2))
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
 
     fireEvent.pointerLeave(carousel, { pointerType: 'mouse' })
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS))
-    expect(activeLink()).toHaveAttribute('href', '/servicos/trabalho')
+    expect(activeLink()).toHaveAttribute('href', '/servicos')
   })
 
   it('clicar num indicador com o mouse não trava a troca automática', async () => {
@@ -139,28 +164,34 @@ describe('HomeBannerCarousel', () => {
     const carousel = screen.getByRole('region', { name: 'Destaques' })
 
     // O clique deixa o foco no indicador, mas não é foco de teclado.
-    await user.click(dot(3))
-    expect(dot(3)).toHaveFocus()
+    await user.click(dot(4))
+    expect(dot(4)).toHaveFocus()
     expect(activeLink()).toHaveAttribute('href', '/servicos/cursos')
 
     await user.unhover(carousel)
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS))
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
 
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS))
-    expect(activeLink()).toHaveAttribute('href', '/servicos/trabalho')
+    expect(activeLink()).toHaveAttribute('href', '/servicos')
   })
 
   it('tocar num indicador (toque) troca o banner e a troca automática continua', async () => {
     const user = setupUser()
     render(<HomeBannerCarousel />)
 
-    await user.pointer({ keys: '[TouchA]', target: dot(3) })
+    await user.pointer({ keys: '[TouchA]', target: dot(4) })
     expect(activeLink()).toHaveAttribute('href', '/servicos/cursos')
 
     // Toque não tem "mouse em cima": nada fica pausando depois de soltar.
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS))
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
   })
 
   it('depois de um clique, navegar com Tab pelos indicadores pausa', async () => {
@@ -174,7 +205,10 @@ describe('HomeBannerCarousel', () => {
     expect(dot(2)).toHaveFocus()
 
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS * 2))
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
   })
 
   it('tem subtítulo curto até 767px e longo a partir de 768px', () => {
@@ -183,9 +217,9 @@ describe('HomeBannerCarousel', () => {
 
     // jsdom não aplica media queries: confere as duas versões e as classes
     // que escondem cada uma (o layout real é coberto no E2E).
-    const short = within(link).getByText('Acesse tudo em um só lugar')
+    const short = within(link).getByText('Cadastre seu equipamento')
     const wide = within(link).getByText(
-      'Acesse tudo o que você precisa da Prefeitura em um só lugar'
+      'Regularize seu equipamento elétrico em poucos passos'
     )
     expect(short).toHaveClass('md:hidden')
     expect(wide).toHaveClass('hidden', 'md:inline')
@@ -196,9 +230,12 @@ describe('HomeBannerCarousel', () => {
     render(<HomeBannerCarousel />)
 
     act(() => vi.advanceTimersByTime(HOME_BANNER_AUTOPLAY_MS * 2))
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
 
-    fireEvent.click(dot(2))
+    fireEvent.click(dot(3))
     expect(activeLink()).toHaveAttribute('href', '/servicos/trabalho')
   })
 
@@ -212,16 +249,19 @@ describe('HomeBannerCarousel', () => {
 
     expect(clickAllowed).toBe(false)
     expect(sendGAEvent).not.toHaveBeenCalled()
-    expect(activeLink()).toHaveAttribute('href', '/servicos/trabalho')
+    expect(activeLink()).toHaveAttribute('href', '/servicos')
 
     fireEvent.pointerDown(activeLink(), { clientX: 100 })
     fireEvent.pointerUp(activeLink(), { clientX: 200 })
-    expect(activeLink()).toHaveAttribute('href', '/servicos')
+    expect(activeLink()).toHaveAttribute(
+      'href',
+      '/autenticacao-necessaria/carteira?mobilidade=true'
+    )
   })
 
   it('registra o clique no banner no GA', () => {
     render(<HomeBannerCarousel />)
-    fireEvent.click(dot(2))
+    fireEvent.click(dot(3))
     fireEvent.click(activeLink())
 
     expect(sendGAEvent).toHaveBeenCalledWith(
@@ -231,7 +271,7 @@ describe('HomeBannerCarousel', () => {
         id: 'trabalho',
         title: 'Encontre seu trabalho',
         link: '/servicos/trabalho',
-        position: 2,
+        position: 3,
         isLoggedIn: false,
         ehFixo: true,
       })

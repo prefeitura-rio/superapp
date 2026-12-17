@@ -1,64 +1,74 @@
 'use client'
 
 import Image from 'next/image'
-import { BannerBase } from '@/components/ui/custom/banner-base'
-import {
-  cadmicroBannerIcon,
-  empregabilidadeBannerIcon,
-} from '@/constants/bucket/banners'
+import Link from 'next/link'
+import { cadmicroPersonIcon } from '@/constants/bucket/banners'
 
 interface CadMicroBannerProps {
   onBannerClick?: () => void
   title: string
   subtitle: string
   route: string
-  /** Primeiro banner da faixa: é o LCP no celular, carrega sem lazy e com prioridade. */
   eager?: boolean
 }
 
-export const CadMicroBanner = ({
+/** Bolas concêntricas — do maior para o menor.
+ *  Figma mobile: 240 / 170 / 100px centradas em 79% da largura do card. */
+const circleLayers = [
+  { size: 'size-60', fill: 'bg-white/7' },
+  { size: 'size-[170px]', fill: 'bg-white/10' },
+  { size: 'size-25', fill: 'bg-white/12' },
+]
+
+export function CadMicroBanner({
   onBannerClick,
   title,
   subtitle,
   route,
   eager = false,
-}: CadMicroBannerProps) => {
+}: CadMicroBannerProps) {
   return (
-    <BannerBase
-      title=""
-      subtitle=""
-      color="#007876"
-      gradient={{
-        from: '#007876',
-        to: '#259795',
-        direction: 'to right',
-      }}
-      showBlur={false}
-      route={route}
-      logo={
-        <div className="flex flex-col">
-          <span className="text-white font-medium text-base leading-5">
+    <Link
+      href={route}
+      onClick={onBannerClick}
+      draggable={false}
+      className="relative block h-30 min-w-[320px] sm:min-w-0 w-full overflow-clip rounded-2xl bg-[#139C96] text-white outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-white"
+    >
+      {/* Bolas concêntricas centradas em 79% da largura */}
+      {circleLayers.map(layer => (
+        <span
+          key={layer.size}
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1/2 left-[79%] -translate-x-1/2 -translate-y-1/2 rounded-full ${layer.size} ${layer.fill}`}
+        />
+      ))}
+
+      {/* Imagem: left=222px/343px=64.7%, top=-10px (vaza 10px acima do card) */}
+      <Image
+        src={cadmicroPersonIcon}
+        alt=""
+        width={126}
+        height={158}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : undefined}
+        draggable={false}
+        className="pointer-events-none absolute top-2.5 left-[64.7%] w-[125.688px] select-none"
+      />
+
+      {/* Coluna esquerda: título 16px do topo, botão 32px abaixo do subtítulo */}
+      <span className="absolute top-4 left-6 right-[35%] flex flex-col gap-7">
+        <span className="flex flex-col gap-0.5">
+          <span className="text-base font-medium leading-5 whitespace-nowrap">
             {title}
           </span>
-          <span className="text-white text-xs md:text-sm leading-4">
+          <span className="text-xs leading-4 whitespace-nowrap">
             {subtitle}
           </span>
-        </div>
-      }
-      badge="Cadastrar"
-      badgeClassName="bg-white text-[#198382] font-normal text-xs flex justify-center items-center"
-      onBannerClick={onBannerClick}
-      image={
-        <Image
-          src={cadmicroBannerIcon}
-          alt="Cadastre seu veículo para habilitar o uso em toda a cidade."
-          width={200}
-          height={200}
-          loading={eager ? 'eager' : 'lazy'}
-          fetchPriority={eager ? 'high' : undefined}
-          className="h-30 w-auto rounded-br-xl rounded-tr-xl absolute bottom-0 right-0 z-20 md:right-0"
-        />
-      }
-    />
+        </span>
+        <span className="inline-flex h-5 w-fit items-center rounded-full bg-white px-3 text-xs leading-4 text-[#139C96]">
+          Cadastrar
+        </span>
+      </span>
+    </Link>
   )
 }

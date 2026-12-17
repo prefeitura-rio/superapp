@@ -1,7 +1,6 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { CustomButton } from '@/components/ui/custom/custom-button'
 import { CustomInput } from '@/components/ui/custom/custom-input'
 import { RadioList } from '@/components/ui/custom/radio-list'
 
@@ -26,11 +25,8 @@ interface SelectOptionDrawerContentProps {
   errorMessage?: string
   /** Shown when there are no options (e.g. API returned an empty list). */
   emptyMessage?: string
-  /** Value of the "Outro" option — selecting it keeps the drawer open for free text. */
+  /** Value of the "Outro" option — always listed last regardless of search. */
   otherOptionValue?: string
-  otherInputPlaceholder?: string
-  initialOtherText?: string
-  onConfirmOther?: (text: string) => void
 }
 
 function normalizeSearch(value: string) {
@@ -60,13 +56,9 @@ export function SelectOptionDrawerContent({
   errorMessage,
   emptyMessage,
   otherOptionValue,
-  otherInputPlaceholder = 'Escreva aqui',
-  initialOtherText = '',
-  onConfirmOther,
 }: SelectOptionDrawerContentProps) {
   const [query, setQuery] = useState('')
   const [draftValue, setDraftValue] = useState(value)
-  const [otherText, setOtherText] = useState(initialOtherText)
 
   const normalizedOptions = useMemo(
     () =>
@@ -121,24 +113,9 @@ export function SelectOptionDrawerContent({
   const showEmptyCatalogMessage =
     !hasActiveSearch && catalogIsEmpty && !!emptyMessage
 
-  const isOtherSelected = !!otherOptionValue && draftValue === otherOptionValue
-  const canSubmitOther = otherText.trim().length > 0
-
   const handleChange = (nextValue: string) => {
-    if (otherOptionValue && nextValue === otherOptionValue) {
-      setDraftValue(nextValue)
-      return
-    }
-
     setDraftValue(nextValue)
-    setOtherText('')
     onSelect(nextValue)
-    onClose?.()
-  }
-
-  const handleConfirmOther = () => {
-    if (!otherOptionValue || !canSubmitOther) return
-    onConfirmOther?.(otherText.trim())
     onClose?.()
   }
 
@@ -192,28 +169,6 @@ export function SelectOptionDrawerContent({
             onValueChange={handleChange}
             name={name}
           />
-        )}
-
-        {isOtherSelected && (
-          <>
-            <CustomInput
-              value={otherText}
-              onChange={event => setOtherText(event.target.value)}
-              placeholder={otherInputPlaceholder}
-              maxLength={50}
-            />
-            <CustomButton
-              type="button"
-              variant="secondary"
-              size="lg"
-              fullWidth
-              className="bg-card hover:bg-card/80 text-foreground"
-              disabled={!canSubmitOther}
-              onClick={handleConfirmOther}
-            >
-              Enviar
-            </CustomButton>
-          </>
         )}
       </div>
     </div>

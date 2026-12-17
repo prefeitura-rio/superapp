@@ -12,7 +12,9 @@
 export type HomeBannerShape = 'circle' | 'diamond' | 'tilted-square'
 
 export type HomeBanner = {
-  id: 'boas-vindas' | 'trabalho' | 'cursos'
+  id: 'boas-vindas' | 'trabalho' | 'cursos' | 'cadmicro'
+  /** URL alternativa para usuários deslogados (ex: redirect para autenticação). */
+  hrefLoggedOut?: string
   title: string
   /** Subtítulo curto, até 767px. */
   subtitle: string
@@ -26,6 +28,13 @@ export type HomeBanner = {
   subtitleClassName: string
   cta: string
   href: string
+  /**
+   * Quando true, o botão CTA fica logo abaixo do subtítulo (com gap configurável)
+   * em vez de ancorado no bottom do card.
+   */
+  ctaBelowSubtitle?: boolean
+  /** Gap entre subtítulo e botão quando ctaBelowSubtitle=true. Ex: 'gap-8 md:gap-5' */
+  ctaGapClassName?: string
   /** Fundo em gradiente (classe Tailwind). */
   backgroundClassName: string
   /** Cor do texto do botão (classe Tailwind). */
@@ -50,6 +59,33 @@ export type HomeBanner = {
 export const HOME_BANNER_AUTOPLAY_MS = 8000
 
 export const homeBanners: HomeBanner[] = [
+  {
+    id: 'cadmicro',
+    title: 'CadMicro, cadastre seu equipamento',
+    subtitle: 'Cadastre seu equipamento',
+    subtitleWide: 'Regularize seu equipamento elétrico em poucos passos',
+    subtitleClassName: '',
+    cta: 'Cadastrar',
+    href: '/carteira?mobilidade=true',
+    hrefLoggedOut: '/autenticacao-necessaria/carteira?mobilidade=true',
+    ctaBelowSubtitle: true,
+    ctaGapClassName: 'gap-7 md:gap-5',
+    backgroundClassName: 'bg-[#139C96]',
+    ctaClassName: 'text-[#139C96]',
+    shape: 'circle',
+    illustration: {
+      src: 'https://storage.googleapis.com/rj-escritorio-dev-public/superapp/png/banner/cadmicro.png',
+      width: 177,
+      height: 222,
+      alt: '',
+      // -translate-x-1/2 é aplicado pelo HomeBannerSlide — left é o centro da imagem
+      // mobile:  centro = 222 + 126/2 = 285px → 285/343 = 83%,  top=-10px, w=126px
+      // desktop: centro = 488 + 177/2 = 577px → 577/864 = 67%,  top=-10px, w=177px
+      className:
+        'top-2.5 left-[83%] w-[125.688px] min-[500px]:left-[79%] md:left-[75%] md:w-[177px]',
+      sizes: '(min-width: 768px) 177px, 126px',
+    },
+  },
   {
     id: 'boas-vindas',
     title: 'Carioca Digital e 1746 agora são Pref.Rio',

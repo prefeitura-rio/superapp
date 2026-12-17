@@ -79,7 +79,7 @@ export const CustomInput = forwardRef<HTMLInputElement, CustomInputProps>(
     const effectiveVariant = error ? 'error' : variant
 
     return (
-      <div className={cn('space-y-2', containerClassName)}>
+      <div className={cn('flex flex-col gap-1', containerClassName)}>
         {label && (
           <div className="flex items-center gap-2">
             <label
@@ -182,9 +182,9 @@ export const CustomInput = forwardRef<HTMLInputElement, CustomInputProps>(
           )}
         </div>
 
-        {error && <p className="text-sm text-destructive mt-1">{error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
         {hint && !error && (
-          <p className="text-xs text-muted-foreground mt-1">{hint}</p>
+          <p className="text-xs text-muted-foreground">{hint}</p>
         )}
       </div>
     )

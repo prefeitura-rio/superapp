@@ -19,18 +19,80 @@ import {
 } from '@/lib/cadmicro/types'
 import { cn } from '@/lib/utils'
 
-export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
+export function VehicleCard({
+  vehicle,
+  href,
+  className,
+  squaresAnimate,
+}: VehicleCardProps) {
   const card = (
     <article
       className={cn(
-        'relative flex h-45 w-full flex-col justify-between overflow-hidden rounded-2xl p-6 text-white shadow-[0px_2px_10px_0px_rgba(0,0,0,0.15)]',
-        VEHICLE_CARD_GRADIENTS[vehicle.vehicleType],
+        'relative flex h-50 w-full flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-[0px_2px_10px_0px_rgba(0,0,0,0.15)]',
+        VEHICLE_CARD_BG[vehicle.vehicleType],
         className
       )}
     >
-      <VehicleCardDecoration />
-      <VehicleCardHeader />
-      <div className="relative z-10 flex w-full items-start gap-4">
+      {/* Decoração: quadrados concêntricos rotacionados */}
+      {/* Centro compartilhado: 63.9% da esquerda, 50% do topo */}
+      <div
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute',
+          squaresAnimate && 'card-squares-animate'
+        )}
+        style={{ left: '110%', top: '50%' }}
+      >
+        {/* Quadrado maior — 304px */}
+        <div
+          className="card-sq-lg"
+          style={{
+            position: 'absolute',
+            width: 304,
+            height: 304,
+            borderRadius: 40,
+            background: 'rgba(255,255,255,0.03)',
+            transform: 'translate(-50%,-50%) rotate(45deg)',
+          }}
+        />
+        {/* Quadrado médio — 224px */}
+        <div
+          className="card-sq-md"
+          style={{
+            position: 'absolute',
+            width: 224,
+            height: 224,
+            borderRadius: 24,
+            background: 'rgba(255,255,255,0.05)',
+            transform: 'translate(-50%,-50%) rotate(45deg)',
+          }}
+        />
+        {/* Quadrado menor — 125px */}
+        <div
+          className="card-sq-sm"
+          style={{
+            position: 'absolute',
+            width: 125,
+            height: 125,
+            borderRadius: 16,
+            background: 'rgba(255,255,255,0.06)',
+            transform: 'translate(-50%,-50%) rotate(45deg)',
+          }}
+        />
+      </div>
+
+      {/* Topo: label + nome */}
+      <div className="relative z-10 flex flex-col gap-0.5">
+        <span className="text-xs font-normal leading-4 tracking-normal text-white/80">
+          Cadastro de Microequipamentos Eletrificados
+        </span>
+        <span className="text-xl font-medium leading-6 tracking-normal text-white">
+          {vehicle.displayName}
+        </span>
+      </div>
+
+      {/* Base: foto + campos */}
+      <div className="relative z-10 flex items-center gap-4">
         <VehicleCardThumbnail
           photoUrl={vehicle.photoUrl}
           displayName={vehicle.displayName}
@@ -43,13 +105,13 @@ export function VehicleCard({ vehicle, href, className }: VehicleCardProps) {
 
   if (href) {
     return (
-      <Link href={href} className="block w-full">
+      <Link href={href} className="block max-w-102.75 flex-1">
         {card}
       </Link>
     )
   }
 
-  return card
+  return <div className="w-full flex-1">{card}</div>
 }
 
 /** Mimics [`VehicleCard`] layout for the CadMicro wallet loading state. */
@@ -57,25 +119,21 @@ export function VehicleCardSkeleton({ className }: { className?: string }) {
   return (
     <article
       className={cn(
-        'relative flex h-45 w-full flex-col justify-between overflow-hidden rounded-2xl bg-muted p-6',
+        'flex h-50 w-full flex-col justify-between overflow-hidden rounded-2xl bg-skeleton p-6 md:w-90.75',
         className
       )}
       aria-hidden
     >
-      <div className="flex w-full items-start justify-between gap-2">
-        <div className="flex flex-col gap-1">
-          <Skeleton className="h-3 w-28 bg-background/70" />
-          <Skeleton className="h-3 w-24 bg-background/70" />
-        </div>
-        <Skeleton className="h-4 w-14 bg-background/70" />
+      <div className="flex flex-col gap-1">
+        <Skeleton className="h-3 w-40" />
+        <Skeleton className="h-5 w-32" />
       </div>
-      <div className="flex w-full items-start gap-4">
-        <Skeleton className="h-17.5 w-15 shrink-0 rounded-lg bg-background/70" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
-          <Skeleton className="h-3 w-3/4 bg-background/70" />
-          <Skeleton className="h-3 w-1/2 bg-background/70" />
-          <Skeleton className="h-3 w-2/3 bg-background/70" />
-          <Skeleton className="h-3 w-1/2 bg-background/70" />
+      <div className="flex w-full items-center gap-4">
+        <Skeleton className="size-17.5 shrink-0 rounded-lg" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <Skeleton className="h-3.5 w-3/4" />
+          <Skeleton className="h-3.5 w-1/2" />
+          <Skeleton className="h-3.5 w-2/3" />
         </div>
       </div>
     </article>
@@ -85,41 +143,13 @@ export function VehicleCardSkeleton({ className }: { className?: string }) {
 export function VehicleCardsLoadingSkeleton() {
   return (
     <div
-      className="grid w-full grid-cols-1 gap-2 min-[896px]:grid-cols-2"
+      className="flex flex-wrap gap-6"
       aria-busy="true"
       aria-label="Carregando veículos"
     >
-      {Array.from({ length: 3 }, (_, i) => (
+      {Array.from({ length: 2 }, (_, i) => (
         <VehicleCardSkeleton key={i} />
       ))}
-    </div>
-  )
-}
-
-function VehicleCardDecoration() {
-  return (
-    <Image
-      src="/square-shadow.svg"
-      alt=""
-      width={268}
-      height={180}
-      className="pointer-events-none absolute top-0 -right-26 h-full w-auto select-none sm:right-0"
-      aria-hidden
-    />
-  )
-}
-
-function VehicleCardHeader() {
-  return (
-    <div className="relative z-10 flex w-full items-start justify-between gap-2">
-      <p className="min-w-0 text-xs font-normal leading-4 text-white uppercase">
-        Registro de veículos
-        <br />
-        de micromobilidade
-      </p>
-      <span className="shrink-0 font-montserrat text-base font-extrabold leading-5 text-white">
-        CadMicro
-      </span>
     </div>
   )
 }
@@ -135,12 +165,12 @@ function VehicleCardThumbnail({
   const invalidateKey = `${photoUrl ?? ''}|${vehicleId}`
 
   return (
-    <div className="flex h-17.5 w-15 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/20 bg-white/15">
+    <div className="size-17.5 shrink-0 overflow-hidden rounded-lg border border-white/20 bg-white/15">
       {resolvedUrl ? (
         <Image
           src={resolvedUrl}
           alt={`Foto de ${displayName}`}
-          width={60}
+          width={70}
           height={70}
           unoptimized
           className="size-full object-cover"
@@ -176,40 +206,35 @@ function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
 
 function VehicleCardField({ label, value }: VehicleCardFieldProps) {
   return (
-    <div className="flex w-full min-w-0 items-start gap-1">
-      <span className="shrink-0 text-xs font-normal leading-4 text-white/70">
+    <div className="flex w-full min-w-0 items-baseline gap-1">
+      <span className="shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70">
         {label}
       </span>
-      <span className="min-w-0 truncate text-xs font-normal leading-4 text-white">
+      <span className="min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white">
         {value}
       </span>
     </div>
   )
 }
 
-/** Solid fallback + theme gradient (`--background-image-cadmicro-*` in globals.css). */
-const VEHICLE_CARD_GRADIENTS: Record<VehicleType, string> = {
-  autopropelido: 'bg-[#193cb8] bg-cadmicro-autopropelido',
-  bicicleta_eletrica: 'bg-[#007a55] bg-cadmicro-bike',
-  ciclomotor: 'bg-[#e17100] bg-cadmicro-ciclomotor',
+const VEHICLE_CARD_BG: Record<VehicleType, string> = {
+  autopropelido: 'bg-[#3C72C4]',
+  bicicleta_eletrica: 'bg-[#3C72C4]',
+  ciclomotor: 'bg-[#3C72C4]',
 }
 
 const VEHICLE_CARD_FIELDS: VehicleCardFieldDef[] = [
   {
-    label: 'Nome',
-    getValue: vehicle => vehicle.displayName,
+    label: 'Categoria',
+    getValue: vehicle => VEHICLE_CATEGORY_LABELS[vehicle.category],
   },
   {
     label: 'Tipo',
     getValue: vehicle => VEHICLE_TYPE_LABELS[vehicle.vehicleType],
   },
   {
-    label: 'Nº de Registro',
+    label: 'Nº de Série',
     getValue: vehicle => vehicle.registrationNumber,
-  },
-  {
-    label: 'Categoria',
-    getValue: vehicle => VEHICLE_CATEGORY_LABELS[vehicle.category],
   },
 ]
 
@@ -217,6 +242,7 @@ interface VehicleCardProps {
   vehicle: WalletVehicle
   href?: string
   className?: string
+  squaresAnimate?: boolean
 }
 
 interface VehicleCardThumbnailProps {

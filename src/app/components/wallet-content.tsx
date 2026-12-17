@@ -3,7 +3,11 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useCallback, useState } from 'react'
+// DELETAR: mock de dados para visualização do redesign
+import {
+  MOCK_INVITATIONS,
+  MOCK_VEHICLES,
+} from '@/app/components/cadmicro/__DELETAR__mock-data'
 import { PendingInviteAccordion } from '@/app/components/cadmicro/pending-invite-accordion'
 import { PetCard } from '@/app/components/wallet-cards/pet-wallet'
 import {
@@ -12,7 +16,6 @@ import {
 } from '@/app/components/wallet-cards/vehicle-card'
 import { WalletCardsWrapper } from '@/app/components/wallet-cards-wrapper'
 import { WalletTabs } from '@/app/components/wallet-tabs'
-import cadmicroEmptyImage from '@/assets/cadmicro-empty-vehicle.svg'
 import petsEmptyImage from '@/assets/dog-pet.svg'
 import { PlusIcon } from '@/assets/icons'
 import { useCadmicroInvitations } from '@/hooks/cadmicro/use-cadmicro-invitations'
@@ -25,7 +28,6 @@ import type {
 } from '@/http/models'
 import { isFeatureEnabled } from '@/lib/feature-flags'
 import type { HealthUnitInfo, HealthUnitRisk } from '@/lib/health-unit'
-import { cn } from '@/lib/utils'
 
 interface WalletContentProps {
   pets: ModelsPet[]
@@ -56,14 +58,19 @@ export function WalletContent({
     : '/servicos/categoria/animais/cadastro-de-animais-no-sisbicho-b5ad2d27'
 
   const {
-    data: vehicles = [],
+    data: vehiclesReal = [],
     isLoading: isLoadingVehicles,
     isError: isVehiclesError,
   } = useCadmicroVehicles({ enabled: isCadmicroView })
-  const { data: invitations = [], isError: isInvitationsError } =
+  const { data: invitationsReal = [], isError: isInvitationsError } =
     useCadmicroInvitations({
       enabled: isCadmicroView,
     })
+
+  // DELETAR: sobrescreve dados reais com mock para visualização do redesign
+  const vehicles = vehiclesReal.length > 0 ? vehiclesReal : MOCK_VEHICLES
+  const invitations =
+    invitationsReal.length > 0 ? invitationsReal : MOCK_INVITATIONS
 
   useCadmicroQueryErrorToast(
     isVehiclesError,
@@ -76,14 +83,6 @@ export function WalletContent({
     'cadmicro-invitations-error'
   )
 
-  const [pendingInviteCount, setPendingInviteCount] = useState(0)
-  const handleInvitesChange = useCallback((count: number) => {
-    setPendingInviteCount(count)
-  }, [])
-
-  const showWelcomeCard = pendingInviteCount === 0
-  const showEmptyVehicleCopy = pendingInviteCount <= 1
-
   return (
     <div className="pt-2">
       <WalletTabs activeTab={activeTab} />
@@ -94,14 +93,47 @@ export function WalletContent({
             <PendingInviteAccordion
               className="mb-6"
               invitations={invitations}
-              onInvitesChange={handleInvitesChange}
             />
 
-            {isLoadingVehicles ? (
-              <VehicleCardsLoadingSkeleton />
-            ) : vehicles.length > 0 ? (
-              <div className="flex w-full flex-col items-center gap-6">
-                <div className="grid w-full grid-cols-1 gap-2 min-[896px]:grid-cols-2">
+            {/* Header: título + subtítulo */}
+            <div className="mb-4">
+              <h1 className="text-2xl font-semibold leading-8 tracking-normal text-foreground">
+                CadMicro
+              </h1>
+              <p className="text-sm font-normal leading-5 tracking-normal text-muted-foreground">
+                Cadastro de Microequipamentos Eletrificados
+              </p>
+            </div>
+
+            {/* Card container */}
+            <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-4">
+              {/* Card header: label + count + botão */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-sm font-medium leading-5 tracking-normal text-foreground">
+                    Meus equipamentos
+                  </span>
+                  <span className="text-sm font-normal leading-4 tracking-normal text-muted-foreground">
+                    {isLoadingVehicles
+                      ? '...'
+                      : `${vehicles.length} ${vehicles.length === 1 ? 'equipamento' : 'equipamentos'}`}
+                  </span>
+                </div>
+
+                <Link
+                  href="/carteira/cadmicro/adicionar-veiculo"
+                  className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-[#C4C4CA] bg-secondary px-5 text-sm font-medium leading-5 text-foreground transition-colors hover:bg-secondary/80"
+                >
+                  <PlusIcon className="size-4 shrink-0" />
+                  Adicionar
+                </Link>
+              </div>
+
+              {/* Conteúdo: loading / lista / empty */}
+              {isLoadingVehicles ? (
+                <VehicleCardsLoadingSkeleton />
+              ) : vehicles.length > 0 ? (
+                <div className="flex flex-wrap gap-6">
                   {vehicles.map(vehicle => (
                     <VehicleCard
                       key={vehicle.id}
@@ -110,78 +142,14 @@ export function WalletContent({
                     />
                   ))}
                 </div>
-
-                <Link
-                  href="/carteira/cadmicro/adicionar-veiculo"
-                  className="group flex flex-col items-center gap-1"
-                >
-                  <span className="flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card transition-colors group-hover:bg-secondary">
-                    <PlusIcon className="size-5.5 shrink-0 text-foreground" />
+              ) : (
+                <div className="flex items-center justify-center rounded-2xl border border-dashed border-[#C4C4CA] py-10">
+                  <span className="text-center text-sm font-normal leading-5 tracking-normal text-muted-foreground">
+                    Nenhum equipamento cadastrado
                   </span>
-                  <span className="text-center text-sm font-medium leading-4 text-card-foreground">
-                    Adicionar
-                    <br />
-                    Veículo
-                  </span>
-                </Link>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center">
-                {showWelcomeCard && (
-                  <div className="bg-card rounded-2xl p-4 w-full">
-                    <p className="text-sm font-medium leading-4 text-foreground text-left md:text-center">
-                      Bem vindo ao{' '}
-                      <span className="text-primary">CadMicro</span>, o Registro
-                      de Veículos de Micromobilidade do Rio
-                    </p>
-                  </div>
-                )}
-
-                {showEmptyVehicleCopy && (
-                  <>
-                    <Image
-                      src={cadmicroEmptyImage}
-                      alt="Nenhum veículo cadastrado"
-                      width={150}
-                      height={200}
-                      className={
-                        showWelcomeCard
-                          ? 'mt-8 object-contain'
-                          : 'mt-2 object-contain'
-                      }
-                      priority
-                    />
-
-                    <p className="mt-2 w-full text-sm font-medium text-foreground text-center leading-4">
-                      Você ainda não possui
-                      <br />
-                      veículos registrados
-                    </p>
-                  </>
-                )}
-
-                <Link
-                  href="/carteira/cadmicro/adicionar-veiculo"
-                  className={cn(
-                    'group flex flex-col items-center gap-1',
-                    pendingInviteCount > 1
-                      ? 'mt-12 sm:mt-16'
-                      : pendingInviteCount === 1
-                        ? 'mt-4'
-                        : 'mt-6'
-                  )}
-                >
-                  <span className="flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card transition-colors group-hover:bg-secondary">
-                    <PlusIcon className="size-5.5 shrink-0 text-foreground" />
-                  </span>
-                  <span className="text-center text-sm font-medium leading-4 text-card-foreground">
-                    Adicionar
-                    <br />
-                    Veículo
-                  </span>
-                </Link>
-              </div>
-            )}
+                </div>
+              )}
+            </div>
           </div>
         ) : isPetsView ? (
           <div className="pb-10 w-full">

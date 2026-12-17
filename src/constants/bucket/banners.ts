@@ -20,6 +20,8 @@ export const bannerCursosIcon =
   'https://storage.googleapis.com/rj-escritorio-dev-public/superapp/png/banner/banner-cursos.png'
 export const bannerTrabalhoIcon =
   'https://storage.googleapis.com/rj-escritorio-dev-public/superapp/png/banner/banner-trabalho.png'
+export const cadmicroPersonIcon =
+  'https://storage.googleapis.com/rj-escritorio-dev-public/superapp/png/banner/cadmicro.png'
 export { default as cadmicroBannerIcon } from '../../../public/cadmicro-banner.svg'
 export { default as oportunidadesCariocasLogoDark } from '../../../public/oportunidades-cariocas-rio-dark.png'
 export { default as oportunidadesCariocasLogo } from '../../../public/oportunidades-cariocas-rio-light.png'

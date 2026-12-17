@@ -1,10 +1,10 @@
 'use client'
 
 import { FileText, ImageIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import toast from 'react-hot-toast'
 import { DocumentFileCard } from '@/app/components/cadmicro/document-file-card'
-import { PdfPreviewDialog } from '@/app/components/cadmicro/pdf-preview-dialog'
+import { CheckCircleIcon } from '@/assets/icons/check-circle-icon'
 import {
   useCadmicroSignedUrl,
   useInvalidateCadmicroSignedUrl,
@@ -14,34 +14,35 @@ import { isPdfName } from '@/lib/cadmicro/file-utils'
 import type { VehicleDocument } from '@/lib/cadmicro/types'
 
 interface VerifiedDocumentSectionProps {
-  message: string
+  title: string
   document: VehicleDocument
   vehicleId: string
 }
 
+function triggerDownload(url: string, fileName: string) {
+  const a = window.document.createElement('a')
+  a.href = url
+  a.download = fileName
+  a.target = '_blank'
+  a.rel = 'noopener noreferrer'
+  window.document.body.appendChild(a)
+  a.click()
+  window.document.body.removeChild(a)
+}
+
 export function VerifiedDocumentSection({
-  message,
+  title,
   document,
   vehicleId,
 }: VerifiedDocumentSectionProps) {
   const isPdf = isPdfName(document.fileName) || isPdfName(document.url)
-  const [pdfDialogOpen, setPdfDialogOpen] = useState(false)
   const invalidate = useInvalidateCadmicroSignedUrl()
   const invalidatedForKeyRef = useRef<string | null>(null)
   const invalidateKey = `${document.url}|${vehicleId}`
 
-  const { url: previewUrl, isLoading: isLoadingPreview } = useCadmicroSignedUrl(
-    isPdf ? null : document.url,
-    { vehicleId, enabled: !isPdf }
-  )
-
-  const handleOpenPdf = () => {
-    setPdfDialogOpen(true)
-  }
-
-  const handleImageUnavailable = () => {
-    toast.error('Não foi possível abrir o arquivo')
-  }
+  const { url: signedUrl, isLoading } = useCadmicroSignedUrl(document.url, {
+    vehicleId,
+  })
 
   const handleImageError = () => {
     if (
@@ -54,11 +55,20 @@ export function VerifiedDocumentSection({
     void invalidate(document.url, vehicleId)
   }
 
+  const handleClick = () => {
+    if (!signedUrl) {
+      toast.error('Não foi possível baixar o arquivo')
+      return
+    }
+    triggerDownload(signedUrl, document.fileName)
+  }
+
   const thumbnail = isPdf ? (
     <FileText className="size-5 stroke-[1.5] text-foreground" />
-  ) : previewUrl ? (
+  ) : signedUrl ? (
+    // biome-ignore lint/performance/noImgElement: signed GCS URL dinâmica sem domínio configurado no next/image
     <img
-      src={previewUrl}
+      src={signedUrl}
       alt=""
       className="size-full object-cover"
       onError={handleImageError}
@@ -67,34 +77,16 @@ export function VerifiedDocumentSection({
     <ImageIcon className="size-5 stroke-[1.5] text-foreground" />
   )
 
-  const canOpenImage = !isPdf && !!previewUrl
-
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-sm leading-5 text-foreground-light">{message}</p>
-      <DocumentFileCard
-        fileName={document.fileName}
-        sizeLabel={document.fileSizeLabel}
-        thumbnail={thumbnail}
-        photoSrc={canOpenImage ? previewUrl : undefined}
-        onClick={
-          isPdf
-            ? handleOpenPdf
-            : !canOpenImage
-              ? handleImageUnavailable
-              : undefined
-        }
-        busy={isLoadingPreview}
-        busyLabel="Carregando..."
-        aria-label={`Abrir ${document.fileName}`}
-      />
-      <PdfPreviewDialog
-        open={pdfDialogOpen}
-        onOpenChange={setPdfDialogOpen}
-        fileUrl={isPdf ? document.url : null}
-        vehicleId={vehicleId}
-        title={document.fileName}
-      />
-    </div>
+    <DocumentFileCard
+      fileName={title}
+      sizeLabel={`${document.fileName} - ${document.fileSizeLabel}`}
+      thumbnail={thumbnail}
+      onClick={handleClick}
+      busy={isLoading}
+      busyLabel="Carregando..."
+      actions={<CheckCircleIcon className="size-6 shrink-0 text-wallet-2b" />}
+      aria-label={`Baixar ${document.fileName}`}
+    />
   )
 }

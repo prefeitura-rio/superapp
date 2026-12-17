@@ -29,28 +29,25 @@ export function VehicleDetailAccordion({
       defaultValue={[]}
       className="flex w-full flex-col gap-2"
     >
-      <DetailAccordionItem
-        value="serial-number"
-        title="Número de série"
-        showVerified
-      >
-        <VerifiedDocumentSection
-          message="O número de série foi verificado com sucesso."
-          document={vehicle.serialNumberDocument}
-          vehicleId={vehicle.id}
-        />
-      </DetailAccordionItem>
-
-      <DetailAccordionItem value="invoice" title="Nota Fiscal" showVerified>
-        <VerifiedDocumentSection
-          message="A Nota Fiscal foi verificada com sucesso."
-          document={vehicle.invoiceDocument}
-          vehicleId={vehicle.id}
-        />
-      </DetailAccordionItem>
-
       <DetailAccordionItem value="general-info" title="Informações Gerais">
         <GeneralInfoSection vehicle={vehicle} />
+      </DetailAccordionItem>
+
+      <DetailAccordionItem value="documents" title="Documentos">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <VerifiedDocumentSection
+            title="Número de série"
+            document={vehicle.serialNumberDocument}
+            vehicleId={vehicle.id}
+          />
+          {vehicle.invoiceDocument.url && (
+            <VerifiedDocumentSection
+              title="Nota Fiscal"
+              document={vehicle.invoiceDocument}
+              vehicleId={vehicle.id}
+            />
+          )}
+        </div>
       </DetailAccordionItem>
 
       {showAuthorizedConductors && (
@@ -84,7 +81,7 @@ function DetailAccordionItem({
   return (
     <AccordionItem value={value} className="rounded-2xl border-0 bg-card">
       <AccordionTrigger
-        className="px-4 pt-4 pb-0 hover:no-underline data-[state=closed]:pb-4"
+        className="cursor-pointer px-4 pt-4 pb-0 hover:no-underline data-[state=closed]:pb-4 data-[state=closed]:hover:bg-secondary data-[state=closed]:rounded-2xl"
         chevronClassName="text-foreground stroke-[1.5]"
       >
         <div className="flex items-center gap-1 text-left">

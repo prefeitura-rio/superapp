@@ -9,10 +9,12 @@ import 'react-photo-view/dist/react-photo-view.css'
 
 interface VehicleCardPhotoGalleryProps {
   vehicle: VehicleDetail
+  squaresAnimate?: boolean
 }
 
 export function VehicleCardPhotoGallery({
   vehicle,
+  squaresAnimate,
 }: VehicleCardPhotoGalleryProps) {
   const vehicleId = vehicle.id
   const { vehiclePhoto, serialNumberDocument, invoiceDocument } = vehicle
@@ -68,7 +70,7 @@ export function VehicleCardPhotoGallery({
   )
 
   if (uniqueGalleryItems.length === 0) {
-    return <VehicleCard vehicle={vehicle} />
+    return <VehicleCard vehicle={vehicle} squaresAnimate={squaresAnimate} />
   }
 
   return (

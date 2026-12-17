@@ -123,6 +123,7 @@ export const inviteConductorPayloadSchema = z.object({
   cpf: z.string().regex(/^\d{11}$/),
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email(),
+  phone: z.string().optional(),
 })
 
 export const invitationResponseStatusSchema = z.enum(['accepted', 'rejected'])

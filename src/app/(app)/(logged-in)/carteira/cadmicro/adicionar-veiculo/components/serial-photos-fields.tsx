@@ -1,161 +1,442 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import type { FieldErrors, UseFormReturn } from 'react-hook-form'
+import type { FieldErrors, Path, UseFormReturn } from 'react-hook-form'
 import { useWatch } from 'react-hook-form'
 import { ActionDiv } from '@/app/components/action-div'
 import { ChevronDownIcon } from '@/assets/icons/chevron-down-icon'
-import { Checkbox } from '@/components/ui/checkbox'
 import { CustomInput } from '@/components/ui/custom/custom-input'
+import { RadioList } from '@/components/ui/custom/radio-list'
+import {
+  useCadmicroVehicleBrands,
+  useCadmicroVehicleColors,
+  useCadmicroVehicleModels,
+} from '@/hooks/cadmicro/use-cadmicro-catalog'
+import { useCadmicroQueryErrorToast } from '@/hooks/cadmicro/use-cadmicro-query-error-toast'
+import {
+  isOtherBrand,
+  isOtherModel,
+  OTHER_BRAND_ID,
+  OTHER_MODEL_ID,
+  VEHICLE_TYPE_LABELS,
+  type VehicleType,
+} from '@/lib/cadmicro/catalog-constants'
 import { cn } from '@/lib/utils'
 import { SelectOptionDrawerContent } from '../drawers/select-option-drawer-content'
-import { SerialNumberInfoDrawer } from '../drawers/serial-number-info-drawer'
 import { FileUploadField } from './file-upload-field'
 
-export interface SerialPhotosFormValues {
-  serial_number: string
-  serial_number_photo_url: string
-  serial_number_photo_name?: string
-  serial_number_photo_size?: number
+const VEHICLE_TYPE_OPTIONS_WITH_DESCRIPTION = [
+  {
+    value: 'autopropelido' as VehicleType,
+    label: (
+      <div className="flex flex-col gap-0.5">
+        <span className="text-sm font-medium leading-5 text-foreground">
+          Autopropelido
+        </span>
+        <span className="text-sm font-normal leading-5 text-muted-foreground">
+          Equipamento de mobilidade individual motorizado, como patinete
+          elétrico, monociclo e hoverboard.
+        </span>
+      </div>
+    ),
+  },
+  {
+    value: 'bicicleta_eletrica' as VehicleType,
+    label: (
+      <div className="flex flex-col gap-0.5">
+        <span className="text-sm font-medium leading-5 text-foreground">
+          Bicicleta elétrica
+        </span>
+        <span className="text-sm font-normal leading-5 text-muted-foreground">
+          Bicicleta de duas rodas com motor elétrico auxiliar, acionado somente
+          ao pedalar.
+        </span>
+      </div>
+    ),
+  },
+  {
+    value: 'ciclomotor' as VehicleType,
+    label: (
+      <div className="flex flex-col gap-0.5">
+        <span className="text-sm font-medium leading-5 text-foreground">
+          Ciclomotor
+        </span>
+        <span className="text-sm font-normal leading-5 text-muted-foreground">
+          Veículo motorizado de duas ou três rodas, com velocidade máxima de
+          fabricação de 50 km/h.
+        </span>
+      </div>
+    ),
+  },
+]
+
+export interface EquipmentInfoFormValues {
+  color: string
+  brand_id: string
+  brand_other?: string
+  model_id: string
+  model_other?: string
+  vehicle_type?: VehicleType
   vehicle_photo_url: string
   vehicle_photo_name?: string
   vehicle_photo_size?: number
-  has_invoice: boolean | null
-  invoice_photo_url?: string
-  invoice_photo_name?: string
-  invoice_photo_size?: number
-  self_declaration: boolean
 }
 
-interface SerialPhotosFieldsProps<T extends SerialPhotosFormValues> {
+interface EquipmentInfoFieldsProps<T extends EquipmentInfoFormValues> {
   form: UseFormReturn<T>
-  showTitle?: boolean
-  showSelfDeclaration?: boolean
   onUploadingChange?: (isUploading: boolean) => void
 }
 
-const HAS_INVOICE_OPTIONS = [
-  { label: 'Sim', value: 'true' },
-  { label: 'Não', value: 'false' },
-]
-
-function fieldError(
-  errors: FieldErrors<SerialPhotosFormValues>,
-  name: keyof SerialPhotosFormValues
+function fieldError<T extends EquipmentInfoFormValues>(
+  errors: FieldErrors<T>,
+  name: keyof EquipmentInfoFormValues
 ) {
-  return errors[name]?.message as string | undefined
+  return (errors as FieldErrors<EquipmentInfoFormValues>)[name]?.message as
+    | string
+    | undefined
 }
 
-export function SerialPhotosFields<T extends SerialPhotosFormValues>({
+export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
   form,
-  showTitle = true,
-  showSelfDeclaration = true,
   onUploadingChange,
-}: SerialPhotosFieldsProps<T>) {
+}: EquipmentInfoFieldsProps<T>) {
   const { setValue, formState, control } = form
-  const values = useWatch({ control }) as SerialPhotosFormValues
-  const errors = formState.errors as FieldErrors<SerialPhotosFormValues>
-  const [serialInfoOpen, setSerialInfoOpen] = useState(false)
-  const uploadingFieldsRef = useRef({
-    serial: false,
-    vehicle: false,
-    invoice: false,
-  })
+  const values = useWatch({ control }) as EquipmentInfoFormValues
+  const errors = formState.errors
 
-  const updateUploading = (
-    field: 'serial' | 'vehicle' | 'invoice',
-    isUploading: boolean
-  ) => {
-    uploadingFieldsRef.current = {
-      ...uploadingFieldsRef.current,
-      [field]: isUploading,
-    }
-    const next = uploadingFieldsRef.current
-    onUploadingChange?.(next.serial || next.vehicle || next.invoice)
+  const brandId = useWatch({ control, name: 'brand_id' as Path<T> }) as string
+
+  const {
+    data: brandsData,
+    isError: isBrandsError,
+    isPending: isBrandsPending,
+  } = useCadmicroVehicleBrands()
+  const {
+    data: modelsData,
+    isError: isModelsError,
+    isPending: isModelsPending,
+  } = useCadmicroVehicleModels(brandId || null)
+  const {
+    data: colorsData,
+    isError: isColorsError,
+    isPending: isColorsPending,
+  } = useCadmicroVehicleColors()
+
+  useCadmicroQueryErrorToast(
+    isBrandsError,
+    'Não foi possível carregar as marcas',
+    'cadmicro-catalog-brands-error'
+  )
+  useCadmicroQueryErrorToast(
+    isModelsError,
+    'Não foi possível carregar os modelos',
+    'cadmicro-catalog-models-error'
+  )
+  useCadmicroQueryErrorToast(
+    isColorsError,
+    'Não foi possível carregar as cores',
+    'cadmicro-catalog-colors-error'
+  )
+
+  const brands = brandsData ?? []
+  const models = modelsData ?? []
+  const colors = colorsData ?? []
+
+  const catalogEmptyMessage = 'Nenhum resultado encontrado.'
+
+  const brandsErrorMessage =
+    !isBrandsPending && isBrandsError
+      ? 'Não foi possível carregar as marcas.'
+      : undefined
+  const modelsErrorMessage =
+    !isModelsPending && isModelsError
+      ? 'Não foi possível carregar os modelos.'
+      : undefined
+  const colorsErrorMessage =
+    !isColorsPending && isColorsError
+      ? 'Não foi possível carregar as cores.'
+      : undefined
+
+  const brandsEmptyMessage =
+    !isBrandsPending && !isBrandsError ? catalogEmptyMessage : undefined
+  const modelsEmptyMessage =
+    !isModelsPending && !isModelsError ? catalogEmptyMessage : undefined
+  const colorsEmptyMessage =
+    !isColorsPending && !isColorsError ? catalogEmptyMessage : undefined
+
+  const brand = brands.find(item => item.id === values.brand_id)
+  const model = models.find(item => item.id === values.model_id)
+  const brandIsOther =
+    isOtherBrand(values.brand_id) ||
+    Boolean(brand && 'isOther' in brand && brand.isOther)
+  const modelIsOther =
+    isOtherModel(values.model_id) ||
+    Boolean(model && 'isOther' in model && model.isOther)
+  const typeIsSelectable = brandIsOther || modelIsOther
+
+  const brandHasValue = !!values.brand_id
+  const brandDisplay = brandIsOther
+    ? values.brand_other?.trim() || brand?.name || 'Selecionar'
+    : brand?.name || 'Selecionar'
+
+  const modelHasValue = !!values.model_id
+  const modelDisplay = !values.brand_id
+    ? 'Selecione a marca primeiro'
+    : modelIsOther
+      ? values.model_other?.trim() || model?.name || 'Selecionar'
+      : model?.name || 'Selecionar'
+
+  const colorHasValue = !!values.color
+  const colorDisplay = values.color || 'Selecionar'
+
+  const typeHasValue = !!values.vehicle_type
+  const typeDisplay = values.vehicle_type
+    ? VEHICLE_TYPE_LABELS[values.vehicle_type]
+    : 'Selecione marca e modelo'
+
+  const selectContent = (text: string, hasValue: boolean) => (
+    <span className={cn(!hasValue && 'text-muted-foreground')}>{text}</span>
+  )
+
+  const chevronIcon = (
+    <ChevronDownIcon className="size-6 text-muted-foreground" />
+  )
+
+  const resetModelAndType = () => {
+    setValue('model_id' as never, '' as never, { shouldValidate: true })
+    setValue('model_other' as never, '' as never, { shouldValidate: true })
+    setValue('vehicle_type' as never, undefined as never, {
+      shouldValidate: true,
+    })
   }
 
-  const hasInvoiceSelected = typeof values.has_invoice === 'boolean'
-  const hasInvoiceLabel = hasInvoiceSelected
-    ? values.has_invoice
-      ? 'Sim'
-      : 'Não'
-    : 'Selecionar'
+  const handleBrandSelect = (id: string) => {
+    setValue('brand_id' as never, id as never, { shouldValidate: true })
+    if (!isOtherBrand(id)) {
+      setValue('brand_other' as never, '' as never, { shouldValidate: true })
+    }
+    resetModelAndType()
+  }
+
+  const handleBrandConfirmOther = (text: string) => {
+    setValue('brand_other' as never, text as never, { shouldValidate: true })
+  }
+
+  const handleModelSelect = (id: string) => {
+    setValue('model_id' as never, id as never, { shouldValidate: true })
+    if (!isOtherModel(id)) {
+      setValue('model_other' as never, '' as never, { shouldValidate: true })
+    }
+    if (isOtherModel(id) || isOtherBrand(values.brand_id)) {
+      setValue('vehicle_type' as never, undefined as never, {
+        shouldValidate: true,
+      })
+      return
+    }
+    const selectedModel = models.find(item => item.id === id)
+    if (selectedModel) {
+      setValue('vehicle_type' as never, selectedModel.vehicle_type as never, {
+        shouldValidate: true,
+      })
+    }
+  }
+
+  const handleModelConfirmOther = (text: string) => {
+    setValue('model_other' as never, text as never, { shouldValidate: true })
+  }
 
   return (
-    <div className="w-full">
-      {showTitle && (
-        <div className="px-4 pb-8 text-left">
-          <h2 className="text-xl font-medium leading-6 text-foreground">
-            Número de Série e Fotos
-          </h2>
+    <div className="w-full px-4 pb-6">
+      {/*
+        Grid com subgrid nas rows: cada "linha lógica" (Cor+Marca, Modelo+Tipo, Foto)
+        ocupa um grupo de rows do pai. Os campos extras (Nome da Marca, Nome do Modelo)
+        ficam dentro da mesma célula e esticam apenas a sua row, sem deslocar as outras.
+        Usamos grid-rows-[auto_auto_auto] e cada par de campos compartilha uma row via
+        display:contents no wrapper — mas como Tailwind não tem subgrid, usamos a
+        abordagem de wrapper com `contents` via style inline para cada linha.
+      */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
+        {/* Row 1: Cor (col 1) | Marca (col 2) */}
+        {/* Cor predominante */}
+        <ActionDiv
+          label="Cor predominante*"
+          content={selectContent(colorDisplay, colorHasValue)}
+          disabled
+          rightIcon={chevronIcon}
+          drawerTitle="Cor predominante"
+          error={fieldError(errors, 'color')}
+          drawerContent={
+            <SelectOptionDrawerContent
+              name="vehicle-color"
+              options={colors}
+              value={values.color}
+              errorMessage={colorsErrorMessage}
+              emptyMessage={colorsEmptyMessage}
+              onSelect={color =>
+                setValue('color' as never, color as never, {
+                  shouldValidate: true,
+                })
+              }
+            />
+          }
+        />
+
+        {/* Marca do Equipamento */}
+        <div className="flex flex-col gap-1">
+          <ActionDiv
+            label="Marca do Equipamento*"
+            content={selectContent(brandDisplay, brandHasValue)}
+            disabled
+            rightIcon={chevronIcon}
+            drawerTitle="Marca do Equipamento"
+            error={
+              fieldError(errors, 'brand_id') ||
+              fieldError(errors, 'brand_other')
+            }
+            drawerContent={
+              <SelectOptionDrawerContent
+                name="vehicle-brand"
+                options={brands.map(item => ({
+                  label: item.name,
+                  value: item.id,
+                }))}
+                value={values.brand_id}
+                errorMessage={brandsErrorMessage}
+                emptyMessage={brandsEmptyMessage}
+                onSelect={handleBrandSelect}
+                searchPlaceholder="Encontre a marca desejada"
+                emptySearchMessage="Não encontramos nenhuma marca com o nome informado."
+                otherOptionValue={OTHER_BRAND_ID}
+              />
+            }
+          />
+          {brandIsOther && (
+            <CustomInput
+              id="brand-other"
+              label="Nome da Marca*"
+              placeholder="Dê um nome ou apelido"
+              value={values.brand_other ?? ''}
+              maxLength={50}
+              onChange={event => handleBrandConfirmOther(event.target.value)}
+            />
+          )}
         </div>
-      )}
 
-      <div className="space-y-4 px-4!">
-        <CustomInput
-          id="serial-number"
-          label="Número de série"
-          placeholder="Escreva o número de série"
-          value={values.serial_number}
-          maxLength={40}
-          error={fieldError(errors, 'serial_number')}
-          onChange={event =>
-            setValue('serial_number' as never, event.target.value as never, {
-              shouldValidate: true,
-            })
-          }
-        />
+        {/* Row 2: Modelo (col 1) | Tipo (col 2) */}
+        {/* Modelo do Equipamento */}
+        <div className="flex flex-col gap-1">
+          {brandHasValue ? (
+            <ActionDiv
+              label="Modelo do Equipamento*"
+              content={selectContent(modelDisplay, modelHasValue)}
+              disabled
+              rightIcon={chevronIcon}
+              drawerTitle="Modelo do Equipamento"
+              error={
+                fieldError(errors, 'model_id') ||
+                fieldError(errors, 'model_other')
+              }
+              drawerContent={
+                <SelectOptionDrawerContent
+                  name="vehicle-model"
+                  options={models.map(item => ({
+                    label: item.name,
+                    value: item.id,
+                  }))}
+                  value={
+                    brandIsOther
+                      ? values.model_id || OTHER_MODEL_ID
+                      : values.model_id
+                  }
+                  errorMessage={modelsErrorMessage}
+                  emptyMessage={modelsEmptyMessage}
+                  onSelect={handleModelSelect}
+                  searchPlaceholder={
+                    brandIsOther ? undefined : 'Encontre o modelo desejado'
+                  }
+                  emptySearchMessage={
+                    brandIsOther
+                      ? undefined
+                      : 'Não encontramos nenhum modelo com o nome informado.'
+                  }
+                  otherOptionValue={OTHER_MODEL_ID}
+                />
+              }
+            />
+          ) : (
+            <ActionDiv
+              label="Modelo do Equipamento*"
+              content={
+                <span className="text-muted-foreground">
+                  Selecione a marca primeiro
+                </span>
+              }
+              disabled
+              rightIcon={chevronIcon}
+            />
+          )}
+          {modelIsOther && (
+            <CustomInput
+              id="model-other"
+              label="Nome do Modelo*"
+              placeholder="Dê um nome ou apelido"
+              value={values.model_other ?? ''}
+              maxLength={50}
+              onChange={event => handleModelConfirmOther(event.target.value)}
+            />
+          )}
+        </div>
 
+        {/* Tipo de Equipamento */}
+        {typeIsSelectable ? (
+          <ActionDiv
+            label="Tipo de Equipamento*"
+            content={selectContent(
+              typeHasValue
+                ? VEHICLE_TYPE_LABELS[values.vehicle_type as VehicleType]
+                : 'Selecionar',
+              typeHasValue
+            )}
+            disabled
+            rightIcon={chevronIcon}
+            drawerTitle="Tipo de Equipamento"
+            error={fieldError(errors, 'vehicle_type')}
+            drawerContent={
+              <RadioList
+                name="vehicle-type"
+                options={VEHICLE_TYPE_OPTIONS_WITH_DESCRIPTION}
+                value={values.vehicle_type}
+                onValueChange={type =>
+                  setValue('vehicle_type' as never, type as never, {
+                    shouldValidate: true,
+                  })
+                }
+              />
+            }
+          />
+        ) : (
+          <ActionDiv
+            label="Tipo de Equipamento*"
+            content={
+              <span className={cn(!typeHasValue && 'text-muted-foreground')}>
+                {typeDisplay}
+              </span>
+            }
+            disabled
+          />
+        )}
+
+        {/* Row 3: Foto (col 1 apenas) */}
         <FileUploadField
-          label="Foto do número de série"
-          kind="serial"
-          showInfoIcon
-          onInfoClick={() => setSerialInfoOpen(true)}
-          description="Para realizar o cadastro, é obrigatório o envio de uma foto do número de série. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
-          buttonLabel="Enviar número de série"
-          fileName={values.serial_number_photo_name}
-          fileSize={values.serial_number_photo_size}
-          fileUrl={values.serial_number_photo_url}
-          error={fieldError(errors, 'serial_number_photo_url')}
-          onUploadingChange={isUploading =>
-            updateUploading('serial', isUploading)
-          }
-          onFileSelect={(file, objectUrl) => {
-            setValue('serial_number_photo_url' as never, objectUrl as never, {
-              shouldValidate: true,
-            })
-            setValue('serial_number_photo_name' as never, file.name as never, {
-              shouldValidate: true,
-            })
-            setValue('serial_number_photo_size' as never, file.size as never, {
-              shouldValidate: true,
-            })
-          }}
-          onFileRemove={() => {
-            setValue('serial_number_photo_url' as never, '' as never, {
-              shouldValidate: true,
-            })
-            setValue('serial_number_photo_name' as never, '' as never, {
-              shouldValidate: true,
-            })
-            setValue('serial_number_photo_size' as never, undefined as never, {
-              shouldValidate: true,
-            })
-          }}
-        />
-
-        <FileUploadField
-          label="Foto do veículo"
+          label="Foto do equipamento*"
           kind="vehicle"
-          description="Para realizar o cadastro, é obrigatório o envio de uma foto do veículo. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
+          variant="dropzone"
+          description="O envio de uma foto do equipamento é obrigatório. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
           buttonLabel="Enviar foto"
           fileName={values.vehicle_photo_name}
           fileSize={values.vehicle_photo_size}
           fileUrl={values.vehicle_photo_url}
           error={fieldError(errors, 'vehicle_photo_url')}
-          onUploadingChange={isUploading =>
-            updateUploading('vehicle', isUploading)
-          }
+          onUploadingChange={onUploadingChange}
           onFileSelect={(file, objectUrl) => {
             setValue('vehicle_photo_url' as never, objectUrl as never, {
               shouldValidate: true,
@@ -179,130 +460,7 @@ export function SerialPhotosFields<T extends SerialPhotosFormValues>({
             })
           }}
         />
-
-        <ActionDiv
-          label="Possui a Nota Fiscal?"
-          content={
-            <span
-              className={cn(!hasInvoiceSelected && 'text-muted-foreground')}
-            >
-              {hasInvoiceLabel}
-            </span>
-          }
-          disabled
-          rightIcon={
-            <ChevronDownIcon className="size-6 text-muted-foreground" />
-          }
-          drawerTitle="Possui a Nota Fiscal?"
-          error={fieldError(errors, 'has_invoice')}
-          drawerContent={
-            <SelectOptionDrawerContent
-              name="has-invoice"
-              options={HAS_INVOICE_OPTIONS}
-              value={
-                hasInvoiceSelected ? String(values.has_invoice) : undefined
-              }
-              onSelect={value => {
-                const hasInvoice = value === 'true'
-                setValue('has_invoice' as never, hasInvoice as never, {
-                  shouldValidate: true,
-                })
-                if (!hasInvoice) {
-                  setValue('invoice_photo_url' as never, '' as never, {
-                    shouldValidate: true,
-                  })
-                  setValue('invoice_photo_name' as never, '' as never, {
-                    shouldValidate: true,
-                  })
-                  setValue('invoice_photo_size' as never, undefined as never, {
-                    shouldValidate: true,
-                  })
-                }
-              }}
-            />
-          }
-        />
-
-        {values.has_invoice === true && (
-          <FileUploadField
-            label="Nota Fiscal"
-            kind="invoice"
-            description="Caso possua, envie um arquivo ou foto da Nota Fiscal. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
-            buttonLabel="Enviar Nota Fiscal"
-            fileName={values.invoice_photo_name}
-            fileSize={values.invoice_photo_size}
-            fileUrl={values.invoice_photo_url}
-            error={fieldError(errors, 'invoice_photo_url')}
-            onUploadingChange={isUploading =>
-              updateUploading('invoice', isUploading)
-            }
-            onFileSelect={(file, objectUrl) => {
-              setValue('invoice_photo_url' as never, objectUrl as never, {
-                shouldValidate: true,
-              })
-              setValue('invoice_photo_name' as never, file.name as never, {
-                shouldValidate: true,
-              })
-              setValue('invoice_photo_size' as never, file.size as never, {
-                shouldValidate: true,
-              })
-            }}
-            onFileRemove={() => {
-              setValue('invoice_photo_url' as never, '' as never, {
-                shouldValidate: true,
-              })
-              setValue('invoice_photo_name' as never, '' as never, {
-                shouldValidate: true,
-              })
-              setValue('invoice_photo_size' as never, undefined as never, {
-                shouldValidate: true,
-              })
-            }}
-          />
-        )}
-
-        {showSelfDeclaration && (
-          <div className="flex flex-col gap-1 py-2">
-            <p className="text-sm font-normal leading-5 text-primary">
-              Autodeclaração
-            </p>
-            <p className="text-sm font-normal leading-5 text-foreground-light">
-              Declaro, sob minha responsabilidade, que sou o proprietário do
-              veículo elétrico leve cadastrado e que todas as informações
-              prestadas são verdadeiras e estão atualizadas.
-            </p>
-            <div className="flex items-center justify-between gap-3 pt-2">
-              <label
-                htmlFor="self-declaration"
-                className="cursor-pointer text-sm font-normal leading-5 text-foreground"
-              >
-                Confirmo a declaração acima
-              </label>
-              <Checkbox
-                id="self-declaration"
-                checked={values.self_declaration === true}
-                onCheckedChange={checked =>
-                  setValue(
-                    'self_declaration' as never,
-                    (checked === true) as never,
-                    { shouldValidate: true }
-                  )
-                }
-              />
-            </div>
-            {fieldError(errors, 'self_declaration') && (
-              <p className="text-sm text-destructive mt-1">
-                {fieldError(errors, 'self_declaration')}
-              </p>
-            )}
-          </div>
-        )}
       </div>
-
-      <SerialNumberInfoDrawer
-        open={serialInfoOpen}
-        onOpenChange={setSerialInfoOpen}
-      />
     </div>
   )
 }

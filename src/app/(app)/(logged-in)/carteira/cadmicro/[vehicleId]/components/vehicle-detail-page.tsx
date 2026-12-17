@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
@@ -38,6 +38,12 @@ export function VehicleDetailPage({
   )
   const isConductor = vehicle.category === 'condutor'
   const [isDeleteDrawerOpen, setIsDeleteDrawerOpen] = useState(false)
+  const [cardAnimate, setCardAnimate] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setCardAnimate(true), 1000)
+    return () => clearTimeout(timer)
+  }, [])
 
   const openDeleteDrawer = () => setIsDeleteDrawerOpen(true)
 
@@ -72,21 +78,60 @@ export function VehicleDetailPage({
         ]}
       />
       <div className="flex flex-col gap-6 px-4 pt-2">
-        {isConductor && (
-          <div className="flex justify-end">
-            <IconButton
-              icon={TrashIcon}
-              aria-label="Excluir veículo"
-              onClick={openDeleteDrawer}
-            />
+        {isConductor ? (
+          <>
+            <div className="relative rounded-2xl">
+              <div className="overflow-hidden rounded-2xl">
+                <VehicleCardPhotoGallery
+                  vehicle={vehicle}
+                  squaresAnimate={cardAnimate}
+                />
+              </div>
+              <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                <div
+                  className={`shine-cadmicro ${cardAnimate ? 'shine-cadmicro-active' : ''}`}
+                />
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <IconButton
+                icon={TrashIcon}
+                aria-label="Excluir veículo"
+                onClick={openDeleteDrawer}
+              />
+            </div>
+          </>
+        ) : (
+          <div
+            className="flex flex-col gap-4 sm:flex-row sm:items-stretch"
+            style={{ gap: '16px' }}
+          >
+            <div className="relative" style={{ flex: '1 1 0' }}>
+              <div className="overflow-hidden rounded-2xl">
+                <VehicleCardPhotoGallery
+                  vehicle={vehicle}
+                  squaresAnimate={cardAnimate}
+                />
+              </div>
+              <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                <div
+                  className={`shine-cadmicro ${cardAnimate ? 'shine-cadmicro-active' : ''}`}
+                />
+              </div>
+            </div>
+            <div
+              style={{
+                flex: '1 1 0',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <VehicleActionTiles
+                vehicleId={vehicle.id}
+                onDeleteClick={openDeleteDrawer}
+              />
+            </div>
           </div>
-        )}
-        <VehicleCardPhotoGallery vehicle={vehicle} />
-        {!isConductor && (
-          <VehicleActionTiles
-            vehicleId={vehicle.id}
-            onDeleteClick={openDeleteDrawer}
-          />
         )}
         <VehicleDetailAccordion
           vehicle={vehicle}

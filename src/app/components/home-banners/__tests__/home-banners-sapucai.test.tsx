@@ -59,8 +59,9 @@ describe('Home sem o banner do Sapucaí Acessível no carrossel v3', () => {
     vi.clearAllMocks()
   })
 
-  it('os banners da home são só boas-vindas, trabalho e cursos', () => {
+  it('os banners da home são cadmicro, boas-vindas, trabalho e cursos', () => {
     expect(homeBanners.map(banner => banner.id)).toEqual([
+      'cadmicro',
       'boas-vindas',
       'trabalho',
       'cursos',
@@ -75,19 +76,20 @@ describe('Home sem o banner do Sapucaí Acessível no carrossel v3', () => {
     ['desligada', 'false'],
     ['ausente', undefined],
   ])(
-    'FEATURE_SAPUCAI_ACESSIVEL %s: 3 banners, o 1º é o de boas-vindas',
+    'FEATURE_SAPUCAI_ACESSIVEL %s: 4 banners, o 1º é o de cadmicro',
     async (_, value) => {
       vi.stubEnv('FEATURE_SAPUCAI_ACESSIVEL', value)
 
       render(await Home())
 
       expect(
-        screen.getAllByRole('button', { name: /^Mostrar banner \d de 3$/ })
-      ).toHaveLength(3)
+        screen.getAllByRole('button', { name: /^Mostrar banner \d de 4$/ })
+      ).toHaveLength(4)
       expect(
-        screen.getByRole('button', { name: 'Mostrar banner 1 de 3' })
+        screen.getByRole('button', { name: 'Mostrar banner 1 de 4' })
       ).toHaveAttribute('aria-current', 'true')
       expect(carouselLinks().map(link => link.getAttribute('href'))).toEqual([
+        '/autenticacao-necessaria/carteira?mobilidade=true',
         '/servicos',
         '/servicos/trabalho',
         '/servicos/cursos',
@@ -98,7 +100,10 @@ describe('Home sem o banner do Sapucaí Acessível no carrossel v3', () => {
       ).not.toBeInTheDocument()
 
       const [active] = screen.getAllByRole('link')
-      expect(active).toHaveAttribute('href', '/servicos')
+      expect(active).toHaveAttribute(
+        'href',
+        '/autenticacao-necessaria/carteira?mobilidade=true'
+      )
       expect(active).toHaveClass('text-white', 'focus-visible:ring-white')
     }
   )
