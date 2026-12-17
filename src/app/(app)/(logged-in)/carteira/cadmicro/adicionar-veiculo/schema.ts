@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { birthDateFormSchema } from '@/lib/birth-date'
+import { birthDateFormSchema, getAgeFromDateInput } from '@/lib/birth-date'
 import {
   isOtherBrand,
   isOtherModel,
@@ -63,6 +63,21 @@ const step1FieldsObject = z.object({
   invoice_photo_name: z.string().optional(),
   invoice_photo_size: z.number().optional(),
   self_declaration: z.boolean(),
+})
+
+const birthDateSchema = birthDateFormSchema.shape.birthDate.optional().refine(
+  val => {
+    if (!val) return true
+    const age = getAgeFromDateInput(val)
+    return age !== null && age >= 18
+  },
+  { message: 'É necessário ter 18 anos ou mais para cadastrar um equipamento' }
+)
+
+const ownerContactFields = z.object({
+  owner_phone: z.string().min(1, 'Celular é obrigatório'),
+  owner_email: z.string().min(1, 'Email é obrigatório'),
+  birth_date: birthDateSchema,
 })
 
 function refineStep1Fields(
@@ -170,17 +185,15 @@ function refineStep2Fields(
 // Schema completo do form
 // ---------------------------------------------------------------------------
 
-export const step1SlideSchema = step1FieldsObject.superRefine(refineStep1Fields)
+export const step1SlideSchema = step1FieldsObject
+  .merge(ownerContactFields)
+  .superRefine(refineStep1Fields)
 
 export const step2SlideSchema = step2FieldsObject.superRefine(refineStep2Fields)
 
 export const vehicleFormSchema = step1FieldsObject
+  .merge(ownerContactFields)
   .merge(step2FieldsObject)
-  .extend({
-    owner_phone: z.string().optional(),
-    owner_email: z.string().optional(),
-    birth_date: birthDateFormSchema.shape.birthDate.optional(),
-  })
   .superRefine((data, ctx) => {
     refineStep1Fields(data, ctx)
     refineStep2Fields(data, ctx)

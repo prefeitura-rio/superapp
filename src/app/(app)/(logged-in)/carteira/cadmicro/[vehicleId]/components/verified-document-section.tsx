@@ -1,10 +1,10 @@
 'use client'
 
 import { FileText, ImageIcon } from 'lucide-react'
-import { useRef } from 'react'
-import toast from 'react-hot-toast'
+import { useRef, useState } from 'react'
 import { DocumentFileCard } from '@/app/components/cadmicro/document-file-card'
 import { CheckCircleIcon } from '@/assets/icons/check-circle-icon'
+import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import {
   useCadmicroSignedUrl,
   useInvalidateCadmicroSignedUrl,
@@ -19,23 +19,13 @@ interface VerifiedDocumentSectionProps {
   vehicleId: string
 }
 
-function triggerDownload(url: string, fileName: string) {
-  const a = window.document.createElement('a')
-  a.href = url
-  a.download = fileName
-  a.target = '_blank'
-  a.rel = 'noopener noreferrer'
-  window.document.body.appendChild(a)
-  a.click()
-  window.document.body.removeChild(a)
-}
-
 export function VerifiedDocumentSection({
   title,
   document,
   vehicleId,
 }: VerifiedDocumentSectionProps) {
   const isPdf = isPdfName(document.fileName) || isPdfName(document.url)
+  const [pdfOpen, setPdfOpen] = useState(false)
   const invalidate = useInvalidateCadmicroSignedUrl()
   const invalidatedForKeyRef = useRef<string | null>(null)
   const invalidateKey = `${document.url}|${vehicleId}`
@@ -55,14 +45,6 @@ export function VerifiedDocumentSection({
     void invalidate(document.url, vehicleId)
   }
 
-  const handleClick = () => {
-    if (!signedUrl) {
-      toast.error('Não foi possível baixar o arquivo')
-      return
-    }
-    triggerDownload(signedUrl, document.fileName)
-  }
-
   const thumbnail = isPdf ? (
     <FileText className="size-5 stroke-[1.5] text-foreground" />
   ) : signedUrl ? (
@@ -78,15 +60,41 @@ export function VerifiedDocumentSection({
   )
 
   return (
-    <DocumentFileCard
-      fileName={title}
-      sizeLabel={`${document.fileName} - ${document.fileSizeLabel}`}
-      thumbnail={thumbnail}
-      onClick={handleClick}
-      busy={isLoading}
-      busyLabel="Carregando..."
-      actions={<CheckCircleIcon className="size-6 shrink-0 text-wallet-2b" />}
-      aria-label={`Baixar ${document.fileName}`}
-    />
+    <>
+      <DocumentFileCard
+        fileName={title}
+        sizeLabel={`${document.fileName} - ${document.fileSizeLabel}`}
+        thumbnail={thumbnail}
+        photoSrc={!isPdf && signedUrl ? signedUrl : undefined}
+        onClick={isPdf ? () => setPdfOpen(true) : undefined}
+        busy={isLoading}
+        busyLabel="Carregando..."
+        actions={<CheckCircleIcon className="size-6 shrink-0 text-wallet-2b" />}
+        aria-label={`Visualizar ${document.fileName}`}
+      />
+
+      {isPdf && (
+        <BottomSheet
+          open={pdfOpen}
+          onOpenChange={setPdfOpen}
+          showHandle
+          title={title}
+          contentClassName="h-[85dvh]"
+          className="flex h-full flex-col p-0"
+        >
+          {signedUrl ? (
+            <iframe
+              src={signedUrl}
+              title={title}
+              className="h-full w-full rounded-xl border-0"
+            />
+          ) : (
+            <div className="flex h-40 items-center justify-center text-sm text-foreground-light">
+              Carregando documento...
+            </div>
+          )}
+        </BottomSheet>
+      )}
+    </>
   )
 }

@@ -12,6 +12,7 @@ export interface WalletVehicle {
   displayName: string
   vehicleType: VehicleType
   registrationNumber: string
+  serialNumber?: string
   category: VehicleCategory
   photoUrl: string
   /** Accepted VehicleConductor link id when category is condutor. */

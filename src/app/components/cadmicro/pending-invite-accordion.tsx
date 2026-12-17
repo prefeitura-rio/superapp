@@ -30,6 +30,9 @@ export function PendingInviteAccordion({
 
   if (invitations.length === 0) return null
 
+  const hiddenCount =
+    maxVisible != null ? invitations.length - visibleInvites.length : 0
+
   return (
     <div className={cn('flex w-full flex-col gap-2', className)}>
       {visibleInvites.map(invite => (
@@ -46,6 +49,18 @@ export function PendingInviteAccordion({
           <ChevronRightIcon className="size-5 shrink-0 text-foreground" />
         </Link>
       ))}
+      {hiddenCount > 0 && (
+        <Link
+          href="/carteira?mobilidade=true"
+          className="flex w-full items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-card/80"
+        >
+          <p className="text-sm font-medium leading-5 tracking-normal text-foreground">
+            +{hiddenCount} convite{hiddenCount > 1 ? 's' : ''} pendente
+            {hiddenCount > 1 ? 's' : ''}
+          </p>
+          <ChevronRightIcon className="size-5 shrink-0 text-foreground" />
+        </Link>
+      )}
     </div>
   )
 }

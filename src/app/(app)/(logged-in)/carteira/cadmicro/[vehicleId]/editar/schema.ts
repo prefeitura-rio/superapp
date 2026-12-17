@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import {
   isOtherBrand,
   isOtherModel,
@@ -6,15 +7,19 @@ import {
   type VehicleType,
 } from '@/lib/cadmicro/catalog-constants'
 import type { VehicleDetail } from '@/lib/cadmicro/types'
-import {
-  type VehicleFormData,
-  vehicleFormSchema,
-} from '../../adicionar-veiculo/schema'
+import { vehicleFormSchema } from '../../adicionar-veiculo/schema'
 
-export type { VehicleFormData as VehicleEditFormData }
-export { vehicleFormSchema as vehicleEditFormSchema }
+export const vehicleEditFormSchema = vehicleFormSchema.extend({
+  owner_phone: z.string().optional(),
+  owner_email: z.string().optional(),
+  birth_date: z.string().optional(),
+})
 
-export function toEditFormDefaults(vehicle: VehicleDetail): VehicleFormData {
+export type VehicleEditFormData = z.infer<typeof vehicleEditFormSchema>
+
+export function toEditFormDefaults(
+  vehicle: VehicleDetail
+): VehicleEditFormData {
   const hasInvoice = Boolean(vehicle.invoiceDocument.url?.trim())
   const brandOther = vehicle.brandOther.trim()
   const modelOther = vehicle.modelOther.trim()
@@ -71,7 +76,7 @@ export interface UpdateVehiclePayload {
 }
 
 export function toUpdateVehiclePayload(
-  data: VehicleFormData
+  data: VehicleEditFormData
 ): UpdateVehiclePayload {
   const brandIsOther = isOtherBrand(data.brand_id)
   const modelIsOther = isOtherModel(data.model_id)
