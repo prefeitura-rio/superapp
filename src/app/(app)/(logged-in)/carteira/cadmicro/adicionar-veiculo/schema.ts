@@ -52,7 +52,7 @@ function gcsPhotoUrlSchema(requiredMessage: string) {
 // Passo 1: dados do equipamento + número de série + NF/declaração
 // ---------------------------------------------------------------------------
 
-const step1FieldsObject = z.object({
+export const step1FieldsObject = z.object({
   display_name: freeText50('Nome do equipamento é obrigatório'),
   serial_number: serialNumberSchema(),
   serial_number_photo_url: gcsPhotoUrlSchema('Envie a foto do número de série'),
@@ -80,7 +80,7 @@ const ownerContactFields = z.object({
   birth_date: birthDateSchema,
 })
 
-function refineStep1Fields(
+export function refineStep1Fields(
   data: {
     has_invoice: boolean | null
     invoice_photo_url?: string
@@ -125,7 +125,7 @@ function refineStep1Fields(
 // Passo 2: catálogo (cor, marca, modelo, tipo) + foto do veículo
 // ---------------------------------------------------------------------------
 
-const step2FieldsObject = z.object({
+export const step2FieldsObject = z.object({
   color: z.string().min(1, 'Selecione a cor'),
   brand_id: z.string().min(1, 'Selecione a marca'),
   brand_other: z.string().optional(),
@@ -137,7 +137,7 @@ const step2FieldsObject = z.object({
   vehicle_photo_size: z.number().optional(),
 })
 
-function refineStep2Fields(
+export function refineStep2Fields(
   data: {
     brand_id: string
     brand_other?: string
