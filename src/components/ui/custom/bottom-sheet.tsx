@@ -62,7 +62,12 @@ export const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(
           )}
 
           {/* Content */}
-          <div className={cn('overflow-y-auto max-h-[70vh]', className)}>
+          <div
+            className={cn(
+              'overflow-y-auto max-h-[70vh] scrollbar-thin',
+              className
+            )}
+          >
             {children}
           </div>
         </DrawerContent>
