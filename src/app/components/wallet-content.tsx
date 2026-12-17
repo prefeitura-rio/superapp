@@ -3,11 +3,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-// DELETAR: mock de dados para visualização do redesign
-import {
-  MOCK_INVITATIONS,
-  MOCK_VEHICLES,
-} from '@/app/components/cadmicro/__DELETAR__mock-data'
 import { PendingInviteAccordion } from '@/app/components/cadmicro/pending-invite-accordion'
 import { PetCard } from '@/app/components/wallet-cards/pet-wallet'
 import {
@@ -67,10 +62,8 @@ export function WalletContent({
       enabled: isCadmicroView,
     })
 
-  // DELETAR: sobrescreve dados reais com mock para visualização do redesign
-  const vehicles = vehiclesReal.length > 0 ? vehiclesReal : MOCK_VEHICLES
-  const invitations =
-    invitationsReal.length > 0 ? invitationsReal : MOCK_INVITATIONS
+  const vehicles = vehiclesReal
+  const invitations = invitationsReal
 
   useCadmicroQueryErrorToast(
     isVehiclesError,

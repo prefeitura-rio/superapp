@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Breadcrumb } from '@/app/components/breadcrumb'
-import { MOCK_VEHICLES } from '@/app/components/cadmicro/__DELETAR__mock-data'
 import { DeclineInviteDrawer } from '@/app/components/cadmicro/decline-invite-drawer'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import {
@@ -121,25 +120,20 @@ export function InvitePage({
     return () => clearTimeout(timer)
   }, [])
 
-  // DELETAR — mock local para teste sem API
-  const mockVehicle = MOCK_VEHICLES.find(v => v.id === vehicleId)
-
   const { data: vehicleDetail, isLoading } = useCadmicroVehicle(vehicleId, {
-    enabled: !isUnderage && !mockVehicle,
+    enabled: !isUnderage,
   })
 
-  const walletVehicle =
-    mockVehicle ??
-    (vehicleDetail
-      ? {
-          id: vehicleDetail.id,
-          displayName: vehicleDetail.displayName,
-          vehicleType: vehicleDetail.vehicleType,
-          registrationNumber: vehicleDetail.registrationNumber,
-          category: vehicleDetail.category,
-          photoUrl: vehicleDetail.photoUrl,
-        }
-      : null)
+  const walletVehicle = vehicleDetail
+    ? {
+        id: vehicleDetail.id,
+        displayName: vehicleDetail.displayName,
+        vehicleType: vehicleDetail.vehicleType,
+        registrationNumber: vehicleDetail.registrationNumber,
+        category: vehicleDetail.category,
+        photoUrl: vehicleDetail.photoUrl,
+      }
+    : null
 
   const isAccepting =
     respondMutation.isPending &&
