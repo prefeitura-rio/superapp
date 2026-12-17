@@ -7,13 +7,27 @@ import {
   type VehicleType,
 } from '@/lib/cadmicro/catalog-constants'
 import type { VehicleDetail } from '@/lib/cadmicro/types'
-import { vehicleFormSchema } from '../../adicionar-veiculo/schema'
+import {
+  refineStep1Fields,
+  refineStep2Fields,
+  step1FieldsObject,
+  step2FieldsObject,
+} from '../../adicionar-veiculo/schema'
 
-export const vehicleEditFormSchema = vehicleFormSchema.extend({
+// Edit form: contact fields are optional (pre-filled from profile, not re-validated)
+const editOwnerContactFields = z.object({
   owner_phone: z.string().optional(),
   owner_email: z.string().optional(),
   birth_date: z.string().optional(),
 })
+
+export const vehicleEditFormSchema = step1FieldsObject
+  .merge(editOwnerContactFields)
+  .merge(step2FieldsObject)
+  .superRefine((data, ctx) => {
+    refineStep1Fields(data, ctx)
+    refineStep2Fields(data, ctx)
+  })
 
 export type VehicleEditFormData = z.infer<typeof vehicleEditFormSchema>
 
