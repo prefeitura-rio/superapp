@@ -175,14 +175,14 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
 
   const brandHasValue = !!values.brand_id
   const brandDisplay = brandIsOther
-    ? values.brand_other?.trim() || brand?.name || 'Selecionar'
+    ? brand?.name || 'Outro'
     : brand?.name || 'Selecionar'
 
   const modelHasValue = !!values.model_id
   const modelDisplay = !values.brand_id
     ? 'Selecione a marca primeiro'
     : modelIsOther
-      ? values.model_other?.trim() || model?.name || 'Selecionar'
+      ? model?.name || 'Outro'
       : model?.name || 'Selecionar'
 
   const colorHasValue = !!values.color
@@ -202,10 +202,10 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
   )
 
   const resetModelAndType = () => {
-    setValue('model_id' as never, '' as never, { shouldValidate: true })
-    setValue('model_other' as never, '' as never, { shouldValidate: true })
+    setValue('model_id' as never, '' as never, { shouldValidate: false })
+    setValue('model_other' as never, '' as never, { shouldValidate: false })
     setValue('vehicle_type' as never, undefined as never, {
-      shouldValidate: true,
+      shouldValidate: false,
     })
   }
 
