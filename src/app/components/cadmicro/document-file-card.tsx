@@ -6,6 +6,15 @@ import { PhotoProvider, PhotoView } from 'react-photo-view'
 import { cn } from '@/lib/utils'
 import 'react-photo-view/dist/react-photo-view.css'
 
+function truncateFileName(name: string, maxLength = 24): string {
+  if (name.length <= maxLength) return name
+  const dot = name.lastIndexOf('.')
+  const ext = dot > 0 ? name.slice(dot) : ''
+  const base = dot > 0 ? name.slice(0, dot) : name
+  const keep = maxLength - ext.length - 3
+  return `${base.slice(0, Math.max(keep, 1))}...${ext}`
+}
+
 interface DocumentFileCardProps {
   fileName: string
   sizeLabel: string
@@ -47,7 +56,9 @@ export function DocumentFileCard({
         )}
       </div>
       <div className="flex min-w-0 flex-col text-sm leading-5">
-        <span className="truncate text-foreground">{fileName}</span>
+        <span className="truncate text-foreground">
+          {truncateFileName(fileName)}
+        </span>
         {(busy || sizeLabel) && (
           <span className="text-foreground-light">
             {busy ? busyLabel : sizeLabel}

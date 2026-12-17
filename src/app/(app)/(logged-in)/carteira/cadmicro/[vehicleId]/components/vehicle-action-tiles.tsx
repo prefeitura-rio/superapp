@@ -63,9 +63,9 @@ function ActionTile({
   onClick,
 }: ActionTileProps) {
   const content = (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-2xl bg-card px-3 py-4 transition-colors group-hover:bg-secondary sm:flex-row sm:justify-start sm:gap-4 sm:rounded-2xl sm:border sm:border-border sm:px-6 sm:py-4">
+    <div className="flex h-full w-full flex-col items-start justify-start gap-1 rounded-2xl bg-card px-3 py-4 transition-colors group-hover:bg-secondary sm:flex-row sm:items-center sm:gap-4 sm:rounded-2xl sm:border sm:border-border sm:px-6 sm:py-4">
       <div className="shrink-0">{icon}</div>
-      <span className="text-center text-sm leading-5 text-foreground sm:text-left">
+      <span className="text-left text-sm leading-5 text-foreground">
         {primaryLabel} {secondaryLabel}
       </span>
     </div>
