@@ -234,8 +234,8 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
             />
           </div>
 
-          {/* Linha 2: Nº de série | Foto do nº de série — box cinza */}
-          <div className="grid grid-cols-1 gap-4 rounded-2xl bg-card p-4 sm:grid-cols-2">
+          {/* Linha 2: Nº de série | Foto do nº de série — box cinza só no desktop */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:rounded-2xl sm:bg-card sm:p-4">
             <div className="flex flex-col gap-1">
               <CustomInput
                 id="serial-number"
@@ -276,8 +276,8 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
             />
           </div>
 
-          {/* Linha 3: Possui NF | Upload NF ou Declaração — box cinza */}
-          <div className="grid grid-cols-1 gap-4 rounded-2xl bg-card p-4 sm:grid-cols-2">
+          {/* Linha 3: Possui NF — box cinza só no desktop */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start sm:rounded-2xl sm:bg-card sm:p-4">
             {/* Coluna esquerda: dropdown */}
             <ActionDiv
               label="Possui a Nota Fiscal?*"
