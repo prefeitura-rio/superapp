@@ -53,17 +53,14 @@ export function WalletContent({
     : '/servicos/categoria/animais/cadastro-de-animais-no-sisbicho-b5ad2d27'
 
   const {
-    data: vehiclesReal = [],
+    data: vehicles = [],
     isLoading: isLoadingVehicles,
     isError: isVehiclesError,
   } = useCadmicroVehicles({ enabled: isCadmicroView })
-  const { data: invitationsReal = [], isError: isInvitationsError } =
+  const { data: invitations = [], isError: isInvitationsError } =
     useCadmicroInvitations({
       enabled: isCadmicroView,
     })
-
-  const vehicles = vehiclesReal
-  const invitations = invitationsReal
 
   useCadmicroQueryErrorToast(
     isVehiclesError,
