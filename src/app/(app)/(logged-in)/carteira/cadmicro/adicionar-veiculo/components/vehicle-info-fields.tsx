@@ -129,7 +129,10 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
         {/* Data de nascimento — só quando o cidadão não tem data salva */}
         {requiresBirthDate && (
           <div className="flex flex-col gap-1 sm:col-span-2">
-            <label htmlFor="birth-date" className="text-sm font-normal text-primary">
+            <label
+              htmlFor="birth-date"
+              className="text-sm font-normal text-primary"
+            >
               Data de nascimento*
             </label>
             <DateInput
@@ -151,12 +154,16 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
         <ActionDiv
           label="Celular"
           content={
-            <span className={!phoneHasData ? 'text-muted-foreground' : undefined}>
+            <span
+              className={!phoneHasData ? 'text-muted-foreground' : undefined}
+            >
               {phoneDisplay}
             </span>
           }
           disabled={!phoneHasData}
-          optionalLabel={phoneHasData && phoneNeedsUpdate ? 'Atualizar' : undefined}
+          optionalLabel={
+            phoneHasData && phoneNeedsUpdate ? 'Atualizar' : undefined
+          }
           optionalLabelVariant="destructive"
           rightIcon={<SquarePenIcon className="text-foreground-light" />}
           redirectLink={`/meu-perfil/informacoes-pessoais/atualizar-telefone?returnUrl=${encodedReturnUrl}`}
@@ -166,12 +173,16 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
         <ActionDiv
           label="Email"
           content={
-            <span className={!emailHasData ? 'text-muted-foreground' : undefined}>
+            <span
+              className={!emailHasData ? 'text-muted-foreground' : undefined}
+            >
               {emailDisplay}
             </span>
           }
           disabled={!emailHasData}
-          optionalLabel={emailHasData && emailNeedsUpdate ? 'Atualizar' : undefined}
+          optionalLabel={
+            emailHasData && emailNeedsUpdate ? 'Atualizar' : undefined
+          }
           optionalLabelVariant="destructive"
           rightIcon={<SquarePenIcon className="text-foreground-light" />}
           redirectLink={`/meu-perfil/informacoes-pessoais/atualizar-email?returnUrl=${encodedReturnUrl}`}
@@ -369,7 +380,13 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
 
       {onBack !== undefined && onContinue !== undefined && (
         <div className="mt-4 flex gap-2">
-          <CustomButton onClick={onBack} size="lg" fullWidth variant="card" className="flex-1 sm:flex-none sm:w-auto">
+          <CustomButton
+            onClick={onBack}
+            size="lg"
+            fullWidth
+            variant="card"
+            className="flex-1 sm:flex-none sm:w-auto"
+          >
             Voltar
           </CustomButton>
           <CustomButton

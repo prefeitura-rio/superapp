@@ -391,8 +391,9 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
             )}
           </div>
 
-          {/* Linha 4: Cor | Marca */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {/* Linha 4+5: Cor | Marca / Modelo | Tipo */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
+            {/* Cor predominante */}
             <ActionDiv
               label="Cor predominante*"
               content={
@@ -415,115 +416,131 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
                 />
               }
             />
-            <ActionDiv
-              label="Marca do Equipamento*"
-              content={
-                <span
-                  className={cn(!values.brand_id && 'text-muted-foreground')}
-                >
-                  {brandDisplay}
-                </span>
-              }
-              disabled
-              rightIcon={chevronIcon}
-              drawerTitle="Marca do Equipamento"
-              error={errors.brand_id?.message || errors.brand_other?.message}
-              drawerContent={
-                <SelectOptionDrawerContent
-                  name="vehicle-brand"
-                  options={brands.map(b => ({ label: b.name, value: b.id }))}
-                  value={values.brand_id}
-                  errorMessage={brandsErrorMsg}
-                  emptyMessage={brandsEmptyMsg}
-                  onSelect={id => {
-                    set('brand_id', id)
-                    if (!isOtherBrand(id)) set('brand_other', '')
-                    resetModelAndType()
-                  }}
-                  searchPlaceholder="Encontre a marca desejada"
-                  emptySearchMessage="Não encontramos nenhuma marca com o nome informado."
-                  otherOptionValue={OTHER_BRAND_ID}
-                  otherInputPlaceholder="Escreva a marca do equipamento"
-                  initialOtherText={values.brand_other || ''}
-                  onConfirmOther={text => {
-                    const wasOther = isOtherBrand(values.brand_id ?? '')
-                    set('brand_id', OTHER_BRAND_ID)
-                    set('brand_other', text)
-                    if (!wasOther) resetModelAndType()
-                  }}
-                />
-              }
-            />
-          </div>
 
-          {/* Linha 5: Modelo | Tipo */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {brandId ? (
+            {/* Marca do Equipamento */}
+            <div className="flex flex-col gap-1">
               <ActionDiv
-                label="Modelo do Equipamento*"
+                label="Marca do Equipamento*"
                 content={
                   <span
-                    className={cn(!values.model_id && 'text-muted-foreground')}
+                    className={cn(!values.brand_id && 'text-muted-foreground')}
                   >
-                    {modelDisplay}
+                    {brandDisplay}
                   </span>
                 }
                 disabled
                 rightIcon={chevronIcon}
-                drawerTitle="Modelo do Equipamento"
-                error={errors.model_id?.message || errors.model_other?.message}
+                drawerTitle="Marca do Equipamento"
+                error={errors.brand_id?.message || errors.brand_other?.message}
                 drawerContent={
                   <SelectOptionDrawerContent
-                    name="vehicle-model"
-                    options={models.map(m => ({ label: m.name, value: m.id }))}
-                    value={
-                      brandIsOther
-                        ? values.model_id || OTHER_MODEL_ID
-                        : values.model_id
-                    }
-                    errorMessage={modelsErrorMsg}
-                    emptyMessage={modelsEmptyMsg}
+                    name="vehicle-brand"
+                    options={brands.map(b => ({ label: b.name, value: b.id }))}
+                    value={values.brand_id}
+                    errorMessage={brandsErrorMsg}
+                    emptyMessage={brandsEmptyMsg}
                     onSelect={id => {
-                      set('model_id', id)
-                      if (!isOtherModel(id)) set('model_other', '')
-                      if (isOtherModel(id) || brandIsOther) {
-                        set('vehicle_type', undefined)
-                        return
-                      }
-                      const m = models.find(x => x.id === id)
-                      if (m) set('vehicle_type', m.vehicle_type)
+                      set('brand_id', id)
+                      if (!isOtherBrand(id)) set('brand_other', '')
+                      resetModelAndType()
                     }}
-                    searchPlaceholder={
-                      brandIsOther ? undefined : 'Encontre o modelo desejado'
-                    }
-                    emptySearchMessage={
-                      brandIsOther
-                        ? undefined
-                        : 'Não encontramos nenhum modelo com o nome informado.'
-                    }
-                    otherOptionValue={OTHER_MODEL_ID}
-                    otherInputPlaceholder="Escreva o modelo do equipamento"
-                    initialOtherText={values.model_other || ''}
-                    onConfirmOther={text => {
-                      set('model_id', OTHER_MODEL_ID)
-                      set('model_other', text)
-                      set('vehicle_type', undefined)
-                    }}
+                    searchPlaceholder="Encontre a marca desejada"
+                    emptySearchMessage="Não encontramos nenhuma marca com o nome informado."
+                    otherOptionValue={OTHER_BRAND_ID}
                   />
                 }
               />
-            ) : (
-              <ActionDiv
-                label="Modelo do Equipamento*"
-                content={
-                  <span className="text-muted-foreground">
-                    Selecione a marca primeiro
-                  </span>
-                }
-                disabled
-                rightIcon={chevronIcon}
-              />
-            )}
+              {brandIsOther && (
+                <CustomInput
+                  id="edit-brand-other"
+                  label="Nome da Marca*"
+                  placeholder="Dê um nome ou apelido"
+                  value={values.brand_other ?? ''}
+                  maxLength={50}
+                  onChange={event => set('brand_other', event.target.value)}
+                />
+              )}
+            </div>
+
+            {/* Modelo do Equipamento */}
+            <div className="flex flex-col gap-1">
+              {brandId ? (
+                <ActionDiv
+                  label="Modelo do Equipamento*"
+                  content={
+                    <span
+                      className={cn(
+                        !values.model_id && 'text-muted-foreground'
+                      )}
+                    >
+                      {modelDisplay}
+                    </span>
+                  }
+                  disabled
+                  rightIcon={chevronIcon}
+                  drawerTitle="Modelo do Equipamento"
+                  error={
+                    errors.model_id?.message || errors.model_other?.message
+                  }
+                  drawerContent={
+                    <SelectOptionDrawerContent
+                      name="vehicle-model"
+                      options={models.map(m => ({
+                        label: m.name,
+                        value: m.id,
+                      }))}
+                      value={
+                        brandIsOther
+                          ? values.model_id || OTHER_MODEL_ID
+                          : values.model_id
+                      }
+                      errorMessage={modelsErrorMsg}
+                      emptyMessage={modelsEmptyMsg}
+                      onSelect={id => {
+                        set('model_id', id)
+                        if (!isOtherModel(id)) set('model_other', '')
+                        if (isOtherModel(id) || brandIsOther) {
+                          set('vehicle_type', undefined)
+                          return
+                        }
+                        const m = models.find(x => x.id === id)
+                        if (m) set('vehicle_type', m.vehicle_type)
+                      }}
+                      searchPlaceholder={
+                        brandIsOther ? undefined : 'Encontre o modelo desejado'
+                      }
+                      emptySearchMessage={
+                        brandIsOther
+                          ? undefined
+                          : 'Não encontramos nenhum modelo com o nome informado.'
+                      }
+                      otherOptionValue={OTHER_MODEL_ID}
+                    />
+                  }
+                />
+              ) : (
+                <ActionDiv
+                  label="Modelo do Equipamento*"
+                  content={
+                    <span className="text-muted-foreground">
+                      Selecione a marca primeiro
+                    </span>
+                  }
+                  disabled
+                  rightIcon={chevronIcon}
+                />
+              )}
+              {modelIsOther && (
+                <CustomInput
+                  id="edit-model-other"
+                  label="Nome do Modelo*"
+                  placeholder="Dê um nome ou apelido"
+                  value={values.model_other ?? ''}
+                  maxLength={50}
+                  onChange={event => set('model_other', event.target.value)}
+                />
+              )}
+            </div>
 
             <ActionDiv
               label="Tipo de Equipamento*"

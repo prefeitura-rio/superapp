@@ -289,7 +289,8 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
             rightIcon={chevronIcon}
             drawerTitle="Marca do Equipamento"
             error={
-              fieldError(errors, 'brand_id') || fieldError(errors, 'brand_other')
+              fieldError(errors, 'brand_id') ||
+              fieldError(errors, 'brand_other')
             }
             drawerContent={
               <SelectOptionDrawerContent
@@ -315,9 +316,7 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
               placeholder="Dê um nome ou apelido"
               value={values.brand_other ?? ''}
               maxLength={50}
-              onChange={event =>
-                handleBrandConfirmOther(event.target.value)
-              }
+              onChange={event => handleBrandConfirmOther(event.target.value)}
             />
           )}
         </div>
@@ -382,9 +381,7 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
               placeholder="Dê um nome ou apelido"
               value={values.model_other ?? ''}
               maxLength={50}
-              onChange={event =>
-                handleModelConfirmOther(event.target.value)
-              }
+              onChange={event => handleModelConfirmOther(event.target.value)}
             />
           )}
         </div>

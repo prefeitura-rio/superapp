@@ -248,7 +248,11 @@ export function VehicleRegistrationFlow({
               loading={isPending}
               size="xl"
               fullWidth
-              variant={!isSlide2Valid() || isPending || isUploadingFiles ? 'card' : 'primary'}
+              variant={
+                !isSlide2Valid() || isPending || isUploadingFiles
+                  ? 'card'
+                  : 'primary'
+              }
               className="flex-1 sm:flex-none sm:w-auto"
             >
               Continuar
