@@ -249,81 +249,48 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
           }
         />
 
-        {/* Foto nº série (esq) | Upload NF ou Declaração (dir) */}
-        <FileUploadField
-          label="Foto do número de série*"
-          kind="serial"
-          variant="dropzone"
-          description="Para realizar o cadastro, é obrigatório o envio de uma foto do número de série. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
-          buttonLabel="Enviar número de série"
-          fileName={values.serial_number_photo_name}
-          fileSize={values.serial_number_photo_size}
-          fileUrl={values.serial_number_photo_url}
-          error={fieldError(errors, 'serial_number_photo_url')}
-          onUploadingChange={onUploadingChange}
-          onFileSelect={(file, objectUrl) => {
-            setValue('serial_number_photo_url' as never, objectUrl as never, {
-              shouldValidate: true,
-            })
-            setValue('serial_number_photo_name' as never, file.name as never, {
-              shouldValidate: true,
-            })
-            setValue('serial_number_photo_size' as never, file.size as never, {
-              shouldValidate: true,
-            })
-          }}
-          onFileRemove={() => {
-            setValue('serial_number_photo_url' as never, '' as never, {
-              shouldValidate: true,
-            })
-            setValue('serial_number_photo_name' as never, '' as never, {
-              shouldValidate: true,
-            })
-            setValue('serial_number_photo_size' as never, undefined as never, {
-              shouldValidate: true,
-            })
-          }}
-        />
-
+        {/* NF upload / declaração — col 2 desktop (sm:order-4), logo após dropdown no mobile */}
         {values.has_invoice === true && (
-          <FileUploadField
-            label="Nota Fiscal"
-            kind="invoice"
-            variant="dropzone"
-            description="Caso possua, envie um arquivo ou foto da Nota Fiscal. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
-            buttonLabel="Enviar Nota Fiscal"
-            fileName={values.invoice_photo_name}
-            fileSize={values.invoice_photo_size}
-            fileUrl={values.invoice_photo_url}
-            error={fieldError(errors, 'invoice_photo_url')}
-            onUploadingChange={onUploadingChange}
-            onFileSelect={(file, objectUrl) => {
-              setValue('invoice_photo_url' as never, objectUrl as never, {
-                shouldValidate: true,
-              })
-              setValue('invoice_photo_name' as never, file.name as never, {
-                shouldValidate: true,
-              })
-              setValue('invoice_photo_size' as never, file.size as never, {
-                shouldValidate: true,
-              })
-            }}
-            onFileRemove={() => {
-              setValue('invoice_photo_url' as never, '' as never, {
-                shouldValidate: true,
-              })
-              setValue('invoice_photo_name' as never, '' as never, {
-                shouldValidate: true,
-              })
-              setValue('invoice_photo_size' as never, undefined as never, {
-                shouldValidate: true,
-              })
-            }}
-          />
+          <div className="sm:order-4">
+            <FileUploadField
+              label="Nota Fiscal"
+              kind="invoice"
+              variant="dropzone"
+              description="Caso possua, envie um arquivo ou foto da Nota Fiscal. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
+              buttonLabel="Enviar Nota Fiscal"
+              fileName={values.invoice_photo_name}
+              fileSize={values.invoice_photo_size}
+              fileUrl={values.invoice_photo_url}
+              error={fieldError(errors, 'invoice_photo_url')}
+              onUploadingChange={onUploadingChange}
+              onFileSelect={(file, objectUrl) => {
+                setValue('invoice_photo_url' as never, objectUrl as never, {
+                  shouldValidate: true,
+                })
+                setValue('invoice_photo_name' as never, file.name as never, {
+                  shouldValidate: true,
+                })
+                setValue('invoice_photo_size' as never, file.size as never, {
+                  shouldValidate: true,
+                })
+              }}
+              onFileRemove={() => {
+                setValue('invoice_photo_url' as never, '' as never, {
+                  shouldValidate: true,
+                })
+                setValue('invoice_photo_name' as never, '' as never, {
+                  shouldValidate: true,
+                })
+                setValue('invoice_photo_size' as never, undefined as never, {
+                  shouldValidate: true,
+                })
+              }}
+            />
+          </div>
         )}
 
         {values.has_invoice === false && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 sm:order-4">
             <p className="text-sm font-normal leading-5 text-primary">
               Declaração de propriedade
             </p>
@@ -374,7 +341,57 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
           </div>
         )}
 
-        {values.has_invoice === null && <div />}
+        {/* Foto nº série — col 1 desktop (sm:order-3), após NF/declaração no mobile */}
+        <div className="sm:order-3">
+          <FileUploadField
+            label="Foto do número de série*"
+            kind="serial"
+            variant="dropzone"
+            description="Para realizar o cadastro, é obrigatório o envio de uma foto do número de série. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
+            buttonLabel="Enviar número de série"
+            fileName={values.serial_number_photo_name}
+            fileSize={values.serial_number_photo_size}
+            fileUrl={values.serial_number_photo_url}
+            error={fieldError(errors, 'serial_number_photo_url')}
+            onUploadingChange={onUploadingChange}
+            onFileSelect={(file, objectUrl) => {
+              setValue('serial_number_photo_url' as never, objectUrl as never, {
+                shouldValidate: true,
+              })
+              setValue(
+                'serial_number_photo_name' as never,
+                file.name as never,
+                {
+                  shouldValidate: true,
+                }
+              )
+              setValue(
+                'serial_number_photo_size' as never,
+                file.size as never,
+                {
+                  shouldValidate: true,
+                }
+              )
+            }}
+            onFileRemove={() => {
+              setValue('serial_number_photo_url' as never, '' as never, {
+                shouldValidate: true,
+              })
+              setValue('serial_number_photo_name' as never, '' as never, {
+                shouldValidate: true,
+              })
+              setValue(
+                'serial_number_photo_size' as never,
+                undefined as never,
+                {
+                  shouldValidate: true,
+                }
+              )
+            }}
+          />
+        </div>
+
+        {values.has_invoice === null && <div className="sm:order-4" />}
       </div>
 
       {onBack !== undefined && onContinue !== undefined && (
