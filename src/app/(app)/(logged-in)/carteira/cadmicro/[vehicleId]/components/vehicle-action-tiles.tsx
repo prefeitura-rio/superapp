@@ -74,32 +74,27 @@ function ActionTile({
   onClick,
   disabled,
 }: ActionTileProps) {
+  const labelCn = cn(
+    'text-sm leading-5',
+    disabled ? 'text-foreground-light' : 'text-foreground'
+  )
+
   const content = (
     <div
       className={cn(
-        'flex h-26 sm:h-full w-full flex-col items-start justify-between rounded-2xl border border-border bg-card p-4 transition-colors',
+        'flex h-26 w-full flex-col items-start justify-between rounded-2xl border border-border bg-card p-4 transition-colors sm:h-full sm:flex-row sm:items-center sm:gap-4 sm:rounded-2xl sm:px-6 sm:py-4',
         disabled ? 'opacity-50' : 'group-hover:bg-secondary'
       )}
     >
       <div className="shrink-0">{icon}</div>
-      <div className="flex flex-col leading-5">
-        <span
-          className={cn(
-            'text-sm',
-            disabled ? 'text-foreground-light' : 'text-foreground'
-          )}
-        >
-          {primaryLabel}
-        </span>
-        <span
-          className={cn(
-            'text-sm',
-            disabled ? 'text-foreground-light' : 'text-foreground'
-          )}
-        >
-          {secondaryLabel}
-        </span>
+      {/* mobile: two lines stacked; desktop: single inline span */}
+      <div className="flex flex-col sm:hidden">
+        <span className={labelCn}>{primaryLabel}</span>
+        <span className={labelCn}>{secondaryLabel}</span>
       </div>
+      <span className={cn(labelCn, 'hidden sm:inline')}>
+        {primaryLabel} {secondaryLabel}
+      </span>
     </div>
   )
 
