@@ -280,6 +280,62 @@ test.describe('Empregos — home (público)', () => {
     ).toHaveCount(0)
   })
 
+  // O HTML desta página vai para o cache público do CDN (o mesmo de quem não
+  // fez login) e é entregue também a quem está logado: a seção não pode vir
+  // nele. Ela busca as vagas no navegador e continua lá depois de recarregar.
+  // O teste responde o login do cabeçalho e as recomendadas, para não depender
+  // da conta de teste, do currículo dela nem das vagas abertas na staging.
+  test('"Vagas com o seu perfil" vem do navegador, fora do HTML, e continua depois de recarregar', async ({
+    page,
+  }) => {
+    await page.route('**/api/user/header', route =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ isLoggedIn: true, userName: 'Pessoa E2E' }),
+      })
+    )
+    let chamadas = 0
+    await page.route('**/api/user/empregos/vagas-recomendadas', route => {
+      chamadas += 1
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'Cache-Control': 'private, no-store' },
+        body: JSON.stringify({
+          vagas: [
+            {
+              id: 'e2e-perfil-1',
+              slug: 'e2e-recepcionista-perfil-1',
+              titulo: 'E2E Recepcionista',
+              empresaNome: 'Empresa E2E',
+              badges: [],
+            },
+          ],
+        }),
+      })
+    })
+
+    const resposta = await page.goto('/servicos/trabalho')
+    const html = (await resposta?.text()) ?? ''
+    expect(html).not.toContain('E2E Recepcionista')
+
+    const paraVoce = page.getByRole('heading', {
+      name: 'Vagas com o seu perfil',
+    })
+    await expect(paraVoce).toBeVisible({ timeout: 20000 })
+    const faixa = paraVoce.locator('xpath=../following-sibling::div[1]')
+    await expect(faixa.getByRole('link')).toHaveAttribute(
+      'href',
+      '/servicos/trabalho/e2e-recepcionista-perfil-1'
+    )
+
+    await page.reload()
+    await expect(paraVoce).toBeVisible({ timeout: 20000 })
+    await expect(faixa).toContainText('E2E Recepcionista')
+    expect(chamadas).toBeGreaterThanOrEqual(2)
+  })
+
   test('ao clicar no primeiro card de vaga, navega para página da vaga', async ({
     page,
   }) => {

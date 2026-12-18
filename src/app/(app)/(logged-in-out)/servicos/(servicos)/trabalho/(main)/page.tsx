@@ -3,7 +3,6 @@ import type { VagaCardData } from '@/app/components/empregos/vaga-card'
 import { transformVagaToCardData } from '@/app/components/empregos/vagas-utils'
 import { getApiPublicEmpregabilidadeVagas } from '@/http-courses/empregabilidade-vagas-public/empregabilidade-vagas-public'
 import type { EmpregabilidadeVaga } from '@/http-courses/models'
-import { getVagasParaVoce } from '@/lib/vagas-para-voce.server'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,20 +26,15 @@ async function getRecentVagas(): Promise<VagaCardData[]> {
 }
 
 export default async function EmpregosPage() {
-  // Em paralelo: as recomendadas (só para quem está logado) não somam tempo à
-  // página; cada busca já termina sozinha no tempo limite do Go API.
-  const [recentVagas, vagasParaVoce] = await Promise.all([
-    getRecentVagas(),
-    getVagasParaVoce(),
-  ])
+  // As recomendadas ("Vagas com o seu perfil") não entram aqui: sem login, este
+  // HTML vai para o cache público do CDN e seria entregue também a quem está
+  // logado. A seção busca no navegador (/api/user/empregos/vagas-recomendadas).
+  const recentVagas = await getRecentVagas()
 
   return (
     <div>
       <div className="max-w-4xl mx-auto pb-36 text-foreground">
-        <EmpregosPageClient
-          recentVagas={recentVagas}
-          vagasParaVoce={vagasParaVoce}
-        />
+        <EmpregosPageClient recentVagas={recentVagas} />
       </div>
     </div>
   )
