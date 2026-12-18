@@ -85,16 +85,6 @@ export function WalletContent({
               invitations={invitations}
             />
 
-            {/* Header: título + subtítulo */}
-            <div className="mb-4">
-              <h1 className="text-2xl font-semibold leading-8 tracking-normal text-foreground">
-                CadMicro
-              </h1>
-              <p className="text-sm font-normal leading-5 tracking-normal text-muted-foreground">
-                Cadastro de Microequipamentos Eletrificados
-              </p>
-            </div>
-
             {/* Card container */}
             <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-4">
               {/* Card header: label + count + botão */}

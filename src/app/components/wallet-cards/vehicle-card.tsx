@@ -198,7 +198,7 @@ function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
   const serialValue = vehicle.serialNumber ?? vehicle.registrationNumber
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       {VEHICLE_CARD_FIELDS.map(field => {
         if (field.label === 'Nº de Série') {
           return (
@@ -211,7 +211,7 @@ function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
               <span className="shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70">
                 {field.label}
               </span>
-              <span className="min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white underline underline-offset-2">
+              <span className="min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white">
                 {field.getValue(vehicle)}
               </span>
             </button>

@@ -58,10 +58,16 @@ export function CadMicroBanner({
       {/* Coluna esquerda: título 16px do topo, botão 32px abaixo do subtítulo */}
       <span className="absolute top-4 left-6 right-[35%] flex flex-col gap-7">
         <span className="flex flex-col gap-0.5">
-          <span className="text-base font-medium leading-5 whitespace-nowrap">
+          <span className="text-base font-medium leading-5 whitespace-nowrap sm:hidden">
+            CadMicro
+          </span>
+          <span className="hidden text-base font-medium leading-5 whitespace-nowrap sm:block">
             {title}
           </span>
-          <span className="text-xs leading-4 whitespace-nowrap">
+          <span className="text-xs leading-4 whitespace-nowrap sm:hidden">
+            Cadastre seu equipamento
+          </span>
+          <span className="hidden text-xs leading-4 whitespace-nowrap sm:block">
             {subtitle}
           </span>
         </span>

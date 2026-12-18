@@ -16,8 +16,12 @@ export type HomeBanner = {
   /** URL alternativa para usuários deslogados (ex: redirect para autenticação). */
   hrefLoggedOut?: string
   title: string
+  /** Título alternativo em mobile (< 768px). Se omitido, usa `title`. */
+  titleMobile?: string
   /** Subtítulo curto, até 767px. */
   subtitle: string
+  /** Subtítulo alternativo em mobile (< 768px). Se omitido, usa `subtitle`. */
+  subtitleMobile?: string
   /** Subtítulo longo, a partir de 768px. */
   subtitleWide: string
   /**
@@ -62,7 +66,9 @@ export const homeBanners: HomeBanner[] = [
   {
     id: 'cadmicro',
     title: 'CadMicro, cadastre seu equipamento',
+    titleMobile: 'CadMicro',
     subtitle: 'Cadastre seu equipamento',
+    subtitleMobile: 'Cadastre seu equipamento',
     subtitleWide: 'Regularize seu equipamento elétrico em poucos passos',
     subtitleClassName: '',
     cta: 'Cadastrar',

@@ -70,6 +70,7 @@ import { TrashBinIcon } from './trash-bin-icon'
 import { TrashIcon } from './trash-icon'
 import { TwitterXIcon } from './twitter-x-icon'
 import { UserIcon } from './user-icon'
+import { UserPlusIcon } from './user-plus-icon'
 import { UsersIcon } from './users-icon'
 import { WalletIcon } from './wallet-icon'
 import { WhatsappIcon } from './whatsapp-icon'
@@ -150,6 +151,7 @@ export {
   TrashIcon,
   TwitterXIcon,
   UserIcon,
+  UserPlusIcon,
   UsersIcon,
   WalletIcon,
   WhatsappIcon,
