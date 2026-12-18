@@ -108,13 +108,13 @@ export function VehicleCard({
 
   if (href) {
     return (
-      <Link href={href} className="block max-w-102.75 flex-1">
+      <Link href={href} className="block w-full max-w-102.75">
         {card}
       </Link>
     )
   }
 
-  return <div className="w-full flex-1">{card}</div>
+  return <div className="w-full">{card}</div>
 }
 
 /** Mimics [`VehicleCard`] layout for the CadMicro wallet loading state. */
@@ -122,7 +122,7 @@ export function VehicleCardSkeleton({ className }: { className?: string }) {
   return (
     <article
       className={cn(
-        'flex h-50 w-full flex-col justify-between overflow-hidden rounded-2xl bg-skeleton p-6 md:w-90.75',
+        'flex h-50 w-full flex-col justify-between overflow-hidden rounded-2xl bg-skeleton p-6',
         className
       )}
       aria-hidden
@@ -146,7 +146,7 @@ export function VehicleCardSkeleton({ className }: { className?: string }) {
 export function VehicleCardsLoadingSkeleton() {
   return (
     <div
-      className="flex flex-wrap gap-6"
+      className="grid grid-cols-2 gap-2"
       aria-busy="true"
       aria-label="Carregando veículos"
     >

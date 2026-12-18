@@ -5,37 +5,47 @@ import type { ReactNode } from 'react'
 import { SquarePenIcon } from '@/assets/icons'
 import { TrashIcon } from '@/assets/icons/trash-icon'
 import { UsersIcon } from '@/assets/icons/users-icon'
+import { cn } from '@/lib/utils'
 
 interface VehicleActionTilesProps {
   vehicleId: string
   onDeleteClick: () => void
+  disabled?: boolean
 }
 
 export function VehicleActionTiles({
   vehicleId,
   onDeleteClick,
+  disabled = false,
 }: VehicleActionTilesProps) {
+  const iconCn = cn(
+    'size-5',
+    disabled ? 'text-foreground-light' : 'text-foreground'
+  )
+
   const actionTiles = [
     {
       id: 'edit',
       primaryLabel: 'Editar',
       secondaryLabel: 'veículo',
-      icon: <SquarePenIcon className="size-5 text-foreground" />,
-      href: `/carteira/cadmicro/${vehicleId}/editar`,
+      icon: <SquarePenIcon className={iconCn} />,
+      href: disabled ? undefined : `/carteira/cadmicro/${vehicleId}/editar`,
     },
     {
       id: 'add-conductor',
       primaryLabel: 'Adicionar',
       secondaryLabel: 'Condutor',
-      icon: <UsersIcon className="size-5 text-foreground" />,
-      href: `/carteira/cadmicro/${vehicleId}/adicionar-condutor`,
+      icon: <UsersIcon className={iconCn} />,
+      href: disabled
+        ? undefined
+        : `/carteira/cadmicro/${vehicleId}/adicionar-condutor`,
     },
     {
       id: 'delete',
       primaryLabel: 'Excluir',
       secondaryLabel: 'veículo',
-      icon: <TrashIcon className="size-5 text-foreground" />,
-      onClick: onDeleteClick,
+      icon: <TrashIcon className={iconCn} />,
+      onClick: disabled ? undefined : onDeleteClick,
     },
   ] as const
 
@@ -49,6 +59,7 @@ export function VehicleActionTiles({
           icon={tile.icon}
           href={'href' in tile ? tile.href : undefined}
           onClick={'onClick' in tile ? tile.onClick : undefined}
+          disabled={disabled}
         />
       ))}
     </div>
@@ -61,15 +72,40 @@ function ActionTile({
   icon,
   href,
   onClick,
+  disabled,
 }: ActionTileProps) {
   const content = (
-    <div className="flex h-full w-full flex-col items-start justify-start gap-1 rounded-2xl bg-card px-3 py-4 transition-colors group-hover:bg-secondary sm:flex-row sm:items-center sm:gap-4 sm:rounded-2xl sm:border sm:border-border sm:px-6 sm:py-4">
+    <div
+      className={cn(
+        'flex h-26 sm:h-full w-full flex-col items-start justify-between rounded-2xl border border-border bg-card p-4 transition-colors',
+        disabled ? 'opacity-50' : 'group-hover:bg-secondary'
+      )}
+    >
       <div className="shrink-0">{icon}</div>
-      <span className="text-left text-sm leading-5 text-foreground">
-        {primaryLabel} {secondaryLabel}
-      </span>
+      <div className="flex flex-col leading-5">
+        <span
+          className={cn(
+            'text-sm',
+            disabled ? 'text-foreground-light' : 'text-foreground'
+          )}
+        >
+          {primaryLabel}
+        </span>
+        <span
+          className={cn(
+            'text-sm',
+            disabled ? 'text-foreground-light' : 'text-foreground'
+          )}
+        >
+          {secondaryLabel}
+        </span>
+      </div>
     </div>
   )
+
+  if (disabled) {
+    return <div className="flex min-w-0 flex-1">{content}</div>
+  }
 
   const className = 'group flex min-w-0 flex-1 cursor-pointer'
 
@@ -94,4 +130,5 @@ interface ActionTileProps {
   icon: ReactNode
   href?: string
   onClick?: () => void
+  disabled?: boolean
 }

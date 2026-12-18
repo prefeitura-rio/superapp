@@ -71,6 +71,8 @@ export interface PendingConductorInvite {
   inviterDisplayName: string
   vehicleDisplayName: string
   vehicleId: string
+  vehicleType?: VehicleType
+  vehiclePhotoUrl?: string
   /** ISO timestamp — used to pick the most recent invite. */
   invitedAt: string
 }

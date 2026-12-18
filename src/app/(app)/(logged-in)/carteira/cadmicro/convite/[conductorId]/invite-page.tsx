@@ -6,18 +6,18 @@ import toast from 'react-hot-toast'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import { DeclineInviteDrawer } from '@/app/components/cadmicro/decline-invite-drawer'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
-import {
-  VehicleCard,
-  VehicleCardSkeleton,
-} from '@/app/components/wallet-cards/vehicle-card'
+import { VehicleCard } from '@/app/components/wallet-cards/vehicle-card'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { useRespondInvitationMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
-import { useCadmicroVehicle } from '@/hooks/cadmicro/use-cadmicro-vehicle'
+import type { VehicleType } from '@/lib/cadmicro/types'
 
 interface InvitePageProps {
   conductorId: string
   vehicleId: string
+  vehicleDisplayName: string
   inviterDisplayName: string
+  vehicleType?: VehicleType
+  vehiclePhotoUrl?: string
   isUnderage?: boolean
 }
 
@@ -107,7 +107,10 @@ function UnderageBlockedView({
 export function InvitePage({
   conductorId,
   vehicleId,
+  vehicleDisplayName,
   inviterDisplayName,
+  vehicleType = 'bicicleta_eletrica',
+  vehiclePhotoUrl = '',
   isUnderage = false,
 }: InvitePageProps) {
   const router = useRouter()
@@ -120,25 +123,16 @@ export function InvitePage({
     return () => clearTimeout(timer)
   }, [])
 
-  const {
-    data: vehicleDetail,
-    isLoading,
-    isError,
-  } = useCadmicroVehicle(vehicleId, {
-    enabled: !isUnderage,
-  })
-
-  const walletVehicle = vehicleDetail
-    ? {
-        id: vehicleDetail.id,
-        displayName: vehicleDetail.displayName,
-        vehicleType: vehicleDetail.vehicleType,
-        registrationNumber: vehicleDetail.registrationNumber,
-        serialNumber: vehicleDetail.serialNumber,
-        category: vehicleDetail.category,
-        photoUrl: vehicleDetail.photoUrl,
+  const walletVehicle = isUnderage
+    ? null
+    : {
+        id: vehicleId,
+        displayName: vehicleDisplayName,
+        vehicleType,
+        registrationNumber: '',
+        category: 'condutor' as const,
+        photoUrl: vehiclePhotoUrl,
       }
-    : null
 
   const isAccepting =
     respondMutation.isPending &&
@@ -226,17 +220,13 @@ export function InvitePage({
     )
   }
 
-  const showSkeleton = isLoading && !walletVehicle && !isError
-
   return (
     <PageShell>
       <div className="flex flex-col gap-4 px-4 pt-2 sm:flex-row">
         {/* Card do veículo */}
         <div className="relative w-full sm:flex-1">
           <div className="overflow-hidden rounded-2xl">
-            {showSkeleton ? (
-              <VehicleCardSkeleton />
-            ) : walletVehicle ? (
+            {walletVehicle ? (
               <VehicleCard
                 vehicle={walletVehicle}
                 squaresAnimate={cardAnimate}
