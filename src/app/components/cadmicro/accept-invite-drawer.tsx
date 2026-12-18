@@ -27,7 +27,11 @@ export function AcceptInviteDrawer({
   onDecline,
   isPending,
 }: AcceptInviteDrawerProps) {
-  const { data: vehicle, isLoading } = useCadmicroVehicle(vehicleId, {
+  const {
+    data: vehicle,
+    isLoading,
+    isError,
+  } = useCadmicroVehicle(vehicleId, {
     enabled: open,
   })
 
@@ -53,11 +57,11 @@ export function AcceptInviteDrawer({
     >
       <div className="flex flex-col gap-4 sm:flex-row">
         <div className="shrink-0 sm:flex-1">
-          {isLoading || !walletVehicle ? (
+          {isLoading && !walletVehicle && !isError ? (
             <VehicleCardSkeleton />
-          ) : (
+          ) : walletVehicle ? (
             <VehicleCard vehicle={walletVehicle} />
-          )}
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:flex-1">

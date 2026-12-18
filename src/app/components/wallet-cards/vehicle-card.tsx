@@ -30,7 +30,9 @@ export function VehicleCard({
     <article
       className={cn(
         'relative flex h-50 w-full flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-[0px_2px_10px_0px_rgba(0,0,0,0.15)]',
-        VEHICLE_CARD_BG[vehicle.vehicleType],
+        vehicle.category === 'condutor'
+          ? 'bg-[#4D87C5]'
+          : VEHICLE_CARD_BG[vehicle.vehicleType],
         className
       )}
     >

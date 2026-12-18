@@ -120,7 +120,11 @@ export function InvitePage({
     return () => clearTimeout(timer)
   }, [])
 
-  const { data: vehicleDetail, isLoading } = useCadmicroVehicle(vehicleId, {
+  const {
+    data: vehicleDetail,
+    isLoading,
+    isError,
+  } = useCadmicroVehicle(vehicleId, {
     enabled: !isUnderage,
   })
 
@@ -222,7 +226,7 @@ export function InvitePage({
     )
   }
 
-  const showSkeleton = isLoading || !walletVehicle
+  const showSkeleton = isLoading && !walletVehicle && !isError
 
   return (
     <PageShell>
@@ -232,12 +236,12 @@ export function InvitePage({
           <div className="overflow-hidden rounded-2xl">
             {showSkeleton ? (
               <VehicleCardSkeleton />
-            ) : (
+            ) : walletVehicle ? (
               <VehicleCard
                 vehicle={walletVehicle}
                 squaresAnimate={cardAnimate}
               />
-            )}
+            ) : null}
           </div>
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
             <div
