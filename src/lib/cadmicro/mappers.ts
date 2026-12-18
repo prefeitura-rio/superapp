@@ -189,6 +189,10 @@ export function mapInvitationItemToPending(
     inviterDisplayName: ownerFirstName,
     vehicleDisplayName: item.vehicle?.display_name?.trim() || 'Veículo',
     vehicleId: item.vehicle_id,
+    vehicleType: item.vehicle?.vehicle_type
+      ? mapVehicleType(item.vehicle.vehicle_type)
+      : undefined,
+    vehiclePhotoUrl: item.vehicle?.vehicle_photo_url ?? undefined,
     invitedAt: item.created_at || new Date(0).toISOString(),
   }
 }

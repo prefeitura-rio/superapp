@@ -123,7 +123,7 @@ export function WalletContent({
               {isLoadingVehicles ? (
                 <VehicleCardsLoadingSkeleton />
               ) : vehicles.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {vehicles.map(vehicle => (
                     <VehicleCard
                       key={vehicle.id}
