@@ -211,7 +211,7 @@ function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
               <span className="shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70">
                 {field.label}
               </span>
-              <span className="min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white underline underline-offset-2">
+              <span className="min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white">
                 {field.getValue(vehicle)}
               </span>
             </button>
