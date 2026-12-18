@@ -5,6 +5,7 @@ import { Suspense } from 'react'
 import { AllVagas } from './all-vagas'
 import { AreaCandidato } from './area-candidato/area-candidato'
 import { RecentlyAddedVagas } from './recently-added-vagas'
+import { useVagasRecomendadas } from './use-vagas-recomendadas'
 import type { VagaCardData } from './vaga-card'
 import { VagasParaVoce } from './vagas-para-voce'
 
@@ -17,12 +18,11 @@ function useIsFirstPage() {
 }
 
 function DestaquesOnFirstPage({
-  vagasParaVoce,
   recentVagas,
 }: {
-  vagasParaVoce: VagaCardData[]
   recentVagas: VagaCardData[]
 }) {
+  const vagasParaVoce = useVagasRecomendadas()
   if (!useIsFirstPage()) return null
 
   return (
@@ -35,14 +35,13 @@ function DestaquesOnFirstPage({
 
 interface EmpregosPageClientProps {
   recentVagas: VagaCardData[]
-  /** Recomendadas ao cidadão logado; vazio esconde a seção "Vagas com o seu perfil". */
-  vagasParaVoce?: VagaCardData[]
 }
 
-export function EmpregosPageClient({
-  recentVagas,
-  vagasParaVoce = [],
-}: EmpregosPageClientProps) {
+/**
+ * As recomendadas ("Vagas com o seu perfil") não vêm por prop: são buscadas no
+ * navegador, porque o HTML desta página pode sair do cache público do CDN.
+ */
+export function EmpregosPageClient({ recentVagas }: EmpregosPageClientProps) {
   return (
     <>
       <h1 className="sr-only">Trabalho</h1>
@@ -50,10 +49,7 @@ export function EmpregosPageClient({
         <AreaCandidato />
       </div>
       <Suspense fallback={null}>
-        <DestaquesOnFirstPage
-          vagasParaVoce={vagasParaVoce}
-          recentVagas={recentVagas}
-        />
+        <DestaquesOnFirstPage recentVagas={recentVagas} />
       </Suspense>
       <Suspense fallback={null}>
         <AllVagas />

@@ -142,13 +142,16 @@ Independente das flags de Salesforce. Função: `isHomeBannersV3Enabled()` em
 
 Independente das flags de Salesforce. Função: `isRecomendacaoVagaEnabled()` em
 `src/lib/feature-flags.ts`, lida por `getVagasParaVoce`
-(`src/lib/vagas-para-voce.server.ts`); não precisa do
+(`src/lib/vagas-para-voce.server.ts`), que a rota
+`/api/user/empregos/vagas-recomendadas` chama. A seção busca essa rota no
+navegador, e não no HTML da página: sem login, `/servicos/trabalho` vai para o
+cache público do CDN e é entregue também a quem está logado. Não precisa do
 `ServerFeatureFlagsProvider`. Produção fica desligada até a feature estar
 homologada.
 
 | Superfície | `false` (ou ausente) | `true` |
 |---|---|---|
-| `/servicos/trabalho` — seção "Vagas com o seu perfil" | Oculta; API de recomendadas não é chamada | Visível para cidadão logado com vagas compatíveis |
+| `/servicos/trabalho` — seção "Vagas com o seu perfil" | Oculta; a rota devolve lista vazia sem chamar o Go API | Visível para cidadão logado com vagas compatíveis |
 
 ### FEATURE_SAPUCAI_ACESSIVEL
 

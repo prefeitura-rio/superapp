@@ -17,6 +17,11 @@ vi.mock('../area-candidato/area-candidato', () => ({
 vi.mock('../all-vagas', () => ({
   AllVagas: () => <h2>Encontre seu trabalho</h2>,
 }))
+// As recomendadas vêm do navegador (rota privada); aqui, só o que a seção recebe.
+const recomendadasDoUsuario = { current: [] as VagaCardData[] }
+vi.mock('../use-vagas-recomendadas', () => ({
+  useVagasRecomendadas: () => recomendadasDoUsuario.current,
+}))
 
 function card(id: string, titulo: string): VagaCardData {
   return {
@@ -44,6 +49,7 @@ function secao(titulo: string) {
 describe('EmpregosPageClient — Vagas com o seu perfil', () => {
   beforeEach(() => {
     searchParams.current = new URLSearchParams()
+    recomendadasDoUsuario.current = []
     // jsdom não implementa ResizeObserver (usado nos carrosséis de vagas).
     vi.stubGlobal(
       'ResizeObserver',
@@ -60,9 +66,8 @@ describe('EmpregosPageClient — Vagas com o seu perfil', () => {
   })
 
   it('mostra as recomendadas depois de "Mais recentes" e antes da listagem, com link para cada vaga', () => {
-    render(
-      <EmpregosPageClient recentVagas={recentes} vagasParaVoce={recomendadas} />
-    )
+    recomendadasDoUsuario.current = recomendadas
+    render(<EmpregosPageClient recentVagas={recentes} />)
 
     const titulos = screen
       .getAllByRole('heading', { level: 2 })
@@ -82,15 +87,15 @@ describe('EmpregosPageClient — Vagas com o seu perfil', () => {
   })
 
   it('não mostra percentual de compatibilidade', () => {
-    render(
-      <EmpregosPageClient recentVagas={recentes} vagasParaVoce={recomendadas} />
-    )
+    recomendadasDoUsuario.current = recomendadas
+    render(<EmpregosPageClient recentVagas={recentes} />)
 
     expect(secao('Vagas com o seu perfil').faixa).not.toHaveTextContent('%')
   })
 
   it('sem recomendadas, a seção some e "Mais recentes" continua', () => {
-    render(<EmpregosPageClient recentVagas={recentes} vagasParaVoce={[]} />)
+    recomendadasDoUsuario.current = []
+    render(<EmpregosPageClient recentVagas={recentes} />)
 
     expect(
       screen.queryByRole('heading', { name: 'Vagas com o seu perfil' })
@@ -100,7 +105,7 @@ describe('EmpregosPageClient — Vagas com o seu perfil', () => {
     ).toBeInTheDocument()
   })
 
-  it('sem a prop (quem chama sem recomendadas), a seção também some', () => {
+  it('enquanto as recomendadas não chegam (ou sem login), a seção não aparece', () => {
     render(<EmpregosPageClient recentVagas={recentes} />)
 
     expect(
@@ -110,9 +115,8 @@ describe('EmpregosPageClient — Vagas com o seu perfil', () => {
 
   it('a partir da página 2 da listagem, some junto com "Mais recentes"', () => {
     searchParams.current = new URLSearchParams('page=2')
-    render(
-      <EmpregosPageClient recentVagas={recentes} vagasParaVoce={recomendadas} />
-    )
+    recomendadasDoUsuario.current = recomendadas
+    render(<EmpregosPageClient recentVagas={recentes} />)
 
     expect(
       screen.queryByRole('heading', { name: 'Vagas com o seu perfil' })
@@ -123,12 +127,8 @@ describe('EmpregosPageClient — Vagas com o seu perfil', () => {
   })
 
   it('com uma vaga só, mostra só esse card e esconde as setas', () => {
-    render(
-      <EmpregosPageClient
-        recentVagas={recentes}
-        vagasParaVoce={[recomendadas[0]]}
-      />
-    )
+    recomendadasDoUsuario.current = [recomendadas[0]]
+    render(<EmpregosPageClient recentVagas={recentes} />)
 
     const { faixa } = secao('Vagas com o seu perfil')
     expect(within(faixa).getAllByRole('link')).toHaveLength(1)
@@ -138,9 +138,8 @@ describe('EmpregosPageClient — Vagas com o seu perfil', () => {
   })
 
   it('usa o card claro com o tamanho do card de "Mais recentes"', () => {
-    render(
-      <EmpregosPageClient recentVagas={recentes} vagasParaVoce={recomendadas} />
-    )
+    recomendadasDoUsuario.current = recomendadas
+    render(<EmpregosPageClient recentVagas={recentes} />)
 
     const [cardPerfil] = within(
       secao('Vagas com o seu perfil').faixa
@@ -158,9 +157,8 @@ describe('EmpregosPageClient — Vagas com o seu perfil', () => {
       ...recomendadas[0],
       badges: [{ text: 'Efetivo (CLT)', type: 'regime' }],
     }
-    render(
-      <EmpregosPageClient recentVagas={recentes} vagasParaVoce={[comBadge]} />
-    )
+    recomendadasDoUsuario.current = [comBadge]
+    render(<EmpregosPageClient recentVagas={recentes} />)
 
     const badge = within(secao('Vagas com o seu perfil').faixa)
       .getByText('Efetivo (CLT)')
@@ -170,10 +168,10 @@ describe('EmpregosPageClient — Vagas com o seu perfil', () => {
   })
 
   it('os botões de rolagem de cada faixa têm nomes diferentes', () => {
+    recomendadasDoUsuario.current = recomendadas
     render(
       <EmpregosPageClient
         recentVagas={[...recentes, card('n2', 'Recepcionista')]}
-        vagasParaVoce={recomendadas}
       />
     )
 
