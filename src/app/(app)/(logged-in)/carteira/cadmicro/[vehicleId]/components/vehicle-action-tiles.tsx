@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { SquarePenIcon } from '@/assets/icons'
 import { TrashIcon } from '@/assets/icons/trash-icon'
-import { UsersIcon } from '@/assets/icons/users-icon'
+import { UserPlusIcon } from '@/assets/icons/user-plus-icon'
 import { cn } from '@/lib/utils'
 
 interface VehicleActionTilesProps {
@@ -35,7 +35,7 @@ export function VehicleActionTiles({
       id: 'add-conductor',
       primaryLabel: 'Adicionar',
       secondaryLabel: 'Condutor',
-      icon: <UsersIcon className={iconCn} />,
+      icon: <UserPlusIcon className={iconCn} />,
       href: disabled
         ? undefined
         : `/carteira/cadmicro/${vehicleId}/adicionar-condutor`,
@@ -82,7 +82,7 @@ function ActionTile({
   const content = (
     <div
       className={cn(
-        'flex h-26 w-full flex-col items-start justify-between rounded-2xl border border-border bg-card p-4 transition-colors sm:h-full sm:flex-row sm:items-center sm:gap-4 sm:rounded-2xl sm:px-6 sm:py-4',
+        'flex h-26 w-full flex-col items-start justify-between rounded-2xl border border-border bg-card p-4 transition-colors sm:h-full sm:flex-row sm:items-center sm:justify-start sm:gap-4 sm:rounded-2xl sm:px-6 sm:py-4',
         disabled ? 'opacity-50' : 'group-hover:bg-secondary'
       )}
     >

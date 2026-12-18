@@ -198,7 +198,7 @@ function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
   const serialValue = vehicle.serialNumber ?? vehicle.registrationNumber
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       {VEHICLE_CARD_FIELDS.map(field => {
         if (field.label === 'Nº de Série') {
           return (

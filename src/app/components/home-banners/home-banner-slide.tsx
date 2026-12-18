@@ -76,10 +76,15 @@ export function HomeBannerSlide({
           <span className={cn('flex flex-col', banner.ctaGapClassName)}>
             <span className="flex flex-col gap-0.5">
               <span className="text-base leading-5 font-medium whitespace-nowrap md:text-2xl md:leading-8 md:whitespace-normal">
-                {banner.title}
+                <span className="md:hidden">
+                  {banner.titleMobile ?? banner.title}
+                </span>
+                <span className="hidden md:inline">{banner.title}</span>
               </span>
               <span className="text-xs leading-4 whitespace-nowrap md:text-base md:leading-6 md:font-light md:whitespace-normal">
-                <span className="md:hidden">{banner.subtitle}</span>
+                <span className="md:hidden">
+                  {banner.subtitleMobile ?? banner.subtitle}
+                </span>
                 <span className="hidden md:inline">{banner.subtitleWide}</span>
               </span>
             </span>
