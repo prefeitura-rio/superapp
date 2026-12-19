@@ -10,42 +10,58 @@ import { cn } from '@/lib/utils'
 interface VehicleActionTilesProps {
   vehicleId: string
   onDeleteClick: () => void
-  disabled?: boolean
+  isConductor?: boolean
 }
 
 export function VehicleActionTiles({
   vehicleId,
   onDeleteClick,
-  disabled = false,
+  isConductor = false,
 }: VehicleActionTilesProps) {
-  const iconCn = cn(
-    'size-5',
-    disabled ? 'text-foreground-light' : 'text-foreground'
-  )
+  const ownerActionsDisabled = isConductor
 
   const actionTiles = [
     {
       id: 'edit',
       primaryLabel: 'Editar',
       secondaryLabel: 'veículo',
-      icon: <SquarePenIcon className={iconCn} />,
-      href: disabled ? undefined : `/carteira/cadmicro/${vehicleId}/editar`,
+      icon: (
+        <SquarePenIcon
+          className={cn(
+            'size-5',
+            ownerActionsDisabled ? 'text-foreground-light' : 'text-foreground'
+          )}
+        />
+      ),
+      href: ownerActionsDisabled
+        ? undefined
+        : `/carteira/cadmicro/${vehicleId}/editar`,
+      disabled: ownerActionsDisabled,
     },
     {
       id: 'add-conductor',
       primaryLabel: 'Adicionar',
       secondaryLabel: 'Condutor',
-      icon: <UserPlusIcon className={iconCn} />,
-      href: disabled
+      icon: (
+        <UserPlusIcon
+          className={cn(
+            'size-5',
+            ownerActionsDisabled ? 'text-foreground-light' : 'text-foreground'
+          )}
+        />
+      ),
+      href: ownerActionsDisabled
         ? undefined
         : `/carteira/cadmicro/${vehicleId}/adicionar-condutor`,
+      disabled: ownerActionsDisabled,
     },
     {
       id: 'delete',
-      primaryLabel: 'Excluir',
-      secondaryLabel: 'veículo',
-      icon: <TrashIcon className={iconCn} />,
-      onClick: disabled ? undefined : onDeleteClick,
+      primaryLabel: isConductor ? 'Encerrar' : 'Excluir',
+      secondaryLabel: isConductor ? 'vínculo' : 'veículo',
+      icon: <TrashIcon className="size-5 text-foreground" />,
+      onClick: onDeleteClick,
+      disabled: false,
     },
   ] as const
 
@@ -59,7 +75,7 @@ export function VehicleActionTiles({
           icon={tile.icon}
           href={'href' in tile ? tile.href : undefined}
           onClick={'onClick' in tile ? tile.onClick : undefined}
-          disabled={disabled}
+          disabled={tile.disabled}
         />
       ))}
     </div>
