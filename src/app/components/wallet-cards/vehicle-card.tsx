@@ -206,7 +206,10 @@ function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
               key={field.label}
               type="button"
               className="flex w-full min-w-0 items-baseline gap-1 text-left"
-              onClick={() => setSerialOpen(true)}
+              onClick={event => {
+                event.stopPropagation()
+                setSerialOpen(true)
+              }}
             >
               <span className="shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70">
                 {field.label}

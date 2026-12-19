@@ -78,13 +78,14 @@ export function VehicleCardPhotoGallery({
       {uniqueGalleryItems.map((item, index) => (
         <PhotoView key={item.id} src={item.src}>
           {index === 0 ? (
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               className="w-full cursor-pointer text-left"
               aria-label="Ver fotos do veículo"
             >
               <VehicleCard vehicle={vehicle} />
-            </button>
+            </div>
           ) : (
             <span className="hidden" />
           )}
