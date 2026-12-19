@@ -53,15 +53,24 @@ export function VehicleDetailPage({
       })
 
       if (!result.success) {
-        toast.error(result.error || 'Não foi possível remover')
+        toast.error(
+          result.error ||
+            (isConductor
+              ? 'Não foi possível encerrar o vínculo'
+              : 'Não foi possível remover')
+        )
         return
       }
 
       setIsDeleteDrawerOpen(false)
-      toast.success('Veículo removido')
+      toast.success(isConductor ? 'Vínculo encerrado' : 'Veículo removido')
       router.push('/carteira?mobilidade=true')
     } catch {
-      toast.error('Não foi possível remover')
+      toast.error(
+        isConductor
+          ? 'Não foi possível encerrar o vínculo'
+          : 'Não foi possível remover'
+      )
     }
   }
 
@@ -103,7 +112,7 @@ export function VehicleDetailPage({
             <VehicleActionTiles
               vehicleId={vehicle.id}
               onDeleteClick={openDeleteDrawer}
-              disabled={isConductor}
+              isConductor={isConductor}
             />
           </div>
         </div>
@@ -115,6 +124,7 @@ export function VehicleDetailPage({
 
       <LeaveVehicleDrawer
         displayName={vehicle.displayName}
+        isConductor={isConductor}
         open={isDeleteDrawerOpen}
         onOpenChange={open => {
           if (!deleteOrLeave.isPending) setIsDeleteDrawerOpen(open)

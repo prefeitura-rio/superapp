@@ -2,11 +2,15 @@
 
 import Link from 'next/link'
 import { minhasSolicitacoesHref } from '@/app/(app)/(logged-in)/minhas-solicitacoes/origem'
+import {
+  HOME_ALERT_CARD_CLASS,
+  HOME_ALERT_CARD_ICON_CLASS,
+  HOME_ALERT_CARD_TEXT_CLASS,
+} from '@/app/components/home-alert-card'
 import { ChevronRightIcon } from '@/assets/icons'
 import { useChamadosParaAcompanhar } from '@/hooks/chamados/use-chamados'
+import { cn } from '@/lib/utils'
 import { useAuthStatus } from '@/providers/auth-status-provider'
-
-const CARD_CLASS = 'mx-4 mt-2 h-14.5 shrink-0 rounded-2xl'
 
 export default function RequestsInProgressBanner() {
   const { isLoggedIn } = useAuthStatus()
@@ -31,17 +35,18 @@ export default function RequestsInProgressBanner() {
 
   return (
     // A contagem é só do novo 1746 (Salesforce): abre nessa origem.
-    <Link href={minhasSolicitacoesHref('salesforce')}>
-      <div
-        className={`${CARD_CLASS} flex items-center justify-between gap-3 bg-card px-4 cursor-pointer hover:bg-secondary transition-colors`}
+    <div className="mx-4 mt-2">
+      <Link
+        href={minhasSolicitacoesHref('salesforce')}
+        className={cn(HOME_ALERT_CARD_CLASS, 'cursor-pointer')}
       >
-        <p className="text-sm text-foreground-light leading-5">
+        <p className={HOME_ALERT_CARD_TEXT_CLASS}>
           {before}
-          <span className="text-foreground font-normal">{bold}</span>
+          <span className="font-medium">{bold}</span>
           {after}
         </p>
-        <ChevronRightIcon className="h-4 w-4 text-foreground-light shrink-0" />
-      </div>
-    </Link>
+        <ChevronRightIcon className={HOME_ALERT_CARD_ICON_CLASS} />
+      </Link>
+    </div>
   )
 }

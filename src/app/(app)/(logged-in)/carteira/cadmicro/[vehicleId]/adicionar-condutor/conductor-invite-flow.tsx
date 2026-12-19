@@ -11,6 +11,7 @@ import { CustomButton } from '@/components/ui/custom/custom-button'
 import { CustomInput } from '@/components/ui/custom/custom-input'
 import { useInviteConductorMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
 import { applyMask } from '@/lib/input-mask'
+import { ConductorInvitedDrawer } from './conductor-invited-drawer'
 import {
   type ConductorInviteFormData,
   conductorInviteFormSchema,
@@ -25,12 +26,7 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
   const router = useRouter()
   const detailPath = `/carteira/cadmicro/${vehicleId}`
   const inviteMutation = useInviteConductorMutation(vehicleId)
-  const [invitedName, setInvitedName] = useState<string | null>(
-    typeof window !== 'undefined' &&
-      new URLSearchParams(window.location.search).get('success') === '1'
-      ? 'João da Silva'
-      : null
-  )
+  const [invitedName, setInvitedName] = useState<string | null>(null)
 
   const form = useForm<ConductorInviteFormData>({
     resolver: zodResolver(conductorInviteFormSchema),
@@ -70,54 +66,12 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
     setInvitedName(null)
   }, [reset])
 
-  const handleFinish = useCallback(() => {
-    router.push('/carteira?mobilidade=true')
-  }, [router])
-
   const crumbs = [
     { label: 'Página inicial', href: '/' },
     { label: 'Documentos/Veículos', href: '/carteira?mobilidade=true' },
     { label: 'Veículo', href: detailPath },
     { label: 'Adicionar condutor' },
   ]
-
-  if (invitedName !== null) {
-    return (
-      <div className="flex min-h-svh w-full flex-col bg-background">
-        <ProfileHeaderWrapper title="Outros condutores" />
-        <Breadcrumb items={crumbs} />
-        <div className="flex flex-1 flex-col px-4 pt-2 pb-10 mx-auto w-full max-w-4xl">
-          <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-medium leading-8 text-foreground">
-              Convite para {invitedName} foi enviado!
-            </h1>
-            <p className="text-sm font-normal leading-5 text-foreground-light">
-              Agora é só aguardar. Assim que a pessoa aceitar o convite você
-              será notificado.
-            </p>
-          </div>
-          <div className="mt-auto sm:mt-16 pt-0 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <CustomButton
-              onClick={handleAddAnother}
-              size="xl"
-              variant="card"
-              fullWidth
-            >
-              Adicionar condutor
-            </CustomButton>
-            <CustomButton
-              onClick={handleFinish}
-              size="xl"
-              variant="primary"
-              fullWidth
-            >
-              Finalizar
-            </CustomButton>
-          </div>
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div className="min-h-screen w-full bg-background">
@@ -229,6 +183,15 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
           </div>
         </div>
       </div>
+
+      <ConductorInvitedDrawer
+        open={invitedName !== null}
+        onOpenChange={open => {
+          if (!open) setInvitedName(null)
+        }}
+        conductorName={invitedName ?? ''}
+        onAddAnother={handleAddAnother}
+      />
     </div>
   )
 }

@@ -2,6 +2,11 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo } from 'react'
+import {
+  HOME_ALERT_CARD_CLASS,
+  HOME_ALERT_CARD_ICON_CLASS,
+  HOME_ALERT_CARD_TEXT_CLASS,
+} from '@/app/components/home-alert-card'
 import { ChevronRightIcon } from '@/assets/icons'
 import type { PendingConductorInvite } from '@/lib/cadmicro/types'
 import { cn } from '@/lib/utils'
@@ -39,26 +44,26 @@ export function PendingInviteAccordion({
         <Link
           key={invite.id}
           href={`/carteira/cadmicro/convite/${invite.id}?vehicleId=${invite.vehicleId}&inviter=${encodeURIComponent(invite.inviterDisplayName)}`}
-          className="flex w-full items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:bg-card/80"
+          className={HOME_ALERT_CARD_CLASS}
         >
-          <p className="text-sm font-normal leading-5 tracking-normal text-foreground">
+          <p className={HOME_ALERT_CARD_TEXT_CLASS}>
             Você recebeu um convite de{' '}
             <span className="font-medium">{invite.inviterDisplayName}</span>{' '}
             para ser condutor de um equipamento
           </p>
-          <ChevronRightIcon className="size-5 shrink-0 text-foreground" />
+          <ChevronRightIcon className={HOME_ALERT_CARD_ICON_CLASS} />
         </Link>
       ))}
       {hiddenCount > 0 && (
         <Link
           href="/carteira?mobilidade=true"
-          className="flex w-full items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-card/80"
+          className={HOME_ALERT_CARD_CLASS}
         >
-          <p className="text-sm font-medium leading-5 tracking-normal text-foreground">
+          <p className={HOME_ALERT_CARD_TEXT_CLASS}>
             +{hiddenCount} convite{hiddenCount > 1 ? 's' : ''} pendente
             {hiddenCount > 1 ? 's' : ''}
           </p>
-          <ChevronRightIcon className="size-5 shrink-0 text-foreground" />
+          <ChevronRightIcon className={HOME_ALERT_CARD_ICON_CLASS} />
         </Link>
       )}
     </div>

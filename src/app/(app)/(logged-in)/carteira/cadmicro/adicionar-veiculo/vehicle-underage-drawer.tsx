@@ -37,26 +37,22 @@ export function VehicleUnderageDrawer({
       <DrawerHeader className="sr-only">
         <DrawerTitle>Cadastro não permitido</DrawerTitle>
       </DrawerHeader>
-      <DrawerContent className="mx-auto max-w-none rounded-t-none">
-        <div className="flex min-h-svh w-full flex-col bg-background">
-          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-12">
-            <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
-              <div className="shrink-0" style={{ width: 287, height: 360 }}>
-                <Image
-                  src={cadmicroPersonIcon}
-                  alt=""
-                  width={287}
-                  height={360}
-                  className="h-full w-full object-contain"
-                  unoptimized
-                />
-              </div>
-              <h2 className="text-3xl font-medium leading-9 text-foreground">
-                O cadastro de equipamentos é permitido apenas para maiores de 18
-                anos
-              </h2>
-            </div>
-            <div className="mt-auto grid grid-cols-1 gap-2 sm:mt-16 sm:grid-cols-2">
+      <DrawerContent className="mx-auto flex min-h-screen max-w-none flex-col rounded-t-none data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:max-h-dvh">
+        <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background px-4 py-6">
+          <div className="flex w-full max-w-4xl flex-col items-center gap-6 text-center">
+            <Image
+              src={cadmicroPersonIcon}
+              alt=""
+              width={287}
+              height={360}
+              className="h-auto max-h-56 w-auto max-w-72 object-contain sm:max-h-90"
+              unoptimized
+            />
+            <h2 className="text-3xl font-medium leading-9 text-foreground">
+              O cadastro de equipamentos é permitido apenas para maiores de 18
+              anos
+            </h2>
+            <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
               <CustomButton
                 size="xl"
                 fullWidth

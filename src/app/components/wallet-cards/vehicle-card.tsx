@@ -89,7 +89,7 @@ export function VehicleCard({
         <span className="text-xs font-normal leading-4 tracking-normal text-white/80">
           Cadastro de Microequipamentos Eletrificados
         </span>
-        <span className="text-xl font-medium leading-6 tracking-normal text-white">
+        <span className="line-clamp-2 w-full break-words text-xl font-medium leading-6 tracking-normal text-white">
           {vehicle.displayName}
         </span>
       </div>
@@ -108,7 +108,7 @@ export function VehicleCard({
 
   if (href) {
     return (
-      <Link href={href} className="block w-full max-w-102.75">
+      <Link href={href} className="block w-full min-[896px]:max-w-102.75">
         {card}
       </Link>
     )
@@ -146,7 +146,7 @@ export function VehicleCardSkeleton({ className }: { className?: string }) {
 export function VehicleCardsLoadingSkeleton() {
   return (
     <div
-      className="grid grid-cols-2 gap-2"
+      className="grid w-full grid-cols-1 gap-2 min-[896px]:grid-cols-2"
       aria-busy="true"
       aria-label="Carregando veículos"
     >
@@ -206,7 +206,10 @@ function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
               key={field.label}
               type="button"
               className="flex w-full min-w-0 items-baseline gap-1 text-left"
-              onClick={() => setSerialOpen(true)}
+              onClick={event => {
+                event.stopPropagation()
+                setSerialOpen(true)
+              }}
             >
               <span className="shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70">
                 {field.label}

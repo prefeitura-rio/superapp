@@ -77,13 +77,23 @@ export function WalletContent({
     <div className="pt-2">
       <WalletTabs activeTab={activeTab} />
 
-      <div className="mt-8">
+      <div className={isCadmicroView ? 'mt-6' : 'mt-8'}>
         {isCadmicroView ? (
           <div className="pb-10 w-full">
             <PendingInviteAccordion
               className="mb-6"
               invitations={invitations}
             />
+
+            {/* Header: título + subtítulo */}
+            <div className="mb-4">
+              <h2 className="text-2xl font-semibold leading-8 tracking-normal text-foreground">
+                CadMicro
+              </h2>
+              <p className="text-sm font-normal leading-5 tracking-normal text-muted-foreground">
+                Cadastro de Microequipamentos Eletrificados
+              </p>
+            </div>
 
             {/* Card container */}
             <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-4">
@@ -113,7 +123,7 @@ export function WalletContent({
               {isLoadingVehicles ? (
                 <VehicleCardsLoadingSkeleton />
               ) : vehicles.length > 0 ? (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid w-full grid-cols-1 gap-2 min-[896px]:grid-cols-2">
                   {vehicles.map(vehicle => (
                     <VehicleCard
                       key={vehicle.id}
