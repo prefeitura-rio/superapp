@@ -7,6 +7,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { FileUploadField } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/components/file-upload-field'
 import { SelectOptionDrawerContent } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/drawers/select-option-drawer-content'
+import { SerialNumberInfoDrawer } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/drawers/serial-number-info-drawer'
 import { VehicleTypeDrawerContent } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/drawers/vehicle-type-drawer-content'
 import { ActionDiv } from '@/app/components/action-div'
 import { Breadcrumb } from '@/app/components/breadcrumb'
@@ -58,6 +59,7 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
   const router = useRouter()
   const updateMutation = useUpdateVehicleMutation(vehicle.id)
   const [isUploadingFiles, setIsUploadingFiles] = useState(false)
+  const [serialInfoOpen, setSerialInfoOpen] = useState(false)
   const detailPath = `/carteira/cadmicro/${vehicle.id}`
 
   const form = useForm<VehicleEditFormData>({
@@ -236,22 +238,19 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
 
           {/* Linha 2: Nº de série | Foto do nº de série — box cinza só no desktop */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:rounded-2xl sm:bg-card sm:p-4">
-            <div className="flex flex-col gap-1">
-              <CustomInput
-                id="serial-number"
-                label="Número de série*"
-                placeholder="Escreva o número de série"
-                value={values.serial_number}
-                maxLength={40}
-                error={errors.serial_number?.message}
-                tooltip="Onde encontrar o número de série"
-                className="bg-background shadow-none focus:bg-background"
-                onChange={e => set('serial_number', e.target.value)}
-              />
-              <p className="text-xs font-normal leading-4 text-muted-foreground">
-                Não encontrou o número de série? Entre em contato com a SEOP
-              </p>
-            </div>
+            <CustomInput
+              id="serial-number"
+              label="Número de série*"
+              placeholder="Escreva o número de série"
+              value={values.serial_number}
+              maxLength={40}
+              error={errors.serial_number?.message}
+              hint="Não encontrou o número de série? Entre em contato com a SEOP"
+              tooltip="Onde encontrar o número de série"
+              onTooltipClick={() => setSerialInfoOpen(true)}
+              className="bg-background shadow-none focus:bg-background"
+              onChange={e => set('serial_number', e.target.value)}
+            />
             <FileUploadField
               label="Foto do número de série*"
               kind="serial"
@@ -621,6 +620,11 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
           </div>
         </form>
       </div>
+
+      <SerialNumberInfoDrawer
+        open={serialInfoOpen}
+        onOpenChange={setSerialInfoOpen}
+      />
     </div>
   )
 }
