@@ -26,6 +26,7 @@ export function VehicleCard({
   className,
   squaresAnimate,
   layout = 'default',
+  emptySerialLabel = '—',
 }: VehicleCardProps) {
   const isDetail = layout === 'detail'
   const card = (
@@ -116,7 +117,11 @@ export function VehicleCard({
           vehicleId={vehicle.id}
           detail={isDetail}
         />
-        <VehicleCardFields vehicle={vehicle} detail={isDetail} />
+        <VehicleCardFields
+          vehicle={vehicle}
+          detail={isDetail}
+          emptySerialLabel={emptySerialLabel}
+        />
       </div>
     </article>
   )
@@ -214,16 +219,20 @@ function VehicleCardThumbnail({
   )
 }
 
-function vehicleSerialNumber(vehicle: WalletVehicle): string {
-  return vehicle.serialNumber?.trim() || '—'
+function vehicleSerialNumber(
+  vehicle: WalletVehicle,
+  emptySerialLabel = '—'
+): string {
+  return vehicle.serialNumber?.trim() || emptySerialLabel
 }
 
 function VehicleCardFields({
   vehicle,
   detail = false,
+  emptySerialLabel = '—',
 }: VehicleCardFieldsProps) {
   const [serialOpen, setSerialOpen] = useState(false)
-  const serialValue = vehicleSerialNumber(vehicle)
+  const serialValue = vehicleSerialNumber(vehicle, emptySerialLabel)
 
   return (
     <div
@@ -258,7 +267,7 @@ function VehicleCardFields({
                   detail && 'min-[896px]:text-base min-[896px]:leading-6'
                 )}
               >
-                {field.getValue(vehicle)}
+                {serialValue}
               </span>
             </button>
           )
@@ -336,7 +345,7 @@ const VEHICLE_CARD_FIELDS: VehicleCardFieldDef[] = [
   },
   {
     label: 'Nº de Série',
-    getValue: vehicleSerialNumber,
+    getValue: vehicle => vehicleSerialNumber(vehicle),
   },
 ]
 
@@ -347,6 +356,8 @@ interface VehicleCardProps {
   squaresAnimate?: boolean
   /** Detail page grows the card at 896px. Wallet keeps the compact card. */
   layout?: 'default' | 'detail'
+  /** Shown when the vehicle has no serial number. Invite cards use a status label. */
+  emptySerialLabel?: string
 }
 
 interface VehicleCardThumbnailProps {
@@ -359,6 +370,7 @@ interface VehicleCardThumbnailProps {
 interface VehicleCardFieldsProps {
   vehicle: WalletVehicle
   detail?: boolean
+  emptySerialLabel?: string
 }
 
 interface VehicleCardFieldProps {

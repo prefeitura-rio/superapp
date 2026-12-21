@@ -231,6 +231,7 @@ export function InvitePage({
               <VehicleCard
                 vehicle={walletVehicle}
                 squaresAnimate={cardAnimate}
+                emptySerialLabel="Após aceitar"
               />
             ) : null}
           </div>

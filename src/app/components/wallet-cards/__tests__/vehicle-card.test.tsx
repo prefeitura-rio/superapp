@@ -58,4 +58,16 @@ describe('VehicleCard', () => {
     expect(screen.getByText('—')).toBeInTheDocument()
     expect(screen.queryByText('RJ-E-000001')).toBeNull()
   })
+
+  it('mostra o rótulo do convite quando o serial ainda não está disponível', () => {
+    renderWithQuery(
+      <VehicleCard
+        vehicle={{ ...vehicle, serialNumber: '', category: 'condutor' }}
+        emptySerialLabel="Após aceitar"
+      />
+    )
+
+    expect(screen.getByText('Após aceitar')).toBeInTheDocument()
+    expect(screen.queryByText('—')).toBeNull()
+  })
 })

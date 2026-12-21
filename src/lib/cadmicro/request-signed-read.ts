@@ -6,7 +6,7 @@ export class CadmicroSignedReadError extends Error {
 }
 
 export interface RequestCadmicroSignedReadOptions {
-  /** Required when the object path CPF is not the caller's (e.g. accepted conductor). */
+  /** Required when the object path CPF is not the caller's (conductor or pending invitee). */
   vehicleId?: string
 }
 
