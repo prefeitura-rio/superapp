@@ -7,6 +7,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { FileUploadField } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/components/file-upload-field'
 import { SelectOptionDrawerContent } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/drawers/select-option-drawer-content'
+import { VehicleTypeDrawerContent } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/drawers/vehicle-type-drawer-content'
 import { ActionDiv } from '@/app/components/action-div'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
@@ -27,7 +28,6 @@ import {
   OTHER_BRAND_ID,
   OTHER_MODEL_ID,
   VEHICLE_TYPE_LABELS,
-  type VehicleType,
 } from '@/lib/cadmicro/catalog-constants'
 import type { VehicleDetail } from '@/lib/cadmicro/types'
 import { cn, formatTitleCase } from '@/lib/utils'
@@ -558,18 +558,10 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
               error={errors.vehicle_type?.message}
               drawerContent={
                 typeIsSelectable ? (
-                  <SelectOptionDrawerContent
+                  <VehicleTypeDrawerContent
                     name="vehicle-type"
-                    options={[
-                      { label: 'Autopropelido', value: 'autopropelido' },
-                      {
-                        label: 'Bicicleta elétrica',
-                        value: 'bicicleta_eletrica',
-                      },
-                      { label: 'Ciclomotor', value: 'ciclomotor' },
-                    ]}
                     value={values.vehicle_type}
-                    onSelect={type => set('vehicle_type', type as VehicleType)}
+                    onSelect={type => set('vehicle_type', type)}
                   />
                 ) : undefined
               }

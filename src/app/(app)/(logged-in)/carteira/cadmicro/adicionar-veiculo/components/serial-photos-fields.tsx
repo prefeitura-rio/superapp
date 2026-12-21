@@ -5,7 +5,6 @@ import { useWatch } from 'react-hook-form'
 import { ActionDiv } from '@/app/components/action-div'
 import { ChevronDownIcon } from '@/assets/icons/chevron-down-icon'
 import { CustomInput } from '@/components/ui/custom/custom-input'
-import { RadioList } from '@/components/ui/custom/radio-list'
 import {
   useCadmicroVehicleBrands,
   useCadmicroVehicleColors,
@@ -22,52 +21,8 @@ import {
 } from '@/lib/cadmicro/catalog-constants'
 import { cn } from '@/lib/utils'
 import { SelectOptionDrawerContent } from '../drawers/select-option-drawer-content'
+import { VehicleTypeDrawerContent } from '../drawers/vehicle-type-drawer-content'
 import { FileUploadField } from './file-upload-field'
-
-const VEHICLE_TYPE_OPTIONS_WITH_DESCRIPTION = [
-  {
-    value: 'autopropelido' as VehicleType,
-    label: (
-      <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium leading-5 text-foreground">
-          Autopropelido
-        </span>
-        <span className="text-sm font-normal leading-5 text-muted-foreground">
-          Equipamento de mobilidade individual motorizado, como patinete
-          elétrico, monociclo e hoverboard.
-        </span>
-      </div>
-    ),
-  },
-  {
-    value: 'bicicleta_eletrica' as VehicleType,
-    label: (
-      <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium leading-5 text-foreground">
-          Bicicleta elétrica
-        </span>
-        <span className="text-sm font-normal leading-5 text-muted-foreground">
-          Bicicleta de duas rodas com motor elétrico auxiliar, acionado somente
-          ao pedalar.
-        </span>
-      </div>
-    ),
-  },
-  {
-    value: 'ciclomotor' as VehicleType,
-    label: (
-      <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium leading-5 text-foreground">
-          Ciclomotor
-        </span>
-        <span className="text-sm font-normal leading-5 text-muted-foreground">
-          Veículo motorizado de duas ou três rodas, com velocidade máxima de
-          fabricação de 50 km/h.
-        </span>
-      </div>
-    ),
-  },
-]
 
 export interface EquipmentInfoFormValues {
   color: string
@@ -401,11 +356,10 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
             drawerTitle="Tipo de Equipamento"
             error={fieldError(errors, 'vehicle_type')}
             drawerContent={
-              <RadioList
+              <VehicleTypeDrawerContent
                 name="vehicle-type"
-                options={VEHICLE_TYPE_OPTIONS_WITH_DESCRIPTION}
                 value={values.vehicle_type}
-                onValueChange={type =>
+                onSelect={type =>
                   setValue('vehicle_type' as never, type as never, {
                     shouldValidate: true,
                   })
