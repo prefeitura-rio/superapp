@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
+import { ActionDiv } from '@/app/components/action-div'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
+import { SquarePenIcon } from '@/assets/icons/square-pen-icon'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { CustomInput } from '@/components/ui/custom/custom-input'
 import { useInviteConductorMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
@@ -18,15 +20,32 @@ import {
   toInviteConductorPayload,
 } from './schema'
 
-interface ConductorInviteFlowProps {
-  vehicleId: string
+interface ConductorInviteContactInfo {
+  phoneDisplay: string
+  emailDisplay: string
+  phoneHasData?: boolean
+  emailHasData?: boolean
+  phoneNeedsUpdate?: boolean
+  emailNeedsUpdate?: boolean
 }
 
-export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
+interface ConductorInviteFlowProps {
+  vehicleId: string
+  contact: ConductorInviteContactInfo
+}
+
+export function ConductorInviteFlow({
+  vehicleId,
+  contact,
+}: ConductorInviteFlowProps) {
   const router = useRouter()
   const detailPath = `/carteira/cadmicro/${vehicleId}`
+  const invitePath = `/carteira/cadmicro/${vehicleId}/adicionar-condutor`
+  const encodedReturnUrl = encodeURIComponent(invitePath)
   const inviteMutation = useInviteConductorMutation(vehicleId)
   const [invitedName, setInvitedName] = useState<string | null>(null)
+  const contactNeedsUpdate =
+    Boolean(contact.phoneNeedsUpdate) || Boolean(contact.emailNeedsUpdate)
 
   const form = useForm<ConductorInviteFormData>({
     resolver: zodResolver(conductorInviteFormSchema),
@@ -43,9 +62,13 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
   } = form
 
   const isPending = inviteMutation.isPending
-  const isSubmitDisabled = !isValid || isPending
+  const isSubmitDisabled = !isValid || isPending || contactNeedsUpdate
 
   const handleSubmit = useCallback(async () => {
+    if (contactNeedsUpdate) {
+      toast.error('Atualize seu celular e e-mail para continuar o convite')
+      return
+    }
     const isFormValid = await form.trigger()
     if (!isFormValid) return
     const data = getValues()
@@ -60,7 +83,7 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
     } catch {
       toast.error('Não foi possível enviar o convite')
     }
-  }, [form, getValues, inviteMutation, vehicleId])
+  }, [contactNeedsUpdate, form, getValues, inviteMutation, vehicleId])
 
   const handleAddAnother = useCallback(() => {
     reset({ name: '', cpf: '', phone: '', email: '' })
@@ -91,6 +114,64 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
                 uso do equipamento seja habilitado.
               </p>
             </div>
+
+            {contactNeedsUpdate && (
+              <div className="flex flex-col gap-4 rounded-2xl bg-card p-4">
+                <p className="text-sm font-normal leading-5 text-foreground">
+                  Atualize seu celular e e-mail para enviar o convite.
+                </p>
+                <ActionDiv
+                  label="Celular*"
+                  content={
+                    <span
+                      className={
+                        !contact.phoneHasData
+                          ? 'text-muted-foreground'
+                          : undefined
+                      }
+                    >
+                      {contact.phoneDisplay}
+                    </span>
+                  }
+                  disabled
+                  optionalLabel={
+                    contact.phoneHasData && contact.phoneNeedsUpdate
+                      ? 'Atualizar'
+                      : undefined
+                  }
+                  optionalLabelVariant="destructive"
+                  rightIcon={
+                    <SquarePenIcon className="text-foreground-light" />
+                  }
+                  redirectLink={`/meu-perfil/informacoes-pessoais/atualizar-telefone?returnUrl=${encodedReturnUrl}`}
+                />
+                <ActionDiv
+                  label="Email*"
+                  content={
+                    <span
+                      className={
+                        !contact.emailHasData
+                          ? 'text-muted-foreground'
+                          : undefined
+                      }
+                    >
+                      {contact.emailDisplay}
+                    </span>
+                  }
+                  disabled
+                  optionalLabel={
+                    contact.emailHasData && contact.emailNeedsUpdate
+                      ? 'Atualizar'
+                      : undefined
+                  }
+                  optionalLabelVariant="destructive"
+                  rightIcon={
+                    <SquarePenIcon className="text-foreground-light" />
+                  }
+                  redirectLink={`/meu-perfil/informacoes-pessoais/atualizar-email?returnUrl=${encodedReturnUrl}`}
+                />
+              </div>
+            )}
 
             <div className="flex flex-col gap-4 rounded-2xl bg-card p-4">
               <CustomInput

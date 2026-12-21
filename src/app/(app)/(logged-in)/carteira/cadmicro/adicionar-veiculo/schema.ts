@@ -65,20 +65,36 @@ export const step1FieldsObject = z.object({
   self_declaration: z.boolean(),
 })
 
-const birthDateSchema = birthDateFormSchema.shape.birthDate.optional().refine(
+const adultBirthDateMessage =
+  'É necessário ter 18 anos ou mais para cadastrar um equipamento'
+
+function isAdultBirthDate(val: string | undefined): boolean {
+  if (!val) return true
+  const age = getAgeFromDateInput(val)
+  return age !== null && age >= 18
+}
+
+const optionalBirthDateSchema = birthDateFormSchema.shape.birthDate
+  .optional()
+  .refine(isAdultBirthDate, { message: adultBirthDateMessage })
+
+const requiredBirthDateSchema = birthDateFormSchema.shape.birthDate.refine(
   val => {
-    if (!val) return true
     const age = getAgeFromDateInput(val)
     return age !== null && age >= 18
   },
-  { message: 'É necessário ter 18 anos ou mais para cadastrar um equipamento' }
+  { message: adultBirthDateMessage }
 )
 
-const ownerContactFields = z.object({
-  owner_phone: z.string().min(1, 'Celular é obrigatório'),
-  owner_email: z.string().min(1, 'Email é obrigatório'),
-  birth_date: birthDateSchema,
-})
+function ownerContactFields(requiresBirthDate: boolean) {
+  return z.object({
+    owner_phone: z.string().min(1, 'Celular é obrigatório'),
+    owner_email: z.string().min(1, 'Email é obrigatório'),
+    birth_date: requiresBirthDate
+      ? requiredBirthDateSchema
+      : optionalBirthDateSchema,
+  })
+}
 
 export function refineStep1Fields(
   data: {
@@ -185,24 +201,35 @@ export function refineStep2Fields(
 // Schema completo do form
 // ---------------------------------------------------------------------------
 
-export const step1SlideSchema = step1FieldsObject
-  .merge(ownerContactFields)
-  .superRefine(refineStep1Fields)
+export function createStep1SlideSchema(requiresBirthDate = false) {
+  return step1FieldsObject
+    .merge(ownerContactFields(requiresBirthDate))
+    .superRefine(refineStep1Fields)
+}
+
+export const step1SlideSchema = createStep1SlideSchema(false)
 
 export const step2SlideSchema = step2FieldsObject.superRefine(refineStep2Fields)
 
-export const vehicleFormSchema = step1FieldsObject
-  .merge(ownerContactFields)
-  .merge(step2FieldsObject)
-  .superRefine((data, ctx) => {
-    refineStep1Fields(data, ctx)
-    refineStep2Fields(data, ctx)
-  })
+export function createVehicleFormSchema(requiresBirthDate = false) {
+  return step1FieldsObject
+    .merge(ownerContactFields(requiresBirthDate))
+    .merge(step2FieldsObject)
+    .superRefine((data, ctx) => {
+      refineStep1Fields(data, ctx)
+      refineStep2Fields(data, ctx)
+    })
+}
+
+export const vehicleFormSchema = createVehicleFormSchema(false)
 
 export type VehicleFormData = z.infer<typeof vehicleFormSchema>
 
-export function isStep1SlideValid(values: Partial<VehicleFormData>): boolean {
-  return step1SlideSchema.safeParse(values).success
+export function isStep1SlideValid(
+  values: Partial<VehicleFormData>,
+  requiresBirthDate = false
+): boolean {
+  return createStep1SlideSchema(requiresBirthDate).safeParse(values).success
 }
 
 export function isStep2SlideValid(values: Partial<VehicleFormData>): boolean {
@@ -299,4 +326,4 @@ export const isVehicleInfoSlideValid = (
 /** @deprecated Use isStep1SlideValid / isStep2SlideValid */
 export const isSerialPhotosSlideValid = (
   values: Partial<VehicleFormData>
-): boolean => step1SlideSchema.safeParse(values).success
+): boolean => createStep1SlideSchema(false).safeParse(values).success

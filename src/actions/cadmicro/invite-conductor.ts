@@ -8,6 +8,8 @@ import {
 import type { InviteConductorPayload } from '@/app/(app)/(logged-in)/carteira/cadmicro/[vehicleId]/adicionar-condutor/schema'
 import { postCitizenCpfVehiclesVehicleIdConductors } from '@/http/mobilidade/mobilidade'
 import { inviteConductorPayloadSchema } from '@/lib/cadmicro/action-schemas'
+import { evaluateCadmicroInviteContactEligibility } from '@/lib/cadmicro/eligibility'
+import { loadCadmicroCitizen } from '@/lib/cadmicro/eligibility.server'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
 export async function inviteConductor(
@@ -25,6 +27,12 @@ export async function inviteConductor(
       'Dados do convite inválidos'
     )
     if (!validated.success) return validated
+
+    const citizen = await loadCadmicroCitizen(user.cpf)
+    const eligibility = evaluateCadmicroInviteContactEligibility(citizen)
+    if (!eligibility.ok) {
+      return { success: false, error: eligibility.error }
+    }
 
     const response = await postCitizenCpfVehiclesVehicleIdConductors(
       user.cpf,

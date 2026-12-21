@@ -11,12 +11,14 @@ import { updateUserBirthDate } from '@/actions/update-user-birth-date'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { useCreateVehicleMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
+import { getAgeFromDateInput } from '@/lib/birth-date'
+import { CADMICRO_OWNER_MIN_AGE } from '@/lib/cadmicro/eligibility'
 import {
+  createVehicleFormSchema,
   isStep1SlideValid,
   isStep2SlideValid,
   toCreateVehiclePayload,
   type VehicleFormData,
-  vehicleFormSchema,
 } from './schema'
 import { SerialPhotosSlide } from './slides/serial-photos-slide'
 import { VehicleInfoSlide } from './slides/vehicle-info-slide'
@@ -60,9 +62,10 @@ export function VehicleRegistrationFlow({
   const [createdVehicleId, setCreatedVehicleId] = useState('')
   const [isUploadingFiles, setIsUploadingFiles] = useState(false)
   const createMutation = useCreateVehicleMutation()
+  const requiresBirthDate = Boolean(ownerInfo.requiresBirthDate)
 
   const form = useForm<VehicleFormData>({
-    resolver: zodResolver(vehicleFormSchema),
+    resolver: zodResolver(createVehicleFormSchema(requiresBirthDate)),
     mode: 'onChange',
     defaultValues: {
       display_name: '',
@@ -90,6 +93,16 @@ export function VehicleRegistrationFlow({
   })
 
   const watchedValues = useWatch({ control: form.control })
+
+  useEffect(() => {
+    if (!requiresBirthDate) return
+    const birthDate = watchedValues.birth_date
+    if (!birthDate) return
+    const age = getAgeFromDateInput(birthDate)
+    if (age !== null && age < CADMICRO_OWNER_MIN_AGE) {
+      setUnderageDrawerOpen(true)
+    }
+  }, [requiresBirthDate, watchedValues.birth_date])
 
   // Recalcula altura do Swiper quando o conteúdo do slide muda (erros, campos condicionais, uploads).
   useEffect(() => {
@@ -125,8 +138,8 @@ export function VehicleRegistrationFlow({
   }, [currentIndex, router])
 
   const isSlide1Valid = useCallback(
-    () => isStep1SlideValid(watchedValues),
-    [watchedValues]
+    () => isStep1SlideValid(watchedValues, requiresBirthDate),
+    [watchedValues, requiresBirthDate]
   )
 
   const isSlide2Valid = useCallback(
@@ -154,7 +167,18 @@ export function VehicleRegistrationFlow({
 
       const data = form.getValues()
 
-      if (ownerInfo.requiresBirthDate && data.birth_date) {
+      if (requiresBirthDate) {
+        if (!data.birth_date) {
+          toast.error(
+            'Informe sua data de nascimento para continuar o cadastro'
+          )
+          return
+        }
+        const declaredAge = getAgeFromDateInput(data.birth_date)
+        if (declaredAge !== null && declaredAge < CADMICRO_OWNER_MIN_AGE) {
+          setUnderageDrawerOpen(true)
+          return
+        }
         try {
           await updateUserBirthDate(data.birth_date)
         } catch {
@@ -189,7 +213,7 @@ export function VehicleRegistrationFlow({
     } finally {
       isSubmittingRef.current = false
     }
-  }, [form, createMutation, ownerInfo.requiresBirthDate, contactNeedsUpdate])
+  }, [form, createMutation, requiresBirthDate, contactNeedsUpdate])
 
   const STEP_LABELS = ['Adicionar Equipamento', 'Informações do Equipamento']
 
@@ -261,12 +285,20 @@ export function VehicleRegistrationFlow({
             </CustomButton>
             <CustomButton
               onClick={handleSubmit}
-              disabled={!isSlide2Valid() || isPending || isUploadingFiles}
+              disabled={
+                !isSlide2Valid() ||
+                isPending ||
+                isUploadingFiles ||
+                contactNeedsUpdate
+              }
               loading={isPending}
               size="xl"
               fullWidth
               variant={
-                !isSlide2Valid() || isPending || isUploadingFiles
+                !isSlide2Valid() ||
+                isPending ||
+                isUploadingFiles ||
+                contactNeedsUpdate
                   ? 'card'
                   : 'primary'
               }
