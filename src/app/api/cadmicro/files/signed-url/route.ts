@@ -8,6 +8,7 @@ import {
   CADMICRO_SIGNED_URL_TTL_MS,
   createGcsStorage,
   getGcsCredentials,
+  isCadmicroContentTypeAllowedForKind,
   isCadmicroFileKind,
 } from '@/lib/cadmicro/gcs'
 
@@ -49,6 +50,18 @@ export async function POST(request: NextRequest) {
   if (!isCadmicroFileKind(kind)) {
     return NextResponse.json(
       { error: 'Tipo de documento inválido' },
+      { status: 400 }
+    )
+  }
+
+  if (!isCadmicroContentTypeAllowedForKind(kind, contentType)) {
+    return NextResponse.json(
+      {
+        error:
+          kind === 'vehicle'
+            ? 'A foto do equipamento aceita apenas PNG ou JPEG.'
+            : `Tipo de arquivo não permitido. Use: ${Object.keys(CADMICRO_ALLOWED_CONTENT_TYPES).join(', ')}`,
+      },
       { status: 400 }
     )
   }

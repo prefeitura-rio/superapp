@@ -19,6 +19,24 @@ export function isCadmicroFileKind(value: unknown): value is CadmicroFileKind {
   )
 }
 
+export function isCadmicroImageContentType(contentType: string): boolean {
+  return (
+    contentType === 'image/png' ||
+    contentType === 'image/jpeg' ||
+    contentType === 'image/jpg'
+  )
+}
+
+/** Vehicle photos accept images only; serial/invoice also accept PDF. */
+export function isCadmicroContentTypeAllowedForKind(
+  kind: CadmicroFileKind,
+  contentType: string
+): boolean {
+  if (!CADMICRO_ALLOWED_CONTENT_TYPES[contentType]) return false
+  if (kind === 'vehicle') return isCadmicroImageContentType(contentType)
+  return true
+}
+
 export function isGcsObjectUrl(url: string): boolean {
   return url.startsWith('https://storage.googleapis.com/')
 }

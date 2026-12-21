@@ -200,6 +200,22 @@ describe('rotas de arquivo do CadMicro: sessão verificada', () => {
       jar.token = signAccessToken(realmKey, { cpf: OWN_CPF })
     })
 
+    it('signed-url rejeita PDF na foto do veículo', async () => {
+      const { POST } = await import('../signed-url/route')
+      const response = await POST(
+        jsonRequest('/api/cadmicro/files/signed-url', {
+          contentType: 'application/pdf',
+          kind: 'vehicle',
+        })
+      )
+
+      expect(response.status).toBe(400)
+      expect(await response.json()).toEqual({
+        error: 'A foto do equipamento aceita apenas PNG ou JPEG.',
+      })
+      expect(gcs.getSignedUrl).not.toHaveBeenCalled()
+    })
+
     it('signed-url gera o link de upload na pasta do próprio CPF', async () => {
       const handlers = await loadRoutes()
       const response = await handlers['signed-url']()

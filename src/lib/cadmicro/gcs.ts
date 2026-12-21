@@ -14,6 +14,7 @@ export {
   CADMICRO_PATH_PREFIX,
   CADMICRO_SIGNED_URL_TTL_MS,
   type CadmicroFileKind,
+  isCadmicroContentTypeAllowedForKind,
   isCadmicroFileKind,
   isGcsObjectUrl,
   normalizeCpfDigits,

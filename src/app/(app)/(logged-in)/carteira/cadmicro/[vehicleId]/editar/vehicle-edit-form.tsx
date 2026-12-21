@@ -580,7 +580,7 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
               label="Foto do equipamento*"
               kind="vehicle"
               variant="dropzone"
-              description="O envio de uma foto do equipamento é obrigatório. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
+              description="O envio de uma foto do equipamento é obrigatório. São aceitos os formatos PNG e JPEG no tamanho máximo de 7mb."
               buttonLabel="Enviar foto"
               fileName={values.vehicle_photo_name}
               fileSize={values.vehicle_photo_size}

@@ -24,7 +24,8 @@ import {
 } from '@/lib/cadmicro/upload-file'
 import { cn } from '@/lib/utils'
 
-const ACCEPTED_EXTENSIONS = '.png,.jpeg,.jpg,.pdf'
+const ACCEPTED_DOCUMENT_EXTENSIONS = '.png,.jpeg,.jpg,.pdf'
+const ACCEPTED_IMAGE_EXTENSIONS = '.png,.jpeg,.jpg'
 
 interface FileUploadFieldProps {
   label: string
@@ -72,9 +73,14 @@ export function FileUploadField({
   const invalidate = useInvalidateCadmicroSignedUrl()
   const invalidatedForUrlRef = useRef<string | null>(null)
 
+  const imagesOnly = kind === 'vehicle'
+  const acceptedExtensions = imagesOnly
+    ? ACCEPTED_IMAGE_EXTENSIONS
+    : ACCEPTED_DOCUMENT_EXTENSIONS
   const displayName = fileName || pendingFile?.name
   const isPdf =
-    isPdfName(displayName) || pendingFile?.type === 'application/pdf'
+    !imagesOnly &&
+    (isPdfName(displayName) || pendingFile?.type === 'application/pdf')
   const hasLocalBlob = !!blobPreviewUrl?.startsWith('blob:')
 
   const { url: signedPreviewUrl } = useCadmicroSignedUrl(
@@ -122,7 +128,7 @@ export function FileUploadField({
   }
 
   const uploadFile = async (file: File) => {
-    const validationError = validateCadmicroFile(file)
+    const validationError = validateCadmicroFile(file, kind)
     if (validationError) {
       toast.error(validationError)
       setPendingFile(null)
@@ -344,7 +350,7 @@ export function FileUploadField({
                 <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
               <span className="text-sm font-normal leading-5 text-muted-foreground">
-                Envie um arquivo ou uma foto
+                {imagesOnly ? 'Envie uma foto' : 'Envie um arquivo ou uma foto'}
               </span>
             </button>
           )}
@@ -357,7 +363,7 @@ export function FileUploadField({
         <input
           ref={inputRef}
           type="file"
-          accept={ACCEPTED_EXTENSIONS}
+          accept={acceptedExtensions}
           className="hidden"
           onChange={handleChange}
           disabled={isUploading}
@@ -394,7 +400,7 @@ export function FileUploadField({
       <input
         ref={inputRef}
         type="file"
-        accept={ACCEPTED_EXTENSIONS}
+        accept={acceptedExtensions}
         className="hidden"
         onChange={handleChange}
         disabled={isUploading}
