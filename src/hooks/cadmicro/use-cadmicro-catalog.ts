@@ -6,6 +6,7 @@ import {
   cadmicroCatalogColorsQueryOptions,
   cadmicroCatalogModelsQueryOptions,
 } from '@/hooks/cadmicro/cadmicro-fetch'
+import { isOtherBrand } from '@/lib/cadmicro/catalog-constants'
 
 export function useCadmicroVehicleBrands() {
   return useQuery(cadmicroCatalogBrandsQueryOptions())
@@ -14,7 +15,7 @@ export function useCadmicroVehicleBrands() {
 export function useCadmicroVehicleModels(brandId: string | null | undefined) {
   return useQuery({
     ...cadmicroCatalogModelsQueryOptions(brandId ?? ''),
-    enabled: Boolean(brandId),
+    enabled: Boolean(brandId) && !isOtherBrand(brandId),
   })
 }
 

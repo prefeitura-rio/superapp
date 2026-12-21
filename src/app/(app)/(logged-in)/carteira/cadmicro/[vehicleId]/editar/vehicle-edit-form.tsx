@@ -6,9 +6,9 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { FileUploadField } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/components/file-upload-field'
+import { VehicleCatalogFields } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/components/vehicle-catalog-fields'
 import { SelectOptionDrawerContent } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/drawers/select-option-drawer-content'
 import { SerialNumberInfoDrawer } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/drawers/serial-number-info-drawer'
-import { VehicleTypeDrawerContent } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/drawers/vehicle-type-drawer-content'
 import { ActionDiv } from '@/app/components/action-div'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
@@ -16,20 +16,7 @@ import { ChevronDownIcon } from '@/assets/icons/chevron-down-icon'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { CustomInput } from '@/components/ui/custom/custom-input'
-import {
-  useCadmicroVehicleBrands,
-  useCadmicroVehicleColors,
-  useCadmicroVehicleModels,
-} from '@/hooks/cadmicro/use-cadmicro-catalog'
 import { useUpdateVehicleMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
-import { useCadmicroQueryErrorToast } from '@/hooks/cadmicro/use-cadmicro-query-error-toast'
-import {
-  isOtherBrand,
-  isOtherModel,
-  OTHER_BRAND_ID,
-  OTHER_MODEL_ID,
-  VEHICLE_TYPE_LABELS,
-} from '@/lib/cadmicro/catalog-constants'
 import type { VehicleDetail } from '@/lib/cadmicro/types'
 import { cn, formatTitleCase } from '@/lib/utils'
 import {
@@ -71,67 +58,6 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
   const { setValue, handleSubmit, formState, control } = form
   const values = useWatch({ control }) as VehicleEditFormData
 
-  // Catalog
-  const brandId = values.brand_id ?? ''
-  const {
-    data: brandsData,
-    isError: isBrandsError,
-    isPending: isBrandsPending,
-  } = useCadmicroVehicleBrands()
-  const {
-    data: modelsData,
-    isError: isModelsError,
-    isPending: isModelsPending,
-  } = useCadmicroVehicleModels(brandId || null)
-  const {
-    data: colorsData,
-    isError: isColorsError,
-    isPending: isColorsPending,
-  } = useCadmicroVehicleColors()
-
-  useCadmicroQueryErrorToast(
-    isBrandsError,
-    'Não foi possível carregar as marcas',
-    'edit-brands-error'
-  )
-  useCadmicroQueryErrorToast(
-    isModelsError,
-    'Não foi possível carregar os modelos',
-    'edit-models-error'
-  )
-  useCadmicroQueryErrorToast(
-    isColorsError,
-    'Não foi possível carregar as cores',
-    'edit-colors-error'
-  )
-
-  const brands = brandsData ?? []
-  const models = modelsData ?? []
-  const colors = colorsData ?? []
-
-  const brand = brands.find(b => b.id === values.brand_id)
-  const model = models.find(m => m.id === values.model_id)
-  const brandIsOther =
-    isOtherBrand(values.brand_id ?? '') || Boolean(brand?.isOther)
-  const modelIsOther =
-    isOtherModel(values.model_id ?? '') || Boolean(model?.isOther)
-  const typeIsSelectable = brandIsOther || modelIsOther
-
-  const brandDisplay = brandIsOther
-    ? values.brand_other?.trim() || 'Selecionar'
-    : brand?.name || 'Selecionar'
-  const modelDisplay = !values.brand_id
-    ? 'Selecione a marca primeiro'
-    : modelIsOther
-      ? values.model_other?.trim() || 'Selecionar'
-      : model?.name || 'Selecionar'
-  const colorDisplay = values.color || 'Selecionar'
-  const typeDisplay = values.vehicle_type
-    ? VEHICLE_TYPE_LABELS[values.vehicle_type]
-    : typeIsSelectable
-      ? 'Selecionar'
-      : 'Selecione marca e modelo'
-
   const hasInvoiceSelected = typeof values.has_invoice === 'boolean'
   const hasInvoiceLabel = hasInvoiceSelected
     ? values.has_invoice
@@ -147,12 +73,6 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
   ) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     setValue(name, val as any, { shouldValidate: true })
-  }
-
-  const resetModelAndType = () => {
-    set('model_id', '')
-    set('model_other', '')
-    set('vehicle_type', undefined)
   }
 
   const onSubmit = handleSubmit(async data => {
@@ -172,27 +92,8 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
   })
 
   const isPending = updateMutation.isPending
-  const isSaveDisabled = isPending || isUploadingFiles || !formState.isValid
-
-  const catalogEmptyMsg = 'Nenhum resultado encontrado.'
-  const brandsErrorMsg =
-    !isBrandsPending && isBrandsError
-      ? 'Não foi possível carregar as marcas.'
-      : undefined
-  const modelsErrorMsg =
-    !isModelsPending && isModelsError
-      ? 'Não foi possível carregar os modelos.'
-      : undefined
-  const colorsErrorMsg =
-    !isColorsPending && isColorsError
-      ? 'Não foi possível carregar as cores.'
-      : undefined
-  const brandsEmptyMsg =
-    !isBrandsPending && !isBrandsError ? catalogEmptyMsg : undefined
-  const modelsEmptyMsg =
-    !isModelsPending && !isModelsError ? catalogEmptyMsg : undefined
-  const colorsEmptyMsg =
-    !isColorsPending && !isColorsError ? catalogEmptyMsg : undefined
+  const isFormValid = vehicleEditFormSchema.safeParse(values).success
+  const isSaveDisabled = isPending || isUploadingFiles || !isFormValid
 
   return (
     <div className="min-h-screen w-full bg-background">
@@ -387,185 +288,12 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
             )}
           </div>
 
-          {/* Linha 4+5: Cor | Marca / Modelo | Tipo */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
-            {/* Cor predominante */}
-            <ActionDiv
-              label="Cor predominante*"
-              content={
-                <span className={cn(!values.color && 'text-muted-foreground')}>
-                  {colorDisplay}
-                </span>
-              }
-              disabled
-              rightIcon={chevronIcon}
-              drawerTitle="Cor predominante"
-              error={errors.color?.message}
-              drawerContent={
-                <SelectOptionDrawerContent
-                  name="vehicle-color"
-                  options={colors}
-                  value={values.color}
-                  errorMessage={colorsErrorMsg}
-                  emptyMessage={colorsEmptyMsg}
-                  onSelect={color => set('color', color)}
-                />
-              }
-            />
-
-            {/* Marca do Equipamento */}
-            <div className="flex flex-col gap-1">
-              <ActionDiv
-                label="Marca do Equipamento*"
-                content={
-                  <span
-                    className={cn(!values.brand_id && 'text-muted-foreground')}
-                  >
-                    {brandDisplay}
-                  </span>
-                }
-                disabled
-                rightIcon={chevronIcon}
-                drawerTitle="Marca do Equipamento"
-                error={errors.brand_id?.message || errors.brand_other?.message}
-                drawerContent={
-                  <SelectOptionDrawerContent
-                    name="vehicle-brand"
-                    options={brands.map(b => ({ label: b.name, value: b.id }))}
-                    value={values.brand_id}
-                    errorMessage={brandsErrorMsg}
-                    emptyMessage={brandsEmptyMsg}
-                    onSelect={id => {
-                      set('brand_id', id)
-                      if (!isOtherBrand(id)) set('brand_other', '')
-                      resetModelAndType()
-                    }}
-                    searchPlaceholder="Encontre a marca desejada"
-                    emptySearchMessage="Não encontramos nenhuma marca com o nome informado."
-                    otherOptionValue={OTHER_BRAND_ID}
-                  />
-                }
-              />
-              {brandIsOther && (
-                <CustomInput
-                  id="edit-brand-other"
-                  label="Nome da Marca*"
-                  placeholder="Dê um nome ou apelido"
-                  value={values.brand_other ?? ''}
-                  maxLength={50}
-                  onChange={event => set('brand_other', event.target.value)}
-                />
-              )}
-            </div>
-
-            {/* Modelo do Equipamento */}
-            <div className="flex flex-col gap-1">
-              {brandId ? (
-                <ActionDiv
-                  label="Modelo do Equipamento*"
-                  content={
-                    <span
-                      className={cn(
-                        !values.model_id && 'text-muted-foreground'
-                      )}
-                    >
-                      {modelDisplay}
-                    </span>
-                  }
-                  disabled
-                  rightIcon={chevronIcon}
-                  drawerTitle="Modelo do Equipamento"
-                  error={
-                    errors.model_id?.message || errors.model_other?.message
-                  }
-                  drawerContent={
-                    <SelectOptionDrawerContent
-                      name="vehicle-model"
-                      options={models.map(m => ({
-                        label: m.name,
-                        value: m.id,
-                      }))}
-                      value={
-                        brandIsOther
-                          ? values.model_id || OTHER_MODEL_ID
-                          : values.model_id
-                      }
-                      errorMessage={modelsErrorMsg}
-                      emptyMessage={modelsEmptyMsg}
-                      onSelect={id => {
-                        set('model_id', id)
-                        if (!isOtherModel(id)) set('model_other', '')
-                        if (isOtherModel(id) || brandIsOther) {
-                          set('vehicle_type', undefined)
-                          return
-                        }
-                        const m = models.find(x => x.id === id)
-                        if (m) set('vehicle_type', m.vehicle_type)
-                      }}
-                      searchPlaceholder={
-                        brandIsOther ? undefined : 'Encontre o modelo desejado'
-                      }
-                      emptySearchMessage={
-                        brandIsOther
-                          ? undefined
-                          : 'Não encontramos nenhum modelo com o nome informado.'
-                      }
-                      otherOptionValue={OTHER_MODEL_ID}
-                    />
-                  }
-                />
-              ) : (
-                <ActionDiv
-                  label="Modelo do Equipamento*"
-                  content={
-                    <span className="text-muted-foreground">
-                      Selecione a marca primeiro
-                    </span>
-                  }
-                  disabled
-                  rightIcon={chevronIcon}
-                />
-              )}
-              {modelIsOther && (
-                <CustomInput
-                  id="edit-model-other"
-                  label="Nome do Modelo*"
-                  placeholder="Dê um nome ou apelido"
-                  value={values.model_other ?? ''}
-                  maxLength={50}
-                  onChange={event => set('model_other', event.target.value)}
-                />
-              )}
-            </div>
-
-            <ActionDiv
-              label="Tipo de Equipamento*"
-              content={
-                <span
-                  className={cn(
-                    (!values.vehicle_type || !typeIsSelectable) &&
-                      'text-muted-foreground'
-                  )}
-                >
-                  {typeDisplay}
-                </span>
-              }
-              disabled={!typeIsSelectable}
-              className={cn(!typeIsSelectable && 'bg-card cursor-not-allowed')}
-              rightIcon={typeIsSelectable ? chevronIcon : undefined}
-              drawerTitle="Tipo de Equipamento"
-              error={errors.vehicle_type?.message}
-              drawerContent={
-                typeIsSelectable ? (
-                  <VehicleTypeDrawerContent
-                    name="vehicle-type"
-                    value={values.vehicle_type}
-                    onSelect={type => set('vehicle_type', type)}
-                  />
-                ) : undefined
-              }
-            />
-          </div>
+          {/* Linha 4+5: Marca | Modelo (+ Nome da Marca / Nome do Modelo) / Tipo | Cor */}
+          <VehicleCatalogFields
+            form={form}
+            toastIdPrefix="edit"
+            idPrefix="edit"
+          />
 
           {/* Linha 6: Foto do equipamento — coluna esquerda em desktop */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
