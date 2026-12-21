@@ -154,8 +154,20 @@ export function VehicleCatalogFields<T extends VehicleCatalogFormValues>({
 
   const colorDisplay = values.color || 'Selecionar'
 
-  const selectContent = (text: string, hasValue: boolean) => (
-    <span className={cn(!hasValue && 'text-muted-foreground')}>{text}</span>
+  const selectContent = (
+    text: string,
+    hasValue: boolean,
+    isDisabled = false
+  ) => (
+    <span
+      className={cn(
+        isDisabled
+          ? 'text-foreground-light'
+          : !hasValue && 'text-muted-foreground'
+      )}
+    >
+      {text}
+    </span>
   )
 
   const setField = <K extends keyof VehicleCatalogFormValues>(
@@ -261,7 +273,8 @@ export function VehicleCatalogFields<T extends VehicleCatalogFormValues>({
           label="Modelo do Equipamento*"
           content={selectContent(
             modelDisplay,
-            modelIsSelectable && modelHasValue
+            modelHasValue,
+            !modelIsSelectable
           )}
           disabled
           isDisabled={!modelIsSelectable}
@@ -309,7 +322,7 @@ export function VehicleCatalogFields<T extends VehicleCatalogFormValues>({
       {/* Próxima linha: Tipo de Equipamento (esquerda) | Cor predominante (direita) */}
       <ActionDiv
         label="Tipo de Equipamento*"
-        content={selectContent(typeDisplay, typeIsSelectable && typeHasValue)}
+        content={selectContent(typeDisplay, typeHasValue, !typeIsSelectable)}
         disabled
         isDisabled={!typeIsSelectable}
         rightIcon={typeIsSelectable ? chevronIcon : undefined}

@@ -105,7 +105,7 @@ export const ActionDiv = forwardRef<HTMLDivElement, ActionDivProps>(
           'relative group border-2 rounded-xl text-card-foreground font-normal transition-colors',
           error ? 'border-destructive' : 'border-border',
           isDisabled
-            ? 'cursor-not-allowed bg-card text-muted-foreground opacity-60'
+            ? 'cursor-not-allowed bg-card text-foreground-light'
             : cn(
                 'cursor-pointer',
                 disabled
