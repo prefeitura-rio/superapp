@@ -136,12 +136,19 @@ export function VehicleRegistrationFlow({
 
   const isLastSlide = currentIndex === 1
   const isPending = createMutation.isPending
+  const contactNeedsUpdate =
+    Boolean(ownerInfo.phoneNeedsUpdate) || Boolean(ownerInfo.emailNeedsUpdate)
 
   const handleSubmit = useCallback(async () => {
     if (isSubmittingRef.current) return
     isSubmittingRef.current = true
 
     try {
+      if (contactNeedsUpdate) {
+        toast.error('Atualize seu celular e e-mail para continuar o cadastro')
+        return
+      }
+
       const isValid = await form.trigger()
       if (!isValid) return
 
@@ -182,7 +189,7 @@ export function VehicleRegistrationFlow({
     } finally {
       isSubmittingRef.current = false
     }
-  }, [form, createMutation, ownerInfo.requiresBirthDate])
+  }, [form, createMutation, ownerInfo.requiresBirthDate, contactNeedsUpdate])
 
   const STEP_LABELS = ['Adicionar Equipamento', 'Informações do Equipamento']
 
@@ -225,7 +232,9 @@ export function VehicleRegistrationFlow({
               onUploadingChange={setIsUploadingFiles}
               onBack={handleBack}
               onContinue={goToNext}
-              continueDisabled={!isSlide1Valid() || isUploadingFiles}
+              continueDisabled={
+                !isSlide1Valid() || isUploadingFiles || contactNeedsUpdate
+              }
               continueLoading={false}
             />
           </SwiperSlide>

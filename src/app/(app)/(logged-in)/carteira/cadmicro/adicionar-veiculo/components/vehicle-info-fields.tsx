@@ -152,7 +152,7 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
 
         {/* Celular */}
         <ActionDiv
-          label="Celular"
+          label="Celular*"
           content={
             <span
               className={!phoneHasData ? 'text-muted-foreground' : undefined}
@@ -171,7 +171,7 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
 
         {/* Email */}
         <ActionDiv
-          label="Email"
+          label="Email*"
           content={
             <span
               className={!emailHasData ? 'text-muted-foreground' : undefined}
@@ -253,10 +253,10 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
         {values.has_invoice === true && (
           <div className="sm:order-4">
             <FileUploadField
-              label="Nota Fiscal"
+              label="Nota Fiscal*"
               kind="invoice"
               variant="dropzone"
-              description="Caso possua, envie um arquivo ou foto da Nota Fiscal. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
+              description="Envie um arquivo ou foto da Nota Fiscal. São aceitos os formatos PNG, JPEG e PDF no tamanho máximo de 7mb."
               buttonLabel="Enviar Nota Fiscal"
               fileName={values.invoice_photo_name}
               fileSize={values.invoice_photo_size}
@@ -292,7 +292,7 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
         {values.has_invoice === false && (
           <div className="flex flex-col gap-2 sm:order-4">
             <p className="text-sm font-normal leading-5 text-primary">
-              Declaração de propriedade
+              Declaração de propriedade*
             </p>
             <div className="rounded-xl border border-border bg-card p-4 flex flex-col gap-2 text-sm font-normal leading-5 text-foreground-light">
               <p>Declaro que:</p>
