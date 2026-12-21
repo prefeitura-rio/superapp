@@ -23,8 +23,7 @@ export function VehicleActionTiles({
   const actionTiles = [
     {
       id: 'edit',
-      primaryLabel: 'Editar',
-      secondaryLabel: 'veículo',
+      label: 'Editar veículo',
       icon: (
         <SquarePenIcon
           className={cn(
@@ -40,8 +39,7 @@ export function VehicleActionTiles({
     },
     {
       id: 'add-conductor',
-      primaryLabel: 'Adicionar',
-      secondaryLabel: 'Condutor',
+      label: 'Adicionar Condutor',
       icon: (
         <UserPlusIcon
           className={cn(
@@ -57,8 +55,7 @@ export function VehicleActionTiles({
     },
     {
       id: 'delete',
-      primaryLabel: isConductor ? 'Encerrar' : 'Excluir',
-      secondaryLabel: isConductor ? 'vínculo' : 'veículo',
+      label: isConductor ? 'Encerrar vínculo' : 'Excluir veículo',
       icon: <TrashIcon className="size-5 text-foreground" />,
       onClick: onDeleteClick,
       disabled: false,
@@ -66,12 +63,11 @@ export function VehicleActionTiles({
   ] as const
 
   return (
-    <div className="flex w-full gap-2 sm:h-full sm:flex-col">
+    <div className="flex w-full gap-1 min-[896px]:h-full min-[896px]:flex-col min-[896px]:gap-2">
       {actionTiles.map(tile => (
         <ActionTile
           key={tile.id}
-          primaryLabel={tile.primaryLabel}
-          secondaryLabel={tile.secondaryLabel}
+          label={tile.label}
           icon={tile.icon}
           href={'href' in tile ? tile.href : undefined}
           onClick={'onClick' in tile ? tile.onClick : undefined}
@@ -82,43 +78,31 @@ export function VehicleActionTiles({
   )
 }
 
-function ActionTile({
-  primaryLabel,
-  secondaryLabel,
-  icon,
-  href,
-  onClick,
-  disabled,
-}: ActionTileProps) {
-  const labelCn = cn(
-    'text-sm leading-5',
-    disabled ? 'text-foreground-light' : 'text-foreground'
-  )
-
+function ActionTile({ label, icon, href, onClick, disabled }: ActionTileProps) {
   const content = (
     <div
       className={cn(
-        'flex h-26 w-full flex-col items-start justify-between rounded-2xl border border-border bg-card p-4 transition-colors sm:h-full sm:flex-row sm:items-center sm:justify-start sm:gap-4 sm:rounded-2xl sm:px-6 sm:py-4',
+        'flex h-26 w-full flex-col items-start justify-between rounded-2xl border border-border bg-card p-4 transition-colors min-[896px]:h-full min-[896px]:flex-row min-[896px]:items-center min-[896px]:justify-start min-[896px]:gap-4 min-[896px]:px-6 min-[896px]:py-4',
         disabled ? 'opacity-50' : 'group-hover:bg-secondary'
       )}
     >
       <div className="shrink-0">{icon}</div>
-      {/* mobile: two lines stacked; desktop: single inline span */}
-      <div className="flex flex-col sm:hidden">
-        <span className={labelCn}>{primaryLabel}</span>
-        <span className={labelCn}>{secondaryLabel}</span>
-      </div>
-      <span className={cn(labelCn, 'hidden sm:inline')}>
-        {primaryLabel} {secondaryLabel}
+      <span
+        className={cn(
+          'w-full text-left text-sm font-medium leading-4 min-[896px]:w-auto',
+          disabled ? 'text-foreground-light' : 'text-foreground'
+        )}
+      >
+        {label}
       </span>
     </div>
   )
 
   if (disabled) {
-    return <div className="flex min-w-0 flex-1">{content}</div>
+    return <div className="flex min-w-0 flex-1 text-left">{content}</div>
   }
 
-  const className = 'group flex min-w-0 flex-1 cursor-pointer'
+  const className = 'group flex min-w-0 flex-1 cursor-pointer text-left'
 
   if (href) {
     return (
@@ -136,8 +120,7 @@ function ActionTile({
 }
 
 interface ActionTileProps {
-  primaryLabel: string
-  secondaryLabel: string
+  label: string
   icon: ReactNode
   href?: string
   onClick?: () => void

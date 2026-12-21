@@ -85,11 +85,8 @@ export function VehicleDetailPage({
         ]}
       />
       <div className="flex flex-col gap-6 px-4 pt-2">
-        <div
-          className="flex flex-col gap-4 sm:flex-row sm:items-stretch"
-          style={{ gap: '16px' }}
-        >
-          <div className="relative" style={{ flex: '1 1 0' }}>
+        <div className="flex flex-col gap-4 min-[896px]:flex-row min-[896px]:items-stretch">
+          <div className="relative min-[896px]:w-[480px] min-[896px]:shrink-0">
             <div className="overflow-hidden rounded-2xl">
               <VehicleCardPhotoGallery
                 vehicle={vehicle}
@@ -102,13 +99,7 @@ export function VehicleDetailPage({
               />
             </div>
           </div>
-          <div
-            style={{
-              flex: '1 1 0',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
+          <div className="flex min-w-0 flex-1 flex-col">
             <VehicleActionTiles
               vehicleId={vehicle.id}
               onDeleteClick={openDeleteDrawer}

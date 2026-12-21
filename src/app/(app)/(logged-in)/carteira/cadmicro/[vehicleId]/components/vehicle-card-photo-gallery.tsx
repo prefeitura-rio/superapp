@@ -70,7 +70,13 @@ export function VehicleCardPhotoGallery({
   )
 
   if (uniqueGalleryItems.length === 0) {
-    return <VehicleCard vehicle={vehicle} squaresAnimate={squaresAnimate} />
+    return (
+      <VehicleCard
+        vehicle={vehicle}
+        squaresAnimate={squaresAnimate}
+        layout="detail"
+      />
+    )
   }
 
   return (
@@ -84,7 +90,11 @@ export function VehicleCardPhotoGallery({
               className="w-full cursor-pointer text-left"
               aria-label="Ver fotos do veículo"
             >
-              <VehicleCard vehicle={vehicle} />
+              <VehicleCard
+                vehicle={vehicle}
+                squaresAnimate={squaresAnimate}
+                layout="detail"
+              />
             </div>
           ) : (
             <span className="hidden" />

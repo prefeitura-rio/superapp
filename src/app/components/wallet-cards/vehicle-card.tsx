@@ -25,11 +25,14 @@ export function VehicleCard({
   href,
   className,
   squaresAnimate,
+  layout = 'default',
 }: VehicleCardProps) {
+  const isDetail = layout === 'detail'
   const card = (
     <article
       className={cn(
         'relative flex h-50 w-full flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-[0px_2px_10px_0px_rgba(0,0,0,0.15)]',
+        isDetail && 'min-[896px]:h-[260px] min-[896px]:p-8',
         vehicle.category === 'condutor'
           ? 'bg-[#4D87C5]'
           : VEHICLE_CARD_BG[vehicle.vehicleType],
@@ -37,14 +40,14 @@ export function VehicleCard({
       )}
     >
       {/* Decoração: quadrados concêntricos rotacionados */}
-      {/* Centro compartilhado: 63.9% da esquerda, 50% do topo */}
+      {/* Centro compartilhado: borda direita do cartão, 50% do topo */}
       <div
         aria-hidden
         className={cn(
           'pointer-events-none absolute',
           squaresAnimate && 'card-squares-animate'
         )}
-        style={{ left: '110%', top: '50%' }}
+        style={{ left: '100%', top: '50%' }}
       >
         {/* Quadrado maior — 304px */}
         <div
@@ -85,11 +88,22 @@ export function VehicleCard({
       </div>
 
       {/* Topo: label + nome */}
-      <div className="relative z-10 flex flex-col gap-0.5">
-        <span className="text-xs font-normal leading-4 tracking-normal text-white/80">
+      <div className="relative z-10 flex flex-col">
+        <span
+          className={cn(
+            'text-xs font-normal leading-4 tracking-normal text-white/80',
+            isDetail && 'min-[896px]:text-sm min-[896px]:leading-5'
+          )}
+        >
           Cadastro de Microequipamentos Eletrificados
         </span>
-        <span className="line-clamp-2 w-full break-words text-xl font-medium leading-6 tracking-normal text-white">
+        <span
+          className={cn(
+            'line-clamp-2 w-full break-words text-xl font-medium leading-6 tracking-normal text-white',
+            isDetail &&
+              'min-[896px]:text-2xl min-[896px]:font-semibold min-[896px]:leading-8'
+          )}
+        >
           {vehicle.displayName}
         </span>
       </div>
@@ -100,8 +114,9 @@ export function VehicleCard({
           photoUrl={vehicle.photoUrl}
           displayName={vehicle.displayName}
           vehicleId={vehicle.id}
+          detail={isDetail}
         />
-        <VehicleCardFields vehicle={vehicle} />
+        <VehicleCardFields vehicle={vehicle} detail={isDetail} />
       </div>
     </article>
   )
@@ -161,6 +176,7 @@ function VehicleCardThumbnail({
   photoUrl,
   displayName,
   vehicleId,
+  detail = false,
 }: VehicleCardThumbnailProps) {
   const { url: resolvedUrl } = useCadmicroSignedUrl(photoUrl, { vehicleId })
   const invalidate = useInvalidateCadmicroSignedUrl()
@@ -168,13 +184,18 @@ function VehicleCardThumbnail({
   const invalidateKey = `${photoUrl ?? ''}|${vehicleId}`
 
   return (
-    <div className="size-17.5 shrink-0 overflow-hidden rounded-lg border border-white/20 bg-white/15">
+    <div
+      className={cn(
+        'size-17.5 shrink-0 overflow-hidden rounded-lg border border-white/20 bg-white/15',
+        detail && 'min-[896px]:size-20'
+      )}
+    >
       {resolvedUrl ? (
         <Image
           src={resolvedUrl}
           alt={`Foto de ${displayName}`}
-          width={70}
-          height={70}
+          width={detail ? 80 : 70}
+          height={detail ? 80 : 70}
           unoptimized
           className="size-full object-cover"
           onError={() => {
@@ -197,12 +218,20 @@ function vehicleSerialNumber(vehicle: WalletVehicle): string {
   return vehicle.serialNumber?.trim() || '—'
 }
 
-function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
+function VehicleCardFields({
+  vehicle,
+  detail = false,
+}: VehicleCardFieldsProps) {
   const [serialOpen, setSerialOpen] = useState(false)
   const serialValue = vehicleSerialNumber(vehicle)
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+    <div
+      className={cn(
+        'flex min-w-0 flex-1 flex-col gap-1.5',
+        detail && 'min-[896px]:gap-1'
+      )}
+    >
       {VEHICLE_CARD_FIELDS.map(field => {
         if (field.label === 'Nº de Série') {
           return (
@@ -215,10 +244,20 @@ function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
                 setSerialOpen(true)
               }}
             >
-              <span className="shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70">
+              <span
+                className={cn(
+                  'shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70',
+                  detail && 'min-[896px]:text-base min-[896px]:leading-6'
+                )}
+              >
                 {field.label}
               </span>
-              <span className="min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white">
+              <span
+                className={cn(
+                  'min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white',
+                  detail && 'min-[896px]:text-base min-[896px]:leading-6'
+                )}
+              >
                 {field.getValue(vehicle)}
               </span>
             </button>
@@ -229,6 +268,7 @@ function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
             key={field.label}
             label={field.label}
             value={field.getValue(vehicle)}
+            detail={detail}
           />
         )
       })}
@@ -252,13 +292,27 @@ function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
   )
 }
 
-function VehicleCardField({ label, value }: VehicleCardFieldProps) {
+function VehicleCardField({
+  label,
+  value,
+  detail = false,
+}: VehicleCardFieldProps) {
   return (
     <div className="flex w-full min-w-0 items-baseline gap-1">
-      <span className="shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70">
+      <span
+        className={cn(
+          'shrink-0 text-sm font-normal leading-5 tracking-normal text-white/70',
+          detail && 'min-[896px]:text-base min-[896px]:leading-6'
+        )}
+      >
         {label}
       </span>
-      <span className="min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white">
+      <span
+        className={cn(
+          'min-w-0 truncate text-sm font-normal leading-5 tracking-normal text-white',
+          detail && 'min-[896px]:text-base min-[896px]:leading-6'
+        )}
+      >
         {value}
       </span>
     </div>
@@ -291,21 +345,26 @@ interface VehicleCardProps {
   href?: string
   className?: string
   squaresAnimate?: boolean
+  /** Detail page grows the card at 896px. Wallet keeps the compact card. */
+  layout?: 'default' | 'detail'
 }
 
 interface VehicleCardThumbnailProps {
   photoUrl: string
   displayName: string
   vehicleId: string
+  detail?: boolean
 }
 
 interface VehicleCardFieldsProps {
   vehicle: WalletVehicle
+  detail?: boolean
 }
 
 interface VehicleCardFieldProps {
   label: string
   value: string
+  detail?: boolean
 }
 
 interface VehicleCardFieldDef {
