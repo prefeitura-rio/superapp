@@ -95,7 +95,7 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
             <div className="flex flex-col gap-4 rounded-2xl bg-card p-4">
               <CustomInput
                 id="conductor-name"
-                label="Nome"
+                label="Nome*"
                 placeholder="Digite o nome completo"
                 className="bg-background shadow-none focus:bg-background"
                 error={errors.name?.message}
@@ -109,7 +109,7 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
                 render={({ field }) => (
                   <CustomInput
                     id="conductor-cpf"
-                    label="CPF"
+                    label="CPF*"
                     placeholder="000.000.000-00"
                     inputMode="numeric"
                     className="bg-background shadow-none focus:bg-background"
@@ -132,13 +132,13 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
                 render={({ field }) => (
                   <CustomInput
                     id="conductor-phone"
-                    label="Celular"
+                    label="Celular*"
                     placeholder="(00) 00000-0000"
                     inputMode="numeric"
                     className="bg-background shadow-none focus:bg-background"
                     error={errors.phone?.message}
                     disabled={isPending}
-                    value={field.value ?? ''}
+                    value={field.value}
                     onChange={e =>
                       field.onChange(applyMask(e.target.value, 'phone'))
                     }
@@ -151,7 +151,7 @@ export function ConductorInviteFlow({ vehicleId }: ConductorInviteFlowProps) {
 
               <CustomInput
                 id="conductor-email"
-                label="Email"
+                label="Email*"
                 type="email"
                 placeholder="nome@email.com"
                 inputMode="email"
