@@ -160,7 +160,7 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
               {phoneDisplay}
             </span>
           }
-          disabled={!phoneHasData}
+          disabled
           optionalLabel={
             phoneHasData && phoneNeedsUpdate ? 'Atualizar' : undefined
           }
@@ -179,7 +179,7 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
               {emailDisplay}
             </span>
           }
-          disabled={!emailHasData}
+          disabled
           optionalLabel={
             emailHasData && emailNeedsUpdate ? 'Atualizar' : undefined
           }

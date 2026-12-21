@@ -245,6 +245,7 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
                 maxLength={40}
                 error={errors.serial_number?.message}
                 tooltip="Onde encontrar o número de série"
+                className="bg-background shadow-none focus:bg-background"
                 onChange={e => set('serial_number', e.target.value)}
               />
               <p className="text-xs font-normal leading-4 text-muted-foreground">
@@ -288,6 +289,7 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
                 </span>
               }
               disabled
+              className="bg-background"
               rightIcon={chevronIcon}
               drawerTitle="Possui a Nota Fiscal?"
               error={errors.has_invoice?.message as string | undefined}
