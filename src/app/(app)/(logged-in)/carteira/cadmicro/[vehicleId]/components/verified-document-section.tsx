@@ -3,8 +3,8 @@
 import { FileText, ImageIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { DocumentFileCard } from '@/app/components/cadmicro/document-file-card'
+import { PdfPreviewDialog } from '@/app/components/cadmicro/pdf-preview-dialog'
 import { CheckCircleIcon } from '@/assets/icons/check-circle-icon'
-import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import {
   useCadmicroSignedUrl,
   useInvalidateCadmicroSignedUrl,
@@ -30,9 +30,10 @@ export function VerifiedDocumentSection({
   const invalidatedForKeyRef = useRef<string | null>(null)
   const invalidateKey = `${document.url}|${vehicleId}`
 
-  const { url: signedUrl, isLoading } = useCadmicroSignedUrl(document.url, {
-    vehicleId,
-  })
+  const { url: signedUrl, isLoading } = useCadmicroSignedUrl(
+    isPdf ? null : document.url,
+    { vehicleId, enabled: !isPdf }
+  )
 
   const handleImageError = () => {
     if (
@@ -74,26 +75,13 @@ export function VerifiedDocumentSection({
       />
 
       {isPdf && (
-        <BottomSheet
+        <PdfPreviewDialog
           open={pdfOpen}
           onOpenChange={setPdfOpen}
-          showHandle
+          fileUrl={document.url || null}
+          vehicleId={vehicleId}
           title={title}
-          contentClassName="h-[85dvh]"
-          className="flex h-full flex-col p-0"
-        >
-          {signedUrl ? (
-            <iframe
-              src={signedUrl}
-              title={title}
-              className="h-full w-full rounded-xl border-0"
-            />
-          ) : (
-            <div className="flex h-40 items-center justify-center text-sm text-foreground-light">
-              Carregando documento...
-            </div>
-          )}
-        </BottomSheet>
+        />
       )}
     </>
   )

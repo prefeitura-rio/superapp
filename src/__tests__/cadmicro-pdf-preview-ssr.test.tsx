@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { VerifiedDocumentSection } from '@/app/(app)/(logged-in)/carteira/cadmicro/[vehicleId]/components/verified-document-section'
 import { VehicleRegistrationFlow } from '@/app/(app)/(logged-in)/carteira/cadmicro/adicionar-veiculo/vehicle-registration-flow'
 import { PdfPreviewDialog } from '@/app/components/cadmicro/pdf-preview-dialog'
 
@@ -46,6 +47,26 @@ describe('CadMicro: SSR sem react-pdf', () => {
     )
 
     expect(html).toContain('Adicionar Equipamento')
+  })
+
+  it('renderiza o documento verificado do detalhe no servidor', () => {
+    expect(() =>
+      renderToString(
+        <QueryClientProvider client={new QueryClient()}>
+          <VerifiedDocumentSection
+            title="Nota Fiscal"
+            vehicleId="veh-1"
+            document={{
+              fileName: 'nota.pdf',
+              fileSizeLabel: '1 MB',
+              fileSizeBytes: 1024,
+              url: 'https://storage.googleapis.com/bucket/nota.pdf',
+              verified: true,
+            }}
+          />
+        </QueryClientProvider>
+      )
+    ).not.toThrow()
   })
 
   it('renderiza o PdfPreviewDialog aberto no servidor', () => {
