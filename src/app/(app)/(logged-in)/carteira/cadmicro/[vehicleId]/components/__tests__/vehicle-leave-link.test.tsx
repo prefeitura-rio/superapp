@@ -10,11 +10,12 @@ import { VehicleDetailPage } from '../vehicle-detail-page'
 
 const mutateAsync = vi.fn()
 const routerPush = vi.fn()
+const routerReplace = vi.fn()
 const toastSuccess = vi.fn()
 const toastError = vi.fn()
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: routerPush }),
+  useRouter: () => ({ push: routerPush, replace: routerReplace }),
 }))
 
 vi.mock('react-hot-toast', () => ({
@@ -179,6 +180,7 @@ describe('VehicleDetailPage — encerrar vínculo', () => {
   beforeEach(() => {
     mutateAsync.mockReset()
     routerPush.mockReset()
+    routerReplace.mockReset()
     toastSuccess.mockReset()
     toastError.mockReset()
     mutateAsync.mockResolvedValue({ success: true })
@@ -200,7 +202,7 @@ describe('VehicleDetailPage — encerrar vínculo', () => {
       isConductor: true,
     })
     expect(toastSuccess).toHaveBeenCalledWith('Vínculo encerrado')
-    expect(routerPush).toHaveBeenCalledWith('/carteira?mobilidade=true')
+    expect(routerReplace).toHaveBeenCalledWith('/carteira?mobilidade=true')
   })
 
   it('proprietário confirma exclusão do veículo', async () => {
@@ -217,5 +219,6 @@ describe('VehicleDetailPage — encerrar vínculo', () => {
       isConductor: false,
     })
     expect(toastSuccess).toHaveBeenCalledWith('Veículo removido')
+    expect(routerReplace).toHaveBeenCalledWith('/carteira?mobilidade=true')
   })
 })

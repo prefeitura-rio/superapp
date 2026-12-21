@@ -3,7 +3,7 @@
 import {
   actionErrorMessage,
   parseActionPayload,
-  revalidateCadmicroPaths,
+  revalidateCadmicroWallet,
 } from '@/actions/cadmicro/utils'
 import { deleteCitizenCpfVehiclesVehicleId } from '@/http/mobilidade/mobilidade'
 import { vehicleIdSchema } from '@/lib/cadmicro/action-schemas'
@@ -27,7 +27,7 @@ export async function deleteVehicle(
     )
 
     if (response.status === 204) {
-      revalidateCadmicroPaths(idResult.data)
+      revalidateCadmicroWallet()
       return { success: true }
     }
 

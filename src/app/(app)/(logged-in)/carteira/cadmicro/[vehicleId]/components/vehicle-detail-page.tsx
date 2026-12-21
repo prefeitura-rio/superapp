@@ -64,7 +64,7 @@ export function VehicleDetailPage({
 
       setIsDeleteDrawerOpen(false)
       toast.success(isConductor ? 'Vínculo encerrado' : 'Veículo removido')
-      router.push('/carteira?mobilidade=true')
+      router.replace('/carteira?mobilidade=true')
     } catch {
       toast.error(
         isConductor
