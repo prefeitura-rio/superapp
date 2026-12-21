@@ -22,9 +22,39 @@ export async function listCadmicroVehicles(
   }
 
   const items = response.data.data ?? []
-  return items
+  const vehicles = items
     .map(mapVehicleListItemToWalletVehicle)
     .filter((v): v is WalletVehicle => v !== null)
+
+  return enrichWalletVehiclesWithSerialNumbers(cpf, vehicles)
+}
+
+/**
+ * GET /vehicles currently omits serial_number (only registration_number).
+ * Fill the wallet card from GET /vehicles/{id}, same source as the detail screen.
+ */
+async function enrichWalletVehiclesWithSerialNumbers(
+  cpf: string,
+  vehicles: WalletVehicle[]
+): Promise<WalletVehicle[]> {
+  return Promise.all(
+    vehicles.map(async vehicle => {
+      if (vehicle.serialNumber) return vehicle
+
+      try {
+        const detailResponse = await getCitizenCpfVehiclesVehicleId(
+          cpf,
+          vehicle.id
+        )
+        if (detailResponse.status !== 200) return vehicle
+
+        const serialNumber = detailResponse.data.serial_number?.trim()
+        return serialNumber ? { ...vehicle, serialNumber } : vehicle
+      } catch {
+        return vehicle
+      }
+    })
+  )
 }
 
 export async function getCadmicroVehicle(

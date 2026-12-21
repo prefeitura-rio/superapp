@@ -130,6 +130,7 @@ export function InvitePage({
         displayName: vehicleDisplayName,
         vehicleType,
         registrationNumber: '',
+        serialNumber: '',
         category: 'condutor' as const,
         photoUrl: vehiclePhotoUrl,
       }

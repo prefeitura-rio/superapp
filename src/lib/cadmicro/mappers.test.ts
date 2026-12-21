@@ -58,7 +58,21 @@ describe('mapVehicleListItemToWalletVehicle', () => {
       category: 'proprietaria',
       registrationNumber: 'RM-1',
     })
+    expect(mapped?.serialNumber).toBeUndefined()
     expect(mapped?.conductorId).toBeUndefined()
+  })
+
+  it('maps serial_number from the list item when present', () => {
+    const mapped = mapVehicleListItemToWalletVehicle({
+      id: 'v1',
+      display_name: 'Minha Bike',
+      vehicle_type: 'bicicleta_eletrica',
+      registration_number: 'RJ-E-000001',
+      serial_number: '  SN-ABC-123  ',
+      role: 'owner',
+    })
+    expect(mapped?.serialNumber).toBe('SN-ABC-123')
+    expect(mapped?.registrationNumber).toBe('RJ-E-000001')
   })
 
   it('maps conductor_id when role is conductor', () => {

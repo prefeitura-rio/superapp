@@ -193,9 +193,13 @@ function VehicleCardThumbnail({
   )
 }
 
+function vehicleSerialNumber(vehicle: WalletVehicle): string {
+  return vehicle.serialNumber?.trim() || '—'
+}
+
 function VehicleCardFields({ vehicle }: VehicleCardFieldsProps) {
   const [serialOpen, setSerialOpen] = useState(false)
-  const serialValue = vehicle.serialNumber ?? vehicle.registrationNumber
+  const serialValue = vehicleSerialNumber(vehicle)
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -278,7 +282,7 @@ const VEHICLE_CARD_FIELDS: VehicleCardFieldDef[] = [
   },
   {
     label: 'Nº de Série',
-    getValue: vehicle => vehicle.serialNumber ?? vehicle.registrationNumber,
+    getValue: vehicleSerialNumber,
   },
 ]
 

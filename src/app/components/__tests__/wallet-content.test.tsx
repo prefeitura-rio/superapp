@@ -40,6 +40,7 @@ function vehicle(id: string, displayName: string): WalletVehicle {
     displayName,
     vehicleType: 'bicicleta_eletrica',
     registrationNumber: `RJ-E-${id}`,
+    serialNumber: `SN-${id}`,
     category: 'proprietaria',
     photoUrl: '',
   }

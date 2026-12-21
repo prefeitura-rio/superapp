@@ -86,8 +86,13 @@ function toPhoto(
   }
 }
 
+/** List payload may include serial_number before the generated Orval type does. */
+type VehicleListItemWithSerial = ModelsVehicleListItem & {
+  serial_number?: string
+}
+
 export function mapVehicleListItemToWalletVehicle(
-  item: ModelsVehicleListItem
+  item: VehicleListItemWithSerial
 ): WalletVehicle | null {
   if (!item.id) return null
 
@@ -98,8 +103,7 @@ export function mapVehicleListItemToWalletVehicle(
     displayName: item.display_name?.trim() || 'Veículo',
     vehicleType: mapVehicleType(item.vehicle_type),
     registrationNumber: item.registration_number?.trim() || '—',
-    serialNumber:
-      (item as { serial_number?: string }).serial_number?.trim() || undefined,
+    serialNumber: item.serial_number?.trim() || undefined,
     category,
     photoUrl: item.vehicle_photo_url ?? '',
     ...(category === 'condutor' && item.conductor_id
