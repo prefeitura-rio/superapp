@@ -25,6 +25,8 @@ interface ActionDivProps {
   className?: string
   content?: React.ReactNode
   disabled?: boolean
+  /** Truly disables interaction and applies the disabled visual style without changing legacy `disabled` callers. */
+  isDisabled?: boolean
   drawerContent?: React.ReactNode
   drawerTitle?: string
 }
@@ -63,6 +65,7 @@ export const ActionDiv = forwardRef<HTMLDivElement, ActionDivProps>(
       variant = 'default',
       size = 'md',
       disabled = false,
+      isDisabled = false,
       className,
       containerClassName,
       labelClassName,
@@ -96,13 +99,19 @@ export const ActionDiv = forwardRef<HTMLDivElement, ActionDivProps>(
         ref={ref}
         tabIndex={-1}
         aria-invalid={!!error}
-        role={drawerContent ? 'button' : undefined}
+        aria-disabled={isDisabled || undefined}
+        role={!isDisabled && drawerContent ? 'button' : undefined}
         className={cn(
-          'relative group cursor-pointer border-2 rounded-xl text-card-foreground font-normal transition-colors',
+          'relative group border-2 rounded-xl text-card-foreground font-normal transition-colors',
           error ? 'border-destructive' : 'border-border',
-          disabled
-            ? 'bg-transparent hover:bg-accent/40'
-            : 'bg-card text-muted-foreground',
+          isDisabled
+            ? 'cursor-not-allowed bg-card text-foreground-light'
+            : cn(
+                'cursor-pointer',
+                disabled
+                  ? 'bg-transparent hover:bg-accent/40'
+                  : 'bg-card text-muted-foreground'
+              ),
           sizeStyles[size],
           leftIcon && 'pl-15',
           rightIcon && 'pr-10',
@@ -111,11 +120,13 @@ export const ActionDiv = forwardRef<HTMLDivElement, ActionDivProps>(
           className
         )}
         onClick={
-          redirectLink
-            ? undefined // Deixa o Link do Next.js lidar com o clique
-            : drawerContent
-              ? handleDrawerOpen('content')
-              : undefined
+          isDisabled
+            ? undefined
+            : redirectLink
+              ? undefined // Deixa o Link do Next.js lidar com o clique
+              : drawerContent
+                ? handleDrawerOpen('content')
+                : undefined
         }
       >
         {leftIcon && (
@@ -187,7 +198,11 @@ export const ActionDiv = forwardRef<HTMLDivElement, ActionDivProps>(
               )}
             </div>
           )}
-          {redirectLink ? <Link href={redirectLink}>{Content}</Link> : Content}
+          {redirectLink && !isDisabled ? (
+            <Link href={redirectLink}>{Content}</Link>
+          ) : (
+            Content
+          )}
           {error && <p className="text-sm text-destructive">{error}</p>}
           {hint && !error && (
             <p className="text-xs text-muted-foreground">{hint}</p>

@@ -15,7 +15,7 @@ export function CarteiraSectionSwipeSkeleton() {
           <div className="flex px-4 gap-2 w-max">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={`wallet-card-mobile-${i}`} className="min-w-[300px]">
-                <Skeleton className="w-[310px] h-[188px] rounded-3xl" />
+                <Skeleton className="h-50 w-[310px] rounded-2xl" />
               </div>
             ))}
           </div>
@@ -32,7 +32,7 @@ export function CarteiraSectionSwipeSkeleton() {
           <div className="grid grid-cols-2 gap-2 mb-0">
             {Array.from({ length: 2 }).map((_, i) => (
               <div key={`wallet-card-desktop-${i}`} className="w-full">
-                <Skeleton className="w-full h-[188px] rounded-3xl" />
+                <Skeleton className="h-50 w-full rounded-2xl" />
               </div>
             ))}
           </div>

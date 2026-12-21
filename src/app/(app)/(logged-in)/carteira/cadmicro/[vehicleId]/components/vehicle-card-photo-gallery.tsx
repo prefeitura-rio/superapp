@@ -70,7 +70,13 @@ export function VehicleCardPhotoGallery({
   )
 
   if (uniqueGalleryItems.length === 0) {
-    return <VehicleCard vehicle={vehicle} squaresAnimate={squaresAnimate} />
+    return (
+      <VehicleCard
+        vehicle={vehicle}
+        squaresAnimate={squaresAnimate}
+        layout="detail"
+      />
+    )
   }
 
   return (
@@ -78,13 +84,18 @@ export function VehicleCardPhotoGallery({
       {uniqueGalleryItems.map((item, index) => (
         <PhotoView key={item.id} src={item.src}>
           {index === 0 ? (
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               className="w-full cursor-pointer text-left"
               aria-label="Ver fotos do veículo"
             >
-              <VehicleCard vehicle={vehicle} />
-            </button>
+              <VehicleCard
+                vehicle={vehicle}
+                squaresAnimate={squaresAnimate}
+                layout="detail"
+              />
+            </div>
           ) : (
             <span className="hidden" />
           )}

@@ -39,8 +39,9 @@ export function toEditFormDefaults(
   const modelOther = vehicle.modelOther.trim()
   const brandId =
     vehicle.brandId || (brandOther ? OTHER_BRAND_ID : vehicle.brandId)
-  const modelId =
-    vehicle.modelId || (modelOther ? OTHER_MODEL_ID : vehicle.modelId)
+  const modelId = isOtherBrand(brandId)
+    ? OTHER_MODEL_ID
+    : vehicle.modelId || (modelOther ? OTHER_MODEL_ID : vehicle.modelId)
 
   return {
     display_name: vehicle.displayName,

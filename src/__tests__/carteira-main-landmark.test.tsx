@@ -80,7 +80,12 @@ describe('DEV-81 — um único landmark <main> em /carteira', () => {
     const { container } = await renderInLoggedInLayout(<Wallet />)
 
     expectSingleMain(container)
-    expect(container.querySelector('main h2')).toHaveTextContent('Documentos')
+    expect(container.querySelector('main h1')).toHaveTextContent('Documentos')
+    expect(
+      [...container.querySelectorAll('main h2')].map(
+        heading => heading.textContent
+      )
+    ).not.toContain('Documentos')
   })
 
   it('DEV-588 — /carteira (página real) tem um único <h1> "Documentos"', async () => {

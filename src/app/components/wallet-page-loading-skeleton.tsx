@@ -43,7 +43,7 @@ function WalletContentLoadingBody({
   return (
     <div className="pt-2">
       <WalletTabs activeTab={activeTab} />
-      <div className="mt-8">
+      <div className={activeTab === 'cadmicro' ? 'mt-6' : 'mt-8'}>
         {activeTab === 'cadmicro' ? (
           <CadmicroLoadingSkeleton />
         ) : (

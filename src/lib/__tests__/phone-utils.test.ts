@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   formatPhoneNumber,
   getPhonePlaceholder,
+  isValidMobilePhone,
   isValidPhone,
   parsePhoneNumberForApi,
 } from '@/lib/phone-utils'
@@ -61,6 +62,23 @@ describe('isValidPhone', () => {
     const result = isValidPhone('21987654321', 'US')
 
     expect(result).toBe(false)
+  })
+})
+
+describe('isValidMobilePhone', () => {
+  test('returns true for valid Brazilian mobile', () => {
+    expect(isValidMobilePhone('(21) 98765-4321', 'BR')).toBe(true)
+    expect(isValidMobilePhone('21987654321', 'BR')).toBe(true)
+  })
+
+  test('returns false for Brazilian landline', () => {
+    expect(isValidMobilePhone('(21) 2345-6789', 'BR')).toBe(false)
+  })
+
+  test('returns false for incomplete or invalid mobile', () => {
+    expect(isValidMobilePhone('(12) 1212-121', 'BR')).toBe(false)
+    expect(isValidMobilePhone('(11) 11111-1111', 'BR')).toBe(false)
+    expect(isValidMobilePhone('', 'BR')).toBe(false)
   })
 })
 

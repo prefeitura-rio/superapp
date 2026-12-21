@@ -16,6 +16,7 @@ const BUCKET = 'bucket-de-teste'
 const ARQUIVO_DO_VEICULO = `https://storage.googleapis.com/${BUCKET}/mobilidade/${CPF_DO_DONO}/vehicle/a0f28c74-b297-482b-b6fd-ed43c58aa6c8.png`
 const OUTRO_ARQUIVO = `https://storage.googleapis.com/${BUCKET}/mobilidade/${CPF_DO_DONO}/invoice/c2f28c74-b297-482b-b6fd-ed43c58aa6c8.png`
 const VEICULO_URL = `${TEST_ENV.BASE_API_URL_RMI}/v1/citizen/${CPF_DE_QUEM_PEDE}/vehicles/veiculo-1`
+const CONVITES_URL = `${TEST_ENV.BASE_API_URL_RMI}/v1/citizen/${CPF_DE_QUEM_PEDE}/vehicle-invitations`
 
 vi.mock('@/lib/cadmicro/authenticate-citizen', () => ({
   authenticateCadmicroCitizen: vi.fn(async () => ({
@@ -72,7 +73,8 @@ describe('authorizeCadmicroObjectRead: arquivo de outro cidadão, autorizado pel
     server.use(
       http.get(VEICULO_URL, () =>
         HttpResponse.json({ error: 'não encontrado' }, { status: 404 })
-      )
+      ),
+      http.get(CONVITES_URL, () => HttpResponse.json({ data: [] }))
     )
 
     const resultado = await pedir(ARQUIVO_DO_VEICULO)
@@ -84,6 +86,55 @@ describe('authorizeCadmicroObjectRead: arquivo de outro cidadão, autorizado pel
         error: 'Sem permissão para acessar este arquivo',
       })
     }
+  })
+
+  it('libera a foto do veículo quando há convite pendente', async () => {
+    server.use(
+      http.get(VEICULO_URL, () =>
+        HttpResponse.json({ error: 'não encontrado' }, { status: 404 })
+      ),
+      http.get(CONVITES_URL, () =>
+        HttpResponse.json({
+          data: [
+            {
+              id: 'convite-1',
+              vehicle_id: 'veiculo-1',
+              status: 'pending',
+              vehicle: { vehicle_photo_url: ARQUIVO_DO_VEICULO },
+            },
+          ],
+        })
+      )
+    )
+
+    const resultado = await pedir(ARQUIVO_DO_VEICULO)
+
+    expect(resultado.ok).toBe(true)
+  })
+
+  it('nega outro arquivo mesmo com convite pendente do veículo', async () => {
+    server.use(
+      http.get(VEICULO_URL, () =>
+        HttpResponse.json({ error: 'não encontrado' }, { status: 404 })
+      ),
+      http.get(CONVITES_URL, () =>
+        HttpResponse.json({
+          data: [
+            {
+              id: 'convite-1',
+              vehicle_id: 'veiculo-1',
+              status: 'pending',
+              vehicle: { vehicle_photo_url: ARQUIVO_DO_VEICULO },
+            },
+          ],
+        })
+      )
+    )
+
+    const resultado = await pedir(OUTRO_ARQUIVO)
+
+    expect(resultado.ok).toBe(false)
+    if (!resultado.ok) expect(resultado.response.status).toBe(403)
   })
 
   it('RMI sem responder: nega a leitura com 504 JSON, sem liberar o arquivo', async () => {

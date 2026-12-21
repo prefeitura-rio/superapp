@@ -57,6 +57,19 @@ export function isValidPhone(
   return isValidPhoneNumber(phoneNumber, country)
 }
 
+export function isValidMobilePhone(
+  phoneNumber: string,
+  country: CountryCode
+): boolean {
+  if (!isValidPhone(phoneNumber, country)) return false
+
+  try {
+    return parsePhoneNumber(phoneNumber, country)?.getType() === 'MOBILE'
+  } catch {
+    return false
+  }
+}
+
 export function getPhonePlaceholder(country: CountryCode): string {
   try {
     // For Brazil, use a custom placeholder with DDD 21 (Rio de Janeiro)

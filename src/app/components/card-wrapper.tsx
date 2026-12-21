@@ -114,7 +114,7 @@ export function CardWrapper({
 
   return (
     <div
-      className={`card__flip__container cursor-pointer inline-block touch-none ${className}`}
+      className={`card__flip__container block w-full min-w-0 cursor-pointer touch-none ${className}`}
     >
       <div
         className={`card${showDetails ? ' flipped' : ''} cursor-pointer touch-none`}

@@ -5,11 +5,15 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Breadcrumb } from '@/app/components/breadcrumb'
 import { DeclineInviteDrawer } from '@/app/components/cadmicro/decline-invite-drawer'
+import { BirthDateDrawerContent } from '@/app/components/drawer-contents/birth-date-drawer-content'
 import { ProfileHeaderWrapper } from '@/app/components/profile-header-wrapper'
 import { VehicleCard } from '@/app/components/wallet-cards/vehicle-card'
+import { BottomSheet } from '@/components/ui/custom/bottom-sheet'
 import { CustomButton } from '@/components/ui/custom/custom-button'
 import { useRespondInvitationMutation } from '@/hooks/cadmicro/use-cadmicro-mutations'
+import { CADMICRO_CONDUCTOR_MIN_AGE } from '@/lib/cadmicro/eligibility'
 import type { VehicleType } from '@/lib/cadmicro/types'
+import { calculateAge } from '@/lib/calculate-age'
 
 interface InvitePageProps {
   conductorId: string
@@ -19,6 +23,8 @@ interface InvitePageProps {
   vehicleType?: VehicleType
   vehiclePhotoUrl?: string
   isUnderage?: boolean
+  needsBirthDate?: boolean
+  eligibilityUnavailable?: boolean
 }
 
 function PageShell({ children }: { children: React.ReactNode }) {
@@ -112,24 +118,34 @@ export function InvitePage({
   vehicleType = 'bicicleta_eletrica',
   vehiclePhotoUrl = '',
   isUnderage = false,
+  needsBirthDate = false,
+  eligibilityUnavailable = false,
 }: InvitePageProps) {
   const router = useRouter()
   const respondMutation = useRespondInvitationMutation()
   const [isDeclineOpen, setIsDeclineOpen] = useState(false)
+  const [isBirthDateOpen, setIsBirthDateOpen] = useState(false)
+  const [declaredUnderage, setDeclaredUnderage] = useState(false)
+  const [birthDateSaved, setBirthDateSaved] = useState(false)
   const [cardAnimate, setCardAnimate] = useState(false)
+  const blockedAsUnderage = isUnderage || declaredUnderage
+  const mustDeclareBirthDate = needsBirthDate && !birthDateSaved
+  const canAccept =
+    !blockedAsUnderage && !mustDeclareBirthDate && !eligibilityUnavailable
 
   useEffect(() => {
     const timer = setTimeout(() => setCardAnimate(true), 1000)
     return () => clearTimeout(timer)
   }, [])
 
-  const walletVehicle = isUnderage
+  const walletVehicle = blockedAsUnderage
     ? null
     : {
         id: vehicleId,
         displayName: vehicleDisplayName,
         vehicleType,
         registrationNumber: '',
+        serialNumber: '',
         category: 'condutor' as const,
         photoUrl: vehiclePhotoUrl,
       }
@@ -142,6 +158,7 @@ export function InvitePage({
     respondMutation.variables?.status === 'rejected'
 
   async function handleAccept() {
+    if (!canAccept) return
     try {
       const result = await respondMutation.mutateAsync({
         conductorId,
@@ -193,7 +210,7 @@ export function InvitePage({
     }
   }
 
-  if (isUnderage) {
+  if (blockedAsUnderage) {
     return (
       <div className="flex min-h-svh w-full flex-col bg-background">
         <ProfileHeaderWrapper title="Convite de condutor" />
@@ -230,6 +247,7 @@ export function InvitePage({
               <VehicleCard
                 vehicle={walletVehicle}
                 squaresAnimate={cardAnimate}
+                emptySerialLabel="Após aceitar"
               />
             ) : null}
           </div>
@@ -247,17 +265,40 @@ export function InvitePage({
             <span className="font-medium">{inviterDisplayName}</span> para ser
             condutor de um equipamento
           </p>
+          {mustDeclareBirthDate && (
+            <p className="text-sm font-normal leading-5 text-foreground-light">
+              Para aceitar o convite, informe sua data de nascimento.
+            </p>
+          )}
+          {eligibilityUnavailable && (
+            <p className="text-sm font-normal leading-5 text-foreground-light">
+              Não foi possível verificar seus dados cadastrais. Tente novamente
+              em instantes.
+            </p>
+          )}
           <div className="flex flex-col gap-2">
-            <CustomButton
-              size="lg"
-              variant="primary"
-              className="flex-1 shrink"
-              onClick={handleAccept}
-              loading={isAccepting}
-              disabled={respondMutation.isPending}
-            >
-              Aceitar
-            </CustomButton>
+            {mustDeclareBirthDate ? (
+              <CustomButton
+                size="lg"
+                variant="primary"
+                className="flex-1 shrink"
+                onClick={() => setIsBirthDateOpen(true)}
+                disabled={respondMutation.isPending}
+              >
+                Informar data de nascimento
+              </CustomButton>
+            ) : (
+              <CustomButton
+                size="lg"
+                variant="primary"
+                className="flex-1 shrink"
+                onClick={handleAccept}
+                loading={isAccepting}
+                disabled={!canAccept || respondMutation.isPending}
+              >
+                Aceitar
+              </CustomButton>
+            )}
             <CustomButton
               size="lg"
               variant="secondary"
@@ -278,6 +319,24 @@ export function InvitePage({
         onConfirm={handleDeclineConfirm}
         isPending={isDeclining}
       />
+      <BottomSheet
+        open={isBirthDateOpen}
+        onOpenChange={setIsBirthDateOpen}
+        showHandle
+        title="Data de nascimento"
+        className="px-4 pb-6"
+      >
+        <BirthDateDrawerContent
+          onClose={() => setIsBirthDateOpen(false)}
+          onSaved={birthDate => {
+            const age = calculateAge(birthDate)
+            setBirthDateSaved(true)
+            if (age !== null && age < CADMICRO_CONDUCTOR_MIN_AGE) {
+              setDeclaredUnderage(true)
+            }
+          }}
+        />
+      </BottomSheet>
     </PageShell>
   )
 }

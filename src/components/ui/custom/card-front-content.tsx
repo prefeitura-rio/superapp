@@ -25,10 +25,10 @@ export function CardFrontContent({
   secondaryValue,
 }: CardFrontContentProps) {
   return (
-    <div className="flex h-[140px] justify-between items-start relative">
+    <div className="relative flex h-full min-h-[9.5rem] flex-1 items-start justify-between">
       <PrefLogo fill="white" className="text-white absolute top-0 right-0" />
 
-      <div className="flex flex-col h-full w-full">
+      <div className="flex h-full min-h-[9.5rem] w-full flex-1 flex-col">
         <div className="min-h-0">
           <p className="text-xs font-normal">{title}</p>
           {name && (

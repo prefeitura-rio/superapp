@@ -9,6 +9,8 @@ import type { CreateVehiclePayload } from '@/app/(app)/(logged-in)/carteira/cadm
 import { postCitizenCpfVehicles } from '@/http/mobilidade/mobilidade'
 import type { ModelsVehicleCreateRequest } from '@/http/models/modelsVehicleCreateRequest'
 import { createVehiclePayloadSchema } from '@/lib/cadmicro/action-schemas'
+import { evaluateCadmicroOwnerEligibility } from '@/lib/cadmicro/eligibility'
+import { loadCadmicroCitizen } from '@/lib/cadmicro/eligibility.server'
 import { toApiCreateBody } from '@/lib/cadmicro/mappers'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
@@ -29,6 +31,12 @@ export async function createVehicle(payload: CreateVehiclePayload): Promise<{
       'Dados do veículo inválidos'
     )
     if (!validated.success) return validated
+
+    const citizen = await loadCadmicroCitizen(user.cpf)
+    const eligibility = evaluateCadmicroOwnerEligibility(citizen)
+    if (!eligibility.ok) {
+      return { success: false, error: eligibility.error }
+    }
 
     const body = toApiCreateBody({
       ...validated.data,

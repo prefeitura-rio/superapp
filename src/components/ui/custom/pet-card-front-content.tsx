@@ -64,7 +64,7 @@ export function PetCardFrontContent({
   petImageUrl,
 }: PetCardFrontContentProps) {
   return (
-    <div className="h-[140px] relative">
+    <div className="relative flex h-full min-h-[9.5rem] flex-1 flex-col justify-between">
       <PrefLogo fill="#406BCC" className="absolute top-0 right-0" />
 
       <div className="mb-4">

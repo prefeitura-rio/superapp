@@ -9,6 +9,14 @@ export function revalidateCadmicroPaths(vehicleId?: string) {
   }
 }
 
+/**
+ * Delete/leave remove o acesso à rota do veículo. A carteira precisa
+ * atualizar; a página do veículo em si não deve ser revalidada.
+ */
+export function revalidateCadmicroWallet() {
+  revalidatePath('/carteira')
+}
+
 export function actionErrorMessage(
   response: { data?: unknown },
   fallback: string

@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { isGcsObjectUrl } from '@/lib/cadmicro/file-types'
+import { isCpfValido } from '@/lib/divida-ativa-utils'
+import { isValidMobilePhone } from '@/lib/phone-utils'
 
 const vehicleTypeSchema = z.enum([
   'bicicleta_eletrica',
@@ -120,10 +122,16 @@ export const updateVehiclePayloadSchema = z
 
 export const inviteConductorPayloadSchema = z.object({
   vehicle_id: z.string().min(1),
-  cpf: z.string().regex(/^\d{11}$/),
+  cpf: z
+    .string()
+    .regex(/^\d{11}$/)
+    .refine(isCpfValido, 'CPF inválido'),
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email(),
-  phone: z.string().optional(),
+  phone: z
+    .string()
+    .min(1)
+    .refine(value => isValidMobilePhone(value, 'BR'), 'Celular inválido'),
 })
 
 export const invitationResponseStatusSchema = z.enum(['accepted', 'rejected'])

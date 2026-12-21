@@ -21,6 +21,7 @@ const gcs = vi.hoisted(() => ({
 }))
 const jar = vi.hoisted(() => ({ token: undefined as string | undefined }))
 const vehicleLookup = vi.hoisted(() => vi.fn())
+const invitationLookup = vi.hoisted(() => vi.fn())
 
 vi.mock('@google-cloud/storage', () => ({
   Storage: class {
@@ -46,6 +47,7 @@ vi.mock('next/headers', () => ({
 
 vi.mock('@/http/mobilidade/mobilidade', () => ({
   getCitizenCpfVehiclesVehicleId: vehicleLookup,
+  getCitizenCpfVehicleInvitations: invitationLookup,
 }))
 
 const realmKey = createRealmKey('kid-realm')
@@ -89,6 +91,8 @@ describe('rotas de arquivo do CadMicro: sessão verificada', () => {
     gcs.download.mockReset()
     gcs.download.mockResolvedValue([Buffer.from('conteudo-sintetico')])
     vehicleLookup.mockReset()
+    invitationLookup.mockReset()
+    invitationLookup.mockResolvedValue({ status: 200, data: { data: [] } })
     fetchMock.mockReset()
     fetchMock.mockImplementation(async (url: string) =>
       String(url) === KEYCLOAK_TEST_JWKS_URL
@@ -200,6 +204,22 @@ describe('rotas de arquivo do CadMicro: sessão verificada', () => {
       jar.token = signAccessToken(realmKey, { cpf: OWN_CPF })
     })
 
+    it('signed-url rejeita PDF na foto do veículo', async () => {
+      const { POST } = await import('../signed-url/route')
+      const response = await POST(
+        jsonRequest('/api/cadmicro/files/signed-url', {
+          contentType: 'application/pdf',
+          kind: 'vehicle',
+        })
+      )
+
+      expect(response.status).toBe(400)
+      expect(await response.json()).toEqual({
+        error: 'A foto do equipamento aceita apenas PNG ou JPEG.',
+      })
+      expect(gcs.getSignedUrl).not.toHaveBeenCalled()
+    })
+
     it('signed-url gera o link de upload na pasta do próprio CPF', async () => {
       const handlers = await loadRoutes()
       const response = await handlers['signed-url']()
@@ -273,6 +293,34 @@ describe('rotas de arquivo do CadMicro: sessão verificada', () => {
 
       expect(response.status).toBe(200)
       expect(vehicleLookup).toHaveBeenCalledWith(OWN_CPF, 'veiculo-sintetico')
+    })
+
+    it('libera a foto do veículo de outro CPF quando há convite pendente', async () => {
+      const signedRead = await import('../signed-read/route')
+      vehicleLookup.mockResolvedValue({ status: 404 })
+      invitationLookup.mockResolvedValue({
+        status: 200,
+        data: {
+          data: [
+            {
+              id: 'convite-sintetico',
+              vehicle_id: 'veiculo-sintetico',
+              status: 'pending',
+              vehicle: { vehicle_photo_url: objectUrl(OTHER_CPF) },
+            },
+          ],
+        },
+      })
+
+      const response = await signedRead.POST(
+        jsonRequest('/api/cadmicro/files/signed-read', {
+          objectUrl: objectUrl(OTHER_CPF),
+          vehicleId: 'veiculo-sintetico',
+        })
+      )
+
+      expect(response.status).toBe(200)
+      expect(invitationLookup).toHaveBeenCalledWith(OWN_CPF)
     })
   })
 })

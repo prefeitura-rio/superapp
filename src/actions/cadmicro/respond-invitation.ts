@@ -12,6 +12,8 @@ import {
   invitationResponseStatusSchema,
   vehicleIdSchema,
 } from '@/lib/cadmicro/action-schemas'
+import { evaluateCadmicroConductorAcceptEligibility } from '@/lib/cadmicro/eligibility'
+import { loadCadmicroCitizen } from '@/lib/cadmicro/eligibility.server'
 import { getUserInfoFromToken } from '@/lib/user-info'
 
 export async function respondInvitation(
@@ -39,6 +41,14 @@ export async function respondInvitation(
       const vehicleIdResult = parseActionPayload(vehicleIdSchema, vehicleId)
       if (!vehicleIdResult.success) return vehicleIdResult
       resolvedVehicleId = vehicleIdResult.data
+    }
+
+    if (statusResult.data === 'accepted') {
+      const citizen = await loadCadmicroCitizen(user.cpf)
+      const eligibility = evaluateCadmicroConductorAcceptEligibility(citizen)
+      if (!eligibility.ok) {
+        return { success: false, error: eligibility.error }
+      }
     }
 
     const response = await patchCitizenCpfVehicleInvitationsConductorId(

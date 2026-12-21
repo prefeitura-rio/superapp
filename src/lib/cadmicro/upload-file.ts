@@ -23,25 +23,40 @@ export class CadmicroUploadError extends Error {
   }
 }
 
-function resolveContentType(file: File): string | null {
+function resolveContentType(
+  file: File,
+  kind?: CadmicroFileKind
+): string | null {
+  const imagesOnly = kind === 'vehicle'
+
   if (
     ACCEPTED_MIME_TYPES.includes(
       file.type as (typeof ACCEPTED_MIME_TYPES)[number]
     )
   ) {
+    if (imagesOnly && file.type === 'application/pdf') return null
     return file.type === 'image/jpg' ? 'image/jpeg' : file.type
   }
 
   const extension = file.name.split('.').pop()?.toLowerCase()
   if (extension === 'png') return 'image/png'
   if (extension === 'jpeg' || extension === 'jpg') return 'image/jpeg'
-  if (extension === 'pdf') return 'application/pdf'
+  if (!imagesOnly && extension === 'pdf') return 'application/pdf'
   return null
 }
 
-export function validateCadmicroFile(file: File): string | null {
-  const contentType = resolveContentType(file)
-  if (!contentType) return 'Formato inválido. Use PNG, JPEG ou PDF.'
+function invalidFormatMessage(kind?: CadmicroFileKind): string {
+  return kind === 'vehicle'
+    ? 'Formato inválido. Use PNG ou JPEG.'
+    : 'Formato inválido. Use PNG, JPEG ou PDF.'
+}
+
+export function validateCadmicroFile(
+  file: File,
+  kind?: CadmicroFileKind
+): string | null {
+  const contentType = resolveContentType(file, kind)
+  if (!contentType) return invalidFormatMessage(kind)
   if (file.size > MAX_FILE_SIZE_BYTES) return 'Arquivo maior que 7MB.'
   return null
 }
@@ -50,12 +65,11 @@ export async function uploadCadmicroFile(
   file: File,
   kind: CadmicroFileKind
 ): Promise<CadmicroUploadResult> {
-  const validationError = validateCadmicroFile(file)
+  const validationError = validateCadmicroFile(file, kind)
   if (validationError) throw new CadmicroUploadError(validationError)
 
-  const contentType = resolveContentType(file)
-  if (!contentType)
-    throw new CadmicroUploadError('Formato inválido. Use PNG, JPEG ou PDF.')
+  const contentType = resolveContentType(file, kind)
+  if (!contentType) throw new CadmicroUploadError(invalidFormatMessage(kind))
 
   const res = await fetch('/api/cadmicro/files/signed-url', {
     method: 'POST',

@@ -34,7 +34,7 @@ export function VehicleDetailAccordion({
       </DetailAccordionItem>
 
       <DetailAccordionItem value="documents" title="Documentos">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 min-[896px]:grid-cols-2">
           <VerifiedDocumentSection
             title="Número de série"
             document={vehicle.serialNumberDocument}
@@ -81,8 +81,8 @@ function DetailAccordionItem({
   return (
     <AccordionItem value={value} className="rounded-2xl border-0 bg-card">
       <AccordionTrigger
-        className="cursor-pointer px-4 pt-4 pb-0 hover:no-underline data-[state=closed]:pb-4 data-[state=closed]:hover:bg-secondary data-[state=closed]:rounded-2xl"
-        chevronClassName="text-foreground stroke-[1.5]"
+        className="h-14 cursor-pointer items-center px-4 py-0 hover:no-underline data-[state=closed]:hover:bg-secondary data-[state=closed]:rounded-2xl"
+        chevronClassName="translate-y-0 text-foreground stroke-[1.5]"
       >
         <div className="flex items-center gap-1 text-left">
           <span className="text-base font-medium leading-5 text-foreground">
@@ -93,7 +93,7 @@ function DetailAccordionItem({
           )}
         </div>
       </AccordionTrigger>
-      <AccordionContent className="px-4 pt-4 pb-4">{children}</AccordionContent>
+      <AccordionContent className="px-4 pt-0 pb-4">{children}</AccordionContent>
     </AccordionItem>
   )
 }

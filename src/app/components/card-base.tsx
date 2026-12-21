@@ -19,10 +19,10 @@ export function CardBase({
 }: CardBaseProps) {
   return (
     <div
-      className={`block w-full ${bgColor} rounded-3xl shadow-md text-white relative overflow-hidden ${className}`}
+      className={`relative flex h-full min-h-50 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-2xl shadow-md text-white ${bgColor} ${className}`}
     >
-      <div className="p-6 justify-between flex flex-col">
-        <div className="flex h-full min-h-[140px] min-w-[262px] flex-col justify-between">
+      <div className="flex min-h-50 flex-1 flex-col justify-between p-6">
+        <div className="flex min-h-[9.5rem] min-w-0 flex-1 flex-col justify-between">
           {children}
         </div>
       </div>
