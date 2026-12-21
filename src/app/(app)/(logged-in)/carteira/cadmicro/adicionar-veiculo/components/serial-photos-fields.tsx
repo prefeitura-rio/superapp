@@ -245,7 +245,7 @@ export function SerialPhotosFields<T extends EquipmentInfoFormValues>({
   }
 
   return (
-    <div className="w-full px-4 pb-6">
+    <div className="w-full px-4">
       {/*
         Grid com subgrid nas rows: cada "linha lógica" (Cor+Marca, Modelo+Tipo, Foto)
         ocupa um grupo de rows do pai. Os campos extras (Nome da Marca, Nome do Modelo)

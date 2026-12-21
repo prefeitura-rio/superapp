@@ -395,13 +395,13 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
       </div>
 
       {onBack !== undefined && onContinue !== undefined && (
-        <div className="mt-4 flex gap-2">
+        <div className="mt-8 flex w-full gap-2">
           <CustomButton
             onClick={onBack}
             size="lg"
             fullWidth
             variant="card"
-            className="flex-1 sm:flex-none sm:w-auto"
+            className="flex-1"
           >
             Voltar
           </CustomButton>
@@ -412,7 +412,7 @@ export function VehicleInfoFields<T extends VehicleInfoFormValues>({
             size="lg"
             fullWidth
             variant={continueDisabled ? 'card' : 'primary'}
-            className="flex-1 sm:flex-none sm:w-auto"
+            className="flex-1"
           >
             Continuar
           </CustomButton>

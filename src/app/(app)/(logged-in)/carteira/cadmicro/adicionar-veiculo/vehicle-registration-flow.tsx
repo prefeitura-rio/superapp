@@ -248,14 +248,14 @@ export function VehicleRegistrationFlow({
         </Swiper>
 
         {isLastSlide && (
-          <div className="mt-8 px-4 flex gap-2">
+          <div className="mt-8 flex w-full gap-2 px-4">
             <CustomButton
               onClick={handleBack}
               disabled={isPending}
               size="xl"
               fullWidth
               variant="card"
-              className="flex-1 sm:flex-none sm:w-auto"
+              className="flex-1"
             >
               Voltar
             </CustomButton>
@@ -270,7 +270,7 @@ export function VehicleRegistrationFlow({
                   ? 'card'
                   : 'primary'
               }
-              className="flex-1 sm:flex-none sm:w-auto"
+              className="flex-1"
             >
               Continuar
             </CustomButton>

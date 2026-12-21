@@ -601,12 +601,13 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
           </div>
 
           {/* Botões */}
-          <div className="flex gap-2">
+          <div className="mt-4 flex w-full gap-2">
             <CustomButton
               type="button"
               size="xl"
+              fullWidth
               variant="card"
-              className="flex-1 shrink"
+              className="flex-1"
               onClick={() => router.push(detailPath)}
               disabled={isPending}
             >
@@ -615,8 +616,9 @@ export function VehicleEditForm({ vehicle, ownerInfo }: VehicleEditFormProps) {
             <CustomButton
               type="submit"
               size="xl"
-              variant="primary"
-              className="flex-1 shrink"
+              fullWidth
+              variant={isSaveDisabled ? 'card' : 'primary'}
+              className="flex-1"
               loading={isPending}
               disabled={isSaveDisabled}
             >
