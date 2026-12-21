@@ -18,7 +18,7 @@ export function VehicleDetailLoading() {
       <div className="mx-auto w-full max-w-4xl pb-10">
         <div className="flex flex-col gap-6 px-4 pt-2">
           {/* Vehicle card skeleton */}
-          <Skeleton className="w-full h-47.5 rounded-3xl" />
+          <Skeleton className="h-50 w-full rounded-2xl" />
           {/* Detail accordion skeleton */}
           <div className="flex flex-col gap-2">
             {[1, 2, 3].map(i => (

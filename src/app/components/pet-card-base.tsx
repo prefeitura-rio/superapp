@@ -54,7 +54,7 @@ export function PetCardBase({
 
   return (
     <div
-      className={`block w-[310px] h-[188px] sm:w-full sm:h-full rounded-3xl shadow-md text-orange-900 relative overflow-hidden ${className}`}
+      className={`relative flex h-full min-h-50 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-2xl text-orange-900 shadow-md ${className}`}
       style={{ backgroundColor: '#FFF0DF' }}
     >
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -68,8 +68,8 @@ export function PetCardBase({
         <PetCardBlobBottomMiddle className="absolute bottom-0 right-0" />
       </div>
 
-      <div className="p-6 justify-between flex flex-col relative z-10">
-        <div className="flex h-full min-h-[140px] min-w-[262px] flex-col justify-between">
+      <div className="relative z-10 flex min-h-50 flex-1 flex-col justify-between p-6">
+        <div className="flex min-h-[9.5rem] min-w-0 flex-1 flex-col justify-between">
           {children}
         </div>
       </div>

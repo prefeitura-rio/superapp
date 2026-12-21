@@ -17,7 +17,7 @@ export default function PetPageLoading() {
       <BreadcrumbSkeleton />
       <div className="max-w-4xl mx-auto pb-10 pt-2">
         <div className="px-4 flex flex-col gap-4">
-          <Skeleton className="w-full h-46.25 rounded-2xl" />
+          <Skeleton className="h-50 w-full rounded-2xl" />
           <div className="flex justify-center gap-1">
             <Skeleton className="w-2 h-2 rounded-full" />
             <Skeleton className="w-2 h-2 rounded-full" />

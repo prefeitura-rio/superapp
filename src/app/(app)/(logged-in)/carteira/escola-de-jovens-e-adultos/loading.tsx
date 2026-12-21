@@ -19,7 +19,7 @@ export default function WalletEducationLoading() {
         <div className="z-50">
           <div className="px-4 pt-2">
             <div className="sticky top-34">
-              <Skeleton className="w-full h-47.5 rounded-3xl" />
+              <Skeleton className="h-50 w-full rounded-2xl" />
             </div>
           </div>
           <div className="overflow-x-auto no-scrollbar">

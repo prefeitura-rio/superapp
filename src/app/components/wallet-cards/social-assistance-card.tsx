@@ -52,7 +52,7 @@ export function SocialAssistanceCard({
 
   const backContent = (
     <CardBase bgColor={bgColor} isBack>
-      <div className="flex flex-col gap-4 h-full">
+      <div className="flex h-full min-h-0 flex-1 flex-col gap-4">
         {unitName && (
           <div>
             <p className="text-lg font-medium text-white">{unitName}</p>

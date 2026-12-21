@@ -150,7 +150,7 @@ export default function HomeLoading() {
             <div className="flex px-4 gap-2 w-max">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={`wallet-card-${i}`} className="min-w-[300px]">
-                  <Skeleton className="w-full h-[200px] rounded-lg" />
+                  <Skeleton className="h-50 w-full rounded-2xl" />
                 </div>
               ))}
             </div>
