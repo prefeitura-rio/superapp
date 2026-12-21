@@ -163,7 +163,7 @@ export function VehicleCatalogFields<T extends VehicleCatalogFormValues>({
     value: VehicleCatalogFormValues[K],
     options?: { shouldValidate?: boolean; shouldDirty?: boolean }
   ) => {
-    setValue(name as Path<T>, value as never, options)
+    setValue(name as unknown as Path<T>, value as never, options)
   }
 
   const handleBrandSelect = (id: string) => {
